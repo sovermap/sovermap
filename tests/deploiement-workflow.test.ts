@@ -1,8 +1,12 @@
 // The production's workflow, read as text so that a later edit cannot drop a guard silently:
 // the CLI of Vercel never speaks in the public log, the token meets no package but the CLI's two checked files, and
-// the daily run deploys only when the production serves another commit than main's.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+// one production leaves a day: a merge waits for it.
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { TITRES } from "../scripts/controle/regles.mjs";
 
 const workflow = readFileSync(".github/workflows/deploiement.yml", "utf8");
 /** The text of one job, from its name to the next job's. */
@@ -14,8 +18,9 @@ const tache = (nom: string) => {
 };
 
 describe("the production's workflow", () => {
-  it("deploys from main, every day if needed, or by hand; one deployment at a time, never cancelled midway", () => {
-    expect(workflow).toMatch(/^on:\n {2}push:\n {4}branches: \[main\]\n(?: {4}[^\n]*\n| {6}[^\n]*\n)* {2}schedule:\n/m);
+  it("follows the day's publication, or a start by hand, never a merge; one deployment at a time, never cancelled midway", () => {
+    expect(workflow).toMatch(/^on:\n {2}schedule:\n/m);
+    expect(workflow).not.toMatch(/^ {2}(?:push|pull_request|pull_request_target):/m);
     expect(workflow).toContain("  workflow_dispatch:\n");
     expect(workflow).toMatch(/^permissions: \{\}$/m);
     expect(workflow).toMatch(/concurrency:\n {2}group: deploiement-production\n {2}cancel-in-progress: false\n/);
@@ -35,15 +40,16 @@ describe("the production's workflow", () => {
     );
   });
 
-  it("tries again by itself, three failed runs a day at most, but never caps a push or a start by hand", () => {
+  it("tries again by itself, three failed runs a day at most, but never caps a start by hand", () => {
     const decider = tache("decider");
     expect(decider).toContain("GH_TOKEN: ${{ github.token }}");
     expect(decider).toContain('-f status=failure -f created=">=$jour"');
     expect(decider).toContain('[ "$echecs" -ge 3 ]');
-    // After the push and the start by hand (never capped), before the read of the served page.
+    // After the start by hand (never capped), before the read of the served page.
     const cap = decider.indexOf('[ "$echecs" -ge 3 ]');
-    expect(decider.indexOf('[ "$EVENEMENT" = "push" ]')).toBeGreaterThan(-1);
-    expect(decider.indexOf('[ "$EVENEMENT" = "push" ]')).toBeLessThan(cap);
+    const aLaMain = decider.indexOf('[ "$EVENEMENT" = "workflow_dispatch" ] && [ "$RATTRAPAGE" != "true" ]');
+    expect(aLaMain).toBeGreaterThan(-1);
+    expect(aLaMain).toBeLessThan(cap);
     expect(cap).toBeLessThan(decider.indexOf("page=$(curl -fsSL"));
     // A count that cannot be read caps nothing, and a capped day says so.
     expect(decider).toContain("|| echecs=0");
@@ -58,7 +64,7 @@ describe("the production's workflow", () => {
   // Chantier 7, B.1: most pages are prepared at build from the day's publication.
   it("follows each publication, builds from that very commit of « donnees », and checks that the pages come from it", () => {
     expect(workflow).toMatch(
-      /workflow_run:[^\n]*\n {4}workflows: \[Collecte, Rejeu, Fraîcheur\]\n {4}types: \[completed\]\n {4}branches: \[main\]/,
+      /workflow_run:[^\n]*\n {4}workflows: \[Collecte, Fraîcheur\]\n {4}types: \[completed\]\n {4}branches: \[main\]/,
     );
     const decider = tache("decider");
     expect(decider).toContain("github.event.workflow_run.conclusion == 'success'");
@@ -73,7 +79,6 @@ describe("the production's workflow", () => {
   it("names the workflows it follows as they name themselves", () => {
     for (const [fichier, nom] of [
       ["collecte.yml", "Collecte"],
-      ["rejeu.yml", "Rejeu"],
       ["fraicheur.yml", "Fraîcheur"],
     ] as const) {
       expect(readFileSync(`.github/workflows/${fichier}`, "utf8")).toMatch(new RegExp(`^name: ${nom}$`, "m"));
@@ -190,27 +195,310 @@ describe("the production's workflow", () => {
     expect(tache("signaler")).not.toContain("nettoyer");
   });
 
-  it("deploys nothing for a replay of the history that changes nothing a visitor reads, and deploys at any doubt", () => {
+  // The decision itself, run by bash as the runner does, with made-up answers for « git », « curl » and « gh ».
+  const BASH = spawnSync("bash", ["--version"], { encoding: "utf8" });
+  const TETE = "a1b2c3d4e5".padEnd(40, "0");
+  const DONNEES = "1".repeat(40);
+  type Faits = {
+    evenement?: "schedule" | "workflow_run" | "workflow_dispatch";
+    rattrapage?: boolean;
+    /** The commit of « main » that the pages serve; null: the page does not say it. */
+    servi?: string | null;
+    /** The commit of « donnees » that they come from; null: the door is closed, the page shows no day. */
+    donnees?: string | null;
+    age?: number;
+    retardDit?: boolean;
+    /** The files of « donnees » that changed since the pages served; null: the comparison cannot be read. */
+    fichiers?: readonly string[] | null;
+    echecs?: number;
+    issue?: boolean;
+  };
+  const decision = (faits: Faits): { deployer: string; dit: string } => {
+    const {
+      evenement = "workflow_run",
+      rattrapage = false,
+      servi = TETE.slice(0, 7),
+      donnees = DONNEES,
+      age = 3600,
+      retardDit = false,
+      fichiers = null,
+      echecs = 0,
+      issue = false,
+    } = faits;
+    const bloc = (/ {8}run: \|\n((?: {10}[^\n]*\n|\n)+)/.exec(tache("decider"))?.[1] ?? "").replace(/^ {10}/gm, "");
+    expect(bloc).toContain("GITHUB_OUTPUT");
+    const collecte = new Date(Date.now() - age * 1000).toISOString();
+    const page = [
+      servi === null ? "" : `<meta name="sovermap-version" content="${servi}"/>`,
+      donnees === null ? "" : `<p data-collecte="${collecte}" data-donnees="${donnees}">`,
+      retardDit ? '<p class="fraicheur-retard">' : "",
+    ].join("");
+    const sortie = path.join(mkdtempSync(path.join(tmpdir(), "decision-")), "sortie.txt");
+    writeFileSync(sortie, "");
+    const script = [
+      "sleep() { :; }",
+      `git() { printf '%s\\trefs/heads/donnees\\n' "$FAUX_DONNEES"; }`,
+      `curl() { printf '%s' "$FAUX_PAGE"; }`,
+      "gh() {",
+      '  case "$*" in',
+      `    *"/runs "*) printf '%s\\n' "$FAUX_ECHECS" ;;`,
+      `    *"/compare/"*) [ "$FAUX_FICHIERS" != illisible ] || return 1; printf '%s' "$FAUX_FICHIERS" ;;`,
+      `    *"/issues "*) printf '%s\\n' "$FAUX_ISSUE" ;;`,
+      "    *) return 1 ;;",
+      "  esac",
+      "}",
+      bloc,
+    ].join("\n");
+    const lu = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", script], {
+      encoding: "utf8",
+      env: {
+        PATH: process.env.PATH ?? "",
+        NODE_ENV: "test",
+        GITHUB_OUTPUT: sortie,
+        GH_TOKEN: "x",
+        DEPOT: "exemple/depot",
+        ORIGINE: "https://exemple.invalid",
+        TETE,
+        EVENEMENT: evenement,
+        RATTRAPAGE: String(rattrapage),
+        DECLENCHEUR: evenement === "workflow_run" ? "Collecte" : "",
+        FAUX_DONNEES: "2".repeat(40),
+        FAUX_PAGE: page,
+        FAUX_ECHECS: String(echecs),
+        FAUX_FICHIERS: fichiers === null ? "illisible" : fichiers.map((f) => `${f}\n`).join(""),
+        FAUX_ISSUE: issue ? "1" : "0",
+      },
+    });
+    expect(lu.status, lu.stderr).toBe(0);
+    const ecrit = readFileSync(sortie, "utf8");
+    expect(ecrit).toContain(`revision=${"2".repeat(40)}\n`);
+    return { deployer: /deployer=(\w+)/.exec(ecrit)?.[1] ?? "", dit: lu.stdout };
+  };
+  const essaiReel = BASH.error === undefined && BASH.status === 0 ? it : it.skip;
+  const A_JOUR = "2".repeat(40);
+  const JOUR = ["etat.json", "index/domaines.json"];
+  // What other workflows write in « donnees » after the collection.
+  const REJEU = "rejeu/historique-rejoue.json";
+  const ANNUAIRE = ["territoires/annuaire/copie.json", "territoires/annuaire/guichets.jsonl"];
+
+  essaiReel(
+    "deploys the day's publication, with whatever main holds by then",
+    () => {
+      expect(decision({ fichiers: JOUR })).toMatchObject({ deployer: "true" });
+      expect(decision({ fichiers: JOUR, servi: "0000000" })).toMatchObject({ deployer: "true" });
+      // Any doubt on what changed is a publication.
+      expect(decision({ fichiers: null })).toMatchObject({ deployer: "true" });
+      expect(decision({ fichiers: [] })).toMatchObject({ deployer: "true" });
+      expect(decision({ fichiers: ["?"] })).toMatchObject({ deployer: "true" });
+      expect(decision({ fichiers: [REJEU, "etat.json"] })).toMatchObject({ deployer: "true" });
+      expect(decision({ fichiers: ["territoires/annuaire.json"] })).toMatchObject({ deployer: "true" });
+      expect(decision({ donnees: A_JOUR })).toMatchObject({ deployer: "false" });
+    },
+    60_000,
+  );
+
+  essaiReel(
+    "deploys nothing for a merge, the replay or the directory's copy alone: they leave with the day's production",
+    () => {
+      for (const evenement of ["schedule", "workflow_run"] as const) {
+        const fusion = decision({ evenement, donnees: A_JOUR, servi: "0000000" });
+        expect(fusion.deployer).toBe("false");
+        expect(fusion.dit).toContain("part avec la mise en production du jour");
+        for (const fichiers of [[REJEU], ANNUAIRE, [REJEU, ...ANNUAIRE]]) {
+          expect(decision({ evenement, fichiers }).deployer).toBe("false");
+          expect(decision({ evenement, fichiers, servi: "0000000" }).deployer).toBe("false");
+        }
+      }
+      // The clock's start is a scheduled one: it catches up, it does not force.
+      expect(
+        decision({ evenement: "workflow_dispatch", rattrapage: true, donnees: A_JOUR, servi: "0000000" }).deployer,
+      ).toBe("false");
+    },
+    60_000,
+  );
+
+  essaiReel(
+    "deploys at once when started by hand (a security update, a repair), whatever the day",
+    () => {
+      expect(decision({ evenement: "workflow_dispatch", donnees: A_JOUR, echecs: 9 }).deployer).toBe("true");
+    },
+    60_000,
+  );
+
+  essaiReel(
+    "tries main again after a deployment that failed, three failures a day at most",
+    () => {
+      const enRetard = { evenement: "schedule", donnees: A_JOUR, servi: "0000000", issue: true } as const;
+      expect(decision(enRetard).deployer).toBe("true");
+      expect(decision({ ...enRetard, echecs: 2 }).deployer).toBe("true");
+      expect(decision({ ...enRetard, echecs: 3 }).deployer).toBe("false");
+      // The production serves main already (its probe was red): nothing new to try.
+      expect(decision({ ...enRetard, servi: TETE.slice(0, 7) }).deployer).toBe("false");
+    },
+    60_000,
+  );
+
+  essaiReel(
+    "says late data once, and stays still in front of a page it cannot read",
+    () => {
+      const vieux = { donnees: A_JOUR, age: 37 * 3600 };
+      expect(decision(vieux).deployer).toBe("true");
+      expect(decision({ ...vieux, retardDit: true }).deployer).toBe("false");
+      expect(decision({ ...vieux, age: 35 * 3600 }).deployer).toBe("false");
+      const illisible = decision({ servi: null, fichiers: JOUR });
+      expect(illisible.deployer).toBe("false");
+      expect(illisible.dit).toContain("::warning::La version servie ne se lit pas");
+    },
+    60_000,
+  );
+
+  essaiReel(
+    "behind a closed door, deploys main without waiting for a production of the day that will not come",
+    () => {
+      const fermee = { donnees: null, fichiers: JOUR } as const;
+      expect(decision({ ...fermee, servi: "0000000" })).toMatchObject({ deployer: "true" });
+      expect(decision({ ...fermee, servi: "0000000", echecs: 3 }).deployer).toBe("false");
+      // New data alone show nothing behind a closed door.
+      expect(decision(fermee).deployer).toBe("false");
+    },
+    60_000,
+  );
+
+  // The two filters that the decision gives to `gh api --jq`, run by the real jq when the machine has one.
+  const JQ = spawnSync("jq", ["--version"], { encoding: "utf8" });
+  (JQ.error === undefined && JQ.status === 0 ? it : it.skip)("reads GitHub's answers with filters that say so", () => {
     const decider = tache("decider");
-    // The one script it runs comes from a sparse checkout of the folder of the deployment tools, without credentials.
+    const filtre = (motif: RegExp) => motif.exec(decider)?.[1] ?? "";
+    const passer = (programme: string, entree: unknown) =>
+      spawnSync("jq", ["-r", programme], { encoding: "utf8", input: JSON.stringify(entree) }).stdout.replaceAll(
+        "\r\n",
+        "\n",
+      );
+    const fichiers = filtre(/--jq '(if \.behind_by[^']+)'/);
+    const comparer = (behind_by: number, noms: string[]) =>
+      passer(fichiers, { behind_by, files: noms.map((filename) => ({ filename })) });
+    expect(comparer(0, [REJEU, "etat.json"])).toBe(`${REJEU}\netat.json\n`);
+    expect(comparer(0, [])).toBe("");
+    expect(comparer(1, [REJEU])).toBe("?\n");
+    expect(
+      comparer(
+        0,
+        Array.from({ length: 300 }, (_, i) => `rejeu/${i}`),
+      ),
+    ).toBe("?\n");
+    const issues = filtre(/--jq '(\[\.\[\] \| select\(\.title[^']+)'/);
+    expect(passer(issues, [{ title: TITRES.deploiement }, { title: "Autre" }])).toBe("1\n");
+    expect(passer(issues, [{ title: `${TITRES.deploiement} depuis plus d'une semaine` }])).toBe("0\n");
+  });
+
+  it("reads what it decides from with the least rights, and puts nothing of an event in a command", () => {
+    const decider = tache("decider");
     expect(decider).toMatch(
-      /uses: actions\/checkout@[0-9a-f]{40} # v[\d.]+\n\s+with:\n\s+persist-credentials: false\n\s+sparse-checkout: scripts\/deploiement\n/,
+      /permissions:\n {6}actions: read[^\n]*\n {6}contents: read[^\n]*\n {6}issues: read[^\n]*\n {4}outputs:/,
     );
-    expect(decider).toMatch(/permissions:\n {6}actions: read[^\n]*\n {6}contents: read[^\n]*\n/);
+    // Only the files that the other workflows write, on a descendant of the served data, in less than a page of files.
     expect(decider).toContain("compare/$donnees...$revision");
-    // Only when that file alone changed, on a descendant of the served data, in less than a page of files.
     expect(decider).toContain(".behind_by == 0 and (.files | length) < 300");
-    expect(decider).toContain('[ "$fichiers" = "rejeu/historique-rejoue.json" ]');
-    expect(decider).toContain("node scripts/deploiement/rejeu-visible.mjs");
-    // The new data are skipped for that reason alone: the version of main and the late data still deploy.
-    expect(decider).toMatch(/elif \[ "\$rejeu_seul" != "true" \] && \[ -n "\$collecte" \]/);
-    expect(decider.indexOf('if [ "$servi" != "${TETE:0:7}" ]; then')).toBeLessThan(
-      decider.indexOf('"$rejeu_seul" != "true"'),
-    );
-    expect(decider).toContain("Données en retard, et les pages ne le disent pas encore : déploiement.");
-    // Nothing of the replay's fields reaches a command line as text: the files are read from the API into the runner's folder.
+    expect(decider).toContain("'^(rejeu|territoires/annuaire)/'");
+    expect(readFileSync(".github/workflows/rejeu.yml", "utf8")).toContain(`git add -- ${REJEU}\n`);
+    expect(readFileSync(".github/workflows/annuaire.yml", "utf8")).toContain("git add --all -- territoires/annuaire\n");
+    // The issue is read by the title that the deployment gives it, opened by the Actions' own account.
+    expect(decider).toContain(`select(.title == "${TITRES.deploiement}")`);
+    expect(decider).toContain('-f creator="github-actions[bot]"');
     expect(decider).not.toMatch(/\$\{\{ *github\.event\.(?!workflow_run\.(?:name|conclusion|event))/);
   });
+
+  it("is checked each day with the code it was built from: main may hold a merge that waits for the day's production", () => {
+    const quotidien = readFileSync(".github/workflows/controle-quotidien.yml", "utf8");
+    const production = quotidien.slice(
+      quotidien.indexOf("\n  production:\n"),
+      quotidien.indexOf("\n  production-issue:\n"),
+    );
+    // Main's last commits, then the served one; its own packages after it.
+    const etapes = [
+      "git fetch --quiet --no-tags --depth=100 origin main || true\n",
+      'git checkout --quiet --detach "$servi^{commit}"\n',
+      "uses: actions/setup-node@",
+      "- run: npm ci\n",
+      '--commit "${SERVI:-illisible}"',
+    ].map((texte) => production.indexOf(texte));
+    expect(etapes.every((place) => place > 0)).toBe(true);
+    expect([...etapes].sort((a, b) => a - b)).toEqual(etapes);
+    expect(production).not.toMatch(/secrets\.|GH_TOKEN|github\.token|fetch-depth/);
+  });
+
+  essaiReel(
+    "takes the served commit when it is one of main's, and main's own code otherwise, saying so",
+    () => {
+      const quotidien = readFileSync(".github/workflows/controle-quotidien.yml", "utf8");
+      const bloc = (/id: version\n {8}run: \|\n((?: {10}[^\n]*\n)+)/.exec(quotidien)?.[1] ?? "").replace(
+        /^ {10}/gm,
+        "",
+      );
+      expect(bloc).toContain("git merge-base --is-ancestor");
+      const dossier = mkdtempSync(path.join(tmpdir(), "version-servie-"));
+      const git = (ou: string, ...args: string[]) => {
+        const r = spawnSync(
+          "git",
+          [
+            "-c",
+            "user.name=essai",
+            "-c",
+            `user.email=${["essai", "exemple.invalid"].join("@")}`,
+            "-c",
+            "commit.gpgsign=false",
+            ...args,
+          ],
+          { cwd: ou, encoding: "utf8" },
+        );
+        expect(r.status, r.stderr).toBe(0);
+        return r.stdout.trim();
+      };
+      const origine = path.join(dossier, "origine");
+      git(dossier, "init", "--quiet", "--initial-branch=main", origine);
+      const commit = (texte: string) => {
+        writeFileSync(path.join(origine, "version.txt"), texte);
+        git(origine, "add", "version.txt");
+        git(origine, "commit", "--quiet", "--no-verify", "-m", texte);
+        return git(origine, "rev-parse", "HEAD");
+      };
+      const ancien = commit("servie");
+      commit("fusion en attente");
+      git(origine, "checkout", "--quiet", "-b", "ailleurs", ancien);
+      const ailleurs = commit("jamais sur main");
+      git(origine, "checkout", "--quiet", "main");
+      const lire = (page: string) => {
+        // As actions/checkout leaves it: main's head alone.
+        const ici = mkdtempSync(path.join(dossier, "copie-"));
+        git(dossier, "clone", "--quiet", "--depth=1", "--branch=main", `file://${origine.replaceAll("\\", "/")}`, ici);
+        const sortie = path.join(dossier, "sortie.txt");
+        writeFileSync(sortie, "");
+        const r = spawnSync(
+          "bash",
+          ["--noprofile", "--norc", "-eo", "pipefail", "-c", `curl() { printf '%s' "$FAUX_PAGE"; }\n${bloc}`],
+          {
+            cwd: ici,
+            encoding: "utf8",
+            env: { ...process.env, ORIGINE: "https://exemple.invalid", FAUX_PAGE: page, GITHUB_OUTPUT: sortie },
+          },
+        );
+        expect(r.status, r.stderr).toBe(0);
+        return {
+          code: readFileSync(path.join(ici, "version.txt"), "utf8"),
+          dit: r.stdout,
+          sortie: readFileSync(sortie, "utf8"),
+        };
+      };
+      const page = (sha: string) => `<meta name="sovermap-version" content="${sha.slice(0, 7)}"/>`;
+      expect(lire(page(ancien))).toEqual({ code: "servie", dit: "", sortie: `servi=${ancien.slice(0, 7)}\n` });
+      for (const autre of [page(ailleurs), "", '<meta name="sovermap-version" content="--force"/>']) {
+        const lu = lire(autre);
+        expect(lu.code).toBe("fusion en attente");
+        expect(lu.dit).toContain("::warning::La version servie (");
+      }
+    },
+    60_000,
+  );
 
   it("checks the production at its own domain, and every other address as a permanent redirect to it (C.2, C.6)", () => {
     expect(tache("decider")).toContain("ORIGINE: https://sovermap.com\n");
@@ -300,135 +588,6 @@ describe("the CLI of Vercel's install script (the two reviews of PR 8)", () => {
     // vercel.json, which is read, never run.
     for (const fichier of ["vercel.ts", "vercel.mts", "vercel.cts", "vercel.js", "vercel.mjs", "vercel.cjs"]) {
       expect(existsSync(fichier), fichier).toBe(false);
-    }
-  });
-
-  // GitHub reads the patterns of a push filter in order: a plain pattern puts a file in, a later « ! » takes it out, a later
-  // plain one puts it back. This is the same reading, so that the list is tested as GitHub applies it.
-  const motif = (modele: string) => {
-    const source = modele
-      .replace(/[.+^${}()|[\]\\]/g, "\\$&")
-      .replace(/\*\*\//g, "\u0000")
-      .replace(/\*\*/g, "\u0001")
-      .replace(/\*/g, "[^/]*")
-      .replace(/\u0000/g, "(?:.*/)?")
-      .replace(/\u0001/g, ".*");
-    return new RegExp(`^${source}$`);
-  };
-  const declenche = (modeles: string[], chemin: string) => {
-    let dedans = false;
-    for (const modele of modeles) {
-      const exclusion = modele.startsWith("!");
-      if (motif(exclusion ? modele.slice(1) : modele).test(chemin)) dedans = !exclusion;
-    }
-    return dedans;
-  };
-  const filtre = () => {
-    const bloc = /\n {4}paths:\n((?: {6}- [^\n]+\n)+)/.exec(workflow);
-    expect(bloc).not.toBeNull();
-    return [...(bloc?.[1] ?? "").matchAll(/- "([^"\n]+)"/g)].map((m) => m[1] ?? "");
-  };
-
-  it("deploys at a merge for everything the build, the site or this workflow's own steps read, and for nothing else", () => {
-    const modeles = filtre();
-    expect(modeles[0]).toBe("**");
-    // Read by the build, the running site, or a step of this workflow: they deploy.
-    for (const chemin of [
-      "app/page.tsx",
-      "app/(fr)/regions/[cle]/page.tsx",
-      "components/pages/Accueil.tsx",
-      "lib/porte.ts",
-      "public/logo.svg",
-      "referentiels/societes.json",
-      "pipeline/cli/collecter.ts",
-      "scripts/lib/pilote-ecs.ts",
-      "scripts/design/partage.ts",
-      "scripts/vercel-ignore.ts",
-      "scripts/controle/controle.mjs",
-      "scripts/controle/regles.mjs",
-      "scripts/deploiement/cli-vercel.sh",
-      ".github/workflows/deploiement.yml",
-      "next.config.ts",
-      "vercel.json",
-      "package.json",
-      "package-lock.json",
-      "tsconfig.json",
-      "app/globals.css",
-      "app/llms.txt/README.md",
-      "horloge/horaires.mjs",
-      "horloge/worker.mjs",
-    ]) {
-      expect(declenche(modeles, chemin), chemin).toBe(true);
-    }
-    // Read by nothing the site is made of: they wait for the next freshness check.
-    for (const chemin of [
-      ".github/workflows/alerte.yml",
-      ".github/workflows/rotation.yml",
-      ".github/workflows/collecte.yml",
-      ".github/dependabot.yml",
-      ".claude/rules/securite.md",
-      "docs/robot.md",
-      "specs/001-sovermap/plan.md",
-      "tests/horloge.test.ts",
-      "e2e/porte.spec.ts",
-      "e2e-site/globe-lire.spec.ts",
-      "scripts/entretien/rotation-ci.mjs",
-      "scripts/fusion/regles.mjs",
-      "scripts/fusion/tour.mjs",
-      ".github/workflows/fusion-planifiee.yml",
-      "README.md",
-      "SECURITY.md",
-    ]) {
-      expect(declenche(modeles, chemin), chemin).toBe(false);
-    }
-  });
-
-  it("takes out only whole folders and named files, never a wildcard on a kind of file, and imports nothing of them", () => {
-    const modeles = filtre();
-    const exclus = modeles.filter((m) => m.startsWith("!")).map((m) => m.slice(1));
-    // Only « folder/** » or the root's « *.md » may be taken out: never « ** », « lib/*.ts », « **/*.json ».
-    for (const exclu of exclus)
-      expect(exclu, exclu).toMatch(/^(?:[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*\/\*\*|\*\.md)$/);
-    // The only plain pattern after the first is this very workflow file: it calls no other workflow.
-    expect(modeles.slice(1).filter((m) => !m.startsWith("!"))).toEqual([".github/workflows/deploiement.yml"]);
-    // What the build reads is never taken out.
-    const lus = [
-      "app",
-      "components",
-      "lib",
-      "public",
-      "referentiels",
-      "pipeline",
-      "scripts/lib",
-      "scripts/design",
-      "scripts/controle",
-      "scripts/deploiement",
-    ];
-    for (const lu of lus) {
-      for (const exclu of exclus.filter((e) => e.endsWith("/**"))) {
-        const dossier = exclu.slice(0, -3);
-        expect(lu === dossier || lu.startsWith(`${dossier}/`), `${lu} est écarté par ${exclu}`).toBe(false);
-      }
-    }
-    // And nothing the site is made of imports from a folder taken out.
-    const dossiers = exclus.filter((e) => e.endsWith("/**")).map((e) => e.slice(0, -3));
-    const fichiers: string[] = ["next.config.ts"];
-    const parcourir = (dossier: string) => {
-      for (const entree of readdirSync(dossier, { withFileTypes: true })) {
-        const chemin = `${dossier}/${entree.name}`;
-        if (entree.isDirectory()) parcourir(chemin);
-        else if (/\.(?:ts|tsx|mts|mjs|js)$/.test(entree.name)) fichiers.push(chemin);
-      }
-    };
-    for (const d of ["app", "components", "lib", "pipeline", "scripts/lib", "scripts/design", "scripts/controle"])
-      parcourir(d);
-    for (const fichier of fichiers) {
-      const texte = readFileSync(fichier, "utf8");
-      for (const d of dossiers) {
-        const echappe = d.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const modeleImport = new RegExp(`(?:from|import|require)\\s*\\(?\\s*["'](?:@/|(?:\\.\\./)+|\\./)?${echappe}/`);
-        expect(modeleImport.test(texte), `${fichier} importe de ${d}`).toBe(false);
-      }
     }
   });
 });

@@ -402,6 +402,11 @@ export function pauseVercel(statut, enteteErreur) {
   return statut === 503 && String(enteteErreur ?? "").trim() === "DEPLOYMENT_PAUSED";
 }
 
+/** The commit that a page of the production comes from (seven hexadecimal digits), or null when it does not say it. */
+export function versionServie(page) {
+  return /<meta name="sovermap-version" content="([0-9a-f]{7})"/.exec(String(page))?.[1] ?? null;
+}
+
 /** The packages whose security advisories the daily check reads: the framework and the library. */
 export const PAQUETS_SECURITE = ["next", "react", "react-dom"];
 

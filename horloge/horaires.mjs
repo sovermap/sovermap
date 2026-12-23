@@ -9,7 +9,8 @@
 /**
  * The workflows GitHub schedules, with their « cron » lines, word for word (a test compares them with the files).
  * `relance`: the clock may start it (it has « workflow_dispatch »); `entrees`: what a start by the clock sends, so that
- * it behaves as the scheduled run (deploiement.yml deploys only when the production lags behind « main »).
+ * it behaves as the scheduled run (deploiement.yml then deploys only what the production lacks of the data, or tries again
+ * after a deployment that failed).
  */
 export const HORAIRES = [
   { fichier: "collecte.yml", crons: ["17 3 * * *", "47 9 * * *", "17 15 * * *"], relance: true },

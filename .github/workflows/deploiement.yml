@@ -9,55 +9,37 @@ name: Déploiement
 # log. It goes to a file that is never shown; a failure says only its step and its exit code, and is
 # reproduced on the PC. Then probe:prod, in a job of its own without any secret, checks the production as a stranger
 # sees it, in the door's mode read from the production's own variables (SITE_PUBLIC, SITE_INDEXING), pulled by the CLI.
-# Most pages are prepared at build from the day's publication: a run therefore also
-# follows each collection and each replay, once their copies of « donnees » have caught up, and the build reads the very
-# commit of « donnees » that the run saw, in the prepared pages and in those rendered on demand. That run, the daily
-# one, each freshness check and the clock's deploy only when the production does
-# not serve the head of « main » (a merge made with GITHUB_TOKEN, the planned merge of Dependabot's updates, starts no workflow) or
-# the head of « donnees », or when the data are late and the pages do not say so yet; the monthly check starts one when
-# the last deployment is 25 days old (security.txt's date, E.7). A failure opens the issue « Déploiement en échec »,
-# without an e-mail; the production keeps serving the version before it. The robot tries again with the next run (each
-# freshness check, every six hours), three failures a day at most besides a push or a start by hand; the next success
-# that probe:prod sees closes the issue; one it cannot see (Vercel's Security Checkpoint) closes nothing and opens
-# « Production : contrôle non concluant ».
+# One production a day (docs/quotas.md): most pages are prepared at build from the day's publication, so the run that
+# follows the collection, once its copy of « donnees » has caught up, deploys it with whatever « main » holds by then;
+# the build reads the very commit of « donnees » that the run saw, in the prepared pages and in those rendered on
+# demand. A merge deploys nothing by itself: it leaves with the production of the day. So do the replay of the history
+# and the weekly copy of the directory of administrations, which rewrite their own files of « donnees » some hours
+# after the collection (rejeu.yml, annuaire.yml). The daily run, each freshness check and the clock's are there to
+# catch up: they deploy only data that the production does not serve yet, late data that its pages do not say yet, or
+# « main » after a deployment that failed. A security update leaves at once (the planned merge starts this workflow by
+# hand: fusion-planifiee.yml), and so does any start by hand; the monthly check starts one when the last deployment is
+# 25 days old (security.txt's date). Behind a closed door there is no production of the day to wait for: a merge is
+# deployed by the next run. When the collection fails for days, a merge that cannot wait is started by hand. A failure
+# opens the issue « Déploiement en échec », without an e-mail; the production keeps serving the version before it. The
+# robot tries again with the next run (each freshness check, every six hours), three failures a day at most besides a
+# start by hand; the next success that probe:prod sees closes the issue; one it cannot see (Vercel's Security
+# Checkpoint) closes nothing and opens « Production : contrôle non concluant ».
 
 on:
-  push:
-    branches: [main]
-    # A change that no page, no data, no build step and no step of this workflow reads (the other workflows, the documents,
-    # the tests, the tools of upkeep) deploys nothing by itself: the next freshness check, or the daily run, deploys once
-    # when the production lags behind « main ». Every other path deploys at its merge, and so does a change to this workflow,
-    # to the checks it runs (scripts/controle, which reads the clock's times in horloge/) and to the Vercel CLI it installs
-    # (scripts/deploiement). The patterns are read in order: a later « ! » takes a file out, a later
-    # plain one puts it back. tests/deploiement-workflow.test.ts applies the list to sample paths and checks that the site
-    # imports nothing from the folders taken out.
-    paths:
-      - "**"
-      - "!.github/**"
-      - ".github/workflows/deploiement.yml"
-      - "!.claude/**"
-      - "!docs/**"
-      - "!specs/**"
-      - "!tests/**"
-      - "!e2e/**"
-      - "!e2e-site/**"
-      - "!scripts/entretien/**"
-      - "!scripts/fusion/**"
-      - "!*.md"
   schedule:
     - cron: "23 19 * * *"
-  # Each publication: the prepared pages are made again from it. Each freshness check too, every six
+  # The day's publication: the prepared pages are made again from it. Each freshness check too, every six
   # hours: late data are then said within six hours of the 36 h mark.
   workflow_run: # zizmor: ignore[dangerous-triggers] runs main only, checks out nothing of the triggering run, reads nothing it made
-    workflows: [Collecte, Rejeu, Fraîcheur]
+    workflows: [Collecte, Fraîcheur]
     types: [completed]
     branches: [main]
   workflow_dispatch:
     inputs:
-      # The clock (horloge/) starts a skipped daily run with this input: it then deploys only when
-      # the production lags behind « main », as the scheduled run does. A start by hand without it always deploys.
+      # The clock (horloge/) starts a skipped daily run with this input: it then catches up as the scheduled run does. A
+      # start by hand without it always deploys.
       rattrapage:
-        description: "Comme le départ planifié : ne déployer que si la production ne sert pas la tête de main"
+        description: "Comme le départ planifié : ne déployer que ce qui est en retard (les données, ou une reprise après un échec)"
         type: boolean
         default: false
 
@@ -66,14 +48,14 @@ permissions: {}
 concurrency:
   group: deploiement-production
   cancel-in-progress: false
-  # Runs wait their turn: a manual or a push run is never replaced by a later one that finds nothing to deploy.
+  # Runs wait their turn: a run started by hand is never replaced by a later one that finds nothing to deploy.
   queue: max
 
 jobs:
-  # A push or a manual run always deploys; the other runs only when the production lags behind: another commit than
-  # main's, another commit than the data's, or late data not yet said so. The production's own address (C.2); the
+  # A start by hand always deploys; the other runs only when the production lags behind the data, when late data are not
+  # yet said so, or when « main » waits behind a deployment that failed. The production's own address; the
   # redirects are followed all the same, so that a redirect is never read as « no version » (an unread version deploys
-  # nothing and says so). A collection or a replay that failed or was cancelled publishes nothing new.
+  # nothing and says so). A collection that failed or was cancelled publishes nothing new.
   decider:
     # A trial run of a pull request (a collection started by a change to pipeline/) never leads to a deployment.
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
@@ -81,15 +63,12 @@ jobs:
     timeout-minutes: 15
     permissions:
       actions: read # counts today's failed runs: the cap of automatic tries
-      contents: read # the one script that reads the replay of the history (scripts/deploiement/rejeu-visible.mjs)
+      contents: read # lists the files of « donnees » that changed since the pages served
+      issues: read # is the issue « Déploiement en échec » open?
     outputs:
       deployer: ${{ steps.decision.outputs.deployer }}
       revision: ${{ steps.decision.outputs.revision }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout: scripts/deploiement
       - id: decision
         env:
           GH_TOKEN: ${{ github.token }}
@@ -107,10 +86,10 @@ jobs:
           revision=$(git ls-remote "https://github.com/$DEPOT" refs/heads/donnees | cut -f1) || revision=""
           [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || revision=""
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
-          if [ "$EVENEMENT" = "push" ] || { [ "$EVENEMENT" = "workflow_dispatch" ] && [ "$RATTRAPAGE" != "true" ]; }; then echo "deployer=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$EVENEMENT" = "workflow_dispatch" ] && [ "$RATTRAPAGE" != "true" ]; then echo "deployer=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           # A cap on the automatic tries: three failed runs today (UTC) and the robot stops until tomorrow, so that a
-          # failing build is never tried over and over against Vercel's daily limit. A push, a start by hand and the
-          # monthly check's start are not capped.
+          # failing build is never tried over and over against Vercel's daily limit. A start by hand, the planned merge's
+          # and the monthly check's are not capped.
           jour=$(date -u +%F)
           echecs=$(gh api -X GET "repos/$DEPOT/actions/workflows/deploiement.yml/runs" -f status=failure -f created=">=$jour" -f per_page=1 --jq .total_count 2> /dev/null) || echecs=0
           if [[ "$echecs" =~ ^[0-9]+$ ]] && [ "$echecs" -ge 3 ]; then
@@ -131,32 +110,34 @@ jobs:
           collecte=$(printf '%s' "$page" | grep -o 'data-collecte="[^"]*"' | head -n 1 | cut -d'"' -f2) || collecte=""
           age=0
           if [ -n "$collecte" ]; then age=$(( $(date -u +%s) - $(date -u -d "$collecte" +%s) )); fi
-          # The replay of the history (rejeu.yml) rewrites one file of « donnees » every day. A deployment weighs close to a
-          # gigabyte of the storage of the shared plan: when that file is the only one that changed since the pages served,
-          # and a visitor would read the same from the new one (scripts/deploiement/rejeu-visible.mjs), nothing is deployed.
-          # Any doubt (a file that cannot be read, a rewritten branch, another file, more than a page of files) deploys.
-          rejeu_seul=false
+          # Some hours after the collection, the replay of the history (rejeu.yml) rewrites its file of « donnees », and once
+          # a week the directory of administrations its copy, which only the next collection reads (annuaire.yml): when nothing
+          # else changed since the pages served, they wait for the next day's production. Any doubt (a comparison that cannot
+          # be read, a rewritten branch, no file, more than a page of files) deploys.
+          attend=false
           if [ -n "$collecte" ] && [[ "$donnees" =~ ^[0-9a-f]{40}$ ]] && [ -n "$revision" ] && [ "$donnees" != "$revision" ]; then
-            fichiers=$(gh api "repos/$DEPOT/compare/$donnees...$revision" --jq 'if .behind_by == 0 and (.files | length) < 300 then [.files[].filename] | join(",") else "" end' 2> /dev/null) || fichiers=""
-            if [ "$fichiers" = "rejeu/historique-rejoue.json" ]; then
-              for ref in "$donnees" "$revision"; do
-                gh api "repos/$DEPOT/contents/rejeu/historique-rejoue.json?ref=$ref" --jq .content 2> /dev/null | base64 -d > "$RUNNER_TEMP/rejeu-$ref.json" || true
-              done
-              if node scripts/deploiement/rejeu-visible.mjs "$RUNNER_TEMP/rejeu-$donnees.json" "$RUNNER_TEMP/rejeu-$revision.json"; then rejeu_seul=true; fi
-            fi
+            fichiers=$(gh api "repos/$DEPOT/compare/$donnees...$revision" --jq 'if .behind_by == 0 and (.files | length) < 300 then .files[].filename else "?" end' 2> /dev/null) || fichiers="?"
+            if [ -n "$fichiers" ] && ! grep -qvE '^(rejeu|territoires/annuaire)/' <<< "$fichiers"; then attend=true; fi
           fi
-          if [ "$servi" != "${TETE:0:7}" ]; then
-            echo "La production sert $servi ; main est à ${TETE:0:7} : déploiement."
-            echo "deployer=true" >> "$GITHUB_OUTPUT"
-          elif [ "$rejeu_seul" != "true" ] && [ -n "$collecte" ] && [ -n "$revision" ] && [ "$donnees" != "$revision" ]; then
+          # Did the last deployment fail? Its issue stays open until a success that probe:prod sees: a merge that was to leave
+          # with it, or that repairs it, is then deployed without waiting for the next day. An unread list is « no ».
+          echec_ouvert=$(gh api -X GET "repos/$DEPOT/issues" -f state=open -f creator="github-actions[bot]" -f per_page=100 --jq '[.[] | select(.title == "Déploiement en échec")] | length' 2> /dev/null) || echec_ouvert=0
+          [[ "$echec_ouvert" =~ ^[0-9]+$ ]] || echec_ouvert=0
+          if [ "$attend" != "true" ] && [ -n "$collecte" ] && [ -n "$revision" ] && [ "$donnees" != "$revision" ]; then
             # (A closed door shows no day of collection: nothing to deploy for new data.)
             echo "Une publication plus récente que les pages servies : déploiement."
             echo "deployer=true" >> "$GITHUB_OUTPUT"
           elif [ "$age" -gt 129600 ] && ! printf '%s' "$page" | grep -q 'fraicheur-retard'; then
             echo "Données en retard, et les pages ne le disent pas encore : déploiement."
             echo "deployer=true" >> "$GITHUB_OUTPUT"
-          elif [ "$rejeu_seul" = "true" ]; then
-            echo "Seul le rejeu de l'historique a changé depuis les pages servies, et un visiteur lirait la même chose : rien à déployer."
+          elif [ -z "$collecte" ] && [ "$servi" != "${TETE:0:7}" ]; then
+            echo "La porte est fermée, sans mise en production du jour à attendre ; la production sert $servi et main est à ${TETE:0:7} : déploiement."
+            echo "deployer=true" >> "$GITHUB_OUTPUT"
+          elif [ "$servi" != "${TETE:0:7}" ] && [ "$echec_ouvert" -gt 0 ]; then
+            echo "Le dernier déploiement a échoué et la production sert $servi ; main est à ${TETE:0:7} : nouvel essai."
+            echo "deployer=true" >> "$GITHUB_OUTPUT"
+          elif [ "$servi" != "${TETE:0:7}" ] || [ "$attend" = "true" ]; then
+            echo "Ce qui a changé depuis les pages servies (une fusion, le rejeu de l'historique, la copie de l'annuaire) part avec la mise en production du jour : rien à déployer maintenant."
             echo "deployer=false" >> "$GITHUB_OUTPUT"
           else
             echo "La production sert la tête de main et les données publiées : rien à déployer."

@@ -107,9 +107,49 @@ describe("the planned merge of Dependabot", () => {
       expect(travail(nom)).not.toMatch(/uses: |npm ci|npm install|npx /);
     }
     // Two jobs hold the right to write the repository's contents (the one that merges, the one that turns a merge off),
-    // one holds the right on the runs; the job that reads holds none.
+    // two hold the right on the runs (a trial or a check run again, a deployment started); the job that reads holds none.
     expect((workflow.match(/contents: write/g) ?? []).length).toBe(2);
-    expect((workflow.match(/actions: write/g) ?? []).length).toBe(1);
+    expect((workflow.match(/actions: write/g) ?? []).length).toBe(2);
+  });
+
+  it("starts the deployment once a security update is merged, and only then: the rest leaves with the day's production", () => {
+    const deployer = travail("deployer");
+    expect(deployer).toContain("needs: fusionner\n");
+    expect(deployer).toContain("if: needs.fusionner.outputs.securite == 'true'\n");
+    expect(droits("deployer")).toEqual(["actions: write"]);
+    // One fixed command, on main; without the input « rattrapage », the deployment is never skipped (deploiement.yml).
+    expect(deployer.match(/\bgh /g)).toHaveLength(1);
+    // Three tries, a minute apart; a refusal of GitHub three times turns the job red and says what follows.
+    const bloc = (/ {6}- run: \|\n((?: {10}[^\n]*\n)+)/.exec(`${deployer}\n`)?.[1] ?? "").replace(/^ {10}/gm, "");
+    const lancer = (refus: number) =>
+      spawnSync(
+        "bash",
+        [
+          "--noprofile",
+          "--norc",
+          "-eo",
+          "pipefail",
+          "-c",
+          `n=0; sleep() { echo "pause $1"; }; gh() { n=$((n + 1)); echo "essai $n"; [ "$n" -gt ${refus} ]; }\n${bloc}`,
+        ],
+        { encoding: "utf8", env: { PATH: process.env.PATH ?? "", NODE_ENV: "test", REPO: "exemple/depot" } },
+      );
+    if (spawnSync("bash", ["--version"]).status === 0) {
+      expect(lancer(0).stdout).toBe("essai 1\n");
+      expect(lancer(2)).toMatchObject({ status: 0, stdout: "essai 1\npause 60\nessai 2\npause 60\nessai 3\n" });
+      const refuse = lancer(3);
+      expect(refuse.status).toBe(1);
+      expect(refuse.stdout).toContain("::error::Le déploiement de la mise à jour de sécurité n'a pas pu être lancé");
+    }
+    expect(deployer).toContain('gh workflow run deploiement.yml --repo "$REPO" --ref main;');
+    expect(deployer).not.toContain("rattrapage");
+    expect(deployer).not.toMatch(/uses: |npm |npx |LISTE/);
+    // Said by the job that merges, after the merge itself.
+    const fusionner = travail("fusionner");
+    expect(fusionner).toContain("securite: ${{ steps.fusion.outputs.securite }}");
+    expect(fusionner.indexOf('echo "securite=true" >> "$GITHUB_OUTPUT"')).toBeGreaterThan(
+      fusionner.indexOf("--squash"),
+    );
   });
 
   it("merges in squash, the head that was read only, with a fixed subject and message, after checking what it was handed", () => {
@@ -125,14 +165,14 @@ describe("the planned merge of Dependabot", () => {
     expect(fusionner.indexOf("--disable-auto")).toBeLessThan(fusionner.indexOf("--squash"));
     expect(fusionner).toMatch(/SUJET: "chore\(deps\): [^"$]+"\n/);
     expect(fusionner).toContain(
-      '[[ "$numero" =~ ^[0-9]+$ && "$sha" =~ ^[0-9a-f]{40}$ && "$collecte" =~ ^(true|false)$ ]]',
+      '[[ "$numero" =~ ^[0-9]+$ && "$sha" =~ ^[0-9a-f]{40}$ && "$collecte" =~ ^(true|false)$ && "$securite" =~ ^(true|false)$ ]]',
     );
     expect(fusionner).toMatch(/MESSAGE: "Dependabot: [^"$]+"\n/);
     expect(fusionner).not.toMatch(/--auto\b|--admin|--delete-branch|--title|--fill/);
     // What a command receives comes from the environment, never from an expression written into it.
     expect(workflow).not.toMatch(/run: [^\n]*\$\{\{/);
     const commandes = [...workflow.matchAll(/^ +(?:- )?run: \|\n((?: {10,}[^\n]*\n?)+)/gm)].map((m) => m[1] ?? "");
-    expect(commandes).toHaveLength(4); // the four jobs that write
+    expect(commandes).toHaveLength(5); // the five jobs that write
     for (const bloc of commandes) expect(bloc, bloc).not.toContain("${{");
   });
 
@@ -171,7 +211,14 @@ describe("the planned merge of Dependabot", () => {
       .join("\n");
     const gh = [...commandes.matchAll(/(?<![\w:/-])gh (\S+)(?: (\S+))?/g)].map((m) => `${m[1]} ${m[2] ?? ""}`.trim());
     // « pr view » only reads the state of a pull request.
-    expect([...new Set(gh)].sort()).toEqual(["api --method", "pr close", "pr merge", "pr view", "run rerun"]);
+    expect([...new Set(gh)].sort()).toEqual([
+      "api --method",
+      "pr close",
+      "pr merge",
+      "pr view",
+      "run rerun",
+      "workflow run",
+    ]);
     // « gh pr merge »: three commands only, the disarming and the squash of the job that merges, and the disarming of the
     // job that does only that; no « git », no « curl », no « api » but the delete.
     expect(commandes.match(/gh pr merge/g)).toHaveLength(3);
@@ -220,6 +267,7 @@ describe("the planned merge of Dependabot", () => {
   const lanceur = (jqReel: boolean) => {
     const dossier = mkdtempSync(path.join(tmpdir(), "fusion-bash-"));
     const journal = path.join(dossier, "journal.txt");
+    const sortie = path.join(dossier, "sortie.txt");
     const lance = (
       nom: string,
       lignes: string[] | string,
@@ -231,7 +279,10 @@ describe("the planned merge of Dependabot", () => {
         echecDeDesarmement = false,
       }: { etats?: string; echecDeFusion?: boolean; echecDeDesarmement?: boolean } = {},
     ) => {
-      const bloc = (/ {6}- run: \|\n((?: {10,}[^\n]*\n?)+)/.exec(travail(nom))?.[1] ?? "").replace(/^ {10}/gm, "");
+      const bloc = (/ {6}- (?:id: \w+\n {8})?run: \|\n((?: {10,}[^\n]*\n?)+)/.exec(travail(nom))?.[1] ?? "").replace(
+        /^ {10}/gm,
+        "",
+      );
       expect(bloc, nom).toContain("done < <(jq ");
       const script = [
         `gh() {`,
@@ -256,6 +307,7 @@ describe("the planned merge of Dependabot", () => {
         jqReel ? bloc : bloc.replace(/done < <\(jq [^\n]*\)/, 'done <<< "$LIGNES"'),
       ].join("\n");
       writeFileSync(journal, "");
+      writeFileSync(sortie, "");
       const lu = spawnSync("bash", ["-e", "-c", script], {
         encoding: "utf8",
         env: {
@@ -266,6 +318,7 @@ describe("the planned merge of Dependabot", () => {
           MESSAGE: "m",
           MOT: "mot",
           JOURNAL: journal,
+          GITHUB_OUTPUT: sortie,
           HEURE: heure,
           LIGNES: typeof lignes === "string" ? "" : lignes.join("\n"),
           LISTE: typeof lignes === "string" ? lignes : "",
@@ -276,6 +329,8 @@ describe("the planned merge of Dependabot", () => {
       });
       return { statut: lu.status, appels: readFileSync(journal, "utf8").split("\n").filter(Boolean) };
     };
+    /** What the last job that ran wrote to its outputs. */
+    lance.sortie = () => readFileSync(sortie, "utf8");
     return lance;
   };
 
@@ -287,25 +342,37 @@ describe("the planned merge of Dependabot", () => {
     // exact head that was read is merged with the fixed subject and body.
     const desarme163 = "gh pr merge 163 --repo exemple/depot --disable-auto";
     const fusion163 = `gh pr merge 163 --repo exemple/depot --squash --match-head-commit ${bon} --subject s --body m`;
-    expect(lance("fusionner", [`163 ${bon} true`])).toEqual({ statut: 0, appels: [desarme163, fusion163] });
-    expect(lance("fusionner", [`163 ${bon} true`], "13:00", { echecDeDesarmement: true })).toEqual({
+    expect(lance("fusionner", [`163 ${bon} true false`])).toEqual({ statut: 0, appels: [desarme163, fusion163] });
+    expect(lance.sortie()).toBe("");
+    // A security update that is merged asks for the deployment; one that could not be merged asks for nothing.
+    expect(lance("fusionner", [`163 ${bon} true true`])).toEqual({ statut: 0, appels: [desarme163, fusion163] });
+    expect(lance.sortie()).toBe("securite=true\n");
+    expect(lance("fusionner", [`163 ${bon} true true`], "13:00", { echecDeFusion: true })).toEqual({
+      statut: 0,
+      appels: [desarme163, fusion163],
+    });
+    expect(lance.sortie()).toBe("");
+    expect(lance("fusionner", [`163 ${bon} true false`], "13:00", { echecDeDesarmement: true })).toEqual({
       statut: 0,
       appels: [desarme163, fusion163],
     });
     // A merge that fails is a warning, never a red job: the next turn tries again; the automatic merge stays off.
-    expect(lance("fusionner", [`163 ${bon} true`], "13:00", { echecDeFusion: true })).toEqual({
+    expect(lance("fusionner", [`163 ${bon} true false`], "13:00", { echecDeFusion: true })).toEqual({
       statut: 0,
       appels: [desarme163, fusion163],
     });
     for (const mauvaise of [
-      `163 abc true`,
-      `163 ${bon}; echo x true`,
-      `1x ${bon} true`,
-      `$(echo 1) ${bon} true`,
+      `163 abc true false`,
+      `163 ${bon}; echo x true false`,
+      `1x ${bon} true false`,
+      `$(echo 1) ${bon} true false`,
       "163",
       `163 ${bon}`,
-      `163 ${bon} oui`,
-      `163 ${bon} true; id`,
+      `163 ${bon} true`,
+      `163 ${bon} oui false`,
+      `163 ${bon} true oui`,
+      `163 ${bon} true null`,
+      `163 ${bon} true false; id`,
     ]) {
       expect(lance("fusionner", [mauvaise]), mauvaise).toEqual({ statut: 1, appels: [] });
     }
@@ -313,13 +380,13 @@ describe("the planned merge of Dependabot", () => {
     const merge = [desarme163, fusion163];
     for (const heure of ["00:00", "01:29", "12:00", "12:41", "18:41", "23:59"]) {
       expect(dansLaFenetreDeFusion(new Date(`2026-12-19T${heure}:00Z`)), heure).toBe(true);
-      expect(lance("fusionner", [`163 ${bon} true`], heure), heure).toEqual({ statut: 0, appels: merge });
+      expect(lance("fusionner", [`163 ${bon} true false`], heure), heure).toEqual({ statut: 0, appels: merge });
     }
     for (const heure of ["01:30", "02:00", "03:17", "06:41", "09:47", "11:59"]) {
       expect(dansLaFenetreDeFusion(new Date(`2026-12-19T${heure}:00Z`)), heure).toBe(false);
-      expect(lance("fusionner", [`163 ${bon} true`], heure), heure).toEqual({ statut: 1, appels: [] });
+      expect(lance("fusionner", [`163 ${bon} true true`], heure), heure).toEqual({ statut: 1, appels: [] });
       // An update that touches nothing of the collection may be merged at any hour.
-      expect(lance("fusionner", [`163 ${bon} false`], heure), heure).toEqual({ statut: 0, appels: merge });
+      expect(lance("fusionner", [`163 ${bon} false false`], heure), heure).toEqual({ statut: 0, appels: merge });
     }
     const vue = (n: number) => `gh pr view ${n} --repo exemple/depot --json state --jq .state`;
     const desarme = (n: number) => `gh pr merge ${n} --repo exemple/depot --disable-auto`;
@@ -427,7 +494,7 @@ describe("the planned merge of Dependabot", () => {
       pr({ numero: 99, creee: "2026-10-01T05:00:00Z", ecosysteme: "actions", maj: null, essai: null }),
     ]);
     const s1 = sorties(fusion);
-    expect(JSON.parse(s1.fusionner)).toEqual([{ numero: 163, sha: sha("a"), collecte: true }]);
+    expect(JSON.parse(s1.fusionner)).toEqual([{ numero: 163, sha: sha("a"), collecte: true, securite: false }]);
     expect(lance("fusionner", s1.fusionner)).toEqual({
       statut: 0,
       appels: [
@@ -448,7 +515,14 @@ describe("the planned merge of Dependabot", () => {
     // The merge of what touches nothing of the collection carries « false » and is made at any hour.
     const simple = sorties(plan([pr({ maj: { ok: true, genre: "corrective", collecte: false }, essai: null })]));
     expect(lance("fusionner", simple.fusionner, "03:00").appels[1]).toContain(`--match-head-commit ${sha("a")}`);
+    expect(lance.sortie()).toBe("");
     expect(lance("fusionner", s1.fusionner, "03:00")).toEqual({ statut: 1, appels: [] });
+    // The merge of a security update carries « true », and asks for the deployment.
+    const urgente = sorties(
+      plan([pr({ maj: { ok: true, genre: "corrective", collecte: false }, essai: null, securite: true })]),
+    );
+    expect(lance("fusionner", urgente.fusionner).statut).toBe(0);
+    expect(lance.sortie()).toBe("securite=true\n");
 
     // A turn that runs a trial again: the artifact of an attempt that failed is deleted first, a missing one is « - ».
     const essai = (e: PrAExaminer["essai"]) => sorties(plan([pr({ essai: e })]));

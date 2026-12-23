@@ -13,6 +13,7 @@ import {
   CONTROLES_EXIGES,
   corrigeUnAvis,
   dansLaFenetreDeFusion,
+  DEBUT_DE_LA_FENETRE_MINUTES,
   decider,
   ESSAI_RETENU_HEURES,
   estPaquetDeLaCollecte,
@@ -21,6 +22,7 @@ import {
   etatDesControles,
   examinerMiseAJour,
   FERMETURE_JOURS,
+  FIN_DE_LA_FENETRE_MINUTES,
   GARDES_DE_L_ESSAI,
   GARDES_SANS_OBJET_A_L_ESSAI,
   genreDeMiseAJour,
@@ -1834,7 +1836,7 @@ const echec = (extra: Partial<Essai> = {}) => ({ etat: "echec", id: 77, tentativ
 describe("the plan of a turn", () => {
   it("merges an update of the collection whose checks and real trial are green, in the window, the day published", () => {
     const plan = tour([pr()]);
-    expect(plan.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
+    expect(plan.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true, securite: false }]);
     expect(plan.relancer).toEqual([]);
     expect(plan.fermer).toEqual([]);
   });
@@ -1896,7 +1898,7 @@ describe("the plan of a turn", () => {
       pr({ numero: 170, creee: "2026-12-14T05:00:00Z", sha: "c".repeat(40) }),
       pr({ numero: 163, creee: "2026-12-12T05:00:00Z" }),
     ]);
-    expect(plan.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
+    expect(plan.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true, securite: false }]);
     expect(plan.notes.join("\n")).toContain("n° 170 : essai vert ; une autre fusion passe avant");
   });
 
@@ -1947,7 +1949,7 @@ describe("the plan of a turn", () => {
     const recente = pr({ numero: 170, creee: "2026-12-14T05:00:00Z", sha: "e".repeat(40), essai: echec({ id: 70 }) });
     expect(tour([recente, vieille]).relancer).toEqual([{ id: 60, mode: "echecs", artefact: null }]);
     const avecFusion = tour([vieille, pr()]);
-    expect(avecFusion.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
+    expect(avecFusion.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true, securite: false }]);
     expect(avecFusion.relancer).toEqual([]);
   });
 
@@ -1966,7 +1968,7 @@ describe("the plan of a turn", () => {
     // One that has GitHub's automatic merge on is merged here all the same (and so left out of the disarm list): the
     // merge tied to the exact head that was read is the only way to main.
     const arme = tour([pr({ maj: SANS_COLLECTE, fusionAuto: true, essai: null })]);
-    expect(arme.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: false }]);
+    expect(arme.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: false, securite: false }]);
     expect(arme.desarmer).toEqual([]);
     const recent = tour([
       pr({ maj: SANS_COLLECTE, essai: null, controles: { ...verts, vertDepuis: "2026-12-19T12:00:00.000Z" } }),
@@ -1983,7 +1985,7 @@ describe("the plan of a turn", () => {
     expect(sansDate.fusionner).toEqual([]);
     expect(sansDate.notes.join("\n")).toContain("date de fin illisible");
     const oublie = tour([pr({ maj: SANS_COLLECTE, essai: null })]);
-    expect(oublie.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: false }]);
+    expect(oublie.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: false, securite: false }]);
     // Whatever the hour or the day: nothing of the collection is touched.
     expect(
       tour([pr({ maj: SANS_COLLECTE, essai: null, controles: { ...verts, vertDepuis: "2026-12-19T05:00:00.000Z" } })], {
@@ -2095,7 +2097,7 @@ describe("the plan of a turn", () => {
   it("never turns the automatic merge off for the pull request that it merges itself in the same turn", () => {
     // The two jobs run side by side: one would find the pull request merged by the other.
     const plan = tour([pr({ fusionAuto: true })]);
-    expect(plan.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
+    expect(plan.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true, securite: false }]);
     expect(plan.desarmer).toEqual([]);
     expect(plan.notes.join("\n")).not.toContain("retirée");
     // The same pull request one hour before the window: held back, so disarmed, and not merged.
@@ -2141,16 +2143,18 @@ describe("the plan of a turn", () => {
   });
 
   it("marks a merge that touches the collection, so that the job that merges reads the hour again", () => {
-    expect(tour([pr()]).fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
+    expect(tour([pr()]).fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true, securite: false }]);
     const oublie = tour([pr({ maj: SANS_COLLECTE, essai: null })]);
-    expect(oublie.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: false }]);
+    expect(oublie.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: false, securite: false }]);
   });
 
   it("merges what touches the collection only once its checks have been green for two hours, as the others do", () => {
     const limite = (fin: string | null) => tour([pr({ controles: { ...verts, vertDepuis: fin } })]);
     // The limit, to the minute: 11:00 is two hours before 13:00.
     expect(limite("2026-12-19T11:00:01.000Z").fusionner).toEqual([]);
-    expect(limite("2026-12-19T11:00:00.000Z").fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
+    expect(limite("2026-12-19T11:00:00.000Z").fusionner).toEqual([
+      { numero: 163, sha: SHA, collecte: true, securite: false },
+    ]);
     const recent = limite("2026-12-19T12:00:00.000Z");
     expect(recent.fusionner).toEqual([]);
     expect(recent.notes.join("\n")).toContain(
@@ -2173,12 +2177,16 @@ describe("the plan of a turn", () => {
       expect(tour([pr({ maj, essai: null })]).fusionner).toEqual([]);
       expect(tour([pr({ maj, essai: null })]).notes.join("\n")).toContain("aucun essai de la collecte");
       // With a trial that is green, in the window: merged, and marked, so that the job reads the hour again.
-      expect(tour([pr({ maj })]).fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
+      expect(tour([pr({ maj })]).fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true, securite: false }]);
     }
   });
 
-  it("holds the merges that touch nothing of the collection while an update of it has a trial that runs or is green since less than a day", () => {
-    expect(ESSAI_RETENU_HEURES).toBe(24);
+  it("holds the merges that touch nothing of the collection while an update of it has a trial that runs or is green since less than two days", () => {
+    expect(ESSAI_RETENU_HEURES).toBe(48);
+    // The update that the pause between two merges makes wait still holds the others when the pause ends: the pause, a
+    // turn of the workflow, and the hours that are closed to what the collection runs on.
+    const heuresFermees = (DEBUT_DE_LA_FENETRE_MINUTES - FIN_DE_LA_FENETRE_MINUTES) / 60;
+    expect(ESSAI_RETENU_HEURES).toBeGreaterThan(PAUSE_ENTRE_FUSIONS_HEURES + 6 + heuresFermees);
     const essaiVert = (fin: string | null | undefined): Essai =>
       ({ etat: "vert", id: 70, tentative: 1, artefact: 900, fin }) as Essai;
     const simple = (extra: Partial<PrAExaminer> = {}) =>
@@ -2201,13 +2209,13 @@ describe("the plan of a turn", () => {
       });
     // The older plain one would merge first and make the trial of the other older than main: it waits, the other merges.
     const vert = tour([simple(), laCollecte()]);
-    expect(vert.fusionner).toEqual([{ numero: 170, sha: "e".repeat(40), collecte: true }]);
+    expect(vert.fusionner).toEqual([{ numero: 170, sha: "e".repeat(40), collecte: true, securite: false }]);
     expect(vert.notes.join("\n")).toContain(
-      "n° 160 : une mise à jour de ce que la collecte utilise a un essai en cours, ou vert depuis moins de 24 heures : cette fusion attend qu'elle soit passée",
+      "n° 160 : une mise à jour de ce que la collecte utilise a un essai en cours, ou vert depuis moins de deux jours : cette fusion attend qu'elle soit passée",
     );
     // A security update waits for nobody: it merges first, the update of the collection follows at the next turn.
     const securite = tour([simple({ securite: true }), laCollecte()]);
-    expect(securite.fusionner).toEqual([{ numero: 160, sha: "d".repeat(40), collecte: false }]);
+    expect(securite.fusionner).toEqual([{ numero: 160, sha: "d".repeat(40), collecte: false, securite: true }]);
     expect(securite.notes.join("\n")).not.toContain("cette fusion attend qu'elle soit passée");
     // Only a security update that is said so: another value, or none, is an ordinary update.
     for (const valeur of [false, undefined, null, "true", 1] as unknown[]) {
@@ -2217,12 +2225,12 @@ describe("the plan of a turn", () => {
         String(valeur),
       ).toEqual([170]);
     }
-    // A trial that is green holds for a day after its end, to the second; an older one, or one whose end is not known,
+    // A trial that is green holds for two days after its end, to the second; an older one, or one whose end is not known,
     // holds nothing back (it missed its window, or proves nothing).
     const limite = (fin: string | null | undefined) =>
       tour([simple(), laCollecte({ essai: essaiVert(fin) })]).fusionner.map((f) => f.numero);
-    expect(limite("2026-12-18T13:00:01.000Z")).toEqual([170]);
-    expect(limite("2026-12-18T13:00:00.000Z")).toEqual([160]);
+    expect(limite("2026-12-17T13:00:01.000Z")).toEqual([170]);
+    expect(limite("2026-12-17T13:00:00.000Z")).toEqual([160]);
     expect(limite("2026-12-10T09:00:00.000Z")).toEqual([160]);
     for (const inconnue of [null, undefined, "", "pas une date"])
       expect(limite(inconnue), String(inconnue)).toEqual([160]);
@@ -2273,17 +2281,17 @@ describe("the plan of a turn", () => {
     ).toEqual([160]);
   });
 
-  it("waits eight hours after the latest merge of Dependabot, and merges nothing when that merge cannot be read", () => {
-    expect(PAUSE_ENTRE_FUSIONS_HEURES).toBe(8);
+  it("waits a day after the latest merge of Dependabot, and merges nothing when that merge cannot be read", () => {
+    expect(PAUSE_ENTRE_FUSIONS_HEURES).toBe(24);
     const plain = pr({ maj: SANS_COLLECTE, essai: null });
     const avec = (derniereFusion: unknown) => ({ derniereFusion }) as unknown as Partial<Parameters<typeof decider>[0]>;
     for (const cas of [plain, pr()]) {
-      // 13:00 now: the limit is 05:00, to the second.
-      expect(tour([cas], avec({ lue: true, le: "2026-12-19T05:00:00.000Z" })).fusionner).toHaveLength(1);
-      expect(tour([cas], avec({ lue: true, le: "2026-12-19T05:00:01.000Z" })).fusionner).toEqual([]);
+      // 13:00 now: the limit is 13:00 the day before, to the second.
+      expect(tour([cas], avec({ lue: true, le: "2026-12-18T13:00:00.000Z" })).fusionner).toHaveLength(1);
+      expect(tour([cas], avec({ lue: true, le: "2026-12-18T13:00:01.000Z" })).fusionner).toEqual([]);
       expect(tour([cas], avec({ lue: true, le: "2026-12-19T12:59:00.000Z" })).fusionner).toEqual([]);
       expect(tour([cas], avec({ lue: true, le: null })).fusionner).toHaveLength(1);
-      expect(tour([cas], avec({ lue: true, le: "2026-12-18T13:00:00.000Z" })).fusionner).toHaveLength(1);
+      expect(tour([cas], avec({ lue: true, le: "2026-12-17T13:00:00.000Z" })).fusionner).toHaveLength(1);
       // Read nothing, or a date that is no date, or a field that is missing: never a merge.
       for (const illisible of [
         { lue: false, le: null },
@@ -2303,10 +2311,10 @@ describe("the plan of a turn", () => {
     // The note says why and for how long, with the number of the pull request, and nothing else.
     const note = tour([plain], avec({ lue: true, le: "2026-12-19T09:00:00.000Z" })).notes.join("\n");
     expect(note).toContain(
-      "n° 163 : la dernière fusion de Dependabot date de moins de 8 heures : la fusion attend (deux ou trois mises en production par jour au plus)",
+      "n° 163 : la dernière fusion de Dependabot date de moins de 24 heures : la fusion attend (une mise en production par jour)",
     );
     const noteCollecte = tour([pr()], avec({ lue: true, le: "2026-12-19T09:00:00.000Z" })).notes.join("\n");
-    expect(noteCollecte).toContain("n° 163 : essai vert ; la dernière fusion de Dependabot date de moins de 8 heures");
+    expect(noteCollecte).toContain("n° 163 : essai vert ; la dernière fusion de Dependabot date de moins de 24 heures");
     // A merge that is held is not one: nothing is turned off for that, an armed pull request is disarmed.
     const armee = tour([pr({ fusionAuto: true })], avec({ lue: true, le: "2026-12-19T09:00:00.000Z" }));
     expect(armee.fusionner).toEqual([]);
@@ -2319,6 +2327,37 @@ describe("the plan of a turn", () => {
       avec({ lue: false, le: null }),
     );
     expect(vieille.fermer).toHaveLength(1);
+  });
+
+  it("merges a security update without waiting for a day since the last merge, and says that it is one", () => {
+    const avec = (derniereFusion: unknown) => ({ derniereFusion }) as unknown as Partial<Parameters<typeof decider>[0]>;
+    const attentes = [
+      { lue: true, le: "2026-12-19T12:59:00.000Z" },
+      { lue: false, le: null },
+    ];
+    for (const [extra, collecte] of [
+      [{ maj: SANS_COLLECTE, essai: null }, false],
+      [{}, true],
+    ] as const) {
+      for (const attente of attentes) {
+        // Ready but for the pause: only a value that is exactly « true » is a security update.
+        expect(tour([pr({ ...extra, securite: true })], avec(attente)).fusionner).toEqual([
+          { numero: 163, sha: SHA, collecte, securite: true },
+        ]);
+        for (const valeur of [false, undefined, null, "true", 1] as unknown[]) {
+          expect(
+            tour([pr({ ...extra, securite: valeur as boolean })], avec(attente)).fusionner,
+            String(valeur),
+          ).toEqual([]);
+        }
+      }
+      // Everything else still holds it: its checks, green for two hours…
+      const tot = { verts: true, rouges: [], attente: [], vertDepuis: "2026-12-19T12:30:00.000Z" };
+      expect(tour([pr({ ...extra, securite: true, controles: tot })], avec(attentes[0])).fusionner).toEqual([]);
+    }
+    // … and, for what the collection runs on, its trial and the window.
+    expect(tour([pr({ securite: true, essai: { etat: "absent" } })]).fusionner).toEqual([]);
+    expect(tour([pr({ securite: true })], { maintenant: utc("2026-12-19T08:00:00") }).fusionner).toEqual([]);
   });
 
   it("holds an update whose report could not be downloaded, without a trial made again, and keeps its artifact", () => {
@@ -2567,7 +2606,7 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
       maj: { ok: true, genre: "mineure", collecte: true },
       essai: { etat: "vert", id: 77 },
     });
-    expect(decider(donnees).fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
+    expect(decider(donnees).fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true, securite: false }]);
     // The two sides of the change are read at the merge base and at the head, raw; the files come from the comparison,
     // pinned to the commit, never from the pull request's own list.
     expect(appels).toContain(depotComplet(`contents/package-lock.json?ref=${BASE}`));
@@ -2713,11 +2752,11 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
       expect(donnees.derniereFusion).toEqual({ lue: true, le: "2026-12-19T09:00:00.000Z" });
       expect(donnees.avertissements).toEqual([]);
       expect(appels.filter((a) => a.includes("state=closed"))).toEqual([FERMEE]);
-      // 13:00 now, 09:00 the latest merge: four hours, so the merge of the pull request waits.
+      // 13:00 now, 09:00 the latest merge: less than a day, so the merge of the pull request waits.
       const plan = decider(donnees);
       expect(plan.fusionner).toEqual([]);
       expect(plan.notes.join("\n")).toContain(
-        "n° 163 : essai vert ; la dernière fusion de Dependabot date de moins de 8 heures",
+        "n° 163 : essai vert ; la dernière fusion de Dependabot date de moins de 24 heures",
       );
     });
 
@@ -2732,8 +2771,8 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
 
     it("merges on a merge that is old enough, to the second", async () => {
       for (const [le, merge] of [
-        ["2026-12-19T05:00:00Z", true],
-        ["2026-12-19T05:00:01Z", false],
+        ["2026-12-18T13:00:00Z", true],
+        ["2026-12-18T13:00:01Z", false],
       ] as const) {
         const donnees = await recueillirAvec(scenario({ fermees: [fermee({ merged_at: le, updated_at: le })] })).lu;
         expect(decider(donnees).fusionner.length > 0, le).toBe(merge);
@@ -2780,12 +2819,12 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
       const courte = await recueillirAvec(scenario({ fermees: autres("2026-12-19T10:00:00Z") })).lu;
       expect(courte.derniereFusion).toEqual({ lue: false, le: null });
       expect(decider(courte).fusionner).toEqual([]);
-      // The page reaches back to 05:00, the limit: whatever is not on it is older than the pause.
-      const longue = await recueillirAvec(scenario({ fermees: autres("2026-12-19T05:00:00Z") })).lu;
+      // The page reaches back to 13:00 the day before, the limit: whatever is not on it is older than the pause.
+      const longue = await recueillirAvec(scenario({ fermees: autres("2026-12-18T13:00:00Z") })).lu;
       expect(longue.derniereFusion).toEqual({ lue: true, le: null });
       expect(decider(longue).fusionner).toHaveLength(1);
       // An update date that is missing on a full page proves nothing.
-      const sansDate = autres("2026-12-19T05:00:00Z").map((p, i) => (i === 99 ? { ...p, updated_at: undefined } : p));
+      const sansDate = autres("2026-12-18T13:00:00Z").map((p, i) => (i === 99 ? { ...p, updated_at: undefined } : p));
       const inconnue = await recueillirAvec(scenario({ fermees: sansDate })).lu;
       expect(inconnue.derniereFusion).toEqual({ lue: false, le: null });
     });
@@ -2836,11 +2875,17 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
       }
     });
 
-    it("reads no advisory for an update of the collection, whose rules do not ask for it", async () => {
-      const { lu, appels } = recueillirAvec(scenario({ avis: [avis()] }));
-      const donnees = await lu;
-      expect(donnees.prs[0]).toMatchObject({ maj: { ok: true, collecte: true }, securite: false });
-      expect(appels.some((a) => a.startsWith("advisories"))).toBe(false);
+    it("reads the advisories for an update of the collection too: it does not wait for a day since the last merge", async () => {
+      const corrige = { "hyparquet@1.34.2": [avis()] };
+      const donnees = await recueillirAvec(scenario({ avis: corrige })).lu;
+      expect(donnees.prs[0]).toMatchObject({ maj: { ok: true, collecte: true }, securite: true });
+      const recente = { lue: true, le: "2026-12-19T12:00:00.000Z" };
+      expect(decider({ ...donnees, derniereFusion: recente }).fusionner).toEqual([
+        { numero: 163, sha: SHA, collecte: true, securite: true },
+      ]);
+      const ordinaire = await recueillirAvec(scenario()).lu;
+      expect(ordinaire.prs[0]).toMatchObject({ maj: { ok: true, collecte: true }, securite: false });
+      expect(decider({ ...ordinaire, derniereFusion: recente }).fusionner).toEqual([]);
     });
 
     it("takes an advisory list that cannot be read, or that may be cut short, as « no », says so, and keeps reading the pull request", async () => {
@@ -2984,7 +3029,7 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
     expect(tot.fusionner).toEqual([]);
     expect(tot.desarmer).toEqual([163]);
     const bon = decider(donnees);
-    expect(bon.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
+    expect(bon.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true, securite: false }]);
     expect(bon.desarmer).toEqual([]);
   });
 
@@ -3206,7 +3251,7 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
     expect(donnees.essais).toEqual({ enCours: 0, derniereFin: "2026-12-19T11:30:00.000Z" });
     // Its own trial is asked for by its commit, and the plan still merges on it.
     expect(donnees.prs[0]).toMatchObject({ maj: { ok: true, collecte: true }, essai: { etat: "vert", id: 77 } });
-    expect(decider(donnees).fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
+    expect(decider(donnees).fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true, securite: false }]);
     // One page of the trials, never a second, and no error for a page that is full.
     const essais = appels.filter((a) => a.includes("event=pull_request"));
     expect(essais).toEqual([
@@ -3314,7 +3359,7 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
     try {
       ecrireSorties(
         {
-          fusionner: [{ numero: 163, sha: SHA, collecte: true }],
+          fusionner: [{ numero: 163, sha: SHA, collecte: true, securite: false }],
           relancer: [{ id: 77, mode: "tout", artefact: 900 }],
           fermer: [],
           desarmer: [164],
@@ -3324,7 +3369,7 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
         { sortie: `${dossier}/sortie.txt`, resume: `${dossier}/resume.md` },
       );
       expect(lireFichier(`${dossier}/sortie.txt`, "utf8")).toBe(
-        `fusionner=[{"numero":163,"sha":"${SHA}","collecte":true}]\nrelancer=[{"id":77,"mode":"tout","artefact":900}]\nfermer=[]\ndesarmer=[164]\n`,
+        `fusionner=[{"numero":163,"sha":"${SHA}","collecte":true,"securite":false}]\nrelancer=[{"id":77,"mode":"tout","artefact":900}]\nfermer=[]\ndesarmer=[164]\n`,
       );
       const resume = lireFichier(`${dossier}/resume.md`, "utf8");
       expect(resume).toContain("- n° 163 : fusionnée");

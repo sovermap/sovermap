@@ -50,15 +50,17 @@ export const FERMETURE_JOURS = 60;
 /** An update that touches nothing of the collection is merged once its checks have been green for this long. */
 export const ATTENTE_AVANT_RATTRAPAGE_HEURES = 2;
 /**
- * A merge waits until the latest merge of a pull request of Dependabot is this old: each merge is shipped by a deployment
- * of the production, and the quotas allow two or three a day. A merge date that cannot be read is no proof: no merge.
+ * A merge waits until the latest merge of a pull request of Dependabot is this old: one production a day, and one update
+ * in it. A merge date that cannot be read is no proof: no merge. A security update does not wait for it.
  */
-export const PAUSE_ENTRE_FUSIONS_HEURES = 8;
+export const PAUSE_ENTRE_FUSIONS_HEURES = 24;
 /**
  * An update of the collection with a green trial holds the other merges for this long after the end of that trial at
- * most: an older trial missed its window and is stale by now (it is not run again), so it holds nothing back.
+ * most: an older trial missed its window and is stale by now (it is not run again), so it holds nothing back. Longer than
+ * the pause between two merges, a turn (six hours) and the closed hours below: the update that the pause makes wait goes
+ * first when the pause ends.
  */
-export const ESSAI_RETENU_HEURES = 24;
+export const ESSAI_RETENU_HEURES = 48;
 /**
  * When a merge that touches the collection may be made: from 12:00 UTC to 01:30 UTC, never from 02:00 to 12:00. Those
  * are the hours of the collection and of its trials; a merge moves main under them. An update that touches nothing of the
@@ -799,9 +801,10 @@ export function corrigeUnAvis(avant, apres) {
  *   passed to the summary as they come;
  * - `prs`: for each open pull request of Dependabot into main, from this repository: { numero, sha, creee,
  *   ecosysteme (« npm », « actions » or « autre »), fusionAuto, mergeable (true, false or null), maj (examinerMiseAJour,
- *   or null), controles (etatDesControles), relancesControles (ids), essai (etatDeLEssai, or null) }.
- * Returns { fusionner: [{ numero, sha, collecte }] (`collecte`: it touches the collection, or is not known not to, so
- * its merge is made only in the window), relancer: [{ id, mode: « echecs » | « tout », artefact }], fermer: [{ numero, jours }], desarmer: [numero]
+ *   or null), securite (it fixes an advisory), controles (etatDesControles), relancesControles (ids), essai (etatDeLEssai,
+ *   or null) }.
+ * Returns { fusionner: [{ numero, sha, collecte, securite }] (`collecte`: it touches the collection, or is not known not
+ * to, so its merge is made only in the window; `securite`: its merge starts the deployment), relancer: [{ id, mode: « echecs » | « tout », artefact }], fermer: [{ numero, jours }], desarmer: [numero]
  * (every pull request whose GitHub automatic merge is on, except the one that this turn merges itself), notes: [text] }. Each `notes` line is public: numbers and states only, never a title or a text.
  */
 export function decider(donnees) {
@@ -820,7 +823,7 @@ export function decider(donnees) {
   const ordre = [...prs].sort((x, y) => instant(x.creee) - instant(y.creee) || x.numero - y.numero);
 
   // A merge moves the lock file under every other pull request, and a trial is made on one lock file: while an update of
-  // what the collection runs on holds a trial that is running, or green for less than a day, and is otherwise ready, the
+  // what the collection runs on holds a trial that is running, or green for less than two days, and is otherwise ready, the
   // updates that touch nothing of it are not merged first (they would make that trial older than main, and it would be
   // made again). Never a security update (it waits for nobody). A green trial that ended long ago, or whose end is not
   // known, holds nothing: it missed its window and is stale, or proves nothing.
@@ -843,15 +846,15 @@ export function decider(donnees) {
       essaiRetenu(p.essai)
     );
   });
-  // The latest merge of Dependabot, eight hours ago at least (two or three deployments a day): one that cannot be read, or
-  // whose date is no date, holds every merge.
+  // The latest merge of Dependabot, a day ago at least (one production a day): one that cannot be read, or whose date is no
+  // date, holds every merge. A security update waits for neither.
   const derniere = donnees.derniereFusion;
   const dateDeLaDerniere = derniere?.le === null || derniere?.le === undefined ? null : instant(derniere.le);
   const attenteDeFusion =
     derniere?.lue !== true || (dateDeLaDerniere !== null && !(dateDeLaDerniere > 0))
       ? "la date de la dernière fusion de Dependabot ne se lit pas : aucune fusion"
       : dateDeLaDerniere !== null && maintenant.getTime() - dateDeLaDerniere < PAUSE_ENTRE_FUSIONS_HEURES * HEURE_MS
-        ? `la dernière fusion de Dependabot date de moins de ${PAUSE_ENTRE_FUSIONS_HEURES} heures : la fusion attend (deux ou trois mises en production par jour au plus)`
+        ? `la dernière fusion de Dependabot date de moins de ${PAUSE_ENTRE_FUSIONS_HEURES} heures : la fusion attend (une mise en production par jour)`
         : null;
   // Have the checks of a pull request been green for two hours? (A security update waits as long as the others. An end
   // date that cannot be read is no proof of that long.)
@@ -914,11 +917,11 @@ export function decider(donnees) {
       else if (collecteEnAttente && pr.securite !== true)
         note(
           pr,
-          "une mise à jour de ce que la collecte utilise a un essai en cours, ou vert depuis moins de 24 heures : cette fusion attend qu'elle soit passée",
+          "une mise à jour de ce que la collecte utilise a un essai en cours, ou vert depuis moins de deux jours : cette fusion attend qu'elle soit passée",
         );
-      else if (attenteDeFusion !== null) note(pr, attenteDeFusion);
+      else if (attenteDeFusion !== null && pr.securite !== true) note(pr, attenteDeFusion);
       else if (plan.fusionner.length === 0) {
-        plan.fusionner.push({ numero: pr.numero, sha: pr.sha, collecte: false });
+        plan.fusionner.push({ numero: pr.numero, sha: pr.sha, collecte: false, securite: pr.securite === true });
         note(pr, "contrôles verts depuis plus de deux heures : fusionnée");
       }
       continue;
@@ -934,9 +937,9 @@ export function decider(donnees) {
           pr,
           "essai vert ; contrôles verts depuis moins de deux heures ou date de fin illisible : la fusion attend le tour suivant",
         );
-      else if (attenteDeFusion !== null) note(pr, `essai vert ; ${attenteDeFusion}`);
+      else if (attenteDeFusion !== null && pr.securite !== true) note(pr, `essai vert ; ${attenteDeFusion}`);
       else if (plan.fusionner.length === 0) {
-        plan.fusionner.push({ numero: pr.numero, sha: pr.sha, collecte: true });
+        plan.fusionner.push({ numero: pr.numero, sha: pr.sha, collecte: true, securite: pr.securite === true });
         note(pr, "essai vert et contrôles verts : fusionnée");
       } else note(pr, "essai vert ; une autre fusion passe avant, au prochain tour");
       continue;
