@@ -5,6 +5,7 @@
 import type { Changement, Couche } from "@/lib/donnees/journal";
 import { paysHorsUE } from "@/lib/donnees/pays";
 import { nomPays, type IndexSocietes } from "@/lib/donnees/radiographie";
+import { REMPLACEES } from "@/lib/donnees/societes-remplacees";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import type { Langue } from "@/lib/i18n/langue";
 import { chaineDepuisSociete, siegeRetenu, type ReferentielSocietes } from "@/pipeline/societes";
@@ -42,7 +43,10 @@ export function lireCote(couche: Couche, signature: string): Cote {
 function societeDe(cle: string, societes: IndexSocietes): { nom: string; pays: string; retenu: string | null } | null {
   const duJour = societes.get(cle);
   if (duJour !== undefined) return { nom: duJour.nom, pays: duJour.pays, retenu: duJour.paysRetenu };
-  if (!Object.hasOwn(REFERENTIEL.societes, cle)) return null;
+  if (!Object.hasOwn(REFERENTIEL.societes, cle)) {
+    const suite = REMPLACEES.get(cle);
+    return suite === undefined ? null : societeDe(suite, societes);
+  }
   const { societe, mere } = chaineDepuisSociete(cle, REFERENTIEL);
   if (societe === null) return null;
   return { nom: societe.nom, pays: societe.pays, retenu: siegeRetenu(societe.pays, mere?.pays ?? null).pays };

@@ -12,7 +12,7 @@ import path from "node:path";
 import { createInterface } from "node:readline";
 import { parseArgs } from "node:util";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { estPlage, type PlagesOfficielles, type ReferentielCdn } from "../cdn";
+import type { PlagesOfficielles, ReferentielCdn } from "../cdn";
 import { collecter, type OptionsCollecte, POLITESSE, type UrgenceDuJour } from "../collecte";
 import {
   ClientCadence,
@@ -54,6 +54,7 @@ import {
 } from "../perimetre";
 import { ajouterEcarts, donneesPersonnelles, type Ecarts, textesAs } from "../personnelles";
 import { appliquerDeclarations, lireDeclarations, marqueurRegles, resumeDeclarations } from "../plages-fournisseurs";
+import { plagesDesRelais } from "../plages-relais";
 import {
   controleDu,
   type EtatRegleInterne,
@@ -83,6 +84,7 @@ import {
   VERSION_SCHEMA,
   domaineAJour,
   nomAJour,
+  parLesPreuves,
 } from "../publication";
 import { paysDesAs, titulairesRipe } from "../registres";
 import { TableIpToAsn, TableRis } from "../reseau";
@@ -106,7 +108,6 @@ import { fusionnerTranches, lireTranche, type ResultatTranche, type Tranche, tra
 import { lireCopieAnnuaire } from "../annuaire-local";
 import { communesSeules, indexCommunes, lireGuichetsPublies, territoiresDesDomaines } from "../territoires";
 import { indexTerritoires, lireNomsCog } from "../territoires-index";
-import { validerListeFastly } from "../valider";
 import { lireZip } from "../zip";
 
 /** Records built reduced (an error, or a value their schema refuses): above 0.1 % of all, nothing is published. */
@@ -118,8 +119,8 @@ const VERSION_CLASSEMENT = 2;
 /** After an emergency stop, the failures asked again to Quad9, for the diagnosis only (the day is never published). */
 const CONFIRMATIONS_APRES_ARRET = 50;
 
-/** The method's version (docs/methode.md § 11): 0.6, the ranges that a company publishes as its own (cards 80 and following). */
-const METHODE = "0.6";
+/** The method's version (docs/methode.md § 11): 0.7, the written producer of every source, and the relays' own proof. */
+const METHODE = "0.7";
 const RACINE = process.cwd();
 
 const { values: o } = parseArgs({
@@ -318,42 +319,27 @@ type Referentiels = ReturnType<typeof referentiels>;
 
 // IPtoASN is the day's copy for yesterday too: a new copy surveyed by hand is a change of rules, never
 // a move of the hosting. So is the AS table of the day, with the links that the providers' own files corroborate
-// (pipeline/plages-fournisseurs.ts): a new file of a provider is never a move either.
+// (pipeline/plages-fournisseurs.ts): a new file of a provider is never a move either. Nor is a list of a relay
+// (pipeline/plages-relais.ts): one that is read for the first time proves the same relay better, on both days.
 function contexteDe(
   dossier: string,
   ref: Referentiels,
   risDuJour: boolean,
   iptoasn: string,
   tableAs: ReferentielAs = ref.tableAs,
+  plagesDuJour: PlagesOfficielles | null = null,
 ): ContexteV1 {
   const fichier = (id: string) => path.join(dossier, "sources", id);
 
   const texte = (id: string) => (existsSync(fichier(id)) ? readFileSync(fichier(id), "utf8") : "");
   const gz = (id: string) => (existsSync(fichier(id)) ? gunzipBorne(readFileSync(fichier(id))).toString("utf8") : "");
-  const plages: PlagesOfficielles = {};
-  const cloudflare = [...texte("cloudflare-ipv4").split(/\r?\n/), ...texte("cloudflare-ipv6").split(/\r?\n/)]
-    .map((l) => l.trim())
-    .filter((l) => l !== "" && estPlage(l));
-  if (cloudflare.length > 0)
-    plages.cloudflare = {
-      plages: cloudflare,
-      source: "https://www.cloudflare.com/ips-v4 et /ips-v6",
-      date: "",
-    };
-  if (existsSync(fichier("fastly"))) {
-    try {
-      const fastly = validerListeFastly(JSON.parse(texte("fastly")) as unknown).filter(estPlage);
-      plages.fastly = { plages: fastly, source: "https://api.fastly.com/public-ip-list", date: "" };
-    } catch {
-      // A list of another shape is left out: the CDN is then recognised by its CNAME suffix or its AS only.
-    }
-  }
   return {
     iptoasn: new TableIpToAsn(existsSync(iptoasn) ? gunzipBorne(readFileSync(iptoasn)).toString("utf8") : ""),
     // Without the day's RIS files, the network layer cannot be « confirmé » (plan § 13.4).
     ris: new TableRis(risDuJour ? [gz("ris-ipv4"), gz("ris-ipv6")] : []),
     cdn: ref.cdn,
-    plages,
+    plages:
+      plagesDuJour ?? plagesDesRelais((id) => (existsSync(fichier(id)) ? readFileSync(fichier(id), "utf8") : null)),
     coucheReseau: coucheReseauPubliable,
     tableAs,
     societes: ref.societes,
@@ -927,7 +913,7 @@ async function principal(): Promise<number> {
     throw new Error(`veille du ${veilleObs.date} pour le jour du ${date} : jamais le jour comparé à lui-même`);
   }
   // Today's context first: the providers' own files are read with today's IPtoASN and RIS (pipeline/plages-fournisseurs.ts),
-  // and the AS table they give serves yesterday's context too.
+  // and the AS table they give serves yesterday's context too, as do the relays' lists.
   const risDuJour = source("ris-ipv4")?.etat === "du jour" && source("ris-ipv6")?.etat === "du jour";
   const copieIptoasn = path.join(travail, "sources", "iptoasn");
   const contexteBrut = contexteDe(travail, ref, risDuJour, copieIptoasn);
@@ -940,7 +926,7 @@ async function principal(): Promise<number> {
       : veilleEtAccords(
           liste,
           veilleObs,
-          contexteDe(o.veille, ref, true, path.join(travail, "sources", "iptoasn"), tableAsDuJour),
+          contexteDe(o.veille, ref, true, copieIptoasn, tableAsDuJour, contexteBrut.plages),
           heure,
         );
   const controles: Controles = {
@@ -1071,7 +1057,14 @@ async function principal(): Promise<number> {
     publie !== null &&
     publie.meta.versions.regles.iptoasn === regles.iptoasn &&
     publie.meta.versions.regles.sousZoneInterne === regles.sousZoneInterne;
-  const b = bilan(jour, veille, publie?.etat ?? null, reglesChangees, memesReseaux, (as) => ref.tableAs.as[String(as)]?.societe);
+  const b = bilan(
+    jour,
+    veille,
+    publie?.etat ?? null,
+    reglesChangees,
+    memesReseaux,
+    (as) => ref.tableAs.as[String(as)]?.societe,
+  );
 
   // The territories (C.6): each domain's, from the local directory's offices whose websites are among its names
   // (territoires/annuaire/, published by annuaire.yml), the official communes of the COG (referentiels/cog/) and their
@@ -1088,12 +1081,14 @@ async function principal(): Promise<number> {
   // The date of the directory's state (its own description of the copy), for the attribution (card 50).
   const copieAnnuaire = annuaire === null ? null : path.join(path.dirname(annuaire), "copie.json");
   const copieLue =
-    copieAnnuaire !== null && existsSync(copieAnnuaire)
-      ? lireCopieAnnuaire(readFileSync(copieAnnuaire, "utf8"))
-      : null;
+    copieAnnuaire !== null && existsSync(copieAnnuaire) ? lireCopieAnnuaire(readFileSync(copieAnnuaire, "utf8")) : null;
   const etatAnnuaire = copieLue?.etat ?? null;
   // And the date of the DINUM's copy that was read (its latest commit), which the attribution names too.
-  const dateCopie = copieLue?.fichiers.map((f) => f.date.slice(0, 10)).sort().at(-1) ?? null;
+  const dateCopie =
+    copieLue?.fichiers
+      .map((f) => f.date.slice(0, 10))
+      .sort()
+      .at(-1) ?? null;
   const nomsParDomaine = new Map<string, string[]>([...b.etat.domaines.keys()].map((d) => [d, [d]]));
   for (const [nom, e] of b.etat.noms) nomsParDomaine.get(e.domaine)?.push(nom);
   const cog = (fichier: string) => readFileSync(path.join(RACINE, "referentiels", "cog", fichier), "utf8");
@@ -1162,6 +1157,9 @@ async function principal(): Promise<number> {
   // « en préparation » until then (pipeline/citer.ts).
   const publiees = donneesPubliees(process.env, o.essai);
   const figures = chiffres(b.etat, METHODE, date, publiees);
+  // On a day of new rules, the sites that the proofs alone took into the headline figure or out of it: the site says it
+  // where the figure is read over time (Quality, journal).
+  const preuves = b.reglesChangees && publie !== null ? parLesPreuves(publie.etat, b.etat) : null;
   // The day of each domain's last change on the site (D.7, the sitemaps' lastmod).
   const jours = joursDeChangement(
     b.etat,
@@ -1217,6 +1215,7 @@ async function principal(): Promise<number> {
         METHODE,
         b.reglesChangees,
         figures,
+        preuves,
       ),
     ],
     [`journal/${date.slice(0, 4)}/${date.slice(5, 7)}/${date}.json`, journal(date, b)],
@@ -1576,9 +1575,7 @@ async function principal(): Promise<number> {
     `- IPtoASN (relevé manuel) : ${(() => {
       const ip = sources.find((s) => s.id === "iptoasn");
       const age = ageJours(ip?.date ?? null);
-      return age === null
-        ? "absent"
-        : `copie du ${(ip?.date ?? "").slice(0, 10)}, âgée de ${age} jours`;
+      return age === null ? "absent" : `copie du ${(ip?.date ?? "").slice(0, 10)}, âgée de ${age} jours`;
     })()}.`,
     `- Échecs DNS par code : ${
       Object.entries(echecsParCode)

@@ -53,7 +53,7 @@ Version du 18/11/2026, mise à jour le 19/11/2026 ; les fiches 58 à 66 sont ajo
 | 24 | Team Cymru | IP → AS (troisième avis) | Rien d'écrit | Oui (DNS) | Contrôle seulement |
 | 25 | DB-IP « IP to ASN Lite » | Noms d'AS | CC BY 4.0 | Case « I agree » | Écartée (choix du projet, 19/11/2026) |
 | 26 | RouteViews, CAIDA, PeeringDB, IPinfo, bgp.tools, bgp.he.net, BGPKIT, IHR | — | Voir la fiche (RouteViews : CC BY 4.0, conditions lues le 04/12/2026) | RouteViews : **non** (robots) | RouteViews : **contrôle seulement** (04/12/2026) ; les autres écartées ou en attente |
-| 27 | Listes officielles des CDN (Cloudflare, CloudFront, Fastly, Azure ; Imperva) | Indicateur « CDN » ; preuve du titulaire d'un AS | Pas de licence : listes non republiées | Oui (Imperva : par l'API de son portail de documentation) | **Retenue** |
+| 27 | Listes officielles des CDN (Cloudflare, CloudFront, Fastly, Azure ; Imperva, F5) | Indicateur « CDN » ; preuve du titulaire d'un AS | Pas de licence : listes non republiées | Oui : Cloudflare et Fastly chaque jour, Imperva et F5 chaque semaine | **Retenue** |
 | 28–29 | Suffixes CNAME et AS des CDN | Reconnaissance des CDN | Faits documentés par les fournisseurs | — | **Retenue** (liste tenue à la main) |
 | 30 | cdncheck | — | Données d'origine mixte | — | Écartée |
 | 80 | Oracle Cloud Infrastructure : plages d'adresses publiques (`public_ip_ranges.json`) | Les plages qu'Oracle publie comme les siennes : second producteur du lien « AS → société » (AS 31898) | Aucune licence ni condition écrite sur le fichier ; la page d'Oracle invite à le relire chaque semaine ; plages jamais republiées | Oui : `robots.txt` de docs.oracle.com sans règle sur `/en-us/iaas/tools/` (17/12/2026) | **Retenue, sous réserve** (conditions générales du site d'Oracle non lues : 403) |
@@ -98,6 +98,12 @@ Version du 18/11/2026, mise à jour le 19/11/2026 ; les fiches 58 à 66 sont ajo
 | 92 | ARCEP : identifiants de communications électroniques (data.gouv.fr) | Identité, SIRET et siège déclarés par les opérateurs télécoms | Licence Ouverte (`fr-lo`) ; paternité Arcep | `tabular-api.data.gouv.fr` : 404 | **Écartée** (mesurée le 17/12/2026 : aucun effet ; une déclaration d'opérateur) |
 | 93 | Siparex (siparex.com) : communiqué d'un financeur | Date et sens d'une reprise de capital annoncée | Droit d'auteur de l'éditeur : faits seulement ; conditions non lues | Oui, une page à la fois, `robots.txt` : 200 | **Retenue en note seulement** (jamais une source de lien) |
 | 94 | SIX Group (six-group.com) : communiqués d'une bourse | Date et nature d'une cotation, majorité de voix d'une fondation | Droit d'auteur de l'éditeur : faits seulement ; conditions non lues | Oui, une page à la fois, `robots.txt` : 200 | **Retenue en note seulement** (reprend l'information de l'émetteur) |
+| 96 | Fichiers publics de sociétés des États américains : le registre du Colorado (Connecticut en contrôle), le fichier fiscal du Texas | Existence, nom exact, siège ; au Colorado, l'État de constitution | Domaine public (champ « license » de chaque jeu) | Oui, une société à la fois, champs choisis (`$select`) | **Retenue** (identité seulement ; le Texas vaut la parole de la société) |
+| 97 | Registre des sociétés d'Australie (ASIC), jeu de data.gov.au | Nom actuel et ancien, numéro, état | CC BY 3.0 Australie ; attribution exigée | Oui, une société à la fois | **Retenue** (identité seulement) |
+| 98 | Registre des numéros d'entreprise du Japon (Agence nationale des impôts) | Nom japonais, siège, dates des changements de nom | Conditions des données publiques, version 1.0 : source à citer, mise en forme à dire | Oui, une page à la fois, par numéro | **Retenue** (identité seulement) |
+| 99 | Comptes déposés au Journal officiel par les associations, fondations et fonds de dotation | Ce qu'un fonds dit détenir | Licence Ouverte ; paternité DILA | Une page à la fois ; l'API est fermée aux robots | **Retenue** (la déclaration de l'organisme) |
+| 100 | Registre slovaque des états financiers (registeruz.sk) | La société de tête nommée dans les comptes d'une filiale | Aucune licence lue : faits seulement | Une page à la fois | **Retenue** (la déclaration de la société) |
+| 101 | Registres d'entreprises lus et non employés (New York, Oregon, Iowa, Québec, Hong Kong, Singapour, Suisse, Israël, Floride) | — | Voir la fiche | Voir la fiche | Écartés |
 | 95 | Registre des domaines en `.com` : RDAP de Verisign | La date de fin de `sovermap.com`, pour le contrôle quotidien | Aucune licence ; conditions de Verisign lues le 19/12/2026 (pas de traitement automatique à haut volume) | Oui : `robots.txt` en 4xx (tout est permis) ; une requête par jour | **Retenue en contrôle d'exploitation seulement** (jamais publiée) |
 | 40 | Catalogue des services qualifiés SecNumCloud de l'ANSSI | Services qualifiés, fournisseur, dates, décision | Licence etalab-2.0 (mention du site de l'ANSSI) | **Non** : anti-robots | **Retenue** (relevé manuel daté) |
 | 41 | Natural Earth | Fond de carte | Domaine public | Oui | **Retenue** |
@@ -472,6 +478,7 @@ Principe : les fichiers en masse font le travail quotidien, par une recherche lo
   - **Lot 7 (04/12/2026)** : vingt-huit AS du RIPE (les trente-deux AS du lot, moins les quatre hors RIPE, l'AS777 compris) sont lus par RDAP, **un seul appel `autnum` par AS** : l'objet `autnum` du RIPE contient déjà l'organisation titulaire (son nom et son adresse), si bien qu'**aucun appel « organisation » (`…/entity/…`) n'est fait** (une requête de moins par AS qu'aux lots 5 et 6). Les lignes de la table des AS et les sociétés citent `https://rdap.db.ripe.net/autnum/<n>` ; **seuls le nom de l'organisation, son pays et sa ville sont repris** (une « insubstantial part », art. 4.5, fiche 22). Les vingt-huit réponses brutes, qui portent des noms de contacts, sont **effacées** ; seules des copies réduites, sans contact, restent hors du dépôt. Les quatre AS hors RIPE (AS37963, AS328126, AS328411 et AS42) ne sont lus par **aucun RDAP** (ni ARIN, ni AFRINIC, ni APNIC) : leurs lignes citent IPtoASN (fiche 18). Une requête à la fois, au moins 1,6 seconde entre deux ; `robots.txt` de `rdap.db.ripe.net` : une réponse d'erreur en JSON.
   - **Lot 8 (04/12/2026)** : trente-deux AS du RIPE (les quarante-huit AS du lot, moins les seize hors RIPE) sont lus par RDAP, **un seul appel `autnum` par AS**, comme au lot 7 (l'objet donne déjà l'organisation titulaire : aucun appel « organisation »). Les trente-deux réponses sont en 200 et aucun renvoi n'a été suivi ; sept d'entre elles (AS777, AS766, AS1273, AS1759, AS2187, AS2263 et AS2450) sont des AS d'ancienne attribution que l'amorçage de l'IANA (copie du lot 6, empreinte `80a0659f933b4513…`) range sous l'ARIN : **seul le RIPE a été interrogé, sans suivre de renvoi**, et il a répondu 200 pour les sept. Les lignes de la table des AS et les sociétés citent `https://rdap.db.ripe.net/autnum/<n>` ; **seuls le nom de l'organisation, son pays et sa ville sont repris** ; les réponses brutes (noms de contacts) sont **effacées**, des copies réduites restent hors du dépôt. Les seize AS hors RIPE (AS3356, AS4713, AS7215, AS7393, AS7643, AS9471, AS12025, AS16633, AS19905, AS22808, AS30475, AS31898, AS33763, AS36351, AS38505 et AS40934) ne sont lus par **aucun RDAP** (ni ARIN, ni APNIC, ni AFRINIC, ni LACNIC) : leurs lignes citent IPtoASN (fiche 18, copie du 20/11/2026). **Deux AS n'ont aucune organisation au RIPE** : l'AS777 (description libre « CEA-Saclay ») et l'AS1273 (une remarque libre qui nomme un groupe) : ni l'un ni l'autre n'est écrit (un texte libre n'est pas une organisation titulaire). Une requête à la fois, au moins 1,6 seconde entre deux.
   - **Lot 16 (14/12/2026)** : trente et un AS du RIPE liés (un appel `autnum` chacun) et treize AS des sociétés déjà là, relus pour comparer leur organisation ; en contrôle, le domaine du courriel de contact de l'AS51110 et, chez l'ARIN, le titulaire de l'AS62597 (une requête, `robots.txt` : 404 au dernier relevé, non relu ; rien d'écrit sur disque, aucune ligne ne le cite). Seuls le nom de l'organisation, son pays et sa ville sont repris ; les copies réduites, sans contact, restent hors du dépôt. `robots.txt` de `rdap.db.ripe.net` : 404.
+  - **Contrôle du 23/12/2026** : le titulaire actuel de chacun des 161 réseaux de la table enregistrés hors de la région du RIPE a été lu une fois dans son registre, à 1,6 seconde d'écart au moins, **à titre de contrôle** : le nom du titulaire et la date du dernier changement, aucun contact ; la copie de travail est effacée. Quatre avaient changé de titulaire depuis notre copie d'IPtoASN (fiche 18, 20/11/2026) : AS19905, AS62597 et AS131965 sont rattachés à la société que ses propres documents disent en charge du réseau, « probable » ; la ligne de l'AS7215 est retirée, faute d'un document public qui explique son nouveau titulaire. Aucune ligne ne cite ces registres.
 
 ### 24. Team Cymru (IP → AS)
 - **Adresse** : https://www.team-cymru.com/ip-asn-mapping ; interface DNS `origin.asn.cymru.com`.
@@ -531,6 +538,16 @@ Principe : les fichiers en masse font le travail quotidien, par une recherche lo
 | Radware | aucune liste lisible | — | **Non** : support.radware.com fermé aux robots (`Disallow: /`, 21/11/2026) ; documentation derrière le portail client |
 | OGO Security | aucune liste publique trouvée | — | — |
 
+**Complément du 23/12/2026** : deux listes de plus sont lues par la collecte, une fois par semaine (`pipeline/plages-relais.ts`), comme celles de Cloudflare et de Fastly le sont chaque jour.
+
+| Fournisseur | Adresse | Contenu (23/12/2026) | Accès automatique |
+|---|---|---|---|
+| F5 (Distributed Cloud) | https://www.f5.com/content/dam/f5/geofeed.txt | fichier « geofeed » (RFC 8805), mise à jour du 14/12/2026 : 23 plages IPv4 et 2 plages IPv6 de la taille d'un réseau ; les lignes plus fines (une ville, un serveur) sont laissées | Oui (`robots.txt` lu à part : chemin permis) |
+| Imperva | l'article ci-dessus, par l'API du portail : https://docs-cybersec-be.thalesgroup.com/api/bundle/z-kb-articles-knowledgebase-support/page/290228110.html | 11 plages IPv4 et 1 plage IPv6, les mêmes qu'au 21/11/2026 | Oui (`robots.txt` : `Allow: /api/`) ; `my.imperva.com` reste fermé |
+
+- **Règle de lecture** : une plage ne compte que de /12 à /24 en IPv4 et de /20 à /48 en IPv6. Une liste trop courte ou illisible n'est pas employée : la dernière bonne copie sert, et le relais reste reconnu par son alias ou son réseau.
+- **Décision du 23/12/2026** : **retenue** pour F5 et pour Imperva, aux mêmes conditions : pour reconnaître un relais, jamais republiée.
+
 ### 28. CDN : suffixes CNAME documentés par les fournisseurs
 Chaque suffixe est lu dans la documentation du fournisseur, le 18/11/2026 :
 - **Amazon CloudFront** : `.cloudfront.net` (« d111111abcdef8.cloudfront.net »).
@@ -551,6 +568,11 @@ Chaque suffixe est lu dans la documentation du fournisseur, le 18/11/2026 :
 - **Ne sont pas des CDN** (plateformes d'hébergement) : `wixdns.net` (Wix : CNAME `pointing.wixdns.net` pour « connect an existing domain » à un site Wix) et `jimdo.com` (Jimdo : article « Comment fonctionne l'hébergement chez Jimdo », titre lu dans le plan du site).
 - CDN77 n'entre dans `referentiels/cdn.json` qu'avec sa société (`datacamp-limited`, deux sources).
 
+**Complément du 23/12/2026** (chaque `robots.txt` lu à part, avant la page) :
+- **Gcore** : `.gcdn.co`, relu dans sa documentation (https://docs.gcore.com/cdn/getting-started/integrate-cdn-with-cms/integrate-cdn-resource-with-cloudflare) ; **bunny.net** : `.b-cdn.net`, relu dans la sienne (https://bunny.net/docs/cdn/custom-hostname). Les deux entrent dans `referentiels/cdn.json`.
+- **OGO Security** : la page officielle qui manquait est trouvée (https://help.ogosecurity.com/help/dns-switch, mise à jour du 09/01/2026 ; `Crawl-delay: 5`) : l'alias « p1-ogo.ogosecurity.com ». Il entrera dans la table avec les documents de sa société.
+- **Documentés, pas employés** : Fortinet FortiWeb Cloud (`.fortiwebcloud.net`) et Barracuda WAF-as-a-Service (`.cudawaas.com`) : aucune source extérieure lue ne nomme la société qui exploite ce relais.
+- **Sans page officielle** : Ubika (`.ubika.io`), l'alias `cdn.orange.com` d'Orange CDN, l'alias `ves.io` de F5, `radwarecloud.net` : ils ne servent pas de preuve.
 
 ### 29. CDN : numéros d'AS
 - **Ce qu'on en tire** : une piste, relevée dans IPtoASN et à confirmer au registre avant d'entrer dans la liste :
@@ -579,6 +601,16 @@ Chaque suffixe est lu dans la documentation du fournisseur, le 18/11/2026 :
 - **Vus, non retenus** : Radware 213232 (même titulaire, jamais observé), 15823 « RADWARE-AS » (autre fiche d'organisation), 25773 « RADWARE-CLOUD-SERVICES » (ARIN, Radware Inc., autre société) ; Imperva 62571 « IMPERVA-INC-US-SJ-COLO » (autre titulaire) et 14960 (même titulaire que 19551, rien d'annoncé). Gcore 199524 et Bunny 200325 : non vérifiés ici.
 
 - **Radware, relais de sécurité sans documentation officielle lisible** (21/11/2026) : ses deux AS « suffisent seuls », au niveau « probable », par la règle suivante : un relais placé devant un site se traite comme un CDN, prouvé par une documentation officielle, sinon « probable ». CDN77, lui, est un CDN dont le suffixe est prouvé : son AS n'a pas besoin de suffire seul.
+
+**Complément du 23/12/2026** : trois réseaux de plus « suffisent seuls », au niveau « probable ».
+
+| Fournisseur | AS | Preuve | Suffit seul |
+|---|---|---|---|
+| F5 | 35280 | RIPE : F5 Networks SARL ; IPtoASN : il annonce les plages de la liste officielle de F5 (fiche 27), où figurent les adresses des sites vus | oui (« confirmé » quand l'adresse est dans la liste) |
+| Cloudflare | 209242 | IPtoASN : Cloudflare London, LLC ; la documentation de Cloudflare le donne pour annoncer les adresses que des clients lui confient | oui |
+| Orange CDN | 328126 | NaMeX (fiche 76) l'appelle « Orange CDN » ; RIPE : les adresses qu'il annonce portent « Orange » et « CDN-WIN » ; le numéro, lui, est inscrit en Afrique au nom d'Orange Tunisie | oui |
+
+- **La société d'un relais** a sa propre preuve depuis la méthode 0.7 : ses documents la nomment, et une source extérieure la nomme pour ce réseau (`sources_societe` de `referentiels/cdn.json`).
 
 ### 30. Listes libres agrégées (cdncheck de ProjectDiscovery)
 - **Licence** : code MIT ; données compilées depuis des sources tierces, au droit incertain.
@@ -763,6 +795,12 @@ Le critère : un fichier officiel, lisible par une machine, sans compte ni clé,
   - **Lecture du lot 9 (08/12/2026)** : le `robots.txt` de `find-and-update.company-information.service.gov.uk` répond 404 (aucune règle). Quatre pages « Persons with significant control », une à la fois, lues par un petit programme qui n'affiche que les entrées « personne morale » et efface la copie : `/company/03656438/` (Fasthosts, SHA-256 `a9b9d4a04a5012c0…`), `/company/03232904/` (COLT, `0025bb97f3159738…`), `/company/15319281/` (Heart Internet, `332c69887467d40e…`), `/company/03152737/` (Claranet Limited, `61f0a509cffda343…`). Les comptes téléchargés à la main : DataCamp (07489096, exercice clos le 31/12/2025, `98789822ced7ff03…`) et Mimecast Services (04901524, exercice clos le 31/03/2025, `c850d25210ac67ce…`).
   - **Ce que vaut une entrée de ce registre** : la société la déclare elle-même. Elle compte comme la société, pas comme un producteur de plus (méthode, règle d'indépendance) : elle est écrite en note, et ne fait jamais passer un lien à « confirmé ».
   - **Écart du lot 16 (14/12/2026)** : la recherche a lu, pour chercher qui détient nLighten France, les pages « Persons with significant control » de deux sociétés britanniques **qui ne sont pas au référentiel** (numéros 16638769 et 14219520), et en avait gardé les copies : les deux sortent de la décision du 08/12/2026. **Rien n'en est repris** : aucun lien, aucune note, aucune source. Les copies et leurs textes sont effacés le 14/12/2026 ; seules les empreintes restent, hors du dépôt (`ac79f673fa925e96…`, `0ff0228eeca21995…`).
+  - **Décision du 23/12/2026 (lot 21 ; remplace, pour ces seuls points, « aucun robot ne lit l'historique des dépôts » et la limite aux sociétés déjà au référentiel)** : le registre n'impose aucune règle à la réutilisation de ce qu'il publie, et son `robots.txt` répond 404 (relu le 23/12/2026, dans une commande à part). Sont lus, une page à la fois, avec l'agent de Sovermap et au moins une seconde entre deux requêtes :
+    - la **page de profil** d'une société du référentiel (dénomination, numéro, forme, ville du siège, état) : le registre la tient lui-même ; elle compte comme un producteur de l'**identité** (`companies-house`), jamais à côté d'une fiche GLEIF que son émetteur a contrôlée dans ce même registre (c'est la même base) ;
+    - les **comptes annuels qu'une société du référentiel a déposés**, pour la seule note qui nomme la société mère et la société de tête ;
+    - les **seules entrées « personne morale »** de la page « Persons with significant control » d'une société du référentiel et de ses maisons mères successives.
+    - Ces comptes et ces entrées sont la **déclaration de la société** : « probable » seuls. Aucune personne physique n'est notée, citée ni gardée ; la copie est effacée après la lecture, seules restent l'adresse, la date et la phrase utile. L'API (une clé), la recherche, les fichiers en masse et les pages de dirigeants restent écartés.
+  - **Écart du lot 21** : la recherche du 23/12/2026 a lu trois comptes scannés (sociétés n° 11530966, 04128869 et 06538304) et les pages de cinq sociétés mères avant que cette décision soit écrite ici. Ce qui sert est relu après elle.
 
 ### 38. Wikidata
 - **Licence, mot pour mot** : « All structured data (i.e. the main, Property, Lexeme, and EntitySchema namespaces) is released into the public domain under Creative Commons Zero. » (https://www.wikidata.org/wiki/Wikidata:Licensing).
@@ -846,6 +884,11 @@ Le critère : un fichier officiel, lisible par une machine, sans compte ni clé,
 - **Lot 9 (08/12/2026, référentiels 0.13 et table des AS 0.10)** : `robots.txt` de chaque hôte lu d'abord, dans une commande à part, puis une page à la fois : `www.celeste.fr` (communiqué du 17/07/2026), `keensight.com` (fiche de portefeuille « inherent ») et `inherent.fr` (actualité de 2021, en note), `www.ip-max.net` (plaquette de 2026), `automattic.com` (`/press/`), `www.leaseweb.com` (page « VMware »), `docs.colt.net` (liste des sociétés du groupe, déclarations pays par pays de l'Espagne et de la Roumanie), `techdocs.akamai.com`, `docs.contabo.com`, `docs.retarus.com`, `help.zoho.com`, `www.nic.lv` (les adresses que chaque société publie comme les siennes). Les pages qui nomment des personnes n'en donnent aucune aux référentiels. La page « FAQs » de `www.mimecast.com` (`/company/faqs/`, `79e9622051d017a5…`) est citée en note seulement : « owned by Permira since May 2022 ». Lu et non employé : `www.planethoster.com`. `help.one.com` a répondu 403 : page tenue pour fermée aux robots, rien n'en est repris ; `www.i3d.net` a répondu 403 à son `robots.txt` : aucune page demandée. Pour la relecture de la PR, le même jour : les trois pages de `docs.colt.net` relues (`a9292692ca6d83c5…`, `78c430871e595b9f…`, `8d2e6eb0aa764a91…`) ; la page du groupe dit Colt Group Holdings à la tête, les déclarations pays par pays y mettent SHM Lightning Investors : aucune des deux n'est écrite.
 - **Lot 10 (09/12/2026, référentiels 0.14 et table des AS 0.10)** : `robots.txt` de chaque hôte lu d'abord, dans une commande à part, puis une page à la fois (une seconde au moins entre deux requêtes) : `www.thomabravo.com` (communiqué du 15/10/2026, `c43fa3dcd2fdc04a…` ; son `robots.txt` répond 404 : aucune règle), `www.etixeverywhere.com` (page « our-vision », `e8e3e5af1e85c336…`), `www.register.it` (page « Company », en anglais, `307256bda0d5f35f…`), `www.kyberio.com` (page d'accueil, `3df6ed302efa32f9…`), `koesio.com` (rapport RSE 2024-2025, PDF de 5 003 145 octets, `e19e53a0645b6e15…`), `www.hgcapital.com` (page du 10/07/2024, `806c1502591a8078…`) et `team.blue` (page « leadership », `dcbdad7026efd6be…`). Les deux dernières ne sont citées qu'en note. Les pages qui nomment des personnes n'en donnent aucune aux référentiels. Les copies sont effacées.
 - **Adresses publiées par une société** (décision du projet, 08/12/2026) : chaque adresse employée est vérifiée dans la copie d'IPtoASN du 20/11/2026 (fiche 18) et dans la table RIS du 08/12/2026 à 18:11 UTC (fiche 19, `riswhoisdump.IPv4.gz`, SHA-256 `1433c5877ba0f2a2…`) : les deux nomment le même réseau. Rien n'est demandé à l'adresse elle-même.
+- **Lot 21 (23/12/2026, référentiels 0.23 pour les sociétés, 0.15 pour les réseaux, 0.3 pour les relais)** : une seconde source pour les identités, les maisons mères et les réseaux qui n'en avaient qu'une. Le `robots.txt` de chacun des hôtes cités par les trois tables a été relu ce jour-là, dans un appel à part, et jugé selon la RFC 9309 : une réponse 4xx permet tout ; une réponse 5xx ou un hôte injoignable, rien. Hôtes nommés ici pour la première fois, chemins cités permis :
+  - réponse 200 : `www.f5.com`, `corporate.ovhcloud.com`, `www.renater.fr`, `www.antemeta.fr`, `www.3ds.com`, `dassault.fr`, `smile.eu`, `bouygues-innovation.com`, `www.hostinger.com`, `xneelo.co.za`, `www.itsgroup.com`, `cogentco.com`, `www.dhh.international`, `www.orange.tn`, `www.neuronnexion.coop`, `www.canalplusgroup.com`, `www.vinci.com`, `gcore.com`, `docs.gcore.com`, `www.mezcalito.fr`, `gigalis.org`, `tonic.com`, `www.mono.site`, `www.monosolutions.com`, `www.baltcap.com`, `www.hosting.de`, `www.cscglobal.com`, `www.sakura.ad.jp`, `sucuri.net`, `docs.sucuri.net`, `www.horizoniq.com`, `www.oxahost.com`, `www.cnova.com`, `abertis.com`, `www.edizione.com`, `group.gmo`, `www.dstny.be`, `bunny.net`, `www.hosteur.fr`, `www.isula.corsica` (un rapport de l'Assemblée de Corse), `dkcareers.team.blue` ;
+  - réponse 404 : `www.ionos-group.com`, `ir.group.gmo`, `lg.nazwa.pl` ; réponse 403 (des dépôts de fichiers) : `investor.3ds.com`, `s2.q4cdn.com`, `s23.q4cdn.com`, `wp-cordiantdigitaltrust-2022.s3.eu-west-2.amazonaws.com` (les rapports de Cordiant) ;
+  - `sedo.com` : lu et permis dans la nuit, puis 503 dans la matinée : la page n'est pas relue depuis ; `vnpt.com.vn` : injoignable ce jour-là, sa page a été lue le 04/12/2026.
+- **Écart du lot 21** (rien n'a été gardé) : `my.imperva.com`, dont le `robots.txt` ferme tout, a été appelé deux fois dans la même commande que la lecture de ce fichier. La réponse n'a pas servi ; la règle (un appel à part, jugé avant toute autre requête) est rappelée dans les outils.
 - **Décision : retenue** (faits seulement, une page à la fois, citation courte).
 
 ### 59. Presse économique et spécialisée
@@ -1013,14 +1056,15 @@ Le critère : un fichier officiel, lisible par une machine, sans compte ni clé,
 - **Écart du 08/12/2026** : la page a été lue **avant cette fiche**.
 - **Décision : retenue** (un fait ; **source nouvelle du lot 9, à confirmer**).
 
-### 76. Listes de membres des points d'échange BIX (Budapest) et NaMeX (Rome)
-- **Producteurs** : les deux points d'échange.
-- **Adresses** : `https://www.bix.hu/en/members` ; `https://www.namex.it/connected-networks/`.
+### 76. Listes de membres des points d'échange BIX (Budapest), NaMeX (Rome) et TorIX (Toronto)
+- **Producteurs** : les trois points d'échange, chacun le sien.
+- **Adresses** : `https://www.bix.hu/en/members` ; `https://www.namex.it/connected-networks/` ; `https://www.torix.ca/peers/`.
 - **Ce qu'on en tire** : le nom d'un membre et le numéro de son réseau (AS), rien d'autre : la page du BIX porte des contacts, jamais repris.
 - **Conditions** : aucune trouvée sur ces pages (lecture du 08/12/2026).
 - **`robots.txt`** (lus le 08/12/2026, dans une commande à part) : `www.bix.hu` ferme `/admin/` et `/index.html` ; `www.namex.it` ferme `/wp-admin/` : les pages lues sont permises.
-- **France-IX** : sa liste de membres n'est **pas** employée : ses mentions légales protègent ses bases de données, et aucune permission n'est obtenue. PeeringDB non plus.
-- **Décision : retenue, sous réserve** (le nom et le numéro seulement ; **source nouvelle du lot 9, à confirmer**).
+- **TorIX** (ajouté le 23/12/2026, lu ce jour-là, `robots.txt` d'abord : la page est permise) : la page « Peers », datée du 02/12/2026, inscrit « Imperva Inc. » pour l'AS19551 et « PlanetHoster Inc. » pour l'AS53589. C'est le second producteur du lien entre le relais d'Imperva et sa société (`referentiels/cdn.json`), et entre le réseau de PlanetHoster et la sienne (`referentiels/as-societes.json`). Aucune condition de réutilisation trouvée sur les pages lues : le nom et le numéro seulement, une page lue une fois.
+- **Non employés** : France-IX (ses mentions légales protègent ses bases de données, et aucune permission n'est obtenue) ; Netnod (Stockholm), dont la liste renvoie à PeeringDB pour chaque nom ; PeeringDB (fiche 26). AMS-IX écrit encore « Incapsula Inc. » pour le même réseau : c'est noté dans la fiche de ce relais.
+- **Décision : retenue, sous réserve** (le nom et le numéro seulement, jamais un contact ; confirmée le 23/12/2026).
 
 ### 77. Registre du commerce bulgare (Agence du registre), état lu à la main
 - **Producteur** : l'Agence du registre (Registry Agency) de la Bulgarie ; portail `https://portal.registryagency.bg/en/`.
@@ -1083,6 +1127,61 @@ Le critère : un fichier officiel, lisible par une machine, sans compte ni clé,
 - **`robots.txt`** (lu le 18/12/2026, dans une commande à part, avant la page) : réponse 200 ; `/en` permis ; `/bin`, `/dam/downloads/…` et des chemins techniques fermés ; cette page ne l'est pas.
 - **Limites de débit** : une requête par seconde au plus.
 - **Décision : retenue en note seulement** (lecture du 18/12/2026, référentiels 0.22). Le communiqué reprend l'information de l'émetteur et parle de Perrot Duval Holding SA sans nommer Infomaniak Group SA : il n'est pas un producteur du lien ni du sommet. Jamais dans `sources` ni `sources_mere`.
+
+### 96. Fichiers publics de sociétés des États américains : Colorado, Connecticut, Texas
+- **Producteurs** : le secrétaire d'État du Colorado, qui tient le registre des sociétés ; celui du Connecticut ; le Contrôleur des comptes publics du Texas, qui tient le fichier des sociétés redevables de sa taxe.
+- **Adresses** : `https://data.texas.gov/resource/9cir-efmm.json` ; `https://data.colorado.gov/resource/4ykn-tg5h.json` ; `https://data.ct.gov/resource/n7gp-d28j.json`. Une société par son numéro, et les seuls champs demandés par `$select`.
+- **Ce qu'on en tire** : qu'une société de ce nom existe, la ville et l'État de son adresse ; au Colorado et au Connecticut, son État de constitution et son état (en règle, dissoute). C'est le registre qui parle : un producteur de l'**identité**, autre que la société. Rien n'y dit qui la détient.
+- **Le Texas n'est pas un registre de sociétés** (relu le 23/12/2026) : les fiches que nous citons portent le code « X » de son fichier, un compte fiscal ouvert sur la déclaration de la société, sans inscription au registre du secrétaire d'État. Elles comptent donc comme la **parole de la société**, datée et récente, jamais comme un registre.
+- **Données personnelles** : ces fichiers portent aussi le nom de l'agent d'une société, souvent une personne. Ce champ n'est jamais demandé, et `tests/producteurs.test.ts` refuse une adresse sans `$select`.
+- **Licence** : domaine public, champ « license » de chacun des trois jeux (lu le 23/12/2026).
+- **`robots.txt`** (lu le 23/12/2026, dans un appel à part) : `Crawl-delay: 1` ; `/resource/` n'est pas fermé.
+- **Limites de débit** : une requête à la fois, plus d'une seconde entre deux. Aucun compte, aucune clé.
+- **Décision : retenue** (23/12/2026) pour l'identité des sociétés américaines : le Colorado comme registre, le Texas comme parole de la société. Le Connecticut sert de contrôle. La collecte n'y lit rien.
+
+### 97. Registre des sociétés d'Australie (ASIC), par data.gov.au
+- **Producteur** : l'Australian Securities and Investments Commission.
+- **Adresse** : `https://data.gov.au/data/api/3/action/datastore_search?resource_id=5c3914e6-413e-4a2c-b890-bf8efe3eabf2&q=<numéro>` (jeu « ASIC - Company Dataset », renouvelé chaque semaine).
+- **Ce qu'on en tire** : le nom actuel d'une société, ses anciens noms, son numéro (ACN), sa date d'inscription, son état. Pas d'adresse. Une société lue : ACN 098223048, « Trellian Pty. Limited » au registre des réseaux, qui s'appelle « Trillion.com Pty Ltd » depuis le 26/05/2023.
+- **Licence** : Creative Commons Attribution 3.0 Australie : la source et la licence sont dites sur la page Données.
+- **`robots.txt`** (lu le 23/12/2026, dans un appel à part) : `/data/api` n'est pas fermé (`/data/admin`, `/data/user`, `/data/dashboard`, `/data/harvest`, `/data/revision` et `/search` le sont).
+- **Limites de débit** : aucune écrite ; une requête à la fois.
+- **Décision : retenue** (23/12/2026) pour l'identité. La collecte n'y lit rien.
+
+### 98. Registre des numéros d'entreprise du Japon (Agence nationale des impôts)
+- **Producteur** : l'Agence nationale des impôts du Japon, qui attribue son numéro à chaque société.
+- **Adresse** : `https://www.houjin-bangou.nta.go.jp/henkorireki-johoto.html?selHouzinNo=<numéro à 13 chiffres>`, une page par société.
+- **Ce qu'on en tire** : le nom japonais, la ville du siège, la date de chaque changement de nom. Le registre n'écrit pas toujours le nom anglais : le rapprochement avec le nom publié ici se fait par le numéro, relevé dans les documents du groupe ou par une recherche, puis vérifié sur la page.
+- **Conditions** (https://www.houjin-bangou.nta.go.jp/riyokiyaku/, lues le 23/12/2026) : « Conditions d'utilisation des données publiques, version 1.0 » : citer la source, et dire que l'information a été mise en forme. C'est fait sur la page Données.
+- **`robots.txt`** (lu le 23/12/2026, dans un appel à part) : 404, aucune règle.
+- **Limites de débit** : aucune écrite ; une page à la fois. Le service web, qui demande une inscription, n'est pas employé.
+- **Décision : retenue** (23/12/2026) pour l'identité des sociétés japonaises. La collecte n'y lit rien.
+
+### 99. Comptes déposés au Journal officiel par les associations, les fondations et les fonds de dotation
+- **Producteur** : l'organisme qui dépose ses comptes ; la DILA les publie.
+- **Adresse** : `https://www.journal-officiel.gouv.fr/telechargements/ASSOCIATIONS/DCA/PDF/<année>/<jour>/<SIREN>_<date>.pdf`, un document à la fois.
+- **Ce qu'on en tire** : ce qu'un fonds dit détenir. Deux documents lus : les comptes 2020 et 2021 du fonds de dotation Esperancia (10 % de LADN, « maison mère du groupe NAMESHIELD »).
+- **Licence** : Licence Ouverte, d'après data.gouv.fr (jeux « Associations » et « Comptes des associations ») ; paternité : DILA. Ces fichiers peuvent porter des données personnelles : aucun nom n'est repris.
+- **`robots.txt`** (lu le 23/12/2026, dans un appel à part) : `/api/`, `/explore/download` et `/static/` fermés ; `/telechargements/` ne l'est pas. L'API n'est jamais appelée.
+- **Décision : retenue** (23/12/2026) : c'est la déclaration de l'organisme, un seul producteur avec lui.
+
+### 100. Registre slovaque des états financiers (registeruz.sk)
+- **Producteur** : la société qui dépose ses comptes ; le registre est tenu par l'administration slovaque des finances.
+- **Adresse** : `https://www.registeruz.sk/cruz-public/domain/financialreport/attachment/<numéro>`, un document à la fois.
+- **Ce qu'on en tire** : la société de tête que les comptes d'une filiale nomment. Un document lu : les comptes 2024 de WebSupport s.r.o. (page 1), qui nomment « team.blue Equityco S.à r.l. ».
+- **Licence** : aucune lue : des faits seulement, aucune reproduction.
+- **`robots.txt`** (lu le 23/12/2026, dans un appel à part) : deux adresses d'export fermées ; celle-ci est permise.
+- **Décision : retenue** (23/12/2026) : c'est la déclaration de la société, « probable » seule.
+
+### 101. Registres d'entreprises lus et non employés
+Lus le 23/12/2026, `robots.txt` d'abord ; rien n'en est repris.
+- **New York** (data.ny.gov) : les conditions du portail (mars 2016) interdisent l'accès par un programme. **Oregon** (data.oregon.gov) : aucune licence écrite. **Iowa** : un seul fichier de 106 Mo, sans l'État de constitution.
+- **Québec** : licence avec partage à l'identique et sans usage commercial, qui ne se mêle pas à des données ouvertes sous Licence Ouverte.
+- **Hong Kong** (data.cr.gov.hk) : l'utilisateur doit garantir l'administration contre toute réclamation.
+- **Singapour** : ouvert et bien fait, mais aucune société de la table n'y est inscrite.
+- **Suisse** : Zefix ferme tout son site aux robots ; le registre des numéros IDE se consulte sans compte, mais l'administration fédérale demande une autorisation écrite pour toute reproduction.
+- **Israël** : l'API des données ouvertes est fermée aux robots. **Floride** : une vérification de navigateur dès le `robots.txt`.
+- **Décision : écartés.** Pour en rouvrir un : que ses conditions changent, ou qu'une société de la table en dépende.
 
 
 ## E. Qualification et fond de carte
@@ -1644,12 +1743,15 @@ Précisions de cette relecture :
 - **AMF, diffusée par la DILA** (fiche 67) : « Source : Autorité des marchés financiers (AMF), informations réglementées et avis, diffusés en données ouvertes par la DILA (jeu « INFO-FINANCIERE » de data.gouv.fr), Licence Ouverte : faits relevés pour le référentiel des sociétés » ; suivie, depuis le 14/12/2026, de la période des documents cités (« documents du … au … » ; la collecte n'y lit rien ; clé `amf`). La version de la licence n'est pas affichée par le jeu : elle n'est pas écrite.
 - **DGCL, BANATIC** (fiche 10) : « Source : DGCL, BANATIC (base nationale sur l'intercommunalité), fichier du <date>, Licence Ouverte 2.0 : nature de groupements relevée pour le référentiel des sociétés » (clé `banatic`, 14/12/2026).
 - **INPI** (fiche 35) : « Source : INPI, registre national des entreprises (Licence de réutilisation des informations du registre national des entreprises), dans son état du <date> : liens entre sociétés relevés pour le référentiel, chacun avec son document » (clé `inpi`, 15/12/2026).
+- **ASIC** (fiche 97) : « Registre des sociétés d'Australie : Australian Securities and Investments Commission (ASIC), jeu « ASIC - Company Dataset » de data.gov.au, lecture <période>, CC BY 3.0 Australie ; mis en forme par Sovermap » (clé `asic`, 23/12/2026).
+- **Agence nationale des impôts du Japon** (fiche 98) : « Numéros d'entreprise du Japon : Agence nationale des impôts (https://www.houjin-bangou.nta.go.jp/), lecture <période> ; mis en forme par Sovermap » (clé `japon`, 23/12/2026).
 - **DINUM** (fiche 55), si les démarches sont montrées : « Source : DINUM, Observatoire de la qualité des démarches en ligne, édition <n> (<mois année>), Licence Ouverte 2.0 ».
 
 **De courtoisie :**
 - registres Internet régionaux : « fichiers statistiques des registres Internet régionaux (RIPE NCC, ARIN, APNIC, LACNIC, AFRINIC) » ;
 - « IP → AS : IPtoASN (iptoasn.com), PDDL 1.0 » ;
 - « Données LEI : GLEIF. », sans la marque GLEIF ;
+- « Fichiers publics de sociétés des États-Unis (domaine public) : registre du secrétaire d'État du Colorado, fichier fiscal du Contrôleur des comptes publics du Texas » (fiche 96) ;
 - « Fond de carte : Natural Earth (domaine public) » ;
 - « Domaines enregistrés : Public Suffix List (publicsuffix.org), MPL 2.0, version du <date> » ;
 - « Références des décisions de l'UE : Cellar, Office des publications de l'Union européenne » (fiche 47).

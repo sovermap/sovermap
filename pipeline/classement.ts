@@ -88,8 +88,8 @@ function servants(
           role: "diffusé par",
           chaine,
           preuve: cdn.preuve,
-          niveau: niveauMin(chaine.niveau, cdn.niveau),
-          niveauSociete: niveauMin(chaine.niveauSociete, cdn.niveau),
+          niveau: niveauMin(chaine.niveau, cdn.niveau, cdn.niveauExploitant),
+          niveauSociete: niveauMin(chaine.niveauSociete, cdn.niveau, cdn.niveauExploitant),
         },
       ],
     };

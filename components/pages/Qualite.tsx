@@ -7,7 +7,7 @@ import { EnTete, Sources } from "@/components/qualite/Commun";
 import { Details } from "@/components/qualite/Details";
 import { Reglettes } from "@/components/qualite/Reglettes";
 import { fraicheurDe } from "@/lib/donnees/fraicheur";
-import { lireRejeu, lireSerie, reglesDeLEtat, serieAvecRejeu } from "@/lib/donnees/historique";
+import { effetsDesPreuves, lireRejeu, lireSerie, reglesDeLEtat, serieAvecRejeu } from "@/lib/donnees/historique";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { maintenant } from "@/lib/donnees/maintenant";
@@ -63,7 +63,11 @@ export async function PageQualite({ langue }: PropsPage) {
           <EnTete q={q} f={f} langue={langue} />
           <Reglettes q={q} f={f} langue={langue} />
           <Details q={q} langue={langue} />
-          <HistoriqueBarres serie={serie} langue={langue} />
+          <HistoriqueBarres
+            serie={serie}
+            effets={histoire?.statut === "ok" ? effetsDesPreuves(histoire.donnees) : []}
+            langue={langue}
+          />
           <Sources q={q} copies={copies} maintenant={heure} langue={langue} />
         </>
       )}

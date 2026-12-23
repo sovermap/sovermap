@@ -18,6 +18,8 @@ import {
   joursDeChangement,
   journal,
   nomAJour,
+  parLesPreuves,
+  type Part,
   pourComparer,
   seau,
 } from "./publication";
@@ -583,6 +585,67 @@ describe("the figures", () => {
   });
 });
 
+describe("the sites that the proofs alone take into the headline figure, or out of it", () => {
+  /** A copy of a state, the web name of d<i>.example changed. */
+  const avec = (base: Etat, i: number, plus: Partial<EnregistrementNom>): Etat => {
+    const cle = `www.d${i}.example`;
+    const web = base.noms.get(cle);
+    if (web === undefined) throw new Error(`${cle} manque`);
+    return { ...base, noms: new Map([...base.noms, [cle, { ...web, ...plus }]]) };
+  };
+  const probables = (base: Etat, ...rangs: number[]) =>
+    rangs.reduce((e, i) => avec(e, i, { niveau: "probable" }), base);
+  /** Ten sites of the State, the first five at a company outside the EU, all confirmed. */
+  const base = etat(10, 5);
+  const ailleurs = {
+    ...base,
+    domaines: new Map([...base.domaines, ["d0.example", domaine("d0.example", "hors État")]]),
+  };
+
+  it("are those whose level changed on the same answers, whatever the name the tables give to the company", () => {
+    expect(parLesPreuves(probables(base, 0, 1, 2), probables(base, 3))).toEqual({ gagnes: 3, perdus: 1 });
+    expect(parLesPreuves(base, base)).toEqual({ gagnes: 0, perdus: 0 });
+    const exploitants: EnregistrementNom["exploitants"] = [
+      { role: "diffusé par", societe: "autre-cle", preuve: "AS64501", niveau: "confirmé", niveauSociete: "confirmé" },
+    ];
+    expect(parLesPreuves(probables(base, 0), avec(base, 0, { exploitants }))).toEqual({ gagnes: 1, perdus: 0 });
+  });
+
+  it("are never a site whose answers, seat or place in the list changed", () => {
+    const avant = probables(base, 0);
+    const sans0 = { ...avant, domaines: new Map([...avant.domaines].filter(([d]) => d !== "d0.example")) };
+    const autreNom = {
+      ...avant,
+      domaines: new Map([...avant.domaines, ["d0.example", { ...domaine("d0.example"), nomWeb: "www.d1.example" }]]),
+    };
+    for (const [cas, a, b] of [
+      ["another network", avant, avec(base, 0, { reseaux: [{ as: 64502, plage: null }] })],
+      ["a network more", avant, avec(base, 0, { reseaux: [64501, 64502].map((as) => ({ as, plage: null })) })],
+      ["another alias", avant, avec(base, 0, { cname: ["www.d0.cdn.example"] })],
+      ["a control that answers now", avec(avant, 0, { controle: null }), base],
+      ["a site that was down", avec(avant, 0, { etat: "echec", horsUE: null, niveau: "non déterminé" }), base],
+      ["a company sold outside the EU", avec(base, 0, { horsUE: false, categorie: "France" }), base],
+      ["a site that enters the list", sans0, base],
+      ["a site that leaves the State's list", avant, ailleurs],
+      ["another web name", autreNom, base],
+    ] as const)
+      expect(parLesPreuves(a, b), cas).toEqual({ gagnes: 0, perdus: 0 });
+  });
+
+  it("are told apart from the real move and the end of a failure that a day of new rules publishes with them", () => {
+    // Published with the old rules: 0 and 1 are only probable, 2 is down, 6 is in France. Read yesterday and today with the
+    // new ones, 0 and 1 are confirmed; 2 answers again, and 6 has moved to a company outside the EU.
+    const publie = avec(probables(base, 0, 1), 2, { etat: "echec", horsUE: null, niveau: "non déterminé" });
+    const jour = avec(base, 6, nom("www.d6.example", "d6.example", "cloud-us", true));
+    const b = bilan(jour, jour, publie, true);
+    const comptes = [publie, b.etat].map(
+      (e) => (chiffres(e, "0.7", "2026-12-24", false)["chiffreTitre"] as Part).horsUEConfirme,
+    );
+    expect(comptes).toEqual([2, 6]);
+    expect(parLesPreuves(publie, b.etat)).toEqual({ gagnes: 2, perdus: 0 });
+  });
+});
+
 describe("the indexes", () => {
   it("counts a country only for an established seat of an ultimate parent, and names each company's owners", () => {
     const e = etat(3, 1);
@@ -726,6 +789,23 @@ describe("the figures' history", () => {
       ["2026-11-22", "0.2.2", true],
     ]);
     expect(h.jours[1]?.["chiffreTitre"]).toEqual({ perimetre: "État", auMoinsPourcent: 5.1, domaines: 1000 });
+  });
+
+  it("keeps, on a day of new rules, the sites that the proofs alone moved", () => {
+    const preuves = { gagnes: 21, perdus: 2 };
+    const publie = { historique: null, chiffres: figures(5.3), etat: { date: "2026-11-21", journal: {} } };
+    const premier = lire(historique(publie, "2026-11-22", "0.2.2", true, figures(7.1), preuves));
+    expect(premier.jours.map((j) => j["parLesPreuves"])).toEqual([undefined, preuves]);
+    // The next day's run reads it back and keeps it; a day without new rules has none, and a broken one is left out.
+    const suivant = lire(
+      historique({ historique: premier, chiffres: null, etat: null }, "2026-11-23", "0.2.2", false, figures(7.1)),
+    );
+    expect(suivant.jours.map((j) => j["parLesPreuves"])).toEqual([undefined, preuves, undefined]);
+    for (const casse of [{ gagnes: 21 }, { gagnes: -1, perdus: 0 }, { gagnes: 1.5, perdus: 0 }, "21"]) {
+      const lu = { jours: [{ date: "2026-11-22", methode: "0.2.2", reglesChangees: true, parLesPreuves: casse }] };
+      const h = lire(historique({ historique: lu, chiffres: null, etat: null }, "2026-11-23", "0.2.2", false, {}));
+      expect(h.jours.map((j) => "parLesPreuves" in j)).toEqual([false, false]);
+    }
   });
 
   it("adds a day to the published history, replaces the same day run again, keeps the date order, drops what is not a day", () => {

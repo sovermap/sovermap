@@ -15,7 +15,12 @@ import { avecLiensReleves, FOURNISSEURS_PASSES, marquesDesRegles } from "../scri
 import { lireReferentiels } from "../scripts/historique/lire";
 import { recalculerJours } from "../scripts/historique/serie";
 
-const source = (hote: string) => ({ titre: hote, url: `https://${hote}/fiche`, lu_le: "2026-12-04" });
+const source = (hote: string) => ({
+  titre: hote,
+  url: `https://${hote}/fiche`,
+  lu_le: "2026-12-04",
+  producteur: hote,
+});
 const [une, deux] = [[source("registre.example")], [source("registre.example"), source("societes.example")]];
 const MARQUE = "31898:plages-oracle";
 const tableAs: ReferentielAs = {

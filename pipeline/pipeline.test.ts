@@ -50,11 +50,18 @@ const RIS = [
   "64499\t0.0.0.0/0\t4",
 ].join("\n");
 
-const source = (hote: string) => ({ titre: hote, url: `https://${hote}/fiche`, lu_le: "2026-11-19" });
+const source = (hote: string) => ({
+  titre: hote,
+  url: `https://${hote}/fiche`,
+  lu_le: "2026-11-19",
+  producteur: hote,
+});
+const producteurs = { "registre.example": "Un registre", "societes.example": "Un autre registre" };
 const deux = [source("registre.example"), source("societes.example")];
 const une = [source("registre.example")];
 const societes: ReferentielSocietes = {
   version: "test",
+  producteurs,
   societes: {
     "hebergeur-fr": { nom: "Hébergeur Exemple SAS", pays: "FR", mere: null, sources: deux, sources_mere: deux },
     "cdn-filiale-nl": { nom: "CDN Exemple B.V.", pays: "NL", mere: "cdn-us", sources: deux, sources_mere: deux },
@@ -85,6 +92,7 @@ const cdn: ReferentielCdn = {
       id: "cdn-exemple",
       nom: "CDN Exemple",
       societe: "cdn-filiale-nl",
+      sources_societe: deux,
       suffixes: [{ suffixe: ".cdn.example", source: "https://cdn.example/doc", lu_le: "2026-11-19" }],
       as: [{ numero: 64500, suffit_seul: true, source: "https://cdn.example/doc", lu_le: "2026-11-19" }],
     },
@@ -181,11 +189,18 @@ describe("sociétés et pays", () => {
     expect(maillonsDe("filiale-inconnue", societes)).toEqual([]);
     expect(maillonsDe("inconnue", societes)).toEqual([]);
   });
-  it("counts two pages of the same producer as one source", () => {
+  it("counts two pages of the same producer as one source, whatever their addresses", () => {
     expect(
       niveauSources([
         source("registre.example"),
         { ...source("registre.example"), url: "https://registre.example/autre" },
+      ]),
+    ).toBe("probable");
+    // A copy of the same declaration on another address is still the same hand.
+    expect(
+      niveauSources([
+        source("registre.example"),
+        { ...source("registre.example"), url: "https://copie.example/fiche" },
       ]),
     ).toBe("probable");
     expect(niveauSources(deux)).toBe("confirmé");
@@ -201,6 +216,7 @@ describe("sociétés et pays", () => {
   it("gives the day a parent was searched for without result, along the chain; refuses a date that is not one (D.2)", () => {
     const datee: ReferentielSocietes = {
       version: "test",
+      producteurs,
       societes: {
         ...societes.societes,
         "filiale-inconnue": { ...societes.societes["filiale-inconnue"]!, mere_cherchee_le: "2026-12-04" },
@@ -222,6 +238,7 @@ describe("sociétés et pays", () => {
     expect(mereCherchee("absente", datee)).toBeNull();
     const mauvaise = {
       version: "test",
+      producteurs,
       societes: {
         ...datee.societes,
         "filiale-inconnue": { ...datee.societes["filiale-inconnue"]!, mere_cherchee_le: "4 décembre" },
@@ -240,7 +257,7 @@ describe("sociétés et pays", () => {
         "64510": {
           societe: "absente",
           titulaire_registre: "X",
-          sources: [{ titre: "x", url: "http://x.example/", lu_le: "hier" }],
+          sources: [{ titre: "x", url: "http://x.example/", lu_le: "hier", producteur: "x.example" }],
         },
       },
     };
@@ -261,6 +278,7 @@ describe("sociétés et pays", () => {
       "AS 64510 : société absente absente de la table",
       "AS 64510, source 1 : adresse absente ou non https",
       "AS 64510, source 1 : date de lecture absente",
+      "AS 64510, source 1 : producteur absent de la liste",
       "CDN cdn-exemple : le suffixe cdn.example doit commencer par un point",
     ]);
     const lire = (nom: string) =>
@@ -274,7 +292,12 @@ describe("sociétés et pays", () => {
     ).toEqual([]);
   });
   it("refuses a link without a dated source; an unknown parent needs none (C.10)", () => {
-    const source = { titre: "Registre", url: "https://registre.example/", lu_le: "2026-11-19" };
+    const source = {
+      titre: "Registre",
+      url: "https://registre.example/",
+      lu_le: "2026-11-19",
+      producteur: "registre.example",
+    };
     const erreurs = validerReferentiels(
       cdn,
       { version: "test", as: { "64510": { societe: "sans-source", titulaire_registre: "X", sources: [] } } },
@@ -453,6 +476,7 @@ describe("observation et classement", () => {
             id: "relais-exemple",
             nom: "Relais Exemple",
             societe: "relais-us",
+            sources_societe: deux,
             suffixes: [{ suffixe: ".relais.example", source: "https://relais.example/doc", lu_le: "2026-11-19" }],
             as: [],
           },
@@ -645,6 +669,7 @@ describe("observation et classement", () => {
               id: "relais-as",
               nom: "Relais par son AS",
               societe: "relais-as",
+              sources_societe: deux,
               suffixes: [],
               as: [{ numero: 64505, suffit_seul: true, source: "https://relais.example/doc", lu_le: "2026-11-19" }],
             },
@@ -674,6 +699,81 @@ describe("observation et classement", () => {
       ),
     );
     expect([filiale.horsUE, filiale.niveau]).toEqual([true, "probable"]);
+  });
+
+  it("proves a relay's company no better than the documents that name it (couche 9)", async () => {
+    // A relay seen by its documented suffix, an American company whose own seat has two sources. What is weighed here is
+    // the link between the two: who says that this company operates that relay.
+    const o = { ...(await observer("www.ministere.example", resolveur, fixe)), chaineCname: ["site.relais.example"] };
+    const servi = (
+      sources_societe: ReferentielCdn["fournisseurs"][number]["sources_societe"],
+      mere: string | null = null,
+    ) =>
+      classer(o, o, "État", {
+        ...contexte,
+        societes: {
+          ...societes,
+          societes: {
+            ...societes.societes,
+            "groupe-fr": { nom: "Groupe Exemple SA", pays: "FR", mere: null, sources: deux, sources_mere: deux },
+            "relais-us": { nom: "Relais Exemple, Inc.", pays: "US", mere, sources: deux, sources_mere: deux },
+          },
+        },
+        cdn: {
+          ...cdn,
+          fournisseurs: [
+            {
+              id: "relais-exemple",
+              nom: "Relais Exemple",
+              societe: "relais-us",
+              ...(sources_societe === undefined ? {} : { sources_societe }),
+              suffixes: [{ suffixe: ".relais.example", source: "https://relais.example/doc", lu_le: "2026-11-19" }],
+              as: [],
+            },
+          ],
+        },
+      });
+    const niveaux = (c: ReturnType<typeof servi>) => [
+      c.cdn?.niveau,
+      c.cdn?.niveauExploitant,
+      c.servants[0]?.niveau,
+      c.servants[0]?.niveauSociete,
+      c.horsUE,
+      c.niveau,
+    ];
+    expect(niveaux(servi(deux))).toEqual(["confirmé", "confirmé", "confirmé", "confirmé", true, "confirmé"]);
+    expect(niveaux(servi(une))).toEqual(["confirmé", "probable", "probable", "probable", true, "probable"]);
+    // Two pages of the same producer are one producer; the seat of a parent does not make up for the link.
+    expect(niveaux(servi([...une, ...une], "groupe-fr")).slice(2)).toEqual(["probable", "probable", true, "probable"]);
+    // A table of the days before the version 0.3 did not weigh the link: a replay reads it as it was.
+    expect(niveaux(servi(undefined))).toEqual(niveaux(servi(deux)));
+  });
+
+  it("asks every table of the relays, since its version 0.3, who names the company of each", () => {
+    const sans = (version: string, sources_societe?: ReferentielCdn["fournisseurs"][number]["sources_societe"]) =>
+      validerReferentiels(
+        {
+          version,
+          fournisseurs: cdn.fournisseurs.map(({ id, nom, societe, suffixes, as }) => ({
+            id,
+            nom,
+            societe,
+            suffixes,
+            as,
+            ...(sources_societe === undefined ? {} : { sources_societe }),
+          })),
+        },
+        tableAs,
+        societes,
+      );
+    expect(sans("0.2")).toEqual([]);
+    for (const version of ["0.3", "0.10", "1.0", "test"])
+      expect(sans(version)).toEqual(["CDN cdn-exemple (société) : sources absentes"]);
+    expect(sans("0.3", [])).toEqual(["CDN cdn-exemple (société) : aucune source datée"]);
+    expect(sans("0.2", [{ ...source("registre.example"), producteur: "inconnu" }])).toEqual([
+      "CDN cdn-exemple (société), source 1 : producteur absent de la liste",
+    ]);
+    expect(sans("0.3", une)).toEqual([]);
   });
 
   it("never shows « France » for a domain outside the EU by a company whose farther seat is not known", async () => {

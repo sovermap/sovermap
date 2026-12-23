@@ -55,6 +55,8 @@ export const donneesOuvertes = {
     "cloudflare-ipv4": "Adresses de Cloudflare, IPv4",
     "cloudflare-ipv6": "Adresses de Cloudflare, IPv6",
     fastly: "Adresses de Fastly",
+    "plages-f5": "Adresses de F5",
+    "plages-imperva": "Adresses d’Imperva",
     "communes-siren": "Numéros SIREN des communes (API Découpage administratif)",
     iptoasn: "IPtoASN",
     "plages-oracle": "Plages d’adresses publiées par Oracle pour ses réseaux",
@@ -124,6 +126,11 @@ export const donneesOuvertes = {
     /** Card 35: the national business register, read for the companies' referential. */
     inpi: (periode: string) =>
       `Source${NBSP}: INPI, registre national des entreprises (Licence de réutilisation des informations du registre national des entreprises), dans son état ${periode}${NBSP}: liens entre sociétés relevés pour le référentiel, chacun avec son document.`,
+    /** Cards 97 and 98: the registers of companies of Australia and Japan, whose terms ask for these words. */
+    asic: (periode: string) =>
+      `Registre des sociétés d’Australie${NBSP}: Australian Securities and Investments Commission (ASIC), jeu «${NBSP}ASIC - Company Dataset${NBSP}» de data.gov.au, lecture ${periode}, CC${NBSP}BY${NBSP}3.0${NBSP}Australie (https://creativecommons.org/licenses/by/3.0/au/)${NBSP}; mis en forme par Sovermap.`,
+    japon: (periode: string) =>
+      `Numéros d’entreprise du Japon${NBSP}: Agence nationale des impôts (https://www.houjin-bangou.nta.go.jp/), lecture ${periode}${NBSP}; mis en forme par Sovermap.`,
     ueCcBy: (annee: string) =>
       `Liste des États membres et décisions d’adéquation de la Commission${NBSP}: Copyright Union européenne, ${annee}, CC${NBSP}BY${NBSP}4.0 (https://creativecommons.org/licenses/by/4.0/)${NBSP}; reprises et mises en forme par Sovermap.`,
     rir: (periode: string) =>
@@ -132,6 +139,8 @@ export const donneesOuvertes = {
     decoupage: `Rattachements${NBSP}: API Découpage administratif (geo.api.gouv.fr), DINUM.`,
     iptoasn: `IP → AS${NBSP}: IPtoASN (iptoasn.com), PDDL${NBSP}1.0.`,
     gleif: `Données LEI${NBSP}: GLEIF.`,
+    /** Card 96: public domain, named by courtesy. */
+    etatsUnis: `Fichiers publics de sociétés des États-Unis (domaine public)${NBSP}: registre du secrétaire d’État du Colorado, fichier fiscal du Contrôleur des comptes publics du Texas.`,
     naturalEarth: `Fond de carte${NBSP}: Natural Earth (domaine public).`,
     psl: (date: string) =>
       `Domaines enregistrés${NBSP}: Public Suffix List (publicsuffix.org), MPL${NBSP}2.0, version du ${date}.`,

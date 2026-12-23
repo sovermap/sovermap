@@ -42,7 +42,7 @@ const ROBOTS: [string, string][] = [
   ["/ministeres/comparer", "noindex, follow"],
   ["/societes/hebergeur-fr", "index, follow"],
   // One domain, and none of the State.
-  ["/societes/bouclier-il", "noindex, follow"],
+  ["/societes/imperva-inc", "noindex, follow"],
   ["/pays/etats-unis", "index, follow"],
   ["/pays/allemagne", "noindex, follow"],
   ["/journal/2026-11-21", "noindex, follow"],
@@ -220,7 +220,7 @@ test("plans du site : un index de deux sous-plans, qui ne listent que les pages 
   expect(pages).not.toContain("/pays/allemagne");
   expect(pages.filter((c) => c.startsWith("/communes/") || c.startsWith("/groupements/"))).toEqual([]);
   expect(pages.filter((c) => c.startsWith("/journal/") || c.startsWith("/radiographie/"))).toEqual([]);
-  expect(pages).not.toContain("/societes/bouclier-il");
+  expect(pages).not.toContain("/societes/imperva-inc");
   // Each page in French, then in English; the régions, the départements and the Radiographies in French only.
   expect(pages).toEqual(expect.arrayContaining(["/en", "/en/ministeres", "/en/societes/hebergeur-fr", "/en/methode"]));
   const enFrancais = pages.filter((c) => c !== "/en" && !c.startsWith("/en/"));
@@ -475,6 +475,19 @@ test("site complet : la 404 d'une fiche préparée est une vraie page, avec sa l
   }
 });
 
+test("site complet : l'ancienne adresse d'une société mène pour de bon à la nouvelle, dans les deux langues", async ({
+  request,
+}) => {
+  for (const langue of ["", "/en"]) {
+    const reponse = await request.get(`${langue}/societes/incapsula-inc`, { maxRedirects: 0 });
+    expect(reponse.status(), langue).toBe(308);
+    expect(new URL(reponse.headers()["location"] ?? "", "http://localhost").pathname).toBe(
+      `${langue}/societes/imperva-inc`,
+    );
+    expect((await request.get(`${langue}/societes/imperva-inc`)).status(), langue).toBe(200);
+  }
+});
+
 // The internal addresses of the views and of the pages prepared at build are no second public address: each one is sent,
 // permanently, to the public address (its query goes along), which still answers: no circle between the two.
 test("site complet : une adresse interne renvoie vers l'adresse publique, qui reste servie", async ({ request }) => {
@@ -649,14 +662,16 @@ test("site complet : la page Qualité montre l'historique du chiffre, des barres
   // The made-up history has three days: the first was measured with other rules, the second is the day the new rules
   // began, the third is the day: two comparable days, from 20/11/2026.
   const langues = [
-    { chemin: "/qualite", t: fr.historique, date: dateFrDite, pc: pourcent },
-    { chemin: "/en/qualite", t: en.historique, date: dateEn, pc: pourcentEn },
+    { chemin: "/qualite", t: fr.historique, date: dateFrDite, pc: pourcent, deux: "deux" },
+    { chemin: "/en/qualite", t: en.historique, date: dateEn, pc: pourcentEn, deux: "two" },
   ] as const;
-  for (const { chemin, t, date, pc } of langues) {
+  for (const { chemin, t, date, pc, deux } of langues) {
     await page.goto(chemin);
     const section = page.locator("section.hist-d");
     await expect(section.getByRole("heading", { name: t.titre })).toBeVisible();
     await expect(section).toContainText(t.compare("0.2.1", date("2026-11-20"), true, false));
+    // That day, the proofs of two sites moved the figure: said in a sentence.
+    await expect(section).toContainText(t.effetDesPreuves(date("2026-11-20"), pc(0, 1), pc(33.3, 1), deux, true));
     await expect(section.locator(".hist-barres rect")).toHaveCount(2);
     const valeurs = section.locator("ul.cache li");
     await expect(valeurs).toHaveCount(2);

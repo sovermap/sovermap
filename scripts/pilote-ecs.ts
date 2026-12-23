@@ -14,19 +14,13 @@ import type { ReferentielCdn } from "@/pipeline/cdn";
 import type { Contexte } from "@/pipeline/classement";
 import { coucheReseauPubliable } from "@/pipeline/couches";
 import { gunzipBorne } from "@/pipeline/gzip";
+import { LISTES_DES_RELAIS, plagesDesRelais } from "@/pipeline/plages-relais";
 import type { EnregistrementDomaine, EnregistrementNom } from "@/pipeline/publication";
 import { TableIpToAsn, TableRis } from "@/pipeline/reseau";
 import type { ReferentielAs, ReferentielSocietes } from "@/pipeline/societes";
 import { agentUtilisateur, Telechargeur } from "@/pipeline/sources";
 import { SOURCES, telechargerSources } from "@/pipeline/telechargements";
-import {
-  bilanDuPilote,
-  domainesDuPilote,
-  mesureVide,
-  mesurer,
-  plagesOfficielles,
-  SOUS_RESEAUX,
-} from "./lib/pilote-ecs";
+import { bilanDuPilote, domainesDuPilote, mesureVide, mesurer, SOUS_RESEAUX } from "./lib/pilote-ecs";
 
 const { values: o } = parseArgs({
   options: { donnees: { type: "string" }, iptoasn: { type: "string" }, sortie: { type: "string" } },
@@ -63,13 +57,13 @@ const telechargeur = new Telechargeur({
 
 // The CDNs' official ranges (card 27), downloaded as the collection downloads them; a list in failure is left out.
 const travail = mkdtempSync(path.join(tmpdir(), "pilote-ecs-"));
-const ID_PLAGES = ["cloudflare-ipv4", "cloudflare-ipv6", "fastly"];
+const ID_PLAGES = new Set(LISTES_DES_RELAIS.map((l) => l.source));
 const etats = await telechargerSources(
   telechargeur,
   travail,
   null,
   new Date(),
-  SOURCES.filter((s) => ID_PLAGES.includes(s.id)),
+  SOURCES.filter((s) => ID_PLAGES.has(s.id)),
 );
 const lire = (id: string) => {
   const f = path.join(travail, "sources", id);
@@ -80,10 +74,7 @@ const contexte: Contexte = {
   // No RIS on the pilot's side: the AS comes from IPtoASN, as the published network layer takes it.
   ris: new TableRis([]),
   cdn: json<ReferentielCdn>("referentiels/cdn.json"),
-  plages: plagesOfficielles(
-    [lire("cloudflare-ipv4"), lire("cloudflare-ipv6")].filter((t) => t !== null),
-    lire("fastly"),
-  ),
+  plages: plagesDesRelais(lire),
   coucheReseau: coucheReseauPubliable,
   tableAs: json<ReferentielAs>("referentiels/as-societes.json"),
   societes: json<ReferentielSocietes>("referentiels/societes.json"),
@@ -94,7 +85,7 @@ const tires = domainesDuPilote(domaines, noms, Number(date.replaceAll("-", "")))
 console.log(
   `pilote : ${tires.length} domaines derrière un CDN tirés au hasard (${tires.filter((d) => d.perimetre === "État").length} du périmètre « État »), ` +
     `${SOUS_RESEAUX.length} sous-réseaux, une question par seconde au plus ; listes officielles des CDN : ` +
-    `${etats.filter((e) => e.etat === "du jour").length} sur ${ID_PLAGES.length}`,
+    `${etats.filter((e) => e.etat === "du jour").length} sur ${ID_PLAGES.size}`,
 );
 
 /** Each request ends within 30 seconds, robots.txt's own included (the downloader gives it no time limit). */

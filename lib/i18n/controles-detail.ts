@@ -36,15 +36,11 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
   ],
   renater: ["groupement d'intérêt public, opérateur de l'État", "public consortium (GIP) working for the French state"],
   // Added on 11/12/2026.
-  ozinvest: [
-    "Des personnes physiques, dirigeants du groupe Ozitem, selon un fonds qui les a accompagnés",
-    "Individuals, managers of the Ozitem group, according to a fund that supported them",
-  ],
   "ordipat-sas": [
     "Huit cabinets français de propriété industrielle en sont les associés, selon elle",
     "Eight French industrial property firms are its partners, by its own account",
   ],
-  inherent: [
+  proxima: [
     "Des fonds gérés par Keensight Capital, société de gestion de Paris, actionnaires majoritaires depuis 2021",
     "Funds managed by Keensight Capital, a Paris management firm, majority shareholders since 2021",
   ],
@@ -78,10 +74,6 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
   dri: ["salariés (personnes physiques)", "employees (individuals)"],
   hcl: ["établissement public de santé", "public health institution"],
   acoss: ["établissement public national", "national public body"],
-  nameshield: [
-    "salariés (personnes physiques), avec un fonds de dotation minoritaire",
-    "employees (individuals), with a minority endowment fund",
-  ],
   "next-alt": [
     "une personne physique (comptes 2025 d'Altice France)",
     "one individual (Altice France’s 2025 accounts)",
@@ -116,10 +108,6 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
   cirso: ["organisme du régime général de la sécurité sociale", "body of the general social security scheme"],
   octopuce: ["personnes physiques", "individuals"],
   "atos-group": ["aucun parent qui la consolide, selon GLEIF", "no parent that consolidates it, according to GLEIF"],
-  "sas-valence-914993795": [
-    "personnes physiques (d'après GLEIF : aucune société ne la consolide, et la société qui assure sa présidence est contrôlée par des personnes physiques)",
-    "individuals (according to GLEIF: no company consolidates it, and the company that chairs it is controlled by individuals)",
-  ],
   boscop: [
     "salariés (personnes physiques), société coopérative et participative",
     "employees (individuals), a cooperative and participatory company",
@@ -325,10 +313,6 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "société non cotée, détenue par Permira depuis mai 2022, d'après la page « FAQs » de la société",
     "unlisted company, owned by Permira since May 2022, according to the company’s “FAQs” page",
   ],
-  "team-blue-topco": [
-    "fonds gérés par Hg (Royaume-Uni) : contrôle exclusif selon la Commission européenne (décision du 29/08/2022)",
-    "funds managed by Hg (United Kingdom): sole control according to the European Commission (decision of 29 August 2022)",
-  ],
   "claranet-international-limited": [
     "société de Jersey, mère ultime du groupe Claranet selon les administrateurs de Claranet Group Limited ; elle est contrôlée par des entités constituées au profit d'une famille (comptes de l'exercice clos le 30/06/2025)",
     "company of Jersey, ultimate parent of the Claranet group according to the directors of Claranet Group Limited; it is controlled by entities set up for the benefit of a family (accounts for the year ended 30 June 2025)",
@@ -374,6 +358,98 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
   "grand-besancon-metropole": [
     "communauté urbaine, établissement public de coopération intercommunale (catégorie juridique 7343)",
     "urban community, a public body for cooperation between municipalities (legal category 7343)",
+  ],
+  eyona: ["une personne physique, seule actionnaire (en 2021)", "one individual, sole shareholder (in 2021)"],
+  alwaysdata: ["personnes physiques (quatre associés)", "individuals (four partners)"],
+  ozinvest: [
+    "personnes physiques, avec deux sociétés civiles (dix associés en septembre 2022)",
+    "individuals, with two civil-law partnerships (ten partners in September 2022)",
+  ],
+  "neuronnexion-scop": ["ses salariés (société coopérative de production)", "its employees (a workers’ cooperative)"],
+  "oracle-corporation": [
+    "capital dispersé : le premier actionnaire, une personne physique, a environ 38 %, sans majorité (2026)",
+    "widely held capital: the largest shareholder, an individual, has about 38%, without a majority (2026)",
+  ],
+  altinea: ["personnes physiques (quatre associés)", "individuals (four partners)"],
+  "sitec-corse": [
+    "Collectivité de Corse, actionnaire majoritaire (55,6 % en février 2024) ; société d'économie mixte",
+    "the Collectivity of Corsica, majority shareholder (55.6% in February 2024); a semi-public company",
+  ],
+  enix: [
+    "quatre personnes physiques, avec une société minoritaire ; aucune majorité",
+    "four individuals, with a minority company; no majority",
+  ],
+  mezcalito: ["ses salariés (société coopérative de production)", "its employees (a workers’ cooperative)"],
+  "gigalis-gip": ["groupement d'intérêt public", "public interest group"],
+  "mono-solutions-aps": [
+    "trois éditeurs européens à parts égales depuis le 09/01/2025 : FCR Media, 1881 Group et heise",
+    "three European publishers in equal shares since 9 January 2025: FCR Media, 1881 Group and heise",
+  ],
+  "wix-com-ltd": [
+    "capital dispersé : le premier actionnaire, un gestionnaire de fonds, a 10,9 % (31/01/2026)",
+    "widely held capital: the largest shareholder, a fund manager, has 10.9% (31 January 2026)",
+  ],
+  "netscout-systems-inc": [
+    "cotée à New York (Nasdaq) ; capital dispersé : le premier actionnaire, un gestionnaire de fonds, a 14,59 % (juillet 2026)",
+    "listed in New York (Nasdaq); widely held capital: the largest shareholder, a fund manager, has 14.59% (July 2026)",
+  ],
+  "sakura-internet-inc": [
+    "capital dispersé : le premier actionnaire, une société de négoce japonaise, a 14,79 % (30/09/2026)",
+    "widely held capital: the largest shareholder, a Japanese trading house, has 14.79% (30 September 2026)",
+  ],
+  "gmo-internet-group": [
+    "aucune majorité : le premier actionnaire, la société d'une personne physique, a 33,27 % (septembre 2026)",
+    "no majority: the largest shareholder, the company of an individual, has 33.27% (September 2026)",
+  ],
+  "groupe-alsatis": [
+    "sept personnes physiques et deux fonds gérés par Ardian France ; aucune majorité n'est écrite",
+    "seven individuals and two funds managed by Ardian France; no majority is written",
+  ],
+  "amedia-solutions": [
+    "une personne physique, à 88,88 %, avec trois fonds minoritaires",
+    "one individual, at 88.88%, with three minority funds",
+  ],
+  ladn: [
+    "de nombreux associés, d'abord les salariés du groupe Nameshield, avec un fonds de dotation minoritaire (10 %)",
+    "many partners, first of all the employees of the Nameshield group, with a minority endowment fund (10%)",
+  ],
+  "ielo-liazo-group": [
+    "huit personnes physiques et une société néerlandaise, IELO Fiber B.V. ; aucune majorité n'est écrite",
+    "eight individuals and a Dutch company, IELO Fiber B.V.; no majority is written",
+  ],
+  "sas-chaponost-938110962": ["deux personnes physiques, à parts égales", "two individuals, in equal shares"],
+  "sas-valence-850607300": ["personnes physiques", "individuals"],
+  vinci: [
+    "capital dispersé : le premier actionnaire, un gestionnaire de fonds, a 8,8 % (2025)",
+    "widely held capital: the largest shareholder, a fund manager, has 8.8% (2025)",
+  ],
+  "canal-plus-sa": [
+    "capital dispersé : Bolloré SE, premier actionnaire, a 31 % et n'en a pas le contrôle, d'après la société (2024)",
+    "widely held capital: Bolloré SE, the largest shareholder, has 31% and does not control it, according to the company (2024)",
+  ],
+  "shm-lightning-investors-llc": [
+    "non connu : la société n'a pas publié ses associés",
+    "not known: the company has not published its members",
+  ],
+  "corilis-digital-infrastructure-limited": [
+    "société d'investissement cotée à Londres, au capital dispersé",
+    "investment company listed in London, with widely held capital",
+  ],
+  "team-blue-equityco-sarl": [
+    "des fonds gérés par Hg (Royaume-Uni), d'après une décision de la Commission européenne de 2022",
+    "funds managed by Hg (United Kingdom), according to a decision of the European Commission of 2022",
+  ],
+  "bcpl-holdings-limited": [
+    "aucune personne ni société à déclarer comme la contrôlant, d'après sa déclaration au registre britannique",
+    "no person or company to declare as controlling it, according to its statement to the British register",
+  ],
+  "panther-commercial-holdings-lp": [
+    "des fonds de Francisco Partners, établis aux îles Caïmans",
+    "funds of Francisco Partners, established in the Cayman Islands",
+  ],
+  "dupleix-holding": [
+    "deux sociétés à parts égales, K2H et OTT (50 % chacune)",
+    "two companies in equal shares, K2H and OTT (50% each)",
   ],
 };
 

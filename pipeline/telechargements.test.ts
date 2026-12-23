@@ -120,6 +120,33 @@ describe("the day's downloads", () => {
     expect(readFileSync(path.join(aujourdhui, "sources", "plages"), "utf8")).toBe("192.0.2.0/24\n");
   });
 
+  it("asks a small file twice at most, with a short time limit: a server that keeps silent does not hold the day", async () => {
+    const demandes: [string, number | undefined][] = [];
+    const muet = {
+      obtenir: (adresse: string, _entetes?: Record<string, string>, delaiMs?: number) => {
+        demandes.push([adresse, delaiMs]);
+        return Promise.reject(new DOMException("délai", "TimeoutError"));
+      },
+    } as unknown as Telechargeur;
+    const sources: Source[] = [
+      { id: "petite", fiche: 1, url: "https://a.example/petite", frequence: "semaine", petite: true },
+      { id: "grande", fiche: 1, url: "https://a.example/grande", frequence: "jour" },
+    ];
+    const pauses: number[] = [];
+    const r = await telechargerSources(muet, temporaire(), null, new Date(), sources, {
+      pause: (ms) => {
+        pauses.push(ms);
+        return Promise.resolve();
+      },
+    });
+    expect(r.map((s) => s.etat)).toEqual(["en échec", "en échec"]);
+    expect(demandes).toEqual([
+      ...Array.from({ length: 2 }, () => ["https://a.example/petite", 45_000]),
+      ...Array.from({ length: 3 }, () => ["https://a.example/grande", undefined]),
+    ]);
+    expect(pauses).toEqual([30_000, 30_000, 120_000]);
+  });
+
   it("says « en échec » when there is no copy at all", async () => {
     const r = await telecharger(faux({}), temporaire(), null, new Date(), SOURCES);
     expect(r.map((s) => s.etat)).toEqual(["en échec", "en échec"]);

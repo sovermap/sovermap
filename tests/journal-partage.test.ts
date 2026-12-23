@@ -23,6 +23,16 @@ describe("the days of the journal", () => {
     expect(autres.map((j) => j.date)).toEqual(["2026-12-04", "2026-12-01", "2026-12-02"]);
   });
 
+  it("lists a day when the proofs moved the home page's figure, even without a certain move", () => {
+    const jours = [
+      jour("2026-12-03", { reglesChangees: true, certainsSeulement: true }),
+      jour("2026-12-02", { reglesChangees: true, certainsSeulement: true }),
+    ];
+    const { avecChangements, autres } = partagerJours(jours, new Set(["2026-12-03"]));
+    expect(avecChangements.map((j) => j.date)).toEqual(["2026-12-03"]);
+    expect(autres.map((j) => j.date)).toEqual(["2026-12-02"]);
+  });
+
   it("says why a day has no list: not compared, or compared with no certain move", () => {
     const de = (extra: Partial<Jour>) => sansListe(jour("2026-12-05", extra).jour as Jour);
     expect(de({ etatInitial: true })).toBe("etatInitial");

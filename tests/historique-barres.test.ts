@@ -100,6 +100,32 @@ describe("HistoriqueBarres", () => {
     expect(t).toContain("The figure over time");
     expect(t).toContain("10.7%at least, on 2 December 2026");
   });
+  it("dit chaque jour où les preuves ont fait bouger le chiffre, avant de dire quels jours sont recalculés", () => {
+    const effets = [
+      // Older than the days that the bars can cover, or later than the last one shown: the journal still says it.
+      { date: "2026-09-01", avant: 1, apres: 9, sites: 80 },
+      { date: "2026-12-02", avant: 9.1, apres: 10.7, sites: 24 },
+      { date: "2026-12-04", avant: 10.7, apres: 10.5, sites: 4 },
+      { date: "2026-12-05", avant: 10.5, apres: 20, sites: 140 },
+    ];
+    const rejoues = { nombre: 1, premier: "2026-12-02", dernier: "2026-12-02" };
+    const de = (langue: "fr" | "en") =>
+      texte(renderToStaticMarkup(HistoriqueBarres({ serie: { ...serie, rejoues }, effets, langue })));
+    const phrases = [
+      "Le 2 décembre 2026, le chiffre de l’accueil est monté de 9,1 % à 10,7 %, parce que 24 sites de plus sont confirmés par deux sources. Aucun de ces sites n’a changé d’hébergeur.",
+      "Le 4 décembre 2026, le chiffre de l’accueil a baissé de 10,7 % à 10,5 %, parce que quatre sites ne sont plus confirmés par deux sources. Aucun de ces sites n’a changé d’hébergeur.",
+      "Le 2 décembre 2026 a été recalculé",
+    ];
+    expect(de("fr")).toContain(phrases.slice(0, 2).join(""));
+    expect(phrases.map((p) => de("fr").indexOf(p))).toEqual(
+      phrases.map((p) => de("fr").indexOf(p)).toSorted((a, b) => a - b),
+    );
+    expect(de("fr").match(/chiffre de l’accueil/g)).toHaveLength(2);
+    expect(de("en")).toContain(
+      "On 2 December 2026, the home page’s figure rose from 9.1% to 10.7%, because 24 more sites are confirmed by two sources. None of these sites changed hosts.",
+    );
+    expect(de("en")).toContain("fell from 10.7% to 10.5%, because four sites are no longer confirmed by two sources.");
+  });
   it("la méthode de la phrase est celle du fichier publié, jamais un numéro écrit à la main", () => {
     const s041 = lireSerie({ jours: [jour("2026-12-05", 10.4, "0.4.1"), jour("2026-12-06", 10.3, "0.4.1")] });
     expect(texte(renderToStaticMarkup(HistoriqueBarres({ serie: s041, langue: "fr" })))).toContain(

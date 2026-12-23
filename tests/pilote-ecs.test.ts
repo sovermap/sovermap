@@ -20,7 +20,6 @@ import {
   mesureVide,
   mesurer,
   observationDe,
-  plagesOfficielles,
   porteeDe,
   type ResultatDomaine,
   SANS_REPONSE_DE_SUITE_AU_PLUS,
@@ -39,10 +38,16 @@ const IPTOASN = [
   "203.0.113.0\t203.0.113.127\t64502\tUS\tEXEMPLE-CLOUD",
 ].join("\n");
 // 203.0.113.128 to 203.0.113.255: addresses no network list knows.
-const source = (hote: string) => ({ titre: hote, url: `https://${hote}/fiche`, lu_le: "2026-11-23" });
+const source = (hote: string) => ({
+  titre: hote,
+  url: `https://${hote}/fiche`,
+  lu_le: "2026-11-23",
+  producteur: hote,
+});
 const deux = [source("registre.example"), source("societes.example")];
 const societes: ReferentielSocietes = {
   version: "test",
+  producteurs: { "registre.example": "Un registre", "societes.example": "Un autre registre" },
   societes: {
     "hebergeur-fr": { nom: "Hébergeur Exemple SAS", pays: "FR", mere: null, sources: deux, sources_mere: deux },
     "cdn-nl": { nom: "CDN Exemple B.V.", pays: "NL", mere: "cdn-us", sources: deux, sources_mere: deux },
@@ -67,6 +72,7 @@ const cdn: ReferentielCdn = {
       id: "cdn-exemple",
       nom: "CDN Exemple",
       societe: "cdn-nl",
+      sources_societe: deux,
       suffixes: [{ suffixe: ".cdn.example", source: "https://cdn.example/doc", lu_le: "2026-11-23" }],
       as: [{ numero: 64500, suffit_seul: true, source: "https://cdn.example/doc", lu_le: "2026-11-23" }],
     },
@@ -175,17 +181,6 @@ describe("the pilot's companies, by the method", () => {
     expect(changeDeSociete([observation([], ["192.0.2.10"]), inconnue], "État", contexte)).toBeNull();
     expect(changeDeSociete([inconnue, observation([], ["203.0.113.201"])], "État", contexte)).toBeNull();
   });
-
-  it("reads the CDNs' official ranges as the collection does, and leaves out a list of another shape", () => {
-    const plages = plagesOfficielles(
-      ["192.0.2.0/24\n\n2001:db8::/32\npas-une-plage\n", "198.51.100.0/25"],
-      '{"addresses":["203.0.113.0/24"],"ipv6_addresses":["2001:db8:1::/48"]}',
-    );
-    expect(plages["cloudflare"]?.plages).toEqual(["192.0.2.0/24", "2001:db8::/32", "198.51.100.0/25"]);
-    expect(plages["fastly"]?.plages).toEqual(["203.0.113.0/24", "2001:db8:1::/48"]);
-    expect(plagesOfficielles([], '{"addresses":"203.0.113.0/24"}')).toEqual({});
-    expect(plagesOfficielles([], "<html>")).toEqual({});
-  });
 });
 
 describe("the pilot's draw and its count", () => {
@@ -201,7 +196,9 @@ describe("the pilot's draw and its count", () => {
     }) as unknown as EnregistrementNom;
 
   it("draws only the web names that answered behind a CDN, the same for a seed, at most n", () => {
-    const domaines = ["a", "b", "c", "d", "e", "f"].map((x, i) => domaine(`${x}.example`, i % 2 === 0 ? "État" : "hors État"));
+    const domaines = ["a", "b", "c", "d", "e", "f"].map((x, i) =>
+      domaine(`${x}.example`, i % 2 === 0 ? "État" : "hors État"),
+    );
     const noms = new Map(
       [
         nom("a.example", true),
@@ -229,12 +226,20 @@ describe("the pilot's draw and its count", () => {
     expect(tirage(20261124)).not.toEqual(tirage(20261123));
   });
 
-  const resultat = (d: string, change: boolean | null, perimetre: "État" | "hors État" = "hors État"): ResultatDomaine => ({
+  const resultat = (
+    d: string,
+    change: boolean | null,
+    perimetre: "État" | "hors État" = "hors État",
+  ): ResultatDomaine => ({
     domaine: d,
     nomWeb: `www.${d}`,
     perimetre,
     publiees: ["cdn-nl"],
-    sousReseaux: SOUS_RESEAUX.map((s) => ({ pays: s.pays, reponse: null, societes: change === null ? null : ["cdn-nl"] })),
+    sousReseaux: SOUS_RESEAUX.map((s) => ({
+      pays: s.pays,
+      reponse: null,
+      societes: change === null ? null : ["cdn-nl"],
+    })),
     change,
   });
   const serie = (n: number, change: boolean | null, prefixe: string) =>
@@ -243,7 +248,13 @@ describe("the pilot's draw and its count", () => {
   it("judges the threshold on the exact counts, never on the rounded share", () => {
     // 3 on 290 is 1.03 %: beyond 1 %, though the share shown is rounded to 1.0.
     const au = bilanDuPilote([...serie(3, true, "c"), ...serie(287, false, "s"), ...serie(10, null, "n")]);
-    expect(au).toMatchObject({ domaines: 300, compares: 290, changent: 3, partPourcent: 1, decision: "au-delà du seuil" });
+    expect(au).toMatchObject({
+      domaines: 300,
+      compares: 290,
+      changent: 3,
+      partPourcent: 1,
+      decision: "au-delà du seuil",
+    });
     expect(au.exemples.map((e) => e.domaine)).toEqual(["c0.example", "c1.example", "c2.example"]);
     const tenu = bilanDuPilote([...serie(1, true, "c"), ...serie(99, false, "s")]);
     expect(tenu).toMatchObject({ compares: 100, changent: 1, partPourcent: 1, decision: "seuil tenu" });
@@ -267,7 +278,8 @@ describe("the pilot's draw and its count", () => {
     expect(porteeDe("90.0.0.0/24/0")).toBe(0);
     expect(porteeDe("90.0.0.0/24")).toBe(24);
     expect(porteeDe("90.0.0.0/0")).toBe(0);
-    for (const illisible of [null, "", "90.0.0.0", "90.0.0.0/x", "90.0.0.0/24/-1"]) expect(porteeDe(illisible)).toBeNull();
+    for (const illisible of [null, "", "90.0.0.0", "90.0.0.0/x", "90.0.0.0/24/-1"])
+      expect(porteeDe(illisible)).toBeNull();
     const avecPortee = (d: string, portees: (string | null)[], change: boolean | null): ResultatDomaine => ({
       ...resultat(d, change),
       sousReseaux: portees.map((p, i) => ({
@@ -355,7 +367,8 @@ describe("the pilot's questions", () => {
       expect(f.appels[0]?.url).toBe(ROBOTS);
       const questions = f.appels.slice(1);
       expect(questions).toHaveLength(4);
-      for (const q of questions) expect(new URL(q.url).searchParams.get("edns_client_subnet")).toMatch(/^[0-9.]+[/]24$/);
+      for (const q of questions)
+        expect(new URL(q.url).searchParams.get("edns_client_subnet")).toMatch(/^[0-9.]+[/]24$/);
       for (const a of f.appels) expect(a.agent).toBe(agentUtilisateur("1"));
       for (let i = 1; i < f.appels.length; i += 1)
         expect((f.appels[i]?.quand ?? 0) - (f.appels[i - 1]?.quand ?? 0)).toBeGreaterThanOrEqual(1_000);
@@ -377,7 +390,11 @@ describe("the pilot's questions", () => {
       try {
         const m = await mesurer(tires, f.obtenir, contexte, mesureVide());
         expect(f.appels.map((a) => a.url)).toEqual([ROBOTS]);
-        expect(m).toMatchObject({ questions: 0, resultats: [], arret: "le robots.txt de dns.google interdit ces questions" });
+        expect(m).toMatchObject({
+          questions: 0,
+          resultats: [],
+          arret: "le robots.txt de dns.google interdit ces questions",
+        });
       } finally {
         f.retablir();
       }
@@ -392,7 +409,9 @@ describe("the pilot's questions", () => {
       [{ status: 200, corps: "<html>défi</html>" }, "une page qui n'est pas la réponse de l'API"],
     ] as const) {
       // robots.txt, one good answer, then the refusal.
-      const f = reseauFaux((url, rang) => (url === ROBOTS ? { status: 404 } : rang <= 2 ? { status: 200, corps: reponseApi(url) } : refus));
+      const f = reseauFaux((url, rang) =>
+        url === ROBOTS ? { status: 404 } : rang <= 2 ? { status: 200, corps: reponseApi(url) } : refus,
+      );
       try {
         const m = await mesurer(tires, f.obtenir, contexte, mesureVide());
         expect(m).toMatchObject({ questions: 2, sansReponse: 1, resultats: [], arret });
@@ -407,7 +426,11 @@ describe("the pilot's questions", () => {
     expect(SANS_REPONSE_DE_SUITE_AU_PLUS).toBe(5);
     // Errors two by two between good answers: seven in all, never five in a row.
     const espacees = reseauFaux((url, rang) =>
-      url === ROBOTS ? { status: 404 } : (rang - 1) % 3 === 0 ? { status: 200, corps: reponseApi(url) } : { status: 503 },
+      url === ROBOTS
+        ? { status: 404 }
+        : (rang - 1) % 3 === 0
+          ? { status: 200, corps: reponseApi(url) }
+          : { status: 503 },
     );
     try {
       const m = await mesurer(tires, espacees.obtenir, contexte, mesureVide());

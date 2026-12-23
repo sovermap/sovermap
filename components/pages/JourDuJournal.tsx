@@ -4,6 +4,7 @@ import { FilAriane } from "@/components/coque/FilAriane";
 import { Lien } from "@/components/texte/Lien";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
+import { phrasesDesPreuves } from "@/lib/donnees/historique-lecture";
 import { cheminJour, estJour, joursPublies, lireJour, parCouche, sansListe } from "@/lib/donnees/journal";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
@@ -41,6 +42,8 @@ export async function PageJour({ langue, params }: PropsPageA<"date">) {
   const societes = indexLu === null ? new Map() : indexLu.statut === "ok" ? lireIndexSocietes(indexLu.donnees) : null;
   if (societes === null) indisponible();
   const raison = sansListe(jour);
+  // A day of new rules says what the proofs alone made of the home page's figure.
+  const preuves = jour.reglesChangees ? (await phrasesDesPreuves(langue)).get(date) : undefined;
   return (
     <Coque
       langue={langue}
@@ -62,11 +65,15 @@ export async function PageJour({ langue, params }: PropsPageA<"date">) {
       <p className="etiquette-capitales">{t.titre}</p>
       <TitrePage>{t.jour(jourDe(date))}</TitrePage>
       {raison !== null ? (
-        <p className="chapo">{t[raison]}</p>
+        <>
+          <p className="chapo">{t[raison]}</p>
+          {preuves === undefined ? null : <p>{preuves}</p>}
+        </>
       ) : (
         <>
           <p className="chapo">{t.changements(jour.changements.length, nombre(jour.changements.length))}</p>
           {jour.reglesChangees ? <p>{t.seulsCertains}</p> : null}
+          {preuves === undefined ? null : <p>{preuves}</p>}
           {parCouche(jour.changements).map(([couche, liste]) => (
             <section key={couche} className="releve" aria-labelledby={`couche-${couche}`}>
               <h2 id={`couche-${couche}`}>{t.couches[couche]}</h2>

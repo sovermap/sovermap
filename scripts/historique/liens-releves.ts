@@ -5,7 +5,7 @@
 // sources of that link. Nothing is guessed: a mark that does not read, or that the tables do not explain (a file the code
 // does not know, an AS without a row, a company the file does not speak for), is given back as it is, and nothing is replayed.
 import { LIEN_RELEVE as MARQUE } from "../../lib/donnees/historique";
-import { FOURNISSEURS, type FournisseurPlages } from "../../pipeline/plages-fournisseurs";
+import { FOURNISSEURS, type FournisseurPlages, sourceDuFichier } from "../../pipeline/plages-fournisseurs";
 import type { ReferentielAs } from "../../pipeline/societes";
 
 /** What the replay asks of a provider: the name of its file, and the companies the file speaks for. */
@@ -41,10 +41,7 @@ export function avecLiensReleves(
     if (ligne === undefined) return { inexpliquee: marque };
     const fournisseur = fournisseurs.find((f) => f.source === source && f.societes.includes(ligne.societe));
     if (fournisseur === undefined) return { inexpliquee: marque };
-    lignes[asn] = {
-      ...ligne,
-      sources: [...ligne.sources, { titre: fournisseur.titre, url: fournisseur.url, lu_le: date }],
-    };
+    lignes[asn] = { ...ligne, sources: [...ligne.sources, sourceDuFichier(fournisseur, date)] };
   }
   return { tableAs: marques.length === 0 ? tableAs : { ...tableAs, as: lignes } };
 }

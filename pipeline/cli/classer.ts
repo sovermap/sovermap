@@ -2,17 +2,18 @@
 // range lists and the hand-kept tables of referentiels/, then computes the headline figure (decision D1).
 //   npx tsx pipeline/cli/classer.ts --observations <obs.json> --iptoasn <ip2asn-combined.tsv.gz> --date-iptoasn <AAAA-MM-JJ>
 //     --ris4 <riswhoisdump.IPv4.gz> --ris6 <riswhoisdump.IPv6.gz> --plages <dossier> --sortie <classement.json>
-// The CDN range folder holds cloudflare-ips-v4.txt, cloudflare-ips-v6.txt and fastly-public-ip-list.json.
+// The CDN range folder holds the relays' lists under the names the collection gives them (pipeline/plages-relais.ts).
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { estPlage, type PlagesOfficielles, type ReferentielCdn } from "../cdn";
+import type { ReferentielCdn } from "../cdn";
 import { chiffreTitre, classer, type Classement, type Contexte } from "../classement";
 import { gunzipBorne } from "../gzip";
+import { LISTES_DES_RELAIS, plagesDesRelais } from "../plages-relais";
 import { coucheReseau, TableIpToAsn, TableRis } from "../reseau";
 import { chaineDepuisAs, type ReferentielAs, type ReferentielSocietes, validerReferentiels } from "../societes";
 import { niveauMin } from "../types";
-import { validerListeFastly, validerObservations } from "../valider";
+import { validerObservations } from "../valider";
 
 const { values: o } = parseArgs({
   options: {
@@ -54,43 +55,16 @@ const texteRis4 = gz(chemin("ris4"));
 const risGenere = /generated at (.+?)\./.exec(texteRis4)?.[1] ?? "inconnue";
 const iptoasn = new TableIpToAsn(gz(chemin("iptoasn")));
 const ris = new TableRis([texteRis4, gz(chemin("ris6"))]);
-const plages: PlagesOfficielles = {};
-const dossierPlages = chemin("plages");
-const fichierPlages = (f: string) => path.join(dossierPlages, f);
-/** The date of a list is the day its file was downloaded (the oldest one when a provider has two files). */
-const dateDesFichiers = (...fichiers: string[]) =>
-  fichiers.map((f) => statSync(fichierPlages(f)).mtime.toISOString().slice(0, 10)).sort()[0] ?? "inconnue";
-/** Only well-formed ranges are kept; the others are counted and said, never read as « everything ». */
-const garderPlages = (liste: string[], fournisseur: string) => {
-  const bonnes = liste.map((l) => l.trim()).filter((l) => l !== "" && estPlage(l));
-  const rejetees = liste.filter((l) => l.trim() !== "").length - bonnes.length;
-  if (rejetees > 0)
-    console.warn(
-      `${fournisseur} : ${rejetees} ligne(s) de la liste officielle écartée(s), sans la forme « adresse/longueur ».`,
-    );
-  return bonnes;
-};
-const lignes = (f: string) => readFileSync(fichierPlages(f), "utf8").split(/\r?\n/);
-const [cf4, cf6] = ["cloudflare-ips-v4.txt", "cloudflare-ips-v6.txt"] as const;
-if (existsSync(fichierPlages(cf4)) !== existsSync(fichierPlages(cf6))) {
-  console.error(`Listes de Cloudflare incomplètes : il faut ${cf4} et ${cf6} (relancer le téléchargement des deux).`);
-  process.exit(1);
-}
-if (existsSync(fichierPlages(cf4))) {
-  plages.cloudflare = {
-    plages: garderPlages([...lignes(cf4), ...lignes(cf6)], "Cloudflare"),
-    source: "https://www.cloudflare.com/ips-v4 et /ips-v6",
-    date: dateDesFichiers(cf4, cf6),
-  };
-}
-const fastly = "fastly-public-ip-list.json";
-if (existsSync(fichierPlages(fastly))) {
-  plages.fastly = {
-    plages: garderPlages(validerListeFastly(lireJson<unknown>(fichierPlages(fastly))), "Fastly"),
-    source: "https://api.fastly.com/public-ip-list",
-    date: dateDesFichiers(fastly),
-  };
-}
+const fichierPlages = (source: string) => path.join(chemin("plages"), source);
+const plages = plagesDesRelais((source) =>
+  existsSync(fichierPlages(source)) ? readFileSync(fichierPlages(source), "utf8") : null,
+);
+/** The date of a relay's list is the day its file was downloaded (the oldest one when it has two files). */
+for (const [relais, liste] of Object.entries(plages))
+  liste.date =
+    LISTES_DES_RELAIS.filter((l) => l.relais === relais && existsSync(fichierPlages(l.source)))
+      .map((l) => statSync(fichierPlages(l.source)).mtime.toISOString().slice(0, 10))
+      .sort()[0] ?? "inconnue";
 const contexte: Contexte = { iptoasn, ris, cdn, plages, tableAs, societes };
 
 const obs = validerObservations(lireJson<unknown>(chemin("observations")));

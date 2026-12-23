@@ -57,6 +57,8 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
     "cloudflare-ipv4": "Cloudflare’s addresses, IPv4",
     "cloudflare-ipv6": "Cloudflare’s addresses, IPv6",
     fastly: "Fastly’s addresses",
+    "plages-f5": "F5’s addresses",
+    "plages-imperva": "Imperva’s addresses",
     "communes-siren": "Communes’ SIREN numbers (API Découpage administratif)",
     iptoasn: "IPtoASN",
     "plages-oracle": "Address ranges Oracle publishes for its own networks",
@@ -121,6 +123,10 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
       `Source: DGCL, BANATIC (national database of inter-municipal bodies), file of ${date}, Licence Ouverte${NBSP}2.0 (the French Open Licence): the nature of public bodies noted for the companies’ reference table.`,
     inpi: (periode: string) =>
       `Source: INPI, French national business register (register information reuse licence), as read ${periode}: links between companies noted for the companies’ reference table, each with its document.`,
+    asic: (periode: string) =>
+      `Australian company register: Australian Securities and Investments Commission (ASIC), dataset “ASIC - Company Dataset” on data.gov.au, read ${periode}, CC${NBSP}BY${NBSP}3.0${NBSP}Australia (https://creativecommons.org/licenses/by/3.0/au/); formatted by Sovermap.`,
+    japon: (periode: string) =>
+      `Japanese corporate numbers: National Tax Agency (https://www.houjin-bangou.nta.go.jp/), pages read ${periode}; formatted by Sovermap.`,
     ueCcBy: (annee: string) =>
       `List of the Member States and the Commission’s adequacy decisions: Copyright European Union, ${annee}, CC${NBSP}BY${NBSP}4.0 (https://creativecommons.org/licenses/by/4.0/); reused and formatted by Sovermap.`,
     rir: (periode: string) =>
@@ -128,6 +134,8 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
     decoupage: "Commune links: API Découpage administratif (geo.api.gouv.fr), DINUM.",
     iptoasn: `IP → AS: IPtoASN (iptoasn.com), PDDL${NBSP}1.0.`,
     gleif: `LEI data: GLEIF.`,
+    etatsUnis:
+      "Public files on companies in the United States (public domain): register of the Colorado Secretary of State, tax file of the Texas Comptroller of Public Accounts.",
     naturalEarth: "Base map: Natural Earth (public domain).",
     psl: (date: string) =>
       `Registered domains: Public Suffix List (publicsuffix.org), MPL${NBSP}2.0, version dated ${date}.`,

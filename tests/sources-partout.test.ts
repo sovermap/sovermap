@@ -23,7 +23,7 @@ const decoder = (html: string): string =>
 /** The day's state as the pages read it: one dated line for every source of the collection's list, plus the one given. */
 const jour = (enPlus: readonly { id: string; fiche: number }[] = []): DonneesOuvertes => ({
   date: "2026-12-19",
-  methode: "0.6",
+  methode: "0.7",
   citer: null,
   sources: [...SOURCES.map(({ id, fiche }) => ({ id, fiche })), ...enPlus].map(({ id, fiche }) => ({
     id,

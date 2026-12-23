@@ -22,7 +22,7 @@ import {
   resumeDeclarations,
 } from "./plages-fournisseurs";
 import { TableIpToAsn, TableRis } from "./reseau";
-import { niveauSources, type LigneAs, type ReferentielAs, type ReferentielSocietes } from "./societes";
+import { ELLE_MEME, niveauSources, type LigneAs, type ReferentielAs, type ReferentielSocietes } from "./societes";
 
 const dossiers: string[] = [];
 const temporaire = () => {
@@ -48,7 +48,12 @@ const EXEMPLE: FournisseurPlages = {
 const ligne = (societe: string, ...hotes: string[]): LigneAs => ({
   societe,
   titulaire_registre: societe,
-  sources: hotes.map((h) => ({ titre: `Source ${h}`, url: `https://${h}/x`, lu_le: "2026-12-01" })),
+  sources: hotes.map((h) => ({
+    titre: `Source ${h}`,
+    url: `https://${h}/x`,
+    lu_le: "2026-12-01",
+    producteur: h === "ip.exemple.example" ? ELLE_MEME : h,
+  })),
 });
 const tableAs = (as: Record<string, LigneAs>): ReferentielAs => ({ version: "0.0", as });
 
@@ -215,7 +220,12 @@ describe("the link of the AS table that a provider's file raises", () => {
     const { tableAs: apres, effets } = appliquerDeclarations(avant, [declaration([[64496, 9]])]);
     const l = apres.as["64496"];
     expect(niveauSources(l?.sources ?? [])).toBe("confirmé");
-    expect(l?.sources.at(-1)).toEqual({ titre: EXEMPLE.titre, url: EXEMPLE.url, lu_le: "2026-12-10" });
+    expect(l?.sources.at(-1)).toEqual({
+      titre: EXEMPLE.titre,
+      url: EXEMPLE.url,
+      lu_le: "2026-12-10",
+      producteur: ELLE_MEME,
+    });
     expect(effets).toEqual([{ asn: 64496, societe: "exemple-sa", source: "plages-exemple", plages: 9 }]);
     // The hand-kept table is never changed.
     expect(avant.as["64496"]?.sources).toHaveLength(1);
@@ -248,7 +258,7 @@ describe("the link of the AS table that a provider's file raises", () => {
     expect(apres).toBe(avant);
   });
 
-  it("does not count the same producer twice: the file's host already there changes nothing", () => {
+  it("does not count the same producer twice: a row that rests on the company's own word stays as it is", () => {
     const avant = tableAs({ "64496": ligne("exemple-sa", "ip.exemple.example") });
     const { tableAs: apres, effets } = appliquerDeclarations(avant, [declaration([[64496, 50]])]);
     expect(effets).toEqual([]);

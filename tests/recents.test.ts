@@ -2,7 +2,13 @@
 // last day a domain came to an operator of a group or left them all. Made-up names (RFC 2606), no network.
 import { describe, expect, it } from "vitest";
 import type { Changement, Jour } from "@/lib/donnees/journal";
-import { changeDExploitant, dernierChangement, dernierMouvement, type Signatures } from "@/lib/donnees/recents";
+import {
+  changeDExploitant,
+  dernierChangement,
+  dernierMouvement,
+  relireAvec,
+  type Signatures,
+} from "@/lib/donnees/recents";
 
 /** A change of one layer, from operators to operators, as the collection signs them. */
 const change = (domaine: string, avant: string, apres: string, couche: Changement["couche"] = "adresses") => ({
@@ -95,6 +101,34 @@ describe("a change of operator", () => {
     expect(changeDExploitant(change("a.example", "alpha;alpha", "alpha", "serveursDeNoms"))).toBe(false);
     expect(changeDExploitant(change("a.example", "alpha", ""))).toBe(false);
     expect(changeDExploitant(change("a.example", "", "alpha"))).toBe(false);
+  });
+
+  it("is none when the tables only name the same operator otherwise since that day", () => {
+    const actuelle = (cle: string) => (cle === "ancienne" ? "nouvelle" : cle);
+    const lu = relireAvec(
+      jour(
+        "2026-12-20",
+        change("a.example", "ancienne", "nouvelle"),
+        change("b.example", "alpha;ancienne,beta", "ancienne-bis", "serveursDeNoms"),
+        { ...change("c.example", "", ""), avant: "echec", apres: "ancienne|false|alpha|ancienne" },
+      ),
+      actuelle,
+    );
+    expect(lu.changements.map((c) => [c.avant, c.apres])).toEqual([
+      ["France|false|nouvelle|", "France|false|nouvelle|"],
+      ["France|false|alpha;nouvelle,beta|", "France|false|ancienne-bis|"],
+      ["echec", "ancienne|false|alpha|ancienne"],
+    ]);
+    expect(lu.changements.map(changeDExploitant)).toEqual([false, true, false]);
+    // The day's record gives the new key, an older day the old one: the change still holds, and still counts.
+    const jours = [relireAvec(jour("2026-12-20", change("a.example", "alpha", "ancienne")), actuelle)];
+    const duJour = new Map([["a.example", record("nouvelle")]]);
+    expect(dernierChangement(jours, duJour, () => true)?.date).toBe("2026-12-20");
+    expect(dernierMouvement(jours, duJour, (cle) => cle === "nouvelle")).toEqual({
+      date: "2026-12-20",
+      arrives: 1,
+      partis: 0,
+    });
   });
 });
 

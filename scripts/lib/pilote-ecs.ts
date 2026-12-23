@@ -8,14 +8,12 @@
 // disagrees. The decision: beyond 1 % of the compared domains, the options of a European control go to a
 // point.
 import { isIP } from "node:net";
-import { estPlage, type PlagesOfficielles } from "@/pipeline/cdn";
 import { classer, type Contexte } from "@/pipeline/classement";
 import type { ObservationDns } from "@/pipeline/dns";
 import { generateur, melanger } from "@/pipeline/politesse";
 import type { EnregistrementDomaine, EnregistrementNom } from "@/pipeline/publication";
 import { RefusRobots, type Reponse } from "@/pipeline/sources";
 import type { DnsStatus } from "@/pipeline/types";
-import { validerListeFastly } from "@/pipeline/valider";
 
 /** An explicit client subnet: a /24 inside a large block of a residential network, registered in that country. */
 export type SousReseau = { pays: string; prefixe: string; source: string };
@@ -150,7 +148,9 @@ export function observationDe(nom: string, r: ReponseGoogle, resolveur: string, 
 /** The companies the method names for one observation (the CDN's when there is one), as its control compares them. */
 export function societesDe(o: ObservationDns, perimetre: Perimetre, contexte: Contexte): string[] | null {
   if (o.statut !== "NOERROR") return null;
-  return [...new Set(classer(o, null, perimetre, contexte).servants.map((s) => s.chaine.societe?.cle ?? s.preuve))].sort();
+  return [
+    ...new Set(classer(o, null, perimetre, contexte).servants.map((s) => s.chaine.societe?.cle ?? s.preuve)),
+  ].sort();
 }
 
 /**
@@ -175,25 +175,6 @@ export function changeDeSociete(
     if (!accord) change = true;
   }
   return change;
-}
-
-/** The official ranges of the CDNs, read as the collection reads them (pipeline/cli/collecter.ts, contexteDe). */
-export function plagesOfficielles(cloudflare: readonly string[], fastly: string | null): PlagesOfficielles {
-  const plages: PlagesOfficielles = {};
-  const cf = cloudflare
-    .flatMap((t) => t.split(/\r?\n/))
-    .map((l) => l.trim())
-    .filter((l) => l !== "" && estPlage(l));
-  if (cf.length > 0) plages.cloudflare = { plages: cf, source: "https://www.cloudflare.com/ips-v4 et /ips-v6", date: "" };
-  if (fastly !== null) {
-    try {
-      const liste = validerListeFastly(JSON.parse(fastly) as unknown).filter(estPlage);
-      plages.fastly = { plages: liste, source: "https://api.fastly.com/public-ip-list", date: "" };
-    } catch {
-      // A list of another shape is left out, as in the collection: the CDN is then recognised by its suffix or its AS.
-    }
-  }
-  return plages;
 }
 
 export type ResultatSousReseau = {
@@ -275,7 +256,9 @@ export async function mesurer(
         sansReponseDeSuite = 0;
       }
       const observation =
-        reponse === null ? null : observationDe(d.nomWeb, reponse, `Google ECS ${s.prefixe}`, maintenant().toISOString());
+        reponse === null
+          ? null
+          : observationDe(d.nomWeb, reponse, `Google ECS ${s.prefixe}`, maintenant().toISOString());
       if (observation !== null && observation.statut !== "NOERROR") mesure.sansAdresse += 1;
       observations.push(observation);
       sr.push({

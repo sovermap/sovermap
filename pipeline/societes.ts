@@ -4,7 +4,18 @@ import type { ReferentielCdn } from "./cdn";
 import type { Categorie, Niveau } from "./types";
 import { niveauMin } from "./types";
 
-export type Source = { titre: string; url: string; lu_le: string };
+/**
+ * Who says what a source says: a key of `producteurs` (referentiels/societes.json). A copy, a mirror or another page of
+ * the same hand has the same producer, whatever its address: it is written by hand and checked by a test
+ * (tests/producteurs.test.ts), never guessed from the address.
+ */
+export type Source = { titre: string; url: string; lu_le: string; producteur: string };
+
+/**
+ * The organisation itself, or its group: its pages, its accounts, its releases, the ranges it publishes as its own, what
+ * it files with a register or an authority, and what it declares to GLEIF about its parents. All of it is one producer.
+ */
+export const ELLE_MEME = "elle-meme";
 
 /** Marks a parent that exists or may exist but is not established: the chain stops at « non déterminé ». */
 export const MERE_INCONNUE = "non-determinee";
@@ -30,7 +41,12 @@ export type Societe = {
   sources_mere: Source[];
 };
 
-export type ReferentielSocietes = { version: string; societes: Record<string, Societe> };
+export type ReferentielSocietes = {
+  version: string;
+  /** The producers that a source may name, in both tables, each with what it is. */
+  producteurs: Record<string, string>;
+  societes: Record<string, Societe>;
+};
 export type LigneAs = { societe: string; titulaire_registre: string; sources: Source[] };
 export type ReferentielAs = { version: string; as: Record<string, LigneAs> };
 
@@ -117,18 +133,9 @@ export function siegeRetenu(pays: string, paysMere: string | null): { pays: stri
     : { pays: paysMere, categorie: mere };
 }
 
-/** Who produced a source: its host name. Two pages of the same producer count once. */
-function producteur(source: Source): string {
-  try {
-    return new URL(source.url).hostname.replace(/^www\./, "");
-  } catch {
-    return source.url;
-  }
-}
-
-/** Two independent producers: « confirmé » ; one: « probable » ; none: « non déterminé ». */
-export function niveauSources(sources: readonly Source[]): Niveau {
-  const n = new Set(sources.map(producteur)).size;
+/** Two independent producers: « confirmé » ; one: « probable » ; none: « non déterminé ». Two pages of one count once. */
+export function niveauSources(sources: readonly Pick<Source, "producteur">[]): Niveau {
+  const n = new Set(sources.map((s) => s.producteur)).size;
   return n >= 2 ? "confirmé" : n === 1 ? "probable" : "non déterminé";
 }
 
@@ -222,10 +229,22 @@ export function chaineDepuisAs(
   return { ...chaine, niveau: niveauMin(chaine.niveau, niveauAs), niveauAs };
 }
 
+/** Whether a table is of a version before another (« 0.9 » comes before « 0.23 »). */
+export function versionAvant(version: string, [m, n]: readonly [number, number]): boolean {
+  const [majeure = Number.NaN, mineure = Number.NaN] = String(version).split(".").map(Number);
+  return majeure < m || (majeure === m && mineure < n);
+}
+
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const PAYS = /^[A-Z]{2}$/;
 
-function verifierSources(sources: unknown, ou: string, erreurs: string[], auMoins = 0): void {
+function verifierSources(
+  sources: unknown,
+  ou: string,
+  erreurs: string[],
+  producteurs: Record<string, string>,
+  auMoins = 0,
+): void {
   if (!Array.isArray(sources)) {
     erreurs.push(`${ou} : sources absentes`);
     return;
@@ -238,24 +257,39 @@ function verifierSources(sources: unknown, ou: string, erreurs: string[], auMoin
       erreurs.push(`${ou}, source ${i + 1} : adresse absente ou non https`);
     if (typeof s.lu_le !== "string" || !DATE.test(s.lu_le))
       erreurs.push(`${ou}, source ${i + 1} : date de lecture absente`);
+    if (typeof s.producteur !== "string" || !Object.hasOwn(producteurs, s.producteur))
+      erreurs.push(`${ou}, source ${i + 1} : producteur absent de la liste`);
   });
 }
 
-/** Checks the hand-kept tables before any use: every reference resolves, every row has dated sources, no cycle. */
+/** The first table of the relays that says, for each, who names the company that operates it (couche 9). */
+const PREMIERE_TABLE_DES_RELAIS_PESES = [0, 3] as const;
+
+/**
+ * Checks the hand-kept tables before any use: every reference resolves, every row has dated sources, each with a producer
+ * of the list, no cycle.
+ */
 export function validerReferentiels(
   cdn: ReferentielCdn,
   tableAs: ReferentielAs,
   societes: ReferentielSocietes,
 ): string[] {
   const erreurs: string[] = [];
+  const producteurs = societes.producteurs ?? {};
   for (const [cle, s] of Object.entries(societes.societes)) {
     if (typeof s.nom !== "string" || s.nom === "") erreurs.push(`société ${cle} : nom absent`);
     if (!PAYS.test(s.pays)) erreurs.push(`société ${cle} : pays invalide`);
     if (s.mere !== null && s.mere !== MERE_INCONNUE && societes.societes[s.mere] === undefined)
       erreurs.push(`société ${cle} : maison mère ${s.mere} absente de la table`);
-    verifierSources(s.sources, `société ${cle}`, erreurs, 1);
+    verifierSources(s.sources, `société ${cle}`, erreurs, producteurs, 1);
     // The link to the parent, or the fact that there is none above, needs a source; an unknown parent, none.
-    verifierSources(s.sources_mere, `société ${cle} (maison mère)`, erreurs, s.mere === MERE_INCONNUE ? 0 : 1);
+    verifierSources(
+      s.sources_mere,
+      `société ${cle} (maison mère)`,
+      erreurs,
+      producteurs,
+      s.mere === MERE_INCONNUE ? 0 : 1,
+    );
     if (s.mere_cherchee_le !== undefined && (typeof s.mere_cherchee_le !== "string" || !DATE.test(s.mere_cherchee_le)))
       erreurs.push(`société ${cle} : mere_cherchee_le n'est pas une date AAAA-MM-JJ`);
     let courante: Societe | undefined = s;
@@ -270,11 +304,13 @@ export function validerReferentiels(
     if (!/^\d+$/.test(asn)) erreurs.push(`AS ${asn} : numéro invalide`);
     if (societes.societes[ligne.societe] === undefined)
       erreurs.push(`AS ${asn} : société ${ligne.societe} absente de la table`);
-    verifierSources(ligne.sources, `AS ${asn}`, erreurs, 1);
+    verifierSources(ligne.sources, `AS ${asn}`, erreurs, producteurs, 1);
   }
   for (const f of cdn.fournisseurs) {
     if (societes.societes[f.societe] === undefined)
       erreurs.push(`CDN ${f.id} : société ${f.societe} absente de la table`);
+    if (f.sources_societe !== undefined || !versionAvant(cdn.version, PREMIERE_TABLE_DES_RELAIS_PESES))
+      verifierSources(f.sources_societe, `CDN ${f.id} (société)`, erreurs, producteurs, 1);
     for (const s of f.suffixes) {
       if (!s.suffixe.startsWith(".")) erreurs.push(`CDN ${f.id} : le suffixe ${s.suffixe} doit commencer par un point`);
       if (!/^https:\/\//.test(s.source) || !DATE.test(s.lu_le))

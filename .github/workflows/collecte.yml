@@ -9,7 +9,7 @@ name: Collecte
 # open or comment an issue. A pull request that touches the collection, or the packages it runs on (package.json,
 # package-lock.json), runs the three measuring jobs alone, on a sample (LIMITE_ESSAI), as a trial: nothing is
 # published, nothing is kept for tomorrow, no issue is opened; it never measures during, or around the start of, a
-# day's collection.
+# day's collection. A change of packages that the collection does not run on measures nothing.
 # If GitHub disables this workflow after 60 days without activity, the job « entretien » of each run and the freshness
 # check enable it again; else the maintainer does, as the robot (`ghs workflow enable`): never a click of a personal account.
 
@@ -37,8 +37,8 @@ on:
       - "referentiels/**"
       - ".github/workflows/collecte.yml"
       # The packages the collection runs on (dns-packet, hyparquet, tsx, esbuild): their update is merged alone only after a real
-      # trial of this very commit (.github/workflows/fusion-planifiee.yml). A change of any package starts it: the file
-      # cannot tell which one changed.
+      # trial of this very commit (.github/workflows/fusion-planifiee.yml). A change of any package starts the workflow: this
+      # list cannot tell which one changed. The job « jour » reads it, and stops there when the collection runs on none of them.
       - "package.json"
       - "package-lock.json"
 
@@ -78,6 +78,16 @@ jobs:
     steps:
       - id: date
         run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      # What a pull request changes, read from its merge with main (the two last commits): a trial asks thousands of
+      # questions to servers that others share, so it is made only for what the collection runs on.
+      - if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - id: utile
+        if: github.event_name == 'pull_request'
+        run: node scripts/fusion/essai-utile.mjs >> "$GITHUB_OUTPUT"
       - id: publie
         env:
           GH_TOKEN: ${{ github.token }}
@@ -85,6 +95,7 @@ jobs:
           DATE: ${{ steps.date.outputs.date }}
           SHA: ${{ github.sha }}
           REPUBLIER: ${{ github.event_name == 'workflow_dispatch' && inputs.republier || '' }}
+          ESSAI_UTILE: ${{ steps.utile.outputs.utile }}
         run: |
           # The published day. Not found (HTTP 404: no data branch yet, the first day) reads as none; any other error
           # stops here: it is never read as « not done », which would measure the day twice and replace its journal.
@@ -161,6 +172,12 @@ jobs:
             if [ "$(date -u +%H%M)" -ge 1830 ]; then nouvelle=false; fi
           fi
           echo "reprise1=$reprise1" >> "$GITHUB_OUTPUT"
+          # A trial that nothing asks for (« essai-utile.mjs » said so in words) measures nothing: any other answer does.
+          if [ "$ESSAI" = "true" ] && [ "$ESSAI_UTILE" = "non" ]; then
+            echo "Rien de ce que la collecte utilise ne change : aucune mesure."
+            echo "faite=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # A run that only publishes again the day of an earlier run (the input « republier ») measures nothing.
           if [ "$ESSAI" != "true" ] && { [ "$publie" = "$DATE" ] || [ "${gardees:-0}" -gt 0 ] || [ "$nouvelle" != "true" ] || [ -n "$REPUBLIER" ]; }; then echo "faite=true"; else echo "faite=false"; fi >> "$GITHUB_OUTPUT"
 
@@ -182,12 +199,14 @@ jobs:
     # into a day's collection: pipeline/creneau.ts counts on it).
     timeout-minutes: ${{ github.event_name == 'pull_request' && 45 || 180 }}
     # One measurement at a time of each kind, both halves included: a trial never takes the place of a day's waiting
-    # measurement (GitHub keeps one waiting job per group). A trial never measures during, or around the start of, a
-    # day's collection (its first step below): two measurements at once would double the questions to the shared
-    # servers. The day's runs are also one at a time (the workflow's group).
+    # measurement. A trial never measures during, or around the start of, a day's collection (its first step below): two
+    # measurements at once would double the questions to the shared servers. The day's runs are also one at a time (the
+    # workflow's group). `queue: max`: the jobs that wait keep their turn; by default GitHub keeps one waiting job per
+    # group and cancels the others, and several trials started together lost their second halves that way (22/12/2026).
     concurrency:
       group: collecte-mesure-${{ github.event_name == 'pull_request' && 'essai' || 'jour' }}
       cancel-in-progress: false
+      queue: max
     permissions:
       contents: read
       actions: read # lists the runs: a trial waits for the day's collection
@@ -463,6 +482,7 @@ jobs:
     concurrency:
       group: collecte-mesure-${{ github.event_name == 'pull_request' && 'essai' || 'jour' }}
       cancel-in-progress: false
+      queue: max
     permissions:
       contents: read
       actions: read # lists the runs: a trial waits for the day's collection
@@ -1076,7 +1096,7 @@ jobs:
   # adds nothing to the trial's length (pipeline/creneau.test.ts); it saves nothing and reads nothing but the cache.
   second-avis-essai:
     needs: jour
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.jour.outputs.faite != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

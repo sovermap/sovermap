@@ -41,6 +41,21 @@ function lectures(producteur: string): (string | null)[] {
   return lus;
 }
 
+/** The days the companies' table read a producer's records, by the producer each of its sources names. */
+function lues(producteur: string): (string | null)[] {
+  const lus: (string | null)[] = [];
+  for (const s of Object.values(societes.societes)) {
+    for (const source of [...s.sources, ...("sources_mere" in s ? s.sources_mere : [])]) {
+      if (source.producteur === producteur) lus.push(jour(source.lu_le));
+    }
+  }
+  return lus;
+}
+
+/** Whether the companies' table cites a source at this host. */
+const citeHote = (hote: string): boolean =>
+  Object.values(societes.societes).some((s) => s.sources.some((x) => new URL(x.url).host === hote));
+
 /** The dates of the AMF's documents the companies' table cites (card 67): the date in each file's name. */
 function documentsAmf(): (string | null)[] {
   const dates: (string | null)[] = [];
@@ -102,6 +117,11 @@ export function attributionsDe(
   const copieAnnuaire = jour(territoires?.["annuaireCopie"]);
   // INPI's register and the filings read there (fiche 35): its licence asks for the source and the date of its state.
   const inpi = periode(lectures("INPI, registre national des entreprises"), langue);
+  // The registers of companies outside Europe (fiches 96 to 98): Australia's licence and Japan's conditions ask for the
+  // source, and to say that Sovermap worked on it; the American States' files are in the public domain.
+  const asic = periode(lues("asic"), langue);
+  const japon = periode(lues("impots-japon"), langue);
+  const etatsUnis = citeHote("data.colorado.gov") && citeHote("data.texas.gov");
   // BANATIC's file, the one the referential cites (docs/sources.md, fiche 10).
   const banatic = lectures("DGCL, BANATIC (fichier du 27/01/2025)").length > 0;
   // IPtoASN and GLEIF are named when the day used them; no licence dates them.
@@ -129,12 +149,15 @@ export function attributionsDe(
       amf === null ? null : t.amf(amf),
       banatic ? t.banatic(date("2025-01-27")) : null,
       inpi === null ? null : t.inpi(inpi),
+      asic === null ? null : t.asic(asic),
+      japon === null ? null : t.japon(japon),
     ].filter(presente),
     courtoisie: [
       rir === null ? null : t.rir(rir),
       territoires === null || !telecharges.has("communes-siren") ? null : t.decoupage,
       iptoasn === null ? null : t.iptoasn,
       gleif === null ? null : t.gleif,
+      etatsUnis ? t.etatsUnis : null,
       t.naturalEarth,
       psl === null ? null : t.psl(date(psl)),
       t.cellar,

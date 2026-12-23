@@ -107,6 +107,17 @@ describe("the companies prepared at build", () => {
   it("are one for each company of the index", async () => {
     const { parametresSocietes } = await pretes();
     expect((await parametresSocietes()).map((p) => p.cle).sort()).toEqual(["autre", "exemple"]);
+    // The old key of an operator that the day names differently is prepared too: its page leads to the new one.
+    const index = donnees.fichiers.get("index/exploitants.json") as Record<string, unknown>;
+    donnees.fichiers.set("index/exploitants.json", { ...index, "imperva-inc": index["exemple"] });
+    expect((await (await pretes()).parametresSocietes()).map((p) => p.cle)).toContain("incapsula-inc");
+    donnees.fichiers.set("index/exploitants.json", {
+      ...index,
+      "imperva-inc": index["exemple"],
+      "incapsula-inc": index["exemple"],
+    });
+    const cles = (await (await pretes()).parametresSocietes()).map((p) => p.cle);
+    expect(cles.filter((c) => c === "incapsula-inc")).toHaveLength(1);
     donnees.fichiers.set("index/exploitants.json", "indisponible");
     await expect((await pretes()).parametresSocietes()).rejects.toThrow();
     donnees.fichiers.delete("index/exploitants.json");

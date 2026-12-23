@@ -124,9 +124,9 @@ test("menu : aucun libellé ne passe à la ligne, le panneau s'élargit", async 
   }
 });
 
-for (const { chemin, mots } of [
-  { chemin: "/journal", mots: fr.journal },
-  { chemin: "/en/journal", mots: en.journal },
+for (const { chemin, mots, chiffre } of [
+  { chemin: "/journal", mots: fr.journal, chiffre: "Ce jour-là, le chiffre de l’accueil est monté" },
+  { chemin: "/en/journal", mots: en.journal, chiffre: "That day, the home page’s figure rose" },
 ] as const) {
   test(`journal (${chemin}) : la règle se dit une fois en tête, et aucun jour sans changement n'a d'entrée à lui`, async ({
     page,
@@ -142,6 +142,14 @@ for (const { chemin, mots } of [
         expect(texte, "un jour sans changement n'a pas d'entrée").not.toBe(sans);
       }
     }
+    // A day when the proofs moved the home page's figure says it, and so does its own page.
+    const jourDesPreuves = page.locator(".liste-societes li", { hasText: chiffre });
+    await expect(jourDesPreuves).toHaveCount(1);
+    await jourDesPreuves.getByRole("link").click();
+    await expect(page).toHaveURL(new RegExp(`${chemin}/2026-11-20$`));
+    await expect(page.locator("main")).toContainText(mots.aucunDemenagement);
+    await expect(page.locator("main")).toContainText(chiffre);
+    await page.goto(chemin);
     // The other days are said once, in one sentence.
     const phrase = page.locator("p.releve-note", { hasText: /(sans changement à montrer|no change to show)\.$/ });
     expect(await phrase.count()).toBeLessThanOrEqual(1);

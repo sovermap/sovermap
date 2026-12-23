@@ -291,7 +291,7 @@ const SECTION_GLOSSAIRE: Section = {
         ["Confirmed: at least two independent sources say the same thing."],
         ["Probable: only one source says it, and nothing contradicts it."],
         [
-          "Independent sources: two sources that share neither their author nor their database. To say who owns a company, the company and its group count as one source. Another one is then needed, from outside: an authority’s decision, another group’s accounts, or an official register that itself establishes the ownership. What the company declares to a register does not count.",
+          "Independent sources: two sources that share neither their author nor their database. To say who owns a company, the company and its group count as one source. Another one is then needed, from outside: an authority’s decision, another group’s accounts, or an official register that itself establishes the ownership. What the company declares to a register does not count. Nor do audited accounts: the auditor gives an opinion on the accounts as a whole, not on this link.",
         ],
         [
           "Undetermined: the sources are missing, or contradict each other. Sovermap shows the disagreement and never guesses.",
@@ -979,7 +979,7 @@ export const methode: PageDeTexte = soignee({
             ["Its addresses, and the chain of its aliases."],
             ["The network that announces each address, established by two independent sources."],
             [
-              "The operator of that network, a company or a public body. The address registry names its holder; a second source is needed for the link to be confirmed, for instance a business register or the addresses the company itself publishes.",
+              "The operator of that network, a company or a public body. The address registry names its holder; a second source is needed for the link to be confirmed: a business register, a page where the company itself says who it is, or the addresses it publishes.",
             ],
             ["Its ultimate parent company (GLEIF, then an official register or the group’s annual report)."],
             [
@@ -988,7 +988,9 @@ export const methode: PageDeTexte = soignee({
             [
               "SecNumCloud: does the company have at least one qualified offering? This does not mean that the site uses it.",
             ],
-            ["The CDN placed in front of the site, recognised by an alias or by its network."],
+            [
+              "The CDN placed in front of the site, recognised by an alias, by its official list of addresses or by its network. Its operator is the company its documents name. Here too, a second source is needed to confirm.",
+            ],
             ["The domain’s email, which does not count in the figure on the home page."],
           ],
         },
@@ -1003,7 +1005,7 @@ export const methode: PageDeTexte = soignee({
               "Confirmed: for each layer, at least two independent sources agree. Every day, all French government domains are measured a second time by a European control resolver (Quad9). The other sites get a second opinion from another public resolver (Cloudflare): a name is “confirmed” as soon as both resolvers see the same companies. A name whose answer comes from Quad9 itself (the fallback, below) has no such second opinion that day.",
             ],
             [
-              "Independent: two sources that come neither from the same issuer nor from the same database. To say who owns a company, it and its group count only once, and at least one source must come from outside: an authority’s decision, another group’s accounts, or an official register that itself establishes the ownership. What the company declares there does not count.",
+              "Independent: two sources that come neither from the same issuer nor from the same database. To say who owns a company, it and its group count only once, and at least one source must come from outside: an authority’s decision, another group’s accounts, or an official register that itself establishes the ownership. What the company declares there does not count. Nor do audited accounts: the auditor gives an opinion on the accounts as a whole, not on this link.",
             ],
             ["Probable: a single source, consistent."],
             [
@@ -1058,7 +1060,7 @@ export const methode: PageDeTexte = soignee({
       ],
     },
     {
-      blocs: [{ paragraphe: ["Version of the method: 0.6."] }],
+      blocs: [{ paragraphe: ["Version of the method: 0.7."] }],
     },
   ],
   sources: [["The detailed method, in Sovermap’s public repository."]],

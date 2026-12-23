@@ -49,10 +49,18 @@ export function lireConstruction(dossier: string, donnees: string): SiteConstrui
   const { redirects } = lireJson(dossier, "routes-manifest.json") as Routes;
   const pages = new Map<string, PageLue>();
   const autres = new Set<string>();
+  const parties = new Set<string>();
   for (const [route, { routeType }] of Object.entries(routes)) {
     if (route.startsWith("/_")) continue;
-    if (routeType === "route") autres.add(route);
-    else pages.set(publique(route), lirePage(publique(route), lire(app, `${route === "/" ? "/index" : route}.html`)));
+    if (routeType === "route") {
+      autres.add(route);
+      continue;
+    }
+    const fichier = route === "/" ? "/index" : route;
+    const { status = 200 } = lireJson(app, `${fichier}.meta`) as { status?: number };
+    // The old address of a company that the tables name differently since: prepared to lead to the new one.
+    if (status >= 300 && status < 400) parties.add(publique(route));
+    else pages.set(publique(route), lirePage(publique(route), lire(app, `${fichier}.html`)));
   }
   const origine = pages.get("/")?.canoniques[0]?.replace(/\/$/, "") ?? "";
   if (origine === "") throw new Error("la page d’accueil préparée manque, ou n’a pas d’adresse");
@@ -62,7 +70,7 @@ export function lireConstruction(dossier: string, donnees: string): SiteConstrui
     origine,
     pages,
     repond: (adresse) => autres.has(adresse) || demandees.has(adresse),
-    redirige: (adresse) => detours.some((d) => d.test(adresse)),
+    redirige: (adresse) => parties.has(adresse) || detours.some((d) => d.test(adresse)),
     fichier: (adresse) =>
       adresse !== "/" &&
       (adresse.startsWith("/_next/static/")

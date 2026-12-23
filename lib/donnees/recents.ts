@@ -13,6 +13,23 @@ export const operateurs = (signature: string): string[] => [
   ...new Set((signature.split("|")[2] ?? "").split(/[;,]/).filter((cle) => cle !== "")),
 ];
 
+/**
+ * A day of the journal as it reads today: it keeps the keys of its own day, and a company that the tables name otherwise
+ * since then is read under its key of today (`actuelle`), on both sides, or a change of name would pass for a change of
+ * operator.
+ */
+export function relireAvec(jour: Jour, actuelle: (cle: string) => string): Jour {
+  const relire = (signature: string) =>
+    signature
+      .split("|")
+      .map((champ, i) => (i === 2 ? champ.replace(/[^;,]+/g, actuelle) : champ))
+      .join("|");
+  return {
+    ...jour,
+    changements: jour.changements.map((c) => ({ ...c, avant: relire(c.avant), apres: relire(c.apres) })),
+  };
+}
+
 const memes = (a: readonly string[], b: readonly string[]): boolean =>
   a.length === b.length && a.every((cle) => b.includes(cle));
 

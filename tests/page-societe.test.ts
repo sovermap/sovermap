@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { enTeteDeSociete, PageSociete } from "@/components/pages/Societe";
 import { PageSocieteVue } from "@/components/pages/SocieteVue";
 import type { IndexSocietes, SocieteIndex } from "@/lib/donnees/radiographie";
+import { REMPLACEES } from "@/lib/donnees/societes-remplacees";
+import referentiel from "@/referentiels/societes.json";
 import { fichiersDesFiches } from "./fiches-essai";
 import { rendreServeur } from "./rendu-serveur";
 
@@ -237,6 +239,28 @@ describe("the views of a long list (F.5)", () => {
     expect(await echec("exemple", { perimetre: "etat", page: "3" })).toBe(
       "REDIRECT 307 /societes/exemple?perimetre=etat",
     );
+  });
+});
+
+describe("the page of an operator that the day names differently", () => {
+  it("leads to the operator that took its place, in its language, and stays « not found » without it", async () => {
+    for (const [langue, vers] of [
+      ["fr", "/societes/imperva-inc"],
+      ["en", "/en/societes/imperva-inc"],
+    ] as const) {
+      await expect(page("incapsula-inc", langue)).rejects.toThrow("NOT_FOUND");
+      const index = donnees.fichiers.get("index/exploitants.json") as Record<string, unknown>;
+      donnees.fichiers.set("index/exploitants.json", { ...index, "imperva-inc": index["exemple"] });
+      await expect(page("incapsula-inc", langue)).rejects.toThrow(`REDIRECT 308 ${vers}`);
+      jourDeLEssai();
+    }
+  });
+
+  it("names operators of the table only, none of which was replaced itself", () => {
+    for (const [cle, vers] of REMPLACEES) {
+      expect(Object.keys(referentiel.societes), vers).toContain(vers);
+      expect(REMPLACEES.has(vers), cle).toBe(false);
+    }
   });
 });
 

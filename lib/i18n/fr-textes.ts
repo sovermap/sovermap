@@ -278,7 +278,7 @@ const SECTION_GLOSSAIRE: Section = {
         ["Confirmé : au moins deux sources indépendantes disent la même chose."],
         ["Probable : une seule source le dit, et rien ne la contredit."],
         [
-          "Sources indépendantes : deux sources qui n’ont ni le même auteur, ni la même base de données. Pour dire à qui appartient une société, elle et son groupe ne comptent que pour une source. Il en faut alors une autre, extérieure : la décision d’une autorité, les comptes d’un autre groupe, ou un registre officiel qui constate lui-même la détention. Ce que la société déclare à un registre ne compte pas.",
+          "Sources indépendantes : deux sources qui n’ont ni le même auteur, ni la même base de données. Pour dire à qui appartient une société, elle et son groupe ne comptent que pour une source. Il en faut alors une autre, extérieure : la décision d’une autorité, les comptes d’un autre groupe, ou un registre officiel qui constate lui-même la détention. Ce que la société déclare à un registre ne compte pas. Des comptes certifiés non plus : l’auditeur juge les comptes dans leur ensemble, pas ce lien.",
         ],
         ["Non déterminé : les sources manquent, ou se contredisent. Sovermap montre le désaccord et ne devine jamais."],
         [
@@ -965,7 +965,7 @@ export const methode: PageDeTexte = soignee({
             ["Ses adresses, et la chaîne de ses alias."],
             ["Le réseau qui annonce chaque adresse, établi par deux sources indépendantes."],
             [
-              "L’exploitant de ce réseau, société ou organisme public. Le registre des adresses nomme son titulaire ; il faut une seconde source pour que le lien soit confirmé, par exemple un registre d’entreprises ou les adresses que la société publie elle-même.",
+              "L’exploitant de ce réseau, société ou organisme public. Le registre des adresses nomme son titulaire ; il faut une seconde source pour que le lien soit confirmé : un registre d’entreprises, une page où la société dit elle-même qui elle est, ou les adresses qu’elle publie.",
             ],
             ["Sa maison mère ultime (GLEIF, puis un registre officiel ou le rapport annuel du groupe)."],
             [
@@ -974,7 +974,9 @@ export const methode: PageDeTexte = soignee({
             [
               "SecNumCloud : la société a-t-elle au moins une offre qualifiée ? Cela ne veut pas dire que le site l’utilise.",
             ],
-            ["Le CDN placé devant le site, reconnu par un alias ou par son réseau."],
+            [
+              "Le CDN placé devant le site, reconnu par un alias, par sa liste officielle d’adresses ou par son réseau. Son exploitant est la société que ses documents nomment. Là aussi, il faut une seconde source pour confirmer.",
+            ],
             ["Le courriel du domaine, qui ne compte pas dans le chiffre de l’accueil."],
           ],
         },
@@ -989,7 +991,7 @@ export const methode: PageDeTexte = soignee({
               "Confirmé : pour chaque couche, au moins deux sources indépendantes concordent. Chaque jour, tous les domaines de l’État sont mesurés une seconde fois par un résolveur européen de contrôle (Quad9). Les autres sites reçoivent un second avis d’un autre résolveur public (Cloudflare) : un nom est « confirmé » dès que les deux résolveurs voient les mêmes sociétés. Un nom dont la réponse vient de Quad9 lui-même (le repli, plus bas) n’a pas ce second avis ce jour-là.",
             ],
             [
-              "Indépendantes : deux sources qui ne viennent ni du même émetteur ni de la même base. Pour dire à qui appartient une société, elle et son groupe ne comptent qu’une fois, et il faut au moins une source extérieure : la décision d’une autorité, les comptes d’un autre groupe, ou un registre officiel qui constate lui-même la détention. Ce que la société y déclare ne compte pas.",
+              "Indépendantes : deux sources qui ne viennent ni du même émetteur ni de la même base. Pour dire à qui appartient une société, elle et son groupe ne comptent qu’une fois, et il faut au moins une source extérieure : la décision d’une autorité, les comptes d’un autre groupe, ou un registre officiel qui constate lui-même la détention. Ce que la société y déclare ne compte pas. Des comptes certifiés non plus : l’auditeur juge les comptes dans leur ensemble, pas ce lien.",
             ],
             ["Probable : une seule source, cohérente."],
             [
@@ -1044,7 +1046,7 @@ export const methode: PageDeTexte = soignee({
       ],
     },
     {
-      blocs: [{ paragraphe: ["Version de la méthode : 0.6."] }],
+      blocs: [{ paragraphe: ["Version de la méthode : 0.7."] }],
     },
   ],
   sources: [["La méthode détaillée, dans le dépôt public de Sovermap."]],

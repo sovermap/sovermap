@@ -7,9 +7,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { jsonStable, seau } from "../pipeline/publication";
-import { JourIncomplet, lireEtatJour, lireJour, lireReferentiels } from "../scripts/historique/lire";
+import { niveauSources, type ReferentielAs, type ReferentielSocietes } from "../pipeline/societes";
+import { avecProducteurs, JourIncomplet, lireEtatJour, lireJour, lireReferentiels } from "../scripts/historique/lire";
 import { recalculerJours } from "../scripts/historique/serie";
 
+// The tables of those days named no producer: the collection counted the host names (avecProducteurs).
 const source = (hote: string) => ({ titre: hote, url: `https://${hote}/fiche`, lu_le: "2026-11-19" });
 const deux = [source("registre.example"), source("societes.example")];
 const REFERENTIELS = {
@@ -110,6 +112,37 @@ describe("recalculerJours : un jour complet est rejoué", () => {
     expect(jours).toHaveLength(1);
     expect(jours[0]).toMatchObject({ date: "2026-12-04", methode: "0.4", reglesChangees: false });
     expect(jours[0]?.chiffreTitre).toMatchObject({ domaines: 1, horsUEConfirme: 0, auMoinsPourcent: 0, neRepondentPas: 0 });
+  });
+});
+
+describe("avecProducteurs : les tables d'avant le producteur écrit se lisent avec la règle de leur temps", () => {
+  const anciennes = REFERENTIELS["societes.json"] as unknown as ReferentielSocietes;
+  const lignes = REFERENTIELS["as-societes.json"] as unknown as ReferentielAs;
+  it("compte les noms d'hôte, comme la collecte de ces jours-là, et les tables passent la validation", () => {
+    const lues = avecProducteurs(lignes, anciennes);
+    expect(lues.societes.societes["hebergeur-fr"]?.sources.map((s) => s.producteur)).toEqual([
+      "registre.example",
+      "societes.example",
+    ]);
+    expect(niveauSources(lues.tableAs.as["64496"]?.sources ?? [])).toBe("confirmé");
+    expect(Object.keys(lues.societes.producteurs)).toEqual(["registre.example", "societes.example"]);
+    expect(lireReferentiels(path.join(refDuJour, ETIQUETTE)).societes.producteurs).toEqual(lues.societes.producteurs);
+    // The tables read are not changed.
+    expect(anciennes).not.toHaveProperty("producteurs");
+  });
+  it("ne devine jamais le producteur d'une table qui devait l'écrire : elle est refusée", () => {
+    for (const version of ["0.23", "0.24", "1.0", "illisible"]) {
+      const sansListe = { ...anciennes, version };
+      expect(avecProducteurs(lignes, sansListe).societes).toBe(sansListe);
+    }
+    const dossier = path.join(racine, "sans-liste");
+    mkdirSync(dossier, { recursive: true });
+    for (const [nom, contenu] of Object.entries(REFERENTIELS))
+      writeFileSync(
+        path.join(dossier, nom),
+        jsonStable(nom === "societes.json" ? { ...contenu, version: "0.23" } : contenu),
+      );
+    expect(() => lireReferentiels(dossier)).toThrow("producteur absent de la liste");
   });
 });
 

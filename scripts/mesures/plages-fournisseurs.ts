@@ -32,7 +32,7 @@ for (const d of declarations) {
     const dit =
       ligne === undefined
         ? "absente de la table"
-        : `${ligne.societe}, ${new Set(ligne.sources.map((s) => new URL(s.url).hostname.replace(/^www\./, ""))).size} producteur(s)${
+        : `${ligne.societe}, ${new Set(ligne.sources.map((s) => s.producteur)).size} producteur(s)${
             d.fournisseur.societes.includes(ligne.societe) ? ", société du fournisseur" : ", autre société"
           }`;
     console.log(`  AS${asn} : ${n} plages ; ${dit}`);

@@ -25,16 +25,17 @@ const echapper = (texte: string): string =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&apos;");
 
-/** What a day says, as the journal's pages say it. */
-function resume(jour: Jour, societes: IndexSocietes, langue: Langue): string {
+/** What a day says, as the journal's pages say it; `preuves`: what the proofs made of the home page's figure that day. */
+function resume(jour: Jour, societes: IndexSocietes, preuves: string | undefined, langue: Langue): string {
   const t = dictionnaire(langue).journal;
   const raison = sansListe(jour);
-  if (raison !== null) return t[raison];
+  const chiffre = preuves === undefined ? [] : [preuves];
+  if (raison !== null) return [t[raison], ...chiffre].join("\n");
   const compte = `${t.changements(jour.changements.length, formats(langue).nombre(jour.changements.length))}.`;
   const phrases = parCouche(jour.changements).flatMap(([, liste]) =>
     liste.map((c) => `${t.phrase.precise(c.domaine, phraseDuChangement(c, societes, langue))}.`),
   );
-  return [compte, ...(jour.reglesChangees ? [t.seulsCertains] : []), ...phrases].join("\n");
+  return [compte, ...(jour.reglesChangees ? [t.seulsCertains] : []), ...chiffre, ...phrases].join("\n");
 }
 
 export function fluxAtom(
@@ -42,6 +43,7 @@ export function fluxAtom(
   jours: readonly Jour[],
   langue: Langue = "fr",
   societes: IndexSocietes = new Map(),
+  preuves: ReadonlyMap<string, string> = new Map(),
 ): string {
   const t = dictionnaire(langue).journal;
   const { dateDite } = formats(langue);
@@ -56,7 +58,7 @@ export function fluxAtom(
       `    <title>${echapper(t.titreJour(dateDite(jour.date)))}</title>`,
       `    <updated>${jour.date}T00:00:00Z</updated>`,
       `    <link rel="alternate" type="text/html" href="${adresse}"/>`,
-      `    <summary>${echapper(resume(jour, societes, langue))}</summary>`,
+      `    <summary>${echapper(resume(jour, societes, preuves.get(jour.date), langue))}</summary>`,
       "  </entry>",
     ];
   });
