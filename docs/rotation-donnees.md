@@ -66,7 +66,7 @@ L'étape (d) dépend de la règle `donnees : ni suppression ni push forcé` (sup
 - Le même groupe de concurrence que la collecte, le rejeu et l'annuaire (`donnees-ecriture`) : un seul écrivain de `donnees` à la fois.
 - **Jamais deux rotations à moins de 14 jours** : la date se lit dans `ARCHIVE.md`, à la racine de la branche (« Cette branche repart d'un seul commit, le AAAA-MM-JJ. »). Une Release laissée par une rotation qui s'est arrêtée avant la poussée ne bloque donc rien. Si GitHub tarde à rendre la place, `size` reste haut, et sans ce garde-fou le déclencheur reviendrait chaque soir.
 - **Jamais pour rien** : sauf à la main avec `forcer`, la branche elle-même doit peser au moins la moitié du seuil (200 Mo). Si elle est petite et que `size` reste haut parce que GitHub n'a pas encore rendu la place, une rotation ne gagnerait rien : elle n'a pas lieu. Si la taille reste haute sans rotation, c'est l'alerte de 500 Mo du contrôle quotidien qui le dit ; la lecture du lundi ne compare pas la taille au seuil.
-- Le jour de la rotation n'est jamais le 1er du mois à 00:13 UTC (l'archive du mois), et la rotation compte pour une des deux ou trois mises en production du jour (§ 7).
+- Le jour de la rotation n'est jamais le 1er du mois à 00:13 UTC (l'archive du mois), et la rotation fait une mise en production de plus ce jour-là (§ 7).
 
 ## 6. Ce que la rotation casse, et les parades
 
@@ -143,7 +143,7 @@ Fait comme les autres : actions de GitHub épinglées par empreinte, `permission
 - **Minutes des Actions** : aucune (un dépôt public ne consomme pas les minutes gratuites, `docs/quotas.md`). Une rotation dure quelques minutes de plus que sur ce PC (le réseau domine : 166 à 390 Mo envoyés, puis repris).
 - **Artefacts et caches** : aucun. Le paquet ne passe jamais par un artefact (une seule tâche le fait, il va directement à la Release) : le cache des Actions (10 Go) n'est pas touché.
 - **Stockage des Releases** : environ 390 Mo par rotation, 2,3 à 3,1 Go par an ; aucune limite totale publiée (§ 3).
-- **Vercel** : un déploiement de plus par rotation (6 à 8 par an), compté dans les deux ou trois mises en production par jour de la règle des quotas ; le CPU d'une construction, sans plus. Aucune requête de plus : les pages sont préparées.
+- **Vercel** : un déploiement de plus par rotation (6 à 8 par an), en plus de la mise en production du jour ; le CPU d'une construction, sans plus. Aucune requête de plus : les pages sont préparées.
 - **API de GitHub** : une dizaine de lectures et un clone complet par rotation.
 
 ## 12. Tailles attendues, rotation après rotation

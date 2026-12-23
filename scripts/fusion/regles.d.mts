@@ -161,7 +161,7 @@ export type PrAExaminer = {
   essai: Essai | null;
 };
 export type Plan = {
-  fusionner: { numero: number; sha: string; collecte: boolean }[];
+  fusionner: { numero: number; sha: string; collecte: boolean; securite: boolean }[];
   relancer: { id: number; mode: "echecs" | "tout"; artefact: number | null }[];
   fermer: { numero: number; jours: number }[];
   desarmer: number[];

@@ -12,9 +12,9 @@ name: Fusion planifiée de Dependabot
 #   - the three checks that main requires are green for the pull request's exact head (« check », « e2e-public »,
 #     « mots-interdits »), and GitHub's own rules, which stay the last word, accept the merge;
 #   - the checks have been green for two hours, whatever it touches (an end date that cannot be read is no proof);
-#   - the latest merge of a pull request of Dependabot is eight hours old at least (a merge is shipped by a deployment of
-#     the production, and two or three a day are allowed): its date is read from one page of the closed pull requests, and
-#     when it cannot be read, nothing is merged;
+#   - the latest merge of a pull request of Dependabot is a day old at least (one production a day: docs/quotas.md); its
+#     date is read from one page of the closed pull requests, and when it cannot be read, nothing is merged. A security
+#     update does not wait for it;
 #   - if it touches nothing of the collection (the report of its files says so in plain words; one that does not say it
 #     is judged as if it touched the collection): it is merged at any hour of the day, unless an update of the collection
 #     is ready with a trial that is running, or green for less than a day (the merge of this one would change the lock
@@ -43,8 +43,8 @@ name: Fusion planifiée de Dependabot
 # Every pull request that has GitHub's automatic merge on (armed before, or by hand) has it turned off again, unless
 # this turn merges the pull request itself (the job « desarmer »); the one that this turn merges has it turned off just
 # before the merge, by the job that merges: the merge made here, tied to the exact head that was read, with a fixed
-# subject and body, is the only way to main. A security update waits for the same two hours of green checks, and for the
-# same eight hours since the last merge, as any other.
+# subject and body, is the only way to main. A security update meets the same conditions as any other but two: it does not
+# wait for a day since the last merge, and its merge starts the deployment at once (the job « deployer »).
 # The seven days of delay are Dependabot's own (`cooldown` of .github/dependabot.yml, which a security update skips: it
 # comes at once, and is merged as soon as the same conditions hold). A trial that was refused by its slot
 # (pipeline/creneau.ts: it never starts during a collection, nor within 100 minutes before 03:17, 09:47 and 15:17 UTC, nor
@@ -72,9 +72,8 @@ name: Fusion planifiée de Dependabot
 # It starts after each freshness check (fraicheur.yml: 00:41, 06:41, 12:41 and 18:41 UTC, and the clock's own starts) and
 # by hand, and has no schedule of its own: a scheduled workflow is switched off by GitHub after 60 days without activity,
 # and the freshness check is enabled again by every collection (scripts/controle/controle.mjs). A merge made with
-# GITHUB_TOKEN starts no workflow: the next run of the deployment (the freshness check's, every 6 hours, or the daily one
-# at 19:23 UTC) serves the new main when the production lags behind it (deploiement.yml), so that the merges of a day
-# leave in one deployment.
+# GITHUB_TOKEN starts no workflow, and none is needed: the production of the day, after the collection, serves the new main
+# (deploiement.yml).
 
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers] runs main only, checks out nothing of the triggering run, reads nothing it made
@@ -127,6 +126,8 @@ jobs:
     permissions:
       contents: write # merges the pull request, in squash, if main's rules accept it
       pull-requests: write
+    outputs:
+      securite: ${{ steps.fusion.outputs.securite }}
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
@@ -136,10 +137,11 @@ jobs:
       SUJET: "chore(deps): merge a Dependabot update of npm packages"
       MESSAGE: "Dependabot: a patch or minor update of npm packages, merged on its own once its checks were green (and, for what the collection runs on, after a real trial of the collection): .github/workflows/fusion-planifiee.yml."
     steps:
-      - run: |
-          while read -r numero sha collecte; do
-            if ! [[ "$numero" =~ ^[0-9]+$ && "$sha" =~ ^[0-9a-f]{40}$ && "$collecte" =~ ^(true|false)$ ]]; then
-              echo "::error::fusion : une ligne du plan n'est pas un numéro, une empreinte et un booléen."
+      - id: fusion
+        run: |
+          while read -r numero sha collecte securite; do
+            if ! [[ "$numero" =~ ^[0-9]+$ && "$sha" =~ ^[0-9a-f]{40}$ && "$collecte" =~ ^(true|false)$ && "$securite" =~ ^(true|false)$ ]]; then
+              echo "::error::fusion : une ligne du plan n'est pas un numéro, une empreinte et deux booléens."
               exit 1
             fi
             # What touches the collection is merged from 12:00 to 01:30 UTC only, never from 02:00 to 12:00 (the hours of
@@ -156,9 +158,28 @@ jobs:
             # neither the two hours nor the trial: it is turned off first (it fails, and it does not matter, when it was never
             # armed). Then only the head that was read is merged: a push that came since is never merged.
             gh pr merge "$numero" --repo "$REPO" --disable-auto || true
-            gh pr merge "$numero" --repo "$REPO" --squash --match-head-commit "$sha" --subject "$SUJET" --body "$MESSAGE" ||
+            if gh pr merge "$numero" --repo "$REPO" --squash --match-head-commit "$sha" --subject "$SUJET" --body "$MESSAGE"; then
+              if [ "$securite" = true ]; then echo "securite=true" >> "$GITHUB_OUTPUT"; fi
+            else
               echo "::warning::La PR n° $numero n'a pas pu être fusionnée ; le prochain tour réessaie."
-          done < <(jq -r '.[] | "\(.numero) \(.sha) \(.collecte)"' <<< "$LISTE")
+            fi
+          done < <(jq -r '.[] | "\(.numero) \(.sha) \(.collecte) \(.securite)"' <<< "$LISTE")
+
+  # A security update does not wait for the production of the day: once merged, the deployment starts (a start by hand,
+  # which always deploys). Should it fail, its own issue and the next freshness check take over (deploiement.yml).
+  deployer:
+    needs: fusionner
+    if: needs.fusionner.outputs.securite == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write # starts the deployment
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          gh workflow run deploiement.yml --repo "$REPO" --ref main
 
   # The trial or the check to run again: one trial a turn, never in a closed slot (the rules decided it before).
   relancer:

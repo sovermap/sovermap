@@ -274,9 +274,9 @@ async function lirePr({
       manifeste: { avant: await lire("package.json", base), apres: await lire("package.json", sha) },
       verrou,
     });
-    // A security update does not wait behind another update's trial: only an update that touches nothing of the
-    // collection is asked. An advisory list that cannot be read is « no », and said.
-    if (pr.maj.ok === true && pr.maj.collecte === false) {
+    // A security update waits neither behind another update's trial nor for a day since the last merge, and is deployed
+    // at once. An advisory list that cannot be read is « no », and said.
+    if (pr.maj.ok === true) {
       try {
         pr.securite = await corrigeUnAvisDeGithub(api, changementsDuVerrou(verrou.avant, verrou.apres));
       } catch (erreur) {

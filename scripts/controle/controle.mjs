@@ -425,8 +425,8 @@ async function cacheDesActions() {
 /**
  * Next.js and React: the versions of package.json on main, which production serves, against GitHub's database of
  * advisories. An advisory that touches them opens the issue. Dependabot proposes the fixed version, and the planned merge
- * (.github/workflows/fusion-planifiee.yml) merges it once its checks have been green for two hours and the latest merge
- * of a pull request of Dependabot is eight hours old, like any other update (docs/urgence.md § 5).
+ * (.github/workflows/fusion-planifiee.yml) merges it once its checks have been green for two hours, without waiting for a
+ * day since the last merge, then starts the deployment (docs/urgence.md § 5).
  */
 async function securite() {
   const contenu = await api(`repos/${DEPOT}/contents/package.json?ref=main`);
