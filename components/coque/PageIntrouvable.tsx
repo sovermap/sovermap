@@ -1,10 +1,6 @@
-import Link from "next/link";
-import { Coque } from "@/components/coque/Coque";
-import { dictionnaire } from "@/lib/i18n/dictionnaire";
-import { en } from "@/lib/i18n/en";
-import { chemin, type Langue } from "@/lib/i18n/langue";
+import type { Langue } from "@/lib/i18n/langue";
 import { sitePublic } from "@/lib/site";
-import { TitrePage } from "./TitrePage";
+import { PageIntrouvableVue } from "./CoqueVue";
 
 /**
  * The 404 page: the not-found page of each language's pages, and the global one (an unknown address, and the target of
@@ -13,29 +9,6 @@ import { TitrePage } from "./TitrePage";
  * that a robot's wrong address costs no function invocation.
  */
 export function PageIntrouvable({ langue, global = false }: { langue: Langue; global?: boolean }) {
-  const t = dictionnaire(langue).notFound;
-  return (
-    <Coque langue={langue} fraicheur={false}>
-      <p className="etiquette-capitales valeur">{t.code}</p>
-      <TitrePage>{t.title}</TitrePage>
-      <p className="chapo">{t.lead}</p>
-      <p>
-        <Link href={chemin(langue, "/")} prefetch={false}>
-          {t.back}
-        </Link>
-      </p>
-      {global && sitePublic() ? (
-        <div lang="en" className="releve">
-          <p className="chapo">
-            <strong>{en.notFound.title}.</strong> {en.notFound.lead}
-          </p>
-          <p>
-            <a href={chemin("en", "/")} hrefLang="en">
-              {en.notFound.back}
-            </a>
-          </p>
-        </div>
-      ) : null}
-    </Coque>
-  );
+  const ouvert = sitePublic();
+  return <PageIntrouvableVue langue={langue} ouvert={ouvert} {...(global && ouvert ? { global } : {})} />;
 }

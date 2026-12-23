@@ -5,6 +5,7 @@
 // also needs (globe, atlas, recherche) live in lib/i18n/navigateur.ts, taken here in their place.
 import { abrege } from "./format";
 import { NAVIGATEUR_FR } from "./navigateur";
+import { COQUE_FR } from "./navigateur-coque";
 import { CARTE_TERRITOIRES_FR } from "./navigateur-territoires";
 
 const NBSP = " ";
@@ -57,38 +58,7 @@ export const fr = {
       "/pourquoi-ca-compte": `Les enjeux${NBSP}: le pays du siège d’un hébergeur`,
     } as Readonly<Record<string, string>>,
   },
-  coque: {
-    evitement: "Aller au contenu",
-    logo: "Sovermap, accueil",
-    /** The words that go with the logo's arc when it takes the accent: a thread outside the European Union. */
-    filHorsUE: "Siège retenu hors de l’Union européenne",
-    /** The navigation of the full site (DESIGN.md §9), behind an open door only. */
-    navigation: {
-      libelle: "Navigation principale",
-      /** The compact menu's button, on a phone (DESIGN.md § 9), and the word it takes while the menu is open. */
-      menu: "Menu",
-      fermer: "Fermer",
-      /** The search of the header: the word of its key (the lens alone on a phone: its name). */
-      rechercher: "Rechercher",
-      /** The breadcrumb's first crumb, on every page but the home page itself. */
-      accueil: "Accueil",
-      /** The three families of the menu: what the site shows, how to read it, the data behind it. */
-      familles: { explorer: "Explorer", comprendre: "Comprendre", donnees: "Données" },
-      ministeres: "Ministères",
-      societes: "Sociétés",
-      territoires: "Territoires",
-      demarches: "Démarches",
-      journal: "Journal",
-      donnees: "Données ouvertes",
-      qualite: "Qualité",
-    },
-    filAriane: "Fil d’Ariane",
-    /**
-     * The language switch (plan K; DESIGN.md §9: « FR · EN », the navigation's last item): each language's code, and its
-     * name written in that language (the link's title). The same in every language.
-     */
-    langues: { fr: { code: "FR", nom: "Français" }, en: { code: "EN", nom: "English" } },
-  },
+  coque: COQUE_FR.coque,
   attente: {
     title: "En préparation",
     lead: "Sovermap mesurera chaque jour l’hébergement des sites publics français, couche par couche, avec ses sources et sa méthode.",
@@ -135,17 +105,8 @@ export const fr = {
     sommaire: "Sommaire",
     revision: (date: string) => `Dernière modification${NBSP}: ${date}.`,
   },
-  footer: {
-    independent: "Site indépendant, sans lien avec l’État.",
-    /** The links to the text pages, behind an open door. */
-    liens: "Pages du site",
-  },
-  notFound: {
-    code: "404",
-    title: "Page introuvable",
-    lead: "Cette adresse ne correspond à aucune page de Sovermap.",
-    back: "Retour à l’accueil",
-  },
+  footer: COQUE_FR.footer,
+  notFound: COQUE_FR.notFound,
   /** « Citer cette page »: the page's title, the date of its data and its address, as plain text. */
   citer: {
     titre: "Citer cette page",

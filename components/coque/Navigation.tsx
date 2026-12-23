@@ -3,8 +3,8 @@ import { BarreDeFamilles } from "./BarreDeFamilles";
 import { LienMenu } from "./LienMenu";
 import { MenuTelephone } from "./MenuTelephone";
 import { RechercheEntete } from "./RechercheEntete";
-import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import type { Langue } from "@/lib/i18n/langue";
+import { COQUE } from "@/lib/i18n/navigateur-coque";
 import { famillesDeMenu, type LienDeMenu } from "@/lib/navigation";
 
 /**
@@ -32,7 +32,7 @@ function Liens({ liens, nomme }: { liens: readonly LienDeMenu[]; nomme?: string 
  * read.
  */
 export function Navigation({ langue, bascule }: { langue: Langue; bascule: ReactNode }) {
-  const d = dictionnaire(langue);
+  const t = COQUE[langue].coque.navigation;
   const familles = famillesDeMenu(langue);
   const langues =
     bascule === undefined ? null : (
@@ -42,7 +42,7 @@ export function Navigation({ langue, bascule }: { langue: Langue; bascule: React
     );
   return (
     <>
-      <BarreDeFamilles libelle={d.coque.navigation.libelle}>
+      <BarreDeFamilles libelle={t.libelle}>
         <ul className="familles" role="list">
           {familles.map((f) => (
             <li key={f.cle} role="listitem" className="famille">
@@ -53,16 +53,16 @@ export function Navigation({ langue, bascule }: { langue: Langue; bascule: React
             </li>
           ))}
           <li className="entete-outil" role="listitem">
-            <RechercheEntete langue={langue} libelle={d.coque.navigation.rechercher} />
+            <RechercheEntete langue={langue} libelle={t.rechercher} />
           </li>
           {langues}
         </ul>
       </BarreDeFamilles>
       <MenuTelephone
-        titre={d.coque.navigation.menu}
-        fermer={d.coque.navigation.fermer}
-        rechercher={d.coque.navigation.rechercher}
-        libelle={d.coque.navigation.libelle}
+        titre={t.menu}
+        fermer={t.fermer}
+        rechercher={t.rechercher}
+        libelle={t.libelle}
         langue={langue}
         langues={bascule === undefined ? null : <div className="langues">{bascule}</div>}
         familles={

@@ -8,6 +8,7 @@
 import { abrege } from "./format";
 import type { Dictionnaire } from "./langue";
 import { NAVIGATEUR_EN } from "./navigateur";
+import { COQUE_EN } from "./navigateur-coque";
 import { CARTE_TERRITOIRES_EN } from "./navigateur-territoires";
 
 const NBSP = " ";
@@ -39,38 +40,7 @@ export const en = {
       "/pourquoi-ca-compte": "What is at stake: where a host is headquartered",
     } as Readonly<Record<string, string>>,
   },
-  coque: {
-    evitement: "Skip to content",
-    logo: "Sovermap, home",
-    /** The words that go with the logo's arc when it takes the accent: a thread outside the European Union. */
-    filHorsUE: "Retained headquarters outside the European Union",
-    /** The navigation of the full site (DESIGN.md §9), behind an open door only. */
-    navigation: {
-      libelle: "Main navigation",
-      /** The compact menu's button, on a phone (DESIGN.md § 9), and the word it takes while the menu is open. */
-      menu: "Menu",
-      fermer: "Close",
-      /** The search of the header: the word of its key (the lens alone on a phone: its name). */
-      rechercher: "Search",
-      /** The breadcrumb's first crumb, on every page but the home page itself. */
-      accueil: "Home",
-      /** The three families of the menu: what the site shows, how to read it, the data behind it. */
-      familles: { explorer: "Explore", comprendre: "Understand", donnees: "Data" },
-      ministeres: "Ministries",
-      societes: "Companies",
-      territoires: "Territories",
-      demarches: "Procedures",
-      journal: "Journal",
-      donnees: "Open data",
-      qualite: "Quality",
-    },
-    filAriane: "Breadcrumb",
-    /**
-     * The language switch (plan K; DESIGN.md §9: “FR · EN”, the navigation's last item): each language's code, and its
-     * name written in that language (the link's title). The same in every language.
-     */
-    langues: { fr: { code: "FR", nom: "Français" }, en: { code: "EN", nom: "English" } },
-  },
+  coque: COQUE_EN.coque,
   attente: {
     title: "In preparation",
     lead: "Every day, Sovermap will measure the hosting of French public websites, layer by layer, with its sources and its method.",
@@ -120,17 +90,8 @@ export const en = {
     sommaire: "Contents",
     revision: (date: string) => `Last updated: ${date}.`,
   },
-  footer: {
-    independent: "Independent site, with no connection to the French State.",
-    /** The links to the text pages, behind an open door. */
-    liens: "Site pages",
-  },
-  notFound: {
-    code: "404",
-    title: "Page not found",
-    lead: "This address does not match any page on Sovermap.",
-    back: "Back to the home page",
-  },
+  footer: COQUE_EN.footer,
+  notFound: COQUE_EN.notFound,
   /** “Cite this page”: the page's title, the date of its data and its address, as plain text. */
   citer: {
     titre: "Cite this page",
