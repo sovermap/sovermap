@@ -22,6 +22,8 @@ const SOCIETES: IndexSocietes = new Map([
   ["beta", societe("Beta, Inc.", "US", "US")],
   ["gamma", societe("Gamma", "FR", "US")],
   ["delta", societe("Delta", "CH", null)],
+  ["epsilon", societe("Direction des exemples (DEX)", "FR", "FR")],
+  ["zeta", societe("ZETA (groupement d’intérêt public)", "FR", "FR")],
 ]);
 const changement = (couche: Changement["couche"], avant: string, apres: string): Changement => ({
   domaine: "mairie.example",
@@ -62,40 +64,48 @@ describe("a change of the journal, said in a sentence", () => {
 
   it("says who hosted and who delivers, with the seats' countries", () => {
     const c = changement("adresses", "France|false|alpha|", "hors d'Europe|true|beta|cdn-x");
-    expect(dire(c)).toBe("hébergé par Alpha (France) → diffusé par Beta, Inc. (États-Unis, hors UE)");
-    expect(dire(c, "en")).toBe("hosted by Alpha (France) → delivered by Beta, Inc. (United States, outside the EU)");
+    expect(dire(c)).toBe("hébergé par Alpha (France), puis diffusé par Beta, Inc. (États-Unis, hors UE)");
+    expect(dire(c, "en")).toBe(
+      "hosted by Alpha (France), then delivered by Beta, Inc. (United States, outside the EU)",
+    );
   });
 
   it("names the parent's seat when it counts, and a parent not found", () => {
     expect(dire(changement("messagerie", "x|false|gamma", "non déterminé|true|delta"))).toBe(
-      "courriel reçu par Gamma (France ; maison mère : États-Unis, hors UE) → Delta (Suisse, hors UE ; maison mère non trouvée)",
+      "courriel reçu par Gamma (France, maison mère aux États-Unis, hors UE), puis par Delta (Suisse, hors UE, maison mère non trouvée)",
     );
   });
 
   it("says a network with no company, and a server with no operator", () => {
     expect(dire(changement("serveursDeNoms", "x|false|AS64496", "x|false|alpha;"))).toBe(
-      "serveurs de noms tenus par un réseau dont l’exploitant n’est pas connu (AS64496) → Alpha (France) et 1 serveur sur 2 sans exploitant identifié",
+      "serveurs de noms tenus par un réseau dont l’exploitant n’est pas connu (AS64496), puis par Alpha (France), avec 1 serveur sur 2 sans exploitant identifié",
     );
   });
 
   it("says what moved when the operators stayed the same", () => {
     expect(dire(changement("messagerie", "France|false|alpha;alpha", "France|false|alpha;alpha;alpha"))).toBe(
-      "courriel reçu par Alpha (France) : 2 serveurs → 3 serveurs",
+      "courriel reçu par Alpha (France) : 3 serveurs au lieu de 2",
+    );
+    expect(dire(changement("messagerie", "France|false|alpha;alpha", "France|false|alpha"))).toMatch(
+      / : 1 serveur au lieu de 2$/,
+    );
+    expect(dire(changement("messagerie", "France|false|alpha", "France|false|alpha;alpha"), "en")).toMatch(
+      /: 2 servers instead of one$/,
     );
     expect(dire(changement("serveursDeNoms", "x|true|alpha;beta", "x|true|beta;alpha"))).toBe(
-      "serveurs de noms tenus par Alpha (France) et Beta, Inc. (États-Unis, hors UE) : mêmes exploitants, dans un autre ordre",
+      "serveurs de noms tenus par Alpha (France) et Beta, Inc. (États-Unis, hors UE) : seul leur ordre a changé",
     );
     expect(dire(changement("messagerie", "x|true|alpha;alpha;beta", "x|true|alpha;beta;beta"), "en")).toContain(
-      ": same operators, spread differently across the servers",
+      ": only the way they share the servers has changed",
     );
     expect(dire(changement("messagerie", "France|false|alpha;alpha", "x|false|alpha;alpha"))).toBe(
-      "courriel reçu par Alpha (France) : mêmes exploitants, classement différent",
+      "courriel reçu par Alpha (France) : seul le classement du siège retenu a changé",
     );
     expect(dire(changement("adresses", "x|false|alpha|cdn-x", "x|false|alpha|cdn-y"))).toBe(
-      "diffusé par Alpha (France) : mêmes exploitants, autre réseau de diffusion",
+      "diffusé par Alpha (France) : seul le réseau de diffusion a changé",
     );
     expect(dire(changement("messagerie", "x|true|alpha,beta;gamma", "x|true|alpha;beta,gamma"))).toContain(
-      "répartis autrement",
+      "seule leur répartition entre les serveurs a changé",
     );
   });
 
@@ -105,16 +115,16 @@ describe("a change of the journal, said in a sentence", () => {
       "serveurs de noms tenus par Alpha (France) : 1 serveur sur 2 sans exploitant identifié",
     );
     expect(dire(changement("serveursDeNoms", "x|false|alpha;", "x|false|alpha"), "en")).toBe(
-      "name servers run by Alpha (France): every server linked to an operator again",
+      "name servers run by Alpha (France): every server is linked to an operator again",
     );
     expect(dire(changement("serveursDeNoms", "x|false|alpha;alpha;alpha", "x|false|alpha;;"))).toBe(
       "serveurs de noms tenus par Alpha (France) : 2 serveurs sur 3 sans exploitant identifié",
     );
     expect(dire(changement("messagerie", "x|false|", "x|false|alpha"))).toBe(
-      "courriel reçu par Alpha (France) : détail d’avant non disponible",
+      "courriel reçu par Alpha (France) : la mesure d’avant ne donnait pas l’exploitant",
     );
     expect(dire(changement("messagerie", "x|false|alpha", "x|false|"))).toBe(
-      "courriel reçu par Alpha (France) → détail non disponible ce jour-là",
+      "courriel reçu par Alpha (France) : la mesure de ce jour-là ne donne pas l’exploitant",
     );
   });
 
@@ -122,13 +132,15 @@ describe("a change of the journal, said in a sentence", () => {
     const phrase = dire(
       changement("serveursDeNoms", "France|null|AS64496;alpha;;;", "x|null|AS64496;alpha;beta;alpha;alpha"),
     );
-    expect(phrase).toContain("3 serveurs sur 5 sans exploitant identifié → ");
+    expect(phrase).toContain(" et Alpha (France), avec 3 serveurs sur 5 sans exploitant identifié, puis par ");
+    // Three operators: « A, B et C », never « A et B et C ».
+    expect(phrase).toMatch(/\(AS64496\), Alpha \(France\) et Beta, Inc\. \(États-Unis, hors UE\)$/);
   });
 
   it("keeps the parent's seat of a company that is gone from the day's index", () => {
     // F5 Networks SARL is French, its parent American: both are said, from the referential.
     expect(dire(changement("adresses", "x|true|f5-networks-sarl|", "x|false|alpha|"))).toContain(
-      "maison mère : États-Unis, hors UE",
+      "maison mère aux États-Unis, hors UE",
     );
   });
 
@@ -136,6 +148,12 @@ describe("a change of the journal, said in a sentence", () => {
     const phrase = dire(changement("serveursDeNoms", "x|true|nsone-inc;nsone-inc|", "x|false|alpha;alpha|"));
     expect(phrase).toMatch(/IBM|International Business Machines/);
     expect(phrase).toContain("États-Unis");
+  });
+
+  it("names a public body as a sentence does: its article, its acronym, and never two brackets side by side", () => {
+    const c = changement("adresses", "x|false|epsilon|", "x|false|zeta|");
+    expect(dire(c)).toBe("hébergé par la DEX (France), puis par ZETA (France)");
+    expect(dire(c, "en")).toBe("hosted by DEX (France), then by ZETA (France)");
   });
 
   it("never shows a raw field", () => {

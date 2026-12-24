@@ -35,7 +35,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
   licencesTexte: [
     `The data: Licence Ouverte${NBSP}2.0, except the names of organisations drawn from the RIPE Database, which remain subject to its terms.`,
     `The code: EUPL${NBSP}1.2.`,
-    "The holder: “Les contributeurs de Sovermap” (the Sovermap contributors).",
+    "The rights holder: “Les contributeurs de Sovermap” (the Sovermap contributors).",
   ],
   sources: "The day’s sources",
   methode: (version: string) => `Version of the method: ${version}.`,
@@ -65,7 +65,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
     secnumcloud: "Catalogue of SecNumCloud-qualified services (ANSSI)",
   },
   sourcesDates:
-    "For each source, the date of the file read. Unless noted, it is the latest published at the time of the collection.",
+    "Here is the date of the file read, for each source. Unless noted, it was the latest published at the time of the collection.",
   source: {
     duJour: (date: string) => `${date}.`,
     deLaSemaine: (date: string) => `${date}, read once a week.`,
@@ -76,7 +76,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
   sansDate: "date unknown",
   verifier: "Check a file",
   verifierTexte:
-    "Each file has its SHA-256 checksum in SHA256SUMS. To check it, in the folder of the downloaded files:",
+    "A checksum is a file’s fingerprint: it changes as soon as the file does. Each file’s own (SHA-256) is in SHA256SUMS. To check it, run the command for your system in the folder of the downloaded files:",
   commandes: {
     windows: "Get-FileHash -Algorithm SHA256 sovermap-domains.csv",
     unix: "sha256sum -c SHA256SUMS",
@@ -88,9 +88,9 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
   attributions: {
     exigees: "The required attributions",
     exigeesIntro:
-      "Those that each source’s licence or terms require, with the date of the data where they ask for it. None of them means that the producer endorses Sovermap.",
+      "The licence or terms of these sources require them, with the date of the data where they ask for it. None of them means that the producer endorses Sovermap.",
     courtoisie: "The courtesy attributions",
-    courtoisieIntro: "Those that no licence requires, given as a courtesy.",
+    courtoisieIntro: "No licence requires them. Sovermap gives them as a courtesy.",
     /** « on 21 November 2026 », or « from 20 November 2026 to 21 November 2026 » for files or readings of several days. */
     periode: (debut: string, fin: string) => (debut === fin ? `on ${fin}` : `from ${debut} to ${fin}`),
     dinumArchive: (date: string) =>

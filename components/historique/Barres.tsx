@@ -32,7 +32,7 @@ export function HistoriqueBarres({
   if (premier === undefined || dernier === undefined || premierJour === undefined || dernierJour === undefined)
     return null;
   const t = dictionnaire(langue).historique;
-  const { dateDite, pourcent } = formats(langue);
+  const { dateDite, intervalleDit, nombreDit, pourcent } = formats(langue);
   const jourCourt = new Intl.DateTimeFormat(langue === "en" ? "en-GB" : "fr-FR", {
     day: langue === "en" ? "numeric" : "2-digit",
     month: langue === "en" ? "short" : "2-digit",
@@ -61,13 +61,20 @@ export function HistoriqueBarres({
         <p key={e.date}>{phraseDesPreuves(e, langue)}</p>
       ))}
       {serie.rejoues === undefined ? null : (
-        <p>{t.recalcules(serie.rejoues.nombre, dateDite(serie.rejoues.premier), dateDite(serie.rejoues.dernier))}</p>
+        <p>
+          {serie.rejoues.nombre === 1
+            ? t.recalcules(null, dateDite(serie.rejoues.premier))
+            : t.recalcules(
+                nombreDit(serie.rejoues.nombre),
+                intervalleDit(serie.rejoues.premier, serie.rejoues.dernier),
+              )}
+        </p>
       )}
       {barres.length === 1 ? null : (
         <p>
           {pourcent(bas, 1) === pourcent(haut, 1)
-            ? t.barres.stable(barres.length, pourcent(haut, 1))
-            : t.barres.entre(barres.length, pourcent(bas, 1), pourcent(haut, 1))}
+            ? t.barres.stable(nombreDit(barres.length), pourcent(haut, 1))
+            : t.barres.entre(nombreDit(barres.length), pourcent(bas, 1), pourcent(haut, 1))}
         </p>
       )}
       <div className="hist-d-bouts">

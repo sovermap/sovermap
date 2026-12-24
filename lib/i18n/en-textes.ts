@@ -100,14 +100,14 @@ export const aPropos: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "The domains come from the official list of public-sector domain names, supplemented by other open sources. There are tens of thousands of them, and a small share belongs to the state. Their counts for the day are on the ",
+            "The domains come from the official list of public-sector domain names, supplemented by other open sources. There are tens of thousands of them, and only a small share belongs to the state. Their counts for the day are on the ",
             { lien: "Data quality", vers: "/en/qualite" },
             " page.",
           ],
         },
         {
           paragraphe: [
-            "Sovermap is independent of the state. It does have ties to companies it describes: its hosting, its data and its domain name depend on companies that may appear in its measurements. The page ",
+            "Sovermap is independent of the state. It does, however, have ties to companies it describes. Its hosting, its data and its domain name depend on companies that may appear in its measurements. The page ",
             { lien: "Sovermap’s own hosting profile", vers: "/en/radiographie-de-sovermap" },
             " names them.",
           ],
@@ -136,7 +136,7 @@ export const aPropos: PageDeTexte = soignee({
       blocs: [
         {
           liste: [
-            ["Facts, with no grade and no ranking. A dependency is described; nobody is judged."],
+            ["Facts, with no grade and no ranking. A dependency is described, and nobody is judged."],
             [
               "The whole chain: name servers, addresses, network, operator, parent company and the countries of their headquarters.",
             ],
@@ -184,7 +184,7 @@ export const corrections: PageDeTexte = soignee({
             [
               "By email, to ",
               { valeur: CONTACT },
-              ". Your address is never published; the message is kept for one year at most (see ",
+              ". Your address is never published. The message is kept for one year at most (see ",
               { lien: "Privacy", vers: "/en/confidentialite" },
               ").",
             ],
@@ -201,10 +201,10 @@ export const corrections: PageDeTexte = soignee({
         {
           liste: [
             [
-              "A report waits until a person reads it, with no guaranteed delay; it is then checked against the sources of the layer concerned.",
+              "Your report waits until a person reads it, with no guaranteed delay. It is then checked against the sources of the layer in question, that is, the step of the measurement where the error would be.",
             ],
             ["If the error is confirmed, the data is corrected at the next collection, and the correction is dated."],
-            ["If the rule itself is at fault, the method changes version, and that day is marked “new rules”."],
+            ["If the rule itself is at fault, the method changes version. That day is marked “new rules”."],
           ],
         },
       ],
@@ -223,12 +223,21 @@ export const corrections: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "It is made by registered letter with acknowledgement of receipt, or by any other means that guarantees your identity and proves its receipt (décret n° 2007-1527, Article 1). It gives the references of the message in question and how to access it on the site, the name of its author if it is stated, the nature of the content (writing, sounds or images), the disputed passages and the substance of the requested reply (Article 2).",
+            "It is made by registered letter with acknowledgement of receipt, or by any other means that guarantees your identity and proves its receipt (décret n° 2007-1527, Article 1). It gives (Article 2):",
+          ],
+        },
+        {
+          liste: [
+            ["The references of the message in question, and how to find it on the site."],
+            ["The name of its author, if it is stated."],
+            ["The nature of the content: writing, sounds or images."],
+            ["The disputed passages."],
+            ["The substance of the reply requested."],
           ],
         },
         {
           paragraphe: [
-            "The reply is published free of charge, within three days of its receipt, following the message in question or accessible from it, for as long as that message remains online. It is limited to the length of that message, and to 200 lines at most.",
+            "The reply is published free of charge, within three days of its receipt. It appears after the message in question, or is accessible from it, for as long as that message remains online. It is limited to the length of that message, and to 200 lines at most.",
           ],
         },
       ],
@@ -260,6 +269,9 @@ const SECTION_GLOSSAIRE: Section = {
         ["Name servers: the servers that answer for a domain in the DNS."],
         [
           "DNSSEC: a signature on DNS answers. It makes it possible to check that they were not altered on the way. Sovermap says whether those answers could be verified. It does not judge the absence of a signature.",
+        ],
+        [
+          "Resolver: a server that looks up answers in the DNS. Sovermap has its own, and queries others to check its measurements.",
         ],
         ["CNAME: an alias, that is, a name that points to another name."],
         ["Address: an IPv4 or IPv6 address, the number that a name leads to."],
@@ -313,6 +325,7 @@ const SECTION_GLOSSAIRE: Section = {
         [
           "SecNumCloud: a qualification that ANSSI gives to cloud services. A company may have a qualified service that a site it serves does not use.",
         ],
+        ["Layer: a step of the measurement, for example the addresses, the network or the operator."],
         [
           "Hosting profile: a domain’s page. It shows who serves its site, step by step, from the name to the country of the headquarters.",
         ],
@@ -324,7 +337,7 @@ const SECTION_GLOSSAIRE: Section = {
   ],
 };
 
-/** The stakes page (“What is at stake”): every factual sentence ends with its dated source, read at the source. */
+/** The stakes page (“What is at stake”): every factual paragraph ends with its dated source, read at the source. */
 export const pourquoi: PageDeTexte = soignee({
   chemin: "/en/pourquoi-ca-compte",
   titre: NOMS_COURTS.en["/pourquoi-ca-compte"],
@@ -334,287 +347,207 @@ export const pourquoi: PageDeTexte = soignee({
     "The country where a host is headquartered can decide which law applies to the data. This page sets out the law, the economy, geopolitics and the debate, in that order. Every fact has its source. Sovermap describes dependencies. It never says that a site is at fault.",
   sections: [
     {
-      titre: "Law: the United States",
+      titre: "Law: what the United States can ask for",
       blocs: [
         {
           paragraphe: [
-            "A United States law says that communications and storage providers subject to that law must comply with the obligations of the chapter of the United States Code on access to stored communications: to preserve, back up or disclose, when legal process asks for it, the data of their customers that they hold or control, even when it is stored outside the United States (18 U.S.C. § 2713, added by Public Law 115-141 of 23 March 2018, known as the CLOUD Act).",
+            "A communications or storage provider subject to United States law can be required to disclose its customers’ data, even when it is stored outside that country. When legal process asks for it, the provider must preserve, back up or disclose the data it holds or controls. This rule, added by the CLOUD Act, refers to the chapter of the US Code on access to stored communications (18 U.S.C. § 2713, Public Law 115-141 of 23 March 2018).",
           ],
         },
         {
           paragraphe: [
-            "Section 702 of the United States Foreign Intelligence Surveillance Act (FISA) allowed the targeting of non-US persons believed to be outside the United States, and the issuing of orders to communications service providers (Congressional Research Service, note LSB11444, 22 June 2026).",
+            "Section 702 of the Foreign Intelligence Surveillance Act (FISA) allowed the targeting of non-US persons believed to be outside the United States. Communications service providers could be served with orders (Congressional Research Service, note LSB11444, 22 June 2026).",
           ],
         },
         {
           paragraphe: [
-            "That section ended on 12 June 2026: Public Law 119-87 of 30 April 2026 had moved this end date from 30 April to 12 June, by amending section 403 of the 2008 law (Public Law 119-87, section 1; Congressional Research Service, 22 June 2026).",
+            "That section ended on 12 June 2026, after a law pushed back the earlier date of 30 April. Orders and authorisations in force on that day still remain valid until they end, at most one year after they were issued. Providers that comply with them keep their legal protections (Public Law 119-87 of 30 April 2026, and Congressional Research Service, 2026).",
           ],
         },
         {
           paragraphe: [
-            "Orders and authorisations in force on 12 June 2026 remain valid until they end, at most one year after they were issued, and the legal protections of the providers that comply with them continue to apply (Congressional Research Service, 22 June 2026).",
+            "On 17 March 2026, the Foreign Intelligence Surveillance Court, or FISC, had allowed this collection to continue for another year. As of 16 December, its approvals were due to end on 17 March 2027 (Nextgov, 16 December 2026).",
           ],
         },
         {
           paragraphe: [
-            "A decision of the Foreign Intelligence Surveillance Court (FISC) dated 17 March 2026 allowed collection to continue for another year; as of 16 December 2026, the court’s approvals were due to end on 17 March 2027 (Nextgov, 16 December 2026).",
-          ],
-        },
-        {
-          paragraphe: [
-            "On 16 December 2026, the House of Representatives voted, by 333 votes to 88, for a bill that would extend section 702 until 17 June 2027; the bill still had to go before the Senate (Associated Press and Nextgov, 16 December 2026).",
-          ],
-        },
-        {
-          paragraphe: [
-            "Under that bill, any authorisation still in force on 17 June 2027 would end that day (Nextgov, 16 December 2026).",
+            "On 16 December 2026, the House of Representatives voted for a bill that would extend section 702 until 17 June 2027, with 333 votes for and 88 against. On that expiry date, any authorisation still in force would end. The bill still had to go before the Senate (Nextgov and, for the vote, Associated Press, 16 December 2026).",
           ],
         },
       ],
     },
     {
-      titre: "Law: the European Union",
+      titre: "Law: what the European Union requires",
       blocs: [
         {
           paragraphe: [
-            "A judgment of a court or a decision of an authority of a third country that asks for personal data to be transferred or disclosed can be recognised or enforced only if it is based on an international agreement in force, such as a mutual legal assistance treaty (Regulation (EU) 2016/679, Article 48).",
+            "When a court or authority in a third country, outside the EU, asks for the transfer or disclosure of personal data, its decision has no automatic effect in the EU. It can be recognised or enforced only if it is based on an international agreement in force, such as a mutual legal assistance treaty (GDPR, Regulation 2016/679, Article 48).",
           ],
         },
         {
           paragraphe: [
-            "The European Data Protection Board states that, if a controller or a processor established in the Union answers a request from an authority of a third country, that sending of data is a transfer: it must comply with Article 6 and Chapter V of the Regulation, whether or not an international agreement exists (Guidelines 02/2024, version adopted on 4 June 2025).",
+            "Answering such a request is a transfer of data, the European Data Protection Board points out. This applies to the controller, who decides how the data is used, and to its processor, if they are established in the EU. With or without an international agreement, the transfer must comply with Article 6 and Chapter V of the Regulation. Without one, other legal bases and other grounds for transfer may apply, including the derogations of Article 49 (Guidelines 02/2024, 4 June 2025).",
           ],
         },
         {
           paragraphe: [
-            "Without an international agreement, other legal bases and other grounds for transfer may apply, including the derogations of Article 49 (Guidelines 02/2024, 4 June 2025).",
-          ],
-        },
-        {
-          paragraphe: [
-            "The European Data Act entered into force on 11 January 2024 and has applied since 12 September 2025 (European Commission, pages on the Data Act, updated on 27 November 2026).",
-          ],
-        },
-        {
-          paragraphe: [
-            "It lets a customer switch cloud service provider; from 12 January 2027, switching charges, data egress charges included, are removed, after a transition period that began on 11 January 2024 (European Commission, 27 November 2026; Arcep, 24 July 2026).",
-          ],
-        },
-        {
-          paragraphe: [
-            "According to the Commission, its Chapter VII protects non-personal data against unlawful access by governments of third countries (European Commission, pages on the Data Act, 27 November 2026).",
+            "The cloud means computing services rented remotely. The EU’s Data Act lets a customer switch provider. According to the European Commission, its Chapter VII protects non-personal data against unlawful access by governments of third countries. It entered into force on 11 January 2024 and has applied since 12 September 2025 (European Commission, 27 November 2026).",
           ],
         },
       ],
     },
     {
-      titre: "Law: the EU and the United States",
+      titre: "Law: sending data to the United States",
       blocs: [
         {
           paragraphe: [
-            "The Court of Justice of the European Union invalidated two earlier Commission decisions on data transfers to the United States, by the judgment of 6 October 2015 (case C-362/14) and the one of 16 July 2020 (case C-311/18), because they did not ensure protection essentially equivalent to that of Union law (Court of Justice, press release No. 106/25, 3 September 2025).",
+            "On 6 October 2015, and again on 16 July 2020, the Court of Justice of the European Union invalidated a Commission decision on sending data to the United States. Neither decision ensured protection essentially equivalent to that of EU law (Court of Justice, press release 106/25, 3 September 2025).",
           ],
         },
         {
           paragraphe: [
-            "On 10 July 2023, the Commission adopted a new adequacy decision, for the EU-US Data Privacy Framework (Implementing Decision (EU) 2023/1795), after a United States presidential order of 7 October 2022 (Executive Order 14086) that adds safeguards governing intelligence agencies (Court of Justice, press release No. 106/25, 3 September 2025).",
+            "On 10 July 2023, the Commission adopted a new decision, known as an adequacy decision, for the EU-US Data Privacy Framework. A United States presidential order of 7 October 2022 had added safeguards governing the intelligence agencies (press release 106/25, 2025).",
           ],
         },
         {
           paragraphe: [
-            "On 3 September 2025, the General Court of the European Union dismissed the action for annulment of that decision (case T-553/23): it held that, on the date the decision was adopted, the United States ensured an adequate level of protection for data transferred to organisations in that country (Court of Justice, press release No. 106/25, 3 September 2025).",
+            "On 3 September 2025, the EU’s General Court dismissed an action for annulment of that decision. It held that, on the date of its adoption, the United States ensured an adequate level of protection for data transferred to organisations in that country. It also noted that the Commission must monitor United States law continuously. If that law changes, the Commission may suspend, amend or repeal its decision (press release 106/25, 2025).",
           ],
         },
         {
           paragraphe: [
-            "The General Court points out that the Commission must monitor United States law continuously and may suspend, amend or repeal its decision if that law changes (Court of Justice, press release No. 106/25, 3 September 2025).",
-          ],
-        },
-        {
-          paragraphe: [
-            "An appeal was lodged on 31 October 2025 before the Court of Justice under number C-703/25 P (WilmerHale, note of 1 December 2025); an appeal can only concern points of law (Court of Justice, press release No. 106/25, 3 September 2025).",
+            "On 31 October 2025, an appeal against that judgment was lodged with the Court of Justice. It can only concern points of law (WilmerHale, 1 December 2025, and press release 106/25, 2025).",
           ],
         },
       ],
     },
     {
-      titre: "Law: France",
+      titre: "Law: France’s rules for the state’s cloud",
       blocs: [
         {
           paragraphe: [
-            "Article 31 of the loi n° 2024-449 du 21 mai 2024 (law of 21 May 2024) asks the state administration, its agencies and certain groupings to make sure, for data of particular sensitivity, that the cloud service protects that data against any access by public authorities of third countries that Union law or the law of a Member State does not allow (report No. 3054 of the National Assembly, 8 July 2026).",
+            "Article 31 of loi n° 2024-449, the French law of 21 May 2024, protects data of particular sensitivity. The state administration, its agencies and certain groupings must make sure that the cloud service protects it against any access by public authorities of third countries. The one exception is access that EU law or the law of a Member State allows (report 3054 of the National Assembly, 8 July 2026).",
           ],
         },
         {
           paragraphe: [
-            "The décret n° 2026-272 du 14 avril 2026 (decree of 14 April 2026) makes this obligation applicable and brings six public interest groupings under it (Banque des Territoires, 16 April 2026).",
+            "Décret n° 2026-272, the decree of 14 April 2026, makes this obligation applicable and brings six public interest groupings under it. A public administration that had started its move to the cloud before then can ask the minister for a derogation. If an acceptable offer exists in France, the derogation lasts eighteen months at most. While none exists, it lasts one year and can be renewed (Banque des Territoires, 16 April 2026, and report 3054, 2026).",
           ],
         },
         {
           paragraphe: [
-            "Administrations that had started a move to the cloud before this decree can ask the minister for a derogation: at most eighteen months if an acceptable offer exists in France, one year renewable while none exists (report No. 3054 of the National Assembly, 8 July 2026).",
+            "The state’s policy, known as “Cloud au centre”, asks for a SecNumCloud-qualified service only for certain data of particular sensitivity. A breach of that data could harm public order, public safety, people’s health or lives, or intellectual property. The policy comes from a circular of 5 July 2021, updated by that of 31 May 2023 (DINUM, rule R9, and report 3054, 2026).",
           ],
         },
         {
           paragraphe: [
-            "The “Cloud au centre” doctrine (circular of 5 July 2021, updated by the circular of 31 May 2023) asks for a SecNumCloud-qualified offering only for data of particular sensitivity whose breach could harm public order, public safety, the health or life of people, or intellectual property (DINUM, rule R9; report No. 3054, 8 July 2026).",
+            "A SecNumCloud qualification from ANSSI, the French cybersecurity agency, covers a designated service, not a company. One decision finds, for an infrastructure service, that it offers, among other things, protection against non-European law (decision 3395/ANSSI/SDE/NP of 31 July 2026, SecNumCloud 3.2 framework).",
           ],
         },
         {
           paragraphe: [
-            "An ANSSI SecNumCloud qualification covers a designated service, not a company; a decision of 31 July 2026 finds, for an infrastructure service, that this service offers, among other things, protection against non-European law (qualification decision No. 3395/ANSSI/SDE/NP, 31 July 2026, SecNumCloud 3.2 framework).",
+            "The framework, which sets the requirements, asks for the provider to have its headquarters in the European Union. An entity headquartered outside the EU may hold at most 24% of the capital, and all such entities together 39%. They must have neither a veto right nor the right to appoint the majority of the governing bodies. The provider must be autonomous in running the service. No subcontractor outside the EU may have the technical possibility of accessing the data (report 3054, 2026).",
           ],
         },
         {
           paragraphe: [
-            "The framework requires a headquarters in the European Union and limits the capital held by entities headquartered outside the Union: at most 24% for any one of them and 39% for all of them together, with no veto right and no right to appoint the majority of the governing bodies (report No. 3054, 8 July 2026).",
+            "Technology from outside Europe is not ruled out, notes the National Assembly’s committee of inquiry on digital dependencies. The European provider must show that it controls the operation of the service. It must also show that the technology supplier has no access to the data. The S3NS offering, from Thales with Google Cloud, was qualified in December 2025 (report 3054, 2026).",
           ],
         },
         {
           paragraphe: [
-            "It also requires the provider to be autonomous in running the service, and that no subcontractor outside the Union has the technical possibility of accessing the data (report No. 3054, 8 July 2026).",
-          ],
-        },
-        {
-          paragraphe: [
-            "The committee of inquiry notes that these criteria do not rule out an offering built on technology from outside Europe if the European provider shows that it controls the operation and that the technology supplier has no access to the data; the S3NS offering, from Thales with Google Cloud, was qualified in December 2025 (report No. 3054, 8 July 2026).",
-          ],
-        },
-        {
-          paragraphe: [
-            "In June 2026, 17 service offerings held the SecNumCloud qualification, provided by 10 operators (report No. 3054, 8 July 2026, citing ANSSI).",
-          ],
-        },
-        {
-          paragraphe: [
-            "The Director General of ANSSI points out that SecNumCloud does not guarantee protection of the data against the cloud operator itself, but protection by that operator against third parties (report No. 3054, 8 July 2026).",
+            "In June 2026, 17 offerings from 10 operators held the qualification, according to ANSSI. Its Director General says that SecNumCloud does not guarantee protection of the data against the cloud operator itself. The guarantee covers the protection that this operator gives the data against third parties (report 3054, 2026).",
           ],
         },
       ],
     },
     {
-      titre: "The economy",
+      titre: "The economy: who supplies the cloud, and how to switch",
       blocs: [
         {
           paragraphe: [
-            "According to the private market research firm Synergy Research Group, the European cloud market reached €61 billion in 2024, six times its 2017 level (press release of 24 July 2025).",
+            "Amazon, Microsoft and Google together held 70% of the European cloud market, according to the private market research firm Synergy Research Group. The share of European providers fell from 29% in 2017 to 15% in 2022, and has stayed at around 15% since. In 2024, this market reached €61 billion, six times its 2017 level (press release of 24 July 2025).",
           ],
         },
         {
           paragraphe: [
-            "According to the same firm, the share of European providers in their market fell from 29% in 2017 to 15% in 2022 and has stayed at around 15% since; Amazon, Microsoft and Google together held 70% of it (press release of 24 July 2025).",
+            "Cloud orders increased fourfold between 2022 and 2025 on the Nuage public market of Ugap, the French public purchasing body. They went from €20 million to €84 million (report 3054, 2026, citing DINUM, February 2026).",
           ],
         },
         {
           paragraphe: [
-            "Cloud service orders on the Ugap Nuage public market, the public purchasing body, were multiplied by four between 2022 and 2025, from €20 million to €84 million (report No. 3054 of the National Assembly, 8 July 2026, citing DINUM, February 2026).",
+            "In 2022, the very large global cloud providers, known as hyperscalers, accounted for 45% of cloud orders on the Ugap market. In 2025 their share was 25%, but their amounts had risen, from €12.9 million in 2024 to €21.7 million (report 3054, 2026, citing DINUM).",
           ],
         },
         {
           paragraphe: [
-            "On the hosting of data in the cloud, DINUM told the committee of inquiry that in 2025, for the strict scope of central administrations, 99% of their cloud orders went to European players, mostly French; according to the report, the figure is 89% when state agencies are added and 70% across the whole Ugap market (report No. 3054, 8 July 2026).",
+            "In 2025, 99% of the cloud orders of central administrations, in the strict sense, went to European players, mostly French. DINUM, the French government’s digital directorate, told the committee of inquiry so, on the subject of data hosting. According to the report, the figure is 89% when state agencies are added. Across the whole Ugap market, it is 70%. In the same year, SecNumCloud-qualified offerings received 49.7% of the orders of central administrations on the Nuage public market (report 3054, 2026).",
           ],
         },
         {
           paragraphe: [
-            "The very large global cloud providers (the hyperscalers) accounted for 45% of cloud orders on the Ugap market in 2022 and 25% in 2025; their amounts rose, from €12.9 million in 2024 to €21.7 million in 2025 (report No. 3054, 8 July 2026, citing DINUM).",
+            "Some commercial practices tend to lock customers into proprietary architectures, the committee of inquiry notes. It then becomes difficult to move from one cloud to another, or to use several. The committee also notes tied sales (report 3054, 2026).",
           ],
         },
         {
           paragraphe: [
-            "In 2025, SecNumCloud-qualified offerings received 49.7% of the orders of central administrations on the Nuage public market (report No. 3054, 8 July 2026).",
+            "The Data Act removes the charges for switching provider from 12 January 2027, data egress charges included. During a transition that began on 11 January 2024, they could still be charged. In France, an order of 17 November 2025 sets at zero euros the maximum charge for transferring data when switching. Proposed by Arcep, the telecoms regulator, it was published on 30 November 2025 (European Commission, 27 November 2026, and Arcep, 2 and 24 July 2026).",
           ],
         },
         {
           paragraphe: [
-            "The committee of inquiry notes commercial practices that tend to lock customers into proprietary architectures, which makes portability and the use of several clouds difficult, and tied sales (report No. 3054, 8 July 2026).",
+            "On 8 December 2026, the Commission designated Amazon Web Services and Microsoft Azure as gatekeepers under the Digital Markets Act. It writes that they are the two largest cloud providers in the EU. In its view, proprietary technical features make it difficult to switch provider. The two companies had six months to bring their services into line with the obligations of that law (European Commission, 8 December 2026).",
           ],
         },
         {
           paragraphe: [
-            "The Data Act bans charges for switching cloud provider from 12 January 2027; before that date, they could be charged (Arcep, press release of 2 July 2026).",
-          ],
-        },
-        {
-          paragraphe: [
-            "For data transfer charges when switching provider, the maximum amount is set at zero euros by an order of 17 November 2025, published on 30 November 2025, on a proposal from Arcep (Arcep, press release of 2 July 2026).",
-          ],
-        },
-        {
-          paragraphe: [
-            "On 18 November 2025, the European Commission launched three market investigations into cloud computing under the Digital Markets Act, to examine whether Amazon Web Services and Microsoft Azure should be designated gatekeepers, and whether the obligations of that law suit cloud computing (European Commission, page of 18 November 2025).",
-          ],
-        },
-        {
-          paragraphe: [
-            "On 25 June 2026, the Commission told Amazon and Microsoft that, in its preliminary position, these two services should be designated gatekeepers; among its reasons it cites customer lock-in effects and high switching costs (European Commission, page of 25 June 2026).",
-          ],
-        },
-        {
-          paragraphe: [
-            "On 8 December 2026, the Commission designated Amazon Web Services and Microsoft Azure as gatekeepers under the Digital Markets Act; it writes that they are the two largest cloud providers in the Union and that proprietary technical features make it difficult to switch provider; the two companies had six months to bring their services into compliance with the obligations of that law (European Commission, press release IP/26/2704, 8 December 2026).",
+            "Three market investigations, launched on 18 November 2025, had preceded that decision. They also examined whether the obligations of the law suit the cloud. On 25 June 2026, the Commission had already told the two companies its preliminary position, in favour of designation. Among its reasons, it cited customer lock-in effects and high switching costs (European Commission, 18 November 2025 and 25 June 2026).",
           ],
         },
       ],
     },
     {
-      titre: "Geopolitics",
+      titre: "Geopolitics: sanctions and cloud certification",
       blocs: [
         {
           paragraphe: [
-            "The National Assembly’s committee of inquiry describes the risk of a cut-off: a decision of the President of the United States could interrupt digital services supplied to the Union, in general or for certain people (report No. 3054, 8 July 2026).",
+            "The National Assembly’s committee of inquiry describes the risk of a cut-off. A decision of the President of the United States could interrupt digital services supplied to the EU, in general or for certain people (report 3054, 2026).",
           ],
         },
         {
           paragraphe: [
-            "United States presidential Executive Order 14203, signed on 6 February 2025, allows sanctions on people linked to the International Criminal Court; among other things, it forbids providing funds, goods or services to the people it targets, and, according to the report, this ban falls on American persons and companies, subsidiaries included (Federal Register, 12 February 2025; report No. 3054, 8 July 2026).",
+            "A United States presidential order of 6 February 2025 allows sanctions on people linked to the International Criminal Court. Among other things, it forbids providing funds, goods or services to the people it targets. According to the report, this ban applies to American persons and companies, subsidiaries included (Executive Order 14203, Federal Register, 12 February 2025, and report 3054, 2026).",
           ],
         },
         {
           paragraphe: [
-            "According to the report, two sanctioned judges testified that they had lost access to American digital services, sometimes without warning (report No. 3054, 8 July 2026).",
+            "Two sanctioned judges testified that they had lost access to American digital services, sometimes without warning. A blocking regulation protects European operators against the effect of certain foreign sanctions. According to the report, the European Commission had not added these American sanctions to it, for lack of consensus among the Member States (report 3054, 2026).",
           ],
         },
         {
           paragraphe: [
-            "According to the committee of inquiry, the European Commission had not added these sanctions to the blocking regulation, which protects European operators against the effect of certain foreign sanctions, for lack of consensus among the Member States (report No. 3054, 8 July 2026).",
+            "On 18 November 2025, in Berlin, France and Germany held a summit on European digital sovereignty. They announced a joint working group, a common definition of a European digital service and sovereignty indicators for the cloud. For the most sensitive data, they asked the Commission for the highest level of protection. It would take into account the effects of extraterritorial laws, those of non-EU countries that apply beyond their own borders (Élysée, 18 November 2025).",
           ],
         },
         {
           paragraphe: [
-            "The United States Trade Representative says it has presented the concerns of the United States about European cloud certification to the WTO Committee on Government Procurement and in exchanges with Union officials (United States Trade Representative, report of 31 March 2026).",
+            "On 3 June 2026, the European Commission proposed a law on the cloud and AI, with four assurance levels. Level 1 rests on self-assessment, levels 2 to 4 on an audit by a third party. Public buyers would use the first, unless they need to protect public order. In that case, it would be one of the other three. The European Parliament is following the proposal with its committees on industry and on the internal market (European Commission, 3 June 2026, and European Parliament, 20 November 2026).",
           ],
         },
         {
           paragraphe: [
-            "At the Franco-German summit on European digital sovereignty, in Berlin on 18 November 2025, France and Germany announced a joint working group, a common definition of a European digital service and sovereignty indicators for the cloud (Élysée, 18 November 2025).",
+            "A planned European cybersecurity certification for the cloud, EUCS, had not been adopted in November 2025, according to a brief from the European Union Institute for Security Studies. The brief gives the views of its authors. Member States were divided over sovereignty criteria: headquarters in Europe, majority European ownership, data in the EU. These criteria were dropped from a version of March 2024 (brief of November 2025, and United States Trade Representative, 31 March 2026).",
           ],
         },
         {
           paragraphe: [
-            "They asked the Commission for the highest level of protection for the most sensitive data, taking into account the effects of the extraterritorial laws of countries outside the Union (Élysée, 18 November 2025).",
-          ],
-        },
-        {
-          paragraphe: [
-            "On 3 June 2026, the European Commission proposed a law on the cloud and AI (the Cloud and AI Development Act, proposal COM(2026) 502) that sets four assurance levels for cloud services: level 1 rests on self-assessment, levels 2 to 4 on an audit by a third party (European Commission, 3 June 2026; European Parliament, Legislative Train, 20 November 2026).",
-          ],
-        },
-        {
-          paragraphe: [
-            "The proposal provides that public buyers that need to protect public order use levels 2, 3 or 4, and the others level 1; the European Parliament follows this proposal under reference 2026/0138(COD), with the committees on industry and on the internal market (European Parliament, Legislative Train, 20 November 2026).",
-          ],
-        },
-        {
-          paragraphe: [
-            "According to a brief from the European Union Institute for Security Studies, which gives the views of its authors, the European cybersecurity certification scheme for cloud services (EUCS) had not been adopted in November 2025: Member States were divided over sovereignty criteria (headquarters in Europe, majority European ownership, data in the Union), which were dropped from a version of March 2024 (European Union Institute for Security Studies, brief of November 2025; United States Trade Representative, 31 March 2026).",
+            "The United States Trade Representative says it has raised its country’s concerns about European cloud certification at the WTO, in the Committee on Government Procurement. It says it has also raised them with EU officials (report of 31 March 2026).",
           ],
         },
       ],
     },
     {
-      titre: "The debate",
+      titre: "The debate: should the country of headquarters count?",
       blocs: [
         {
           paragraphe: [
@@ -623,44 +556,42 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Positions that take the provider’s country of headquarters, or the law it is subject to, as a criterion.",
+            "For the first group, the provider’s country of headquarters, or the law it is subject to, is a criterion.",
           ],
         },
         {
           liste: [
             [
-              "The Senate recommends making a clause of non-submission to foreign extraterritorial laws compulsory in public cloud contracts (recommendation 24), and enforcing the use of SecNumCloud-qualified offerings for public data of particular sensitivity (recommendation 25) (Senate, report No. 830, volume I, committee of inquiry on public procurement, 8 July 2025).",
+              "The Senate’s committee of inquiry on public procurement recommends making a clause compulsory in public cloud contracts: non-submission to foreign extraterritorial laws. It also recommends enforcing the use of SecNumCloud-qualified offerings for public data of particular sensitivity (report 830, recommendations 24 and 25, 8 July 2025).",
             ],
             [
-              "The National Assembly’s committee of inquiry writes that a cut-off would have massive technical, economic and social effects, and recommends that a committee of economists assess the state of the dependencies and the effect of a generalised cut-off (report No. 3054, recommendation No. 6, 8 July 2026).",
+              "The National Assembly’s committee of inquiry writes that a cut-off would have massive technical, economic and social effects. It recommends that a committee of economists assess the state of the dependencies and the effect of a general cut-off (report 3054, recommendation 6, 2026).",
             ],
             [
-              "The same committee notes that so-called hybrid offerings, which pair a European operator with the technology of a foreign supplier, make their customer vulnerable to a lack of updates from the main technology supplier (report No. 3054, 8 July 2026).",
+              "The same committee discusses so-called hybrid offerings, which pair a European operator with the technology of a foreign supplier. In its view, their customer is vulnerable to a lack of updates from the main technology supplier (report 3054, 2026).",
             ],
             [
-              "The Director General of ANSSI told that committee that no purely technological answer can deal with these risks: encryption protects neither against the CLOUD Act nor against a cut-off, which leads to asking about the nationality of providers, without keeping to a binary reading; the Director General also finds insufficient the argument, often put forward by some cloud players, of encrypting the data, because processing it requires the decryption key to be present in the cloud, alongside the data, which lets the provider access it (report No. 3054, 8 July 2026).",
+              "For the Director General of ANSSI, no purely technological answer can deal with these risks. Encryption, an argument often put forward by some cloud players, protects neither against the CLOUD Act nor against a cut-off. The Director General finds it insufficient: to process the data, the key that decrypts it must be in the cloud, alongside it, and the provider can then access it. This leads to asking about the nationality of providers, without keeping to a binary reading (report 3054, 2026).",
             ],
             [
-              "The organisation CISPE, which describes itself as the voice of cloud infrastructure service providers in Europe, sees in the Commission’s proposal a step towards Europe’s strategic autonomy, while noting fundamental flaws and significant omissions in public procurement; it asks that public buyers at least study European offerings, and that levels 1 and 2 not be called sovereign (CISPE, press release of 4 June 2026).",
+              "CISPE describes itself as the voice of cloud infrastructure service providers in Europe. It sees the Commission’s proposal as a step towards Europe’s strategic autonomy, but notes fundamental flaws and significant omissions in public procurement. It asks that public buyers at least study European offerings. Levels 1 and 2, in its view, should not be called sovereign (press release of 4 June 2026).",
             ],
           ],
         },
-        {
-          paragraphe: ["Positions that prefer technical and contractual safeguards to this criterion."],
-        },
+        { paragraphe: ["Others prefer technical and contractual safeguards to this criterion."] },
         {
           liste: [
             [
-              "The trade association CCIA, which describes itself as an international not-for-profit trade association, finds the Commission’s proposal discriminatory: it would exclude international providers that it calls “trusted” according to where they are headquartered or how they are organised, which would limit users’ choice and risk fragmenting the single market; it asks for the proposal to be dropped and for exclusions based on origin to be replaced with verifiable technical security criteria (CCIA, press release of 3 June 2026).",
+              "CCIA, a trade association, describes itself as international and not-for-profit. It finds this proposal discriminatory. International providers that it calls “trusted” would be excluded because of where they are headquartered or how they are organised. Users would have less choice, and the single market could fragment. CCIA asks for the proposal to be dropped. It wants exclusions based on origin to be replaced with verifiable technical security criteria (press release of 3 June 2026).",
             ],
             [
-              "AmCham EU, which says it speaks for American companies committed to Europe, holds that sovereignty should be defined by the customer’s control over its data and systems rather than by the place of headquarters; that barriers based on origin raise costs, slow deployment and reduce innovation; and that technical, contractual and operational safeguards are preferable to blanket exclusions (AmCham EU, position paper of 7 October 2026).",
+              "AmCham EU says it speaks for American companies committed to Europe. In its view, sovereignty should be defined by the customer’s control over its data and systems, rather than by the place of headquarters. Barriers based on origin, it says, raise costs, slow deployment and reduce innovation. It prefers technical, contractual and operational safeguards to blanket exclusions (position paper of 7 October 2026).",
             ],
             [
-              "The United States Trade Representative says that the definition of sensitive data in the French circular of 31 May 2023 is vague and could increasingly preclude foreign cloud providers from French public purchasing (United States Trade Representative, report of 31 March 2026).",
+              "The United States Trade Representative says that the definition of sensitive data in the French circular of 31 May 2023 is vague. In its view, that definition could increasingly shut foreign cloud providers out of French public purchasing (report of 31 March 2026).",
             ],
             [
-              "The three large American cloud providers heard by the National Assembly’s committee of inquiry say they have put in place technical protections (encryption keys held by the customer, confidential computing) that prevent their staff from accessing the data; one also says it has committed by contract to challenge requests from American authorities systematically in court, and another says it tries to redirect them to its customers (report No. 3054, 8 July 2026).",
+              "The three large American cloud providers heard by the National Assembly’s committee of inquiry say they have put technical protections in place. According to them, encryption keys held by the customer and confidential computing prevent their staff from accessing the data. One also says it has committed by contract to challenge requests from American authorities systematically in court. Another says it tries to redirect them to its customers (report 3054, 2026).",
             ],
           ],
         },
@@ -671,32 +602,32 @@ export const pourquoi: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Sovermap describes dependencies, with their sources. It never says that a site is “compliant” or “non-compliant”, nor that a host is dangerous or sovereign, and it does not rank hosts. It takes no side in any of the positions in the debate.",
+            "Sovermap describes dependencies, with their sources. It never says that a site is “compliant” or “non-compliant”, nor that a host is dangerous or sovereign. It does not rank hosts. It takes no side in any of the positions in the debate.",
           ],
         },
         {
           paragraphe: [
-            "The country of a parent company’s headquarters is a fact of ownership. It is not a judgement on the company, on the quality of its service or on what it has handed over or would hand over.",
+            "The country of a parent company’s headquarters is a fact of ownership. It says nothing about the company, the quality of its service, or what it has handed over or would hand over.",
           ],
         },
         {
           paragraphe: [
-            "What these rules mean for a particular site depends on the nature of its data, the contracts of its publisher and the host’s link to the law in question. Sovermap sees none of this.",
+            "What these rules mean for a site depends on the nature of its data, its publisher’s contracts and the host’s link to the law in question. Sovermap sees none of this.",
           ],
         },
         {
           paragraphe: [
-            "That a company has at least one SecNumCloud-qualified offering does not mean that this site uses it: the qualification covers a service.",
+            "A company may have at least one SecNumCloud-qualified offering. That does not mean that the site it hosts uses it: the qualification covers a service.",
           ],
         },
         {
           paragraphe: [
-            "Each fact on this page is written as of the date of its source. The site does not follow what happens to the texts it cites, such as the bill the House of Representatives voted on 16 December 2026: what has changed since is not read here.",
+            "Each fact on this page is written as of the date of its source. The site does not follow what becomes of the texts it cites, such as the bill passed on 16 December 2026 by the House of Representatives. Anything that has changed since is not shown here.",
           ],
         },
         {
           paragraphe: [
-            "Sovermap does not treat a dependency as a fault. To see how Sovermap measures, and what each word means, read ",
+            "A dependency is not a fault. To see how Sovermap measures, and what each word means, read ",
             { lien: "the method", vers: "/en/methode" },
             " and the ",
             { lien: "glossary", vers: "/en/questions-frequentes#glossaire" },
@@ -708,61 +639,59 @@ export const pourquoi: PageDeTexte = soignee({
   ],
   sources: [
     [
-      "18 U.S.C. § 2713 (Public Law 115-141, division V, 23 March 2018), on law.cornell.edu; Public Law 119-87 of 30 April 2026, on govinfo.gov; 50 U.S.C. § 1881a, note, on law.cornell.edu.",
+      "18 U.S.C. § 2713, added by Public Law 115-141, division V, 23 March 2018, on law.cornell.edu. Public Law 119-87 of 30 April 2026, section 1, which amends section 403 of the 2008 law, on govinfo.gov. 50 U.S.C. § 1881a, note, on law.cornell.edu.",
     ],
     [
-      "Congressional Research Service, note LSB11444 “The Impact of FISA Section 702’s Repeal”, 22 June 2026 (copy on everycrsreport.com).",
+      "Congressional Research Service, note LSB11444 “The Impact of FISA Section 702’s Repeal”, 22 June 2026, copy on everycrsreport.com.",
     ],
     [
-      "Nextgov, “House passes bill to extend key FISA program through June”, 16 December 2026; Associated Press, “House approves short-term extension of divisive national security surveillance measure”, 16 December 2026 (copy on wsls.com).",
+      "Nextgov, 16 December 2026, “House passes bill to extend key FISA program through June”. Associated Press, 16 December 2026, “House approves short-term extension of divisive national security surveillance measure”, copy on wsls.com.",
     ],
     [
-      "Regulation (EU) 2016/679 (GDPR), Article 48; European Data Protection Board, Guidelines 02/2024 on Article 48, version 2.1, adopted on 4 June 2025, on edpb.europa.eu.",
+      "Regulation (EU) 2016/679, known as the GDPR, Article 48. European Data Protection Board, Guidelines 02/2024 on Article 48, version 2.1, adopted on 4 June 2025, on edpb.europa.eu.",
     ],
     [
-      "European Commission, “Data Act explained” and the page on the Data Act, updated on 27 November 2026, on digital-strategy.ec.europa.eu; Arcep, “Le cadre réglementaire”, 24 July 2026, and press release “Liberté de choix des services cloud pour les entreprises clientes”, 2 July 2026, on arcep.fr.",
+      "European Commission, “Data Act explained” and the page on the Data Act, updated on 27 November 2026, on digital-strategy.ec.europa.eu. Arcep, “Le cadre réglementaire”, 24 July 2026, and press release “Liberté de choix des services cloud pour les entreprises clientes”, 2 July 2026, on arcep.fr.",
     ],
     [
-      "Court of Justice of the European Union, press release No. 106/25 of 3 September 2025 (judgment of the General Court in case T-553/23), on curia.europa.eu; Commission Implementing Decision (EU) 2023/1795, 10 July 2023, cited by that press release.",
+      "Court of Justice of the European Union, press release No. 106/25 of 3 September 2025 on the judgment of the General Court in case T-553/23, on curia.europa.eu. It cites the judgments C-362/14 of 2015 and C-311/18 of 2020 that invalidated the two earlier decisions. It also cites Commission Implementing Decision (EU) 2023/1795 of 10 July 2023, and Executive Order 14086 of 7 October 2022.",
     ],
     [
-      "WilmerHale, “European Court of Justice to Review Challenge to EU-U.S. Data Privacy Framework”, 1 December 2025, on wilmerhale.com (appeal C-703/25 P).",
+      "WilmerHale, “European Court of Justice to Review Challenge to EU-U.S. Data Privacy Framework”, 1 December 2025, on wilmerhale.com, for the appeal C-703/25 P.",
     ],
     [
-      "Assemblée nationale (the National Assembly), report No. 3054 of the committee of inquiry on structural dependencies and systemic vulnerabilities in the digital sector, volume I, filed on 8 July 2026, on assemblee-nationale.fr.",
+      "Assemblée nationale, the National Assembly, report No. 3054 of 8 July 2026, volume I, committee of inquiry on structural dependencies and systemic vulnerabilities in the digital sector, on assemblee-nationale.fr.",
     ],
     [
       "Banque des Territoires, article on the six public interest groupings brought under SecNumCloud and the definition of sensitive data, 16 April 2026, on banquedesterritoires.fr.",
     ],
     [
-      "DINUM, “Cloud au centre” doctrine, rule R9, on numerique.gouv.fr; ANSSI, qualification decision No. 3395/ANSSI/SDE/NP of 31 July 2026, on messervices.cyber.gouv.fr.",
+      "DINUM, “Cloud au centre” policy, rule R9, on numerique.gouv.fr. ANSSI, qualification decision No. 3395/ANSSI/SDE/NP of 31 July 2026, on messervices.cyber.gouv.fr.",
     ],
     [
-      "Sénat (the Senate), report No. 830 (2024-2025), volume I, committee of inquiry on public procurement, 8 July 2025, on senat.fr.",
+      "Sénat, the Senate, report No. 830, session 2024-2025, volume I, committee of inquiry on public procurement, 8 July 2025, on senat.fr.",
     ],
     [
       "Synergy Research Group, “European Cloud Providers’ Local Market Share Now Holds Steady at 15%”, 24 July 2025, on srgresearch.com.",
     ],
     [
-      "European Commission, pages on the market investigations into cloud computing under the Digital Markets Act, 18 November 2025 and 25 June 2026, on digital-markets-act.ec.europa.eu; press release IP/26/2704, 8 December 2026, on europa.eu.",
+      "European Commission, market investigations into cloud computing under the Digital Markets Act, pages of 18 November 2025 and 25 June 2026, on digital-markets-act.ec.europa.eu. Press release IP/26/2704, 8 December 2026, on europa.eu.",
     ],
     [
-      "Federal Register, volume 90, No. 28, 12 February 2025, pages 9369 to 9373 (presidential Executive Order 14203 of 6 February 2025), on govinfo.gov.",
+      "Federal Register, volume 90, No. 28, 12 February 2025, pages 9369 to 9373, presidential Executive Order 14203 of 6 February 2025, on govinfo.gov.",
     ],
     [
-      "United States Trade Representative (USTR), 2026 National Trade Estimate Report on Foreign Trade Barriers, 31 March 2026, chapter on the European Union, on ustr.gov.",
+      "United States Trade Representative, or USTR, 2026 National Trade Estimate Report on Foreign Trade Barriers, 31 March 2026, chapter on the European Union, on ustr.gov.",
     ],
     [
       "Présidence de la République, Franco-German summit on European digital sovereignty, Berlin, 18 November 2025, on elysee.fr.",
     ],
     [
-      "European Commission, proposal COM(2026) 502 on the cloud and AI, 3 June 2026, on digital-strategy.ec.europa.eu; European Parliament, Legislative Train, file 2026/0138(COD), as of 20 November 2026, on europarl.europa.eu.",
+      "European Commission, proposal COM(2026) 502, Cloud and AI Development Act, 3 June 2026, on digital-strategy.ec.europa.eu. European Parliament, Legislative Train, file 2026/0138(COD), as of 20 November 2026, on europarl.europa.eu.",
     ],
+    ["European Union Institute for Security Studies, brief “Technical is political”, November 2025, on iss.europa.eu."],
     [
-      "European Union Institute for Security Studies, brief “Technical is political”, November 2025 (the views are those of its authors), on iss.europa.eu.",
-    ],
-    [
-      "CISPE, “Europe Takes a Tentative Step Towards Strategic Autonomy”, 4 June 2026, on cispe.cloud; CCIA, “Discriminatory EU Cloud and AI Development Act Risks Severe Market Fragmentation”, 3 June 2026, on ccianet.org; AmCham EU, “Cloud and AI Development Act”, position paper of 7 October 2026.",
+      "CISPE, “Europe Takes a Tentative Step Towards Strategic Autonomy”, 4 June 2026, on cispe.cloud. CCIA, “Discriminatory EU Cloud and AI Development Act Risks Severe Market Fragmentation”, 3 June 2026, on ccianet.org. AmCham EU, “Cloud and AI Development Act”, position paper of 7 October 2026.",
     ],
   ],
   revision: REVISION,
@@ -784,7 +713,7 @@ const SECTIONS_CREDITS: readonly Section[] = [
     blocs: [
       {
         paragraphe: [
-          "The fonts are served by the site itself, under the SIL Open Font License 1.1; their licences are served with them.",
+          "The fonts are served by the site itself, along with their licences. All of them are under the SIL Open Font License 1.1.",
         ],
       },
       {
@@ -801,7 +730,7 @@ const SECTIONS_CREDITS: readonly Section[] = [
     blocs: [
       {
         paragraphe: [
-          "The free software of the site and of the collection, drawn from their dependencies, each with its version and its licence:",
+          "Here is the free software that the site and the collection depend on, each with its version and its licence:",
         ],
       },
       // lib/credits.ts, written by scripts/credits.ts; tests/credits.test.ts fails when it no longer matches.
@@ -837,44 +766,50 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Measured as every public site is: through the DNS only, then with the method’s tables (each address’s network according to IPtoASN, each network’s company, each company’s headquarters).",
+            "It is measured as every public site’s is: through the DNS only, then with the method’s tables. Those tables give each address’s network, according to IPtoASN, each network’s company and each company’s headquarters.",
           ],
         },
         {
           liste: [
             [
-              "Name servers: two servers of Cloudflare (",
+              "Name servers: two of Cloudflare’s servers, ",
               { valeur: "addyson.ns.cloudflare.com" },
-              ", ",
+              " and ",
               { valeur: "ned.ns.cloudflare.com" },
-              "), on the network AS13335 of Cloudflare, Inc., whose headquarters is in the United States. The zone is signed (DNSSEC).",
+              ". They are on the network AS13335 of Cloudflare, Inc., headquartered in the United States. The zone is signed (DNSSEC).",
             ],
             [
-              "Site: sovermap.com and www.sovermap.com answer from two addresses (",
+              "Site: sovermap.com and www.sovermap.com answer from two addresses, ",
               { valeur: "216.198.79.1" },
-              ", ",
+              " and ",
               { valeur: "64.29.17.1" },
-              ") that IPtoASN assigns to the network AS16509 of Amazon.com, Inc., whose headquarters is in the United States: the method therefore files the site under Amazon. It does not see Vercel Inc., which hosts and serves it from these addresses (headquarters in the United States); US law (18 U.S.C. § 2713, CLOUD Act) may require it to disclose data it holds, even outside the United States. Its server functions run in Paris.",
+              ". IPtoASN assigns them to the network AS16509 of Amazon.com, Inc., headquartered in the United States. The method therefore files the site under Amazon.",
             ],
             [
-              "Mail: the messages written to the site’s addresses are routed by Cloudflare (",
+              "The site’s host: Vercel Inc., headquartered in the United States. It hosts the site and serves it from these addresses, but the method does not see it. US law (18 U.S.C. § 2713, CLOUD Act) may require it to disclose data it holds, even outside the United States. The site’s server functions run in Paris.",
+            ],
+            [
+              "Incoming mail: Cloudflare routes the messages written to the site’s addresses (from ",
               { valeur: "route1.mx.cloudflare.net" },
               " to ",
               { valeur: "route3.mx.cloudflare.net" },
-              "), on the same network AS13335. Those the site sends go out through Brevo SAS, whose headquarters is in France: the zone publishes their two signing keys (DKIM), as aliases to Brevo (",
+              "), on the same network AS13335.",
+            ],
+            [
+              "Outgoing mail: it leaves through Brevo SAS, headquartered in France. The zone publishes its two signing keys (DKIM). They are aliases to Brevo: ",
               { valeur: "brevo1._domainkey" },
               " and ",
               { valeur: "brevo2._domainkey" },
-              ").",
+              ".",
             ],
             [
-              "Certificates: only the authority named in the zone (CAA records) is allowed to issue them for sovermap.com: Let’s Encrypt (",
+              "Certificates: only one authority has the right to issue them for sovermap.com, the one named in the zone’s CAA records. It is Let’s Encrypt (",
               { valeur: "letsencrypt.org" },
               ").",
             ],
             ["Domain name: registered with Cloudflare, Inc., its registrar."],
             [
-              "Data and collection, outside this chain: the data and the collection are at GitHub, which belongs to Microsoft Corporation, whose headquarters is in the United States.",
+              "Data and collection, outside this chain: they are at GitHub, which belongs to Microsoft Corporation, headquartered in the United States.",
             ],
             ["In your browser: nothing but the site itself. No font, no script, no image comes from another domain."],
           ],
@@ -883,8 +818,9 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
     },
   ],
   sources: [
+    ["The measurement: the DNS answers of two resolvers, 1.1.1.1 and 8.8.8.8, validated by DNSSEC, and IPtoASN."],
     [
-      "The measurement: the DNS answers of two resolvers, validated by DNSSEC (1.1.1.1 and 8.8.8.8); IPtoASN; the method’s tables of networks and companies (Amazon.com, Inc. and Cloudflare, Inc.: their registry and their documents, cited in these tables).",
+      "The method’s tables of networks and companies. For Amazon.com, Inc. and Cloudflare, Inc., they cite their registry and their documents.",
     ],
     ["Brevo: its legal notice and its general terms and conditions (version of 1 October 2025)."],
     ["The site’s security headers (no third-party domain allowed)."],
@@ -905,45 +841,48 @@ export const methode: PageDeTexte = soignee({
       titre: "What Sovermap shows, and what it does not show",
       ancre: "ce-que-sovermap-montre",
       blocs: [
-        { paragraphe: ["It shows, for each domain on the reference list:"] },
+        { paragraphe: ["For each domain on the reference list, Sovermap shows:"] },
         {
           liste: [
-            ["whether it responds, and its name servers;"],
+            ["Whether it answers, and its name servers."],
+            ["Its addresses, and the network they belong to."],
             [
-              "its addresses, its network, the operator of that network (a company or a public body), its ultimate parent company and the country of each one’s headquarters;",
+              "The operator of that network (a company or a public body), its ultimate parent company and the country of each one’s headquarters.",
             ],
-            ["whether a content delivery network (CDN) is placed in front of the site;"],
             [
-              "whether the company has at least one SecNumCloud-qualified offering (in the published data, the qualifications are not linked to the companies);",
+              "Whether a content delivery network (CDN) stands in front of the site, serving it from servers of its own.",
             ],
-            ["aggregates, and the changes confirmed day after day."],
+            [
+              "Whether the company has at least one offering with the SecNumCloud qualification, which ANSSI gives to cloud services. The published data does not link the qualifications to the companies.",
+            ],
+            ["Overall figures, and the changes confirmed day after day."],
           ],
         },
         { paragraphe: ["It does not show:"] },
         {
           liste: [
-            ["where the servers are physically located;"],
-            ["where users’ data is stored;"],
-            ["the state’s internal systems;"],
-            ["whether a site respects the law;"],
-            ["the origin host hidden behind a CDN (“not observable”)."],
+            ["Where the servers physically are."],
+            ["Where users’ data is stored."],
+            ["The state’s internal systems."],
+            ["Whether a site complies with the law."],
+            ["The origin host hidden behind a CDN. It is marked “not observable”."],
           ],
         },
         {
           paragraphe: [
-            "The site’s question, “Who hosts the French state?”, is read in its everyday sense: who serves its sites to visitors. When a content delivery network (CDN) is placed in front of a site, Sovermap writes “delivered by”, not “hosted by”: the CDN serves the site, but the origin host, behind it, is not observable from outside.",
+            "The site’s question, “Who hosts the French state?”, is meant in the everyday sense: who serves its sites to visitors. When a CDN stands in front of a site, the CDN is what serves it. The origin host, behind it, cannot be observed from outside. So Sovermap writes “delivered by”, not “hosted by”.",
           ],
         },
         {
           paragraphe: [
-            "A dependency is not a fault, and Sovermap never judges whether a choice is lawful: the rules depend on the sensitivity of the data, which it does not see (see ",
+            "A dependency is not a fault. Sovermap never judges whether a choice is lawful, because the rules depend on how sensitive the data is, and it does not see that data. The ",
             { lien: "What is at stake", vers: "/en/pourquoi-ca-compte" },
-            ").",
+            " page quotes the laws.",
           ],
         },
         {
           paragraphe: [
-            "Blue means one thing only: the reference headquarters is outside the European Union. The colour is never alone: a line in words says it again.",
+            "Blue means one thing only: the reference headquarters is outside the European Union. The colour never stands alone: a line in words says it again.",
           ],
         },
       ],
@@ -953,18 +892,33 @@ export const methode: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "The official list of public-sector domain names (DINUM), supplemented by other open sources. Internal or technical names (interministerial network, pre-production, acceptance testing, tools) are neither measured nor displayed. The figure counts each registered domain only once, by its web name: ",
-            { valeur: "www." },
-            " if it responds, otherwise the domain itself.",
+            "Sovermap starts from the official list of public-sector domain names, kept by DINUM. Other open sources add to it. Internal or technical names (interministerial network, pre-production, acceptance testing, tools) are neither measured nor displayed.",
           ],
         },
         {
           paragraphe: [
-            "The figure on the home page covers French government sites: the domains under ",
+            "In the figure, each registered domain counts only once, by its web name: ",
+            { valeur: "www." },
+            " if it answers, otherwise the domain itself.",
+          ],
+        },
+        { paragraphe: ["The figure on the home page covers French government sites. They come in three groups:"] },
+        {
+          liste: [
+            ["The domains under ", { valeur: ".gouv.fr" }, "."],
+            ["Those of the state’s offices and bodies listed by DILA’s Référentiel and by SIG’s Observatoire."],
+            [
+              "Those of state agencies and of public higher education institutions (list of the Ministry of Higher Education).",
+            ],
+          ],
+        },
+        {
+          paragraphe: [
+            "Their number for the day is on the ",
+            { lien: "Data quality", vers: "/en/qualite" },
+            " page. The figure limited to the domains under ",
             { valeur: ".gouv.fr" },
-            ", plus those of the offices and bodies of the French state listed by DILA’s Référentiel and SIG’s Observatoire, plus those of state agencies and of public higher education institutions (list of the Ministry of Higher Education). Their number for the day is on the Data quality page. The figure limited to the domains under ",
-            { valeur: ".gouv.fr" },
-            " is published alongside.",
+            " is published next to the one on the home page.",
           ],
         },
       ],
@@ -973,25 +927,32 @@ export const methode: PageDeTexte = soignee({
       titre: "The chain of layers",
       blocs: [
         {
+          paragraphe: [
+            "The measurement follows a chain, from a site’s name to the country of a headquarters. Each step is a layer.",
+          ],
+        },
+        {
           liste: [
             ["The domain."],
-            ["Its name servers."],
-            ["Its addresses, and the chain of its aliases."],
+            ["Its name servers, which answer for it in the DNS."],
+            ["Its addresses, and the chain of its aliases. An alias is a name that points to another name."],
             ["The network that announces each address, established by two independent sources."],
             [
-              "The operator of that network, a company or a public body. The address registry names its holder; a second source is needed for the link to be confirmed: a business register, a page where the company itself says who it is, or the addresses it publishes.",
+              "The operator of that network, a company or a public body. The address registry names its holder. It takes a second source for the link to be confirmed: a business register, a page where the company itself says who it is, or the addresses it publishes.",
             ],
-            ["Its ultimate parent company (GLEIF, then an official register or the group’s annual report)."],
             [
-              "The country of each one’s headquarters: a site depends on a headquarters outside the European Union as soon as the company that serves it, or its ultimate parent company, has its own there; its category follows the farther of the two.",
+              "Its ultimate parent company, at the very top of the chain of ownership. It is looked up with GLEIF, which manages the global identifiers of companies (LEI), then in an official register or the group’s annual report.",
+            ],
+            [
+              "The country of each one’s headquarters. A site depends on a headquarters outside the European Union as soon as the company that serves it, or its ultimate parent company, is based there. Its category follows the farther of the two: that is the reference headquarters.",
             ],
             [
               "SecNumCloud: does the company have at least one qualified offering? This does not mean that the site uses it.",
             ],
             [
-              "The CDN placed in front of the site, recognised by an alias, by its official list of addresses or by its network. Its operator is the company its documents name. Here too, a second source is needed to confirm.",
+              "The CDN in front of the site. It is recognised by an alias, by its official list of addresses or by its network. Its operator is the company its documents name. Here too, it takes a second source to confirm.",
             ],
-            ["The domain’s email, which does not count in the figure on the home page."],
+            ["The domain’s email. It does not count in the figure on the home page."],
           ],
         },
       ],
@@ -1001,22 +962,36 @@ export const methode: PageDeTexte = soignee({
       blocs: [
         {
           liste: [
-            [
-              "Confirmed: for each layer, at least two independent sources agree. Every day, all French government domains are measured a second time by a European control resolver (Quad9). The other sites get a second opinion from another public resolver (Cloudflare): a name is “confirmed” as soon as both resolvers see the same companies. A name whose answer comes from Quad9 itself (the fallback, below) has no such second opinion that day.",
-            ],
-            [
-              "Independent: two sources that come neither from the same issuer nor from the same database. To say who owns a company, it and its group count only once, and at least one source must come from outside: an authority’s decision, another group’s accounts, or an official register that itself establishes the ownership. What the company declares there does not count. Nor do audited accounts: the auditor gives an opinion on the accounts as a whole, not on this link.",
-            ],
+            ["Confirmed: for each layer, at least two independent sources agree."],
+            ["Independent: two sources that come neither from the same issuer nor from the same database."],
             ["Probable: a single source, consistent."],
             [
-              "Undetermined: the sources are missing or contradict each other; the disagreement is shown. An “undetermined” gives its reason when the collection knows it. The share of “undetermined” is published every day.",
+              "Undetermined: the sources are missing or contradict each other. The disagreement is shown, and so is the reason, when the collection knows it. The share of “undetermined” is published every day.",
             ],
             [
-              "Parent company not found: the company that serves the site is known, but its parent company was not found after a search. The company’s country is shown, with the date of the search when it is known; the site is never placed in the category of that company’s headquarters, and this share is counted apart from “undetermined”. If the company’s own headquarters is itself outside the European Union, the site is counted as outside the EU.",
+              "Parent company not found: the company that serves the site is known, but a search has not found its parent company.",
             ],
-            [
-              "Does not answer: a name, a name server or a mail server that did not answer that day is never “undetermined”. A web name that does not answer is counted apart, outside the total on which the home page’s figure is based. A server that does not answer does not weigh on the result of its layer. A domain none of whose servers answered is counted apart in that layer.",
-            ],
+            ["Does not answer: a name, a name server or a mail server gave no answer that day."],
+          ],
+        },
+        {
+          paragraphe: [
+            "A resolver is a server that looks up answers in the DNS. Every day, all French government domains are measured a second time by a European control resolver, Quad9. The other sites get a second opinion from another public resolver, Cloudflare. A name is “confirmed” as soon as both resolvers see the same companies. When the answer already comes from Quad9 (the fallback, below), the name has no such second opinion that day.",
+          ],
+        },
+        {
+          paragraphe: [
+            "To say who owns a company, the company and its group count as one source only. At least one other must come from outside: an authority’s decision, another group’s accounts, or an official register that itself establishes the ownership. What the company declares to that register does not count. Nor do audited accounts: the auditor gives an opinion on the accounts as a whole, not on this link.",
+          ],
+        },
+        {
+          paragraphe: [
+            "When the parent company is not found, Sovermap shows the company’s country, and the date of the search if it is known. The site is never placed in the category of that company’s headquarters. It is counted apart, and not mixed with the “undetermined”. One exception: if the company itself is headquartered outside the European Union, the site is counted as outside the EU.",
+          ],
+        },
+        {
+          paragraphe: [
+            "What does not answer is never “undetermined”. A web name that does not answer is counted apart, outside the total on which the home page’s figure is based. A server that does not answer does not weigh on the result of its layer. If none of a domain’s servers answered, the domain is counted apart in that layer.",
           ],
         },
       ],
@@ -1028,19 +1003,33 @@ export const methode: PageDeTexte = soignee({
           liste: [
             ["A change is published only after two successive collections that agree."],
             [
-              "On a day when a list or the method changes, the log keeps only certain moves: the website, its name servers or its email changed both network and company, and the new answer was seen two days running.",
+              "On a day when a list or the method changes, the log keeps only the moves that are certain. The website, its name servers or its email must have changed both network and company. The new answer must also have been seen two days running.",
             ],
             [
-              "If a collection changes more than 2% of the classifications, nothing is published, and the previous day’s state stays displayed.",
+              "If a collection changes more than 2% of the classifications, nothing is published. The previous day’s state stays on display.",
             ],
             ["Witness domains, whose behaviour is known, are checked at each collection."],
-            ["Beyond 2% of domains whose failure the control resolver does not confirm, nothing is published."],
-            [
-              "When the collection’s resolver does not answer for a domain, the collection asks Quad9, a public resolver, the same questions before counting the domain as failed: its answer is kept and says its path (“quad9”, on the site’s profile and in the open data, instead of “knot-local”, the collection’s own resolver). A “the name does not exist” answer from Quad9 is never kept (it blocks some domains that way). The collection stops only if 15% of the domains still fail after this fallback. The fallback is limited: at most 800 are asked to Quad9 per half of the collection, and it is suspended for ten minutes when ten domains in a row get no answer; beyond that, a failing domain is counted as failed at once.",
-            ],
-            [
-              "The measurement is polite: a user agent that identifies itself, no request to the measured sites, and a limited rate. The aim is never to exceed 10 queries per second to any one server. A wider limit is published: never more than 15 queries in one second to any one server, and at most one second above 10 (or 0.1% of the seconds, if that is more). Every day, the collection’s overruns, the resolver’s own queries included (its DNSSEC validation, for example), are published in the open data, then examined.",
-            ],
+            ["If more than 2% of the domains fail and the control resolver does not confirm it, nothing is published."],
+          ],
+        },
+        {
+          paragraphe: [
+            "The collection has its own resolver. When it does not answer for a domain, the collection asks Quad9 the same questions before counting a failure. This is the fallback. Quad9’s answer is kept, along with its path: “quad9” on the site’s profile and in the open data, instead of “knot-local”, the collection’s own resolver. But when Quad9 answers that the name does not exist, its answer is never kept, because that is how it blocks some domains.",
+          ],
+        },
+        {
+          paragraphe: [
+            "This fallback is limited. At most 800 of these domains are put to Quad9 in each half of the collection. The fallback also stops for ten minutes when ten domains in a row get no answer. Beyond that, a failing domain is counted as failed at once. The collection stops only if 15% of the domains still fail after this fallback.",
+          ],
+        },
+        {
+          paragraphe: [
+            "The measurement is polite: its user agent identifies itself, its rate is limited, and it sends no request to the measured sites. The aim is never to exceed 10 queries per second to any one server. The published limit is wider: at most 15 queries in one second, and at most one second above 10 (or 0.1% of the seconds, if that is more).",
+          ],
+        },
+        {
+          paragraphe: [
+            "Every day, the collection’s overruns are published in the open data, then examined. They include the queries that the resolver sends of its own accord, for its DNSSEC validation for example.",
           ],
         },
       ],
@@ -1048,13 +1037,16 @@ export const methode: PageDeTexte = soignee({
     {
       titre: "Redoing a measurement by hand",
       blocs: [
+        { paragraphe: ["A single command gives a site’s address:"] },
+        {
+          liste: [
+            ["On Windows: ", { valeur: "Resolve-DnsName -Name www.impots.gouv.fr -Server 9.9.9.9" }],
+            ["On macOS or Linux: ", { valeur: "dig www.impots.gouv.fr @9.9.9.9" }],
+          ],
+        },
         {
           paragraphe: [
-            "On Windows: ",
-            { valeur: "Resolve-DnsName -Name www.impots.gouv.fr -Server 9.9.9.9" },
-            ". On macOS or Linux: ",
-            { valeur: "dig www.impots.gouv.fr @9.9.9.9" },
-            ". Each hosting profile gives, in expert mode, the commands for each of its layers.",
+            "For the other steps, each hosting profile gives, in expert mode, the commands for each of its layers.",
           ],
         },
       ],
@@ -1085,7 +1077,7 @@ export const confidentialite: PageDeTexte = soignee({
           paragraphe: [
             "The data controller is Sovermap’s publisher, a private individual acting in a non-professional capacity (see the ",
             { lien: "legal notice", vers: "/en/mentions-legales" },
-            "). The publisher can be reached at ",
+            "). You can reach the publisher at ",
             { valeur: CONTACT },
             ".",
           ],
@@ -1102,15 +1094,15 @@ export const confidentialite: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "One exception comes from its host, Vercel: a visitor mistaken for a bot may be shown a challenge. After a successful challenge, Vercel keeps in that browser a technical security cookie, a “challenge session”, valid for one hour and tied to that browser (Vercel’s documentation of its firewall concepts); Sovermap does not read it.",
+            "One exception comes from its host, Vercel: a visitor mistaken for a bot may be shown a challenge. If the visitor passes it, Vercel keeps a technical security cookie in that browser, a “challenge session”. According to the documentation of Vercel’s firewall, it is valid for one hour and tied to that browser. Sovermap does not read this cookie.",
           ],
         },
         {
           paragraphe: [
-            "The rule that applies is Article 82 of the loi Informatique et Libertés (the French Data Protection Act): it exempts from consent what is strictly necessary for an online communication service expressly requested by the user. Among its examples, the CNIL cites the trackers that ensure the security of an authentication mechanism, ",
+            `The rule that applies is Article 82 of the loi Informatique et Libertés (the French Data Protection Act). It exempts from consent what is strictly necessary for an online communication service expressly requested by the user. The CNIL, the French data protection authority, gives examples on its page “Cookies et traceurs${NBSP}: que dit la loi${NBSP}?”. They include the trackers that ensure the security of an authentication mechanism, `,
             { citation: "for example by limiting robotic or unexpected access attempts" },
             // The CNIL's words are French: the page keeps its French title, and the quotation says it is translated.
-            ` (its page “Cookies et traceurs${NBSP}: que dit la loi${NBSP}?”; our translation).`,
+            " (our translation).",
           ],
         },
       ],
@@ -1120,12 +1112,17 @@ export const confidentialite: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Like any host, Vercel Inc. records, for each request, the visitor’s IP address, browser and time. These logs serve to run and protect the site. The publisher is responsible for them; Vercel acts on the publisher’s behalf, as a processor (within the meaning of the GDPR).",
+            "Like any host, Vercel Inc. records, for each request, the visitor’s IP address, browser and time. These logs serve to run and protect the site. The publisher is responsible for them. Vercel acts on the publisher’s behalf, as a processor within the meaning of the GDPR.",
           ],
         },
         {
           paragraphe: [
-            "Its terms also allow it, during and after the contract, to use the data its service generates, its logs included, “for any business purposes in its sole discretion”, and to disclose them only in aggregate or de-identified form; they say it processes personal data as a controller or as a processor, as applicable. Its privacy notice applies to what it processes as a controller; it lists the IP address of visitors to its customers’ sites among the information it receives from them, and excludes what it processes on a customer’s behalf, which that customer’s own notice governs: for this site, this page.",
+            "Vercel’s terms also allow it to use the data its service generates, its logs included. It may do so during and after the contract, “for any business purposes in its sole discretion”. It may disclose them only in aggregate or de-identified form. These terms say that it processes personal data as a controller or as a processor, as applicable.",
+          ],
+        },
+        {
+          paragraphe: [
+            "Its privacy notice applies to what it processes as a controller. Among the information it receives from its customers, the notice lists the IP address of visitors to their sites. It excludes what Vercel processes on a customer’s behalf: that customer’s own notice then applies. For this site, that is this page.",
           ],
         },
         {
@@ -1134,10 +1131,10 @@ export const confidentialite: PageDeTexte = soignee({
               "Legal basis: the publisher’s legitimate interest in running and protecting the site (GDPR, Article 6(1)(f)).",
             ],
             [
-              "Retention: Vercel’s dashboard shows one hour of runtime logs for this site (its documentation, updated on 28 August 2026). Neither its terms, nor its privacy notice, nor its data processing addendum (last updated on 17 March 2026, which says it applies to the Pro and Enterprise plans) gives a period for keeping these logs.",
+              "Retention: according to Vercel’s documentation, updated on 28 August 2026, its dashboard shows one hour of runtime logs for this site. Neither its terms, nor its privacy notice, nor its data processing addendum gives a period for keeping these logs. That addendum, updated on 17 March 2026, says it applies to the Pro and Enterprise plans.",
             ],
             [
-              "Transfer: Vercel Inc. has its headquarters in the United States (440 N Barranca Avenue #4133, Covina, CA 91723). Its privacy policy states that it complies with the EU-U.S. Data Privacy Framework, the subject of the European Commission’s adequacy decision (EU) 2023/1795. An appeal has been brought before the Court of Justice against the judgment of the General Court of the EU that upheld this decision (case C-703/25 P). US law (18 U.S.C. § 2713, CLOUD Act) may require Vercel Inc. to disclose data it holds, even outside the United States.",
+              "Transfer: Vercel Inc. has its headquarters in the United States (440 N Barranca Avenue #4133, Covina, CA 91723). Its privacy notice states that it complies with the EU-U.S. Data Privacy Framework, the subject of the European Commission’s adequacy decision (EU) 2023/1795. The General Court of the EU upheld this decision. An appeal against its judgment has been brought before the Court of Justice (case C-703/25 P). US law (18 U.S.C. § 2713, CLOUD Act) may require Vercel Inc. to disclose data it holds, even outside the United States.",
             ],
           ],
         },
@@ -1149,7 +1146,7 @@ export const confidentialite: PageDeTexte = soignee({
         {
           liste: [
             [
-              "A GitHub issue is public: anyone can read it. The privacy policy of GitHub, Inc. applies to it; it states that GitHub complies with the EU-U.S. Data Privacy Framework. Do not write any personal data in it. Issues are used to correct the site (legitimate interest, GDPR, Article 6(1)(f)) and stay public until they are deleted; you can ask for their deletion at ",
+              "A GitHub issue is public: anyone can read it. Do not write any personal data in it. The privacy statement of GitHub, Inc. applies to it, and says that GitHub complies with the EU-U.S. Data Privacy Framework. Issues are used to correct the site (legitimate interest, GDPR, Article 6(1)(f)). They stay public until they are deleted. You can ask for their deletion at ",
               { valeur: CONTACT },
               ".",
             ],
@@ -1158,12 +1155,12 @@ export const confidentialite: PageDeTexte = soignee({
               { valeur: CONTACT },
               " or to ",
               { valeur: CONTACT_SECURITE },
-              " go through the email routing of Cloudflare, Inc., which forwards them to the publisher’s mailbox, with an email provider established in the United States. They are used only to handle the request (a correction, a flaw), on the basis of the publisher’s legitimate interest in keeping the site accurate and secure (GDPR, Article 6(1)(f)), and are kept for one year at most. Cloudflare and this provider state that they comply with the EU-U.S. Data Privacy Framework.",
+              " go through Cloudflare, Inc., which routes the email. It forwards them to the publisher’s mailbox, with an email provider established in the United States. They are used only to handle the request: a correction, a flaw. The legal basis is the publisher’s legitimate interest in keeping the site accurate and secure (GDPR, Article 6(1)(f)). These messages are kept for one year at most. Cloudflare and this provider state that they comply with the EU-U.S. Data Privacy Framework.",
             ],
             [
               "The site’s replies go out from ",
               { valeur: CONTACT },
-              " through Brevo SAS, a company established in Paris, which sends them on the publisher’s behalf, as a processor (within the meaning of the GDPR): the recipient’s address and the message pass through it. Its terms say that it hosts the data with OVH, in France, and with Google Cloud, in the European Union, and that it uses Cloudflare (content delivery network and firewall), relying for that transfer on the EU-U.S. framework and standard contractual clauses; they give no period for keeping the sending logs.",
+              " through Brevo SAS, a company established in Paris. It sends them on the publisher’s behalf, as a processor within the meaning of the GDPR: the recipient’s address and the message pass through it. Its terms say that it hosts the data with OVH, in France, and with Google Cloud, in the European Union. They also say that it uses Cloudflare, as a content delivery network and firewall. That transfer relies, they say, on the EU-U.S. framework and on standard contractual clauses. They give no period for keeping the sending logs.",
             ],
           ],
         },
@@ -1174,7 +1171,7 @@ export const confidentialite: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "The data measured concerns organisations and companies, not people. The rare DNS fields that may contain personal data (an administrator’s email address in an SOA record, the registries’ contacts) are never kept.",
+            "The data measured concerns organisations and companies, not people. A few DNS fields may contain personal data: an administrator’s email address in an SOA record, the registries’ contacts. They are never kept.",
           ],
         },
       ],
@@ -1184,7 +1181,7 @@ export const confidentialite: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "You can request access to your data, its rectification, its erasure or the restriction of its processing, or object to it (GDPR, Articles 15 to 21), by writing to ",
+            "You can request access to your data, its rectification, its erasure or the restriction of its processing. You can also object to that processing. These rights come from the GDPR (Articles 15 to 21). To use them, write to ",
             { valeur: CONTACT },
             ". You can also lodge a complaint with the CNIL (GDPR, Article 77).",
           ],
@@ -1194,13 +1191,16 @@ export const confidentialite: PageDeTexte = soignee({
   ],
   sources: [
     [
-      "Regulation (EU) 2016/679 (GDPR): Articles 6, 13, 15 to 21, 28 and 77, and Chapter V; Implementing Decision (EU) 2023/1795.",
+      "Regulation (EU) 2016/679 (GDPR): Articles 6, 13, 15 to 21, 28 and 77, and Chapter V. Implementing Decision (EU) 2023/1795.",
     ],
     [
-      "Loi n° 78-17, Article 82 (cookies and trackers); the CNIL’s guidelines, délibération n° 2020-091 du 17 septembre 2020.",
+      "Loi n° 78-17, Article 82 (cookies and trackers). The CNIL’s guidelines, délibération n° 2020-091 du 17 septembre 2020.",
     ],
     [
-      "Vercel’s pages: its terms (updated on 19 October 2026; sections 4, 11.1 and 11.4), its privacy policy (“Privacy Notice”, updated on 1 June 2026) and its data processing addendum (updated on 17 March 2026); its documentation of logs (updated on 28 August 2026).",
+      "Vercel: its terms (updated on 19 October 2026, § 4, § 11.1 and § 11.4) and its privacy policy (“Privacy Notice”, updated on 1 June 2026).",
+    ],
+    [
+      "Vercel: its data processing addendum (updated on 17 March 2026) and its documentation of logs (updated on 28 August 2026).",
     ],
     [
       "Cloudflare’s privacy policy (effective 4 November 2025) and GitHub’s privacy statement (effective 27 April 2026).",
@@ -1209,7 +1209,7 @@ export const confidentialite: PageDeTexte = soignee({
       "Notice of appeal C-703/25 P, Official Journal of the European Union, C/2025/6610 of 22 December 2025 (against the General Court’s judgment T-553/23 of 3 September 2025).",
     ],
     [
-      "Brevo: its legal notice, its privacy policy and its general terms and conditions (version of 1 October 2025), including its data processing agreement and the list of its sub-processors.",
+      "Brevo: its legal notice, its privacy policy and its general terms and conditions (version of 1 October 2025). These terms include its data processing agreement and the list of its sub-processors.",
     ],
   ],
   // 30/11/2026: as the French: what Vercel's documents say of the logs. 01/12/2026: as the
@@ -1231,12 +1231,12 @@ export const sources: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Each source has its entry in the project’s register, in Sovermap’s public repository: its producer, its address, what Sovermap takes from it, its licence or its terms quoted word for word, its robots.txt file, its limits, its attribution and the decision taken.",
+            "The register is in Sovermap’s public repository. Each entry describes one source: its producer, its address and what Sovermap takes from it. It quotes the licence or the terms word for word. It also gives the source’s limits, its attribution, its robots.txt file and the decision taken.",
           ],
         },
         {
           paragraphe: [
-            "A new source, or a change of decision, enters the register first, before any use. A site’s robots.txt file is read before any other request to it. An anti-bot protection is never circumvented: a file closed to bots is never downloaded by a program.",
+            "A new source, or a change of decision, enters the register first, before any use. The robots.txt file tells robots what a site allows them to read. It is read before any other request to that site. Sovermap never gets around an anti-bot protection: a file closed to bots is never downloaded by a program.",
           ],
         },
       ],
@@ -1248,9 +1248,9 @@ export const sources: PageDeTexte = soignee({
           liste: [
             ["Retained: the source establishes facts that Sovermap publishes, in keeping with its terms."],
             [
-              "Retained for checks only: it serves to verify, never to classify on its own; nothing from it is republished.",
+              "Retained for checks only: it serves to verify, never to classify on its own. Nothing from it is republished.",
             ],
-            ["Set aside, sometimes for now: it is not used; its entry says why, and what it would take to reopen it."],
+            ["Set aside, sometimes for now: it is not used. Its entry says why, and what it would take to reopen it."],
             ["Pending: it requires a contact address or another step before any use."],
           ],
         },
@@ -1293,7 +1293,7 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
           },
           {
             paragraphe: [
-              `${nom === null ? "Their name, address and telephone number are not published" : "Their address and telephone number are not published"}: Article 1-1, II, of the loi pour la confiance dans l’économie numérique (the French law on confidence in the digital economy) allows this for a person who publishes a site in a non-professional capacity, provided that they have given their host their personal identification details. Their identification details (surname, first names, home address and telephone number) have been given to the host, Vercel: they are recorded in the account that hosts the site.`,
+              `${nom === null ? "Their name, address and telephone number are not published" : "Their address and telephone number are not published"}. This is allowed by Article 1-1, II, of the loi pour la confiance dans l’économie numérique (the French law on confidence in the digital economy). It applies to a person who publishes a site in a non-professional capacity. There is one condition: that person must have given their host their personal identification details. The publisher’s (surname, first names, home address and telephone number) have been given to the host, Vercel. They are recorded in the account that hosts the site.`,
             ],
           },
           { paragraphe: ["To write to the site and its director of the publication: ", { valeur: CONTACT }, "."] },
@@ -1304,7 +1304,7 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
         blocs: [
           {
             paragraphe: [
-              `${HEBERGEUR.nom}, ${HEBERGEUR.adresseAnglaise}. Telephone: ${HEBERGEUR.telephone}, the number Vercel publishes on its copyright policy page.`,
+              `${HEBERGEUR.nom}, ${HEBERGEUR.adresseAnglaise}. Telephone: ${HEBERGEUR.telephone}. This is the number Vercel publishes on its copyright policy page.`,
             ],
           },
         ],
@@ -1330,9 +1330,9 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
             paragraphe: [
               "Any person named or designated on the site has a right of reply. The request is addressed to the director of the publication, at ",
               { valeur: CONTACT },
-              ", or to the host, which forwards it to the director without delay. It must be made within three months of the message in question being put online. The reply is published within three days of its receipt, following that message or accessible from it (see ",
+              ", or to the host, which forwards it to the director without delay. It must be made within three months of the message in question being put online. The reply is published within three days of its receipt, following that message or accessible from it. The ",
               { lien: "Report an error", vers: "/en/corrections" },
-              ").",
+              " page says how to make the request.",
             ],
           },
         ],
@@ -1340,10 +1340,11 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
     ],
     sources: [
       [
-        "Loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique, Article 1-1 (I, II and III), version in force, on Légifrance; décret n° 2007-1527 du 24 octobre 2007 (online right of reply).",
+        "Loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique, Article 1-1 (I, II and III), version in force, on Légifrance.",
       ],
+      ["Décret n° 2007-1527 du 24 octobre 2007 (online right of reply)."],
       [
-        "Vercel, privacy policy (updated on 1 June 2026), terms (updated on 19 October 2026) and copyright policy page (vercel.com/legal/dmca-policy).",
+        "Vercel: its privacy policy (updated on 1 June 2026), its terms (updated on 19 October 2026) and its copyright policy page (vercel.com/legal/dmca-policy).",
       ],
       ["Brevo: its legal notice and its general terms and conditions (version of 1 October 2025)."],
     ],
@@ -1507,7 +1508,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
         paragraphe: [
           "This count covers both the confirmed results and the probable ones. The page for the ",
           { lien: "United States", vers: "/en/pays/etats-unis" },
-          " also counts name servers and email, for all public bodies, so its totals are larger. It lists these operators, and the page of each one gives its domains.",
+          " also counts name servers and email, for all public bodies, so its totals are larger. It lists these operators. The page of each one gives its domains.",
         ],
       },
     ],

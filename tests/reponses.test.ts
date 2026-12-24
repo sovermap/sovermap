@@ -139,7 +139,7 @@ describe("the answers of the day (lib/donnees/reponses.ts)", () => {
       "42 des 47 sites de l’État qui répondent ont un exploitant dont le siège retenu est en France. Ces exploitants sont Alpha SAS (30 sites) et Beta SA (12).",
     );
     expect(lisible(francais?.collectivites)).toBe(
-      "En France, 200 sites de collectivités sont mesurés. Le siège retenu est en France pour 150 sites, dans le reste de l’Union européenne pour 15 et hors de l’Union pour 25 (12,5 %). Pour 8 autres, ce siège n’est pas connu : il manque l’exploitant ou sa maison mère. Les 2 restants ne répondent pas : le DNS, l’annuaire d’Internet, ne leur donne aucune adresse.",
+      "En France, 200 sites de collectivités sont mesurés. Le siège retenu est en France pour 150 sites, dans le reste de l’Union européenne pour 15 et hors de l’Union pour 25 (12,5 %). Pour huit autres, ce siège n’est pas connu : Sovermap n’a pas trouvé l’exploitant ou sa maison mère. Les deux autres ne répondent pas : le DNS, l’annuaire d’Internet, ne leur donne aucune adresse.",
     );
     const anglais = reponsesDe("en", jour, [...PHRASES_DU_JOUR]);
     expect(lisible(anglais?.sitesDesMinisteres)).toMatch(

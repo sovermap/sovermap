@@ -113,9 +113,11 @@ export const en = {
     /** The day of the collection and the day it was published, most often the same. */
     entete: (date: string, publiee: string) =>
       date === publiee
-        ? `Collection of ${date}, published the same day`
-        : `Collection of ${date}, published on ${publiee}`,
-    jours: (n: number) => (n === 1 ? "First day published" : `${n} consecutive days published`),
+        ? `The collection of ${date} was published the same day.`
+        : `The collection of ${date} was published on ${publiee}.`,
+    /** After the sentence above: for how many days in a row. */
+    jours: (n: number, texte: string) =>
+      n === 1 ? "This is the first day published." : `That makes ${texte} days published in a row.`,
     sections: {
       collecte: "Collection",
       echecs: "Failures",
@@ -163,9 +165,9 @@ export const en = {
       /** A source kept as a dated copy, not downloaded again that day: its date and its age in words (calculated at the build). */
       copie: (date: string, jours: number) =>
         jours === 0
-          ? `copy of ${date}, from today`
+          ? `today’s copy, ${date}`
           : jours === 1
-            ? `copy of ${date}, from yesterday`
+            ? `yesterday’s copy, ${date}`
             : `copy of ${date}, ${jours}${NBSP}days old`,
       /** What the status column says of a copy the site holds with its date (the lists and files it is made from). */
       copieEtat: "dated copy",
@@ -267,9 +269,9 @@ export const en = {
       titre: "Name servers",
       valeur: (n: number) => (n === 1 ? "1 name server" : `${n} name servers`),
       /** D.7: a sentence that explains, never a bare “answers not validated” (the glossary says what DNSSEC is). */
-      dnssecOui: "DNSSEC: the resolver could verify the zone’s answers.",
+      dnssecOui: "DNSSEC: the zone’s answers could be verified.",
       dnssecNon:
-        "DNSSEC: the resolver could not verify the zone’s answers. The zone publishes no signature, or its signature cannot be checked. Sovermap does not judge this point.",
+        "DNSSEC: the zone’s answers could not be verified. It does not sign them, or its signature cannot be checked. Sovermap does not judge this point.",
       dnssecLien: "What is DNSSEC?",
       source: "DNS, the collection’s resolver",
     },
@@ -305,7 +307,7 @@ export const en = {
       "sources-insuffisantes": "too few sources",
     },
     /** Why a verdict is “undetermined” (D.7): one line for each reason, never a guess. */
-    raisonTitre: "Why",
+    raisonTitre: "Why?",
     raisons: {
       "mere-non-trouvee":
         "The operator is known, but its parent company has not been found. Sovermap does not guess which headquarters to use.",
@@ -338,8 +340,9 @@ export const en = {
       nomNonPublie: "name not published that day",
       /** The company is known, its parent was searched for and not found (D.2, method 0.4). */
       nonTrouvee: (date: string | null) => (date === null ? "not found" : `not found (searched on ${date})`),
-      /** “who owns whom”: “OVH SAS → OVH Groupe”. */
-      chaine: (noms: readonly string[]) => noms.join(" → "),
+      /** “who owns whom”: “OVH SAS belongs to OVH Groupe”; one more company, “…, which belongs to…”. */
+      chaine: ([premier = "", ...suite]: readonly string[]) =>
+        `${premier} belongs to ${suite.join(", which belongs to ")}`,
     },
     pays: {
       titre: "Country of headquarters",
@@ -413,12 +416,13 @@ export const en = {
     siegeCourt: (pays: string, categorie: string) => (pays === categorie ? pays : `${pays} · ${categorie}`),
     preuve: {
       trouvee: "reference headquarters known",
-      sans: "operator’s own headquarters, parent company not found",
-      inconnue: "reference headquarters unknown, parent company not found",
+      sans: "headquarters outside Europe, parent company not found",
+      inconnue: "operator’s own headquarters, parent company not found",
     },
     legendePreuve: "Marks of the headquarters",
     tris: { nom: "Name", domaines: "Domains served" },
-    baseListe: "The same domain can count for several operators. Confirmed and probable results are counted together.",
+    baseListe:
+      "When the parent company has not been found, the list gives the operator’s own headquarters. The same domain can count for several operators. Confirmed and probable results are counted together.",
     controleDetail: "The details and their sources",
     controle: (texte: string) => `Who controls this operator: ${texte}`,
     controleDe: (nom: string, texte: string) => `Who controls ${nom}: ${texte}`,
@@ -437,7 +441,7 @@ export const en = {
     pays: (pays: string) => `This operator’s headquarters: ${pays}`,
     chaine: "Who owns whom",
     sommet: "This operator has no parent company.",
-    mereInconnue: "Parent company not found: none of the usable sources gives it.",
+    mereInconnue: "The parent company has not been found: no usable source gives it.",
     mereCherchee: (date: string) => `Last searched: ${date}.`,
     chaineNonPubliee: "The chain of ownership is not published for that day.",
     listeDomaines: "Domains served",
@@ -456,7 +460,7 @@ export const en = {
     chapo:
       "The list comes from DINUM, the French government’s digital directorate, which tracks these services in its Observatoire de la qualité des démarches en ligne. The most used are at the top of the list. Sovermap says nothing about the quality of a service.",
     entete: (n: string, edition: string, periode: string) =>
-      `${n} online services, according to edition ${edition} (${periode})`,
+      `The ${n} services come from edition ${edition} of the Observatoire (${periode}).`,
     /** The name of the table's frame, which scrolls sideways when the table is wider than the page. */
     tableau: "Table of government online services",
     tris: { nom: "Name of the service", volume: "Volume" },
@@ -539,8 +543,7 @@ export const en = {
       titre: "Compare two ministries",
       description:
         "Two ministries or government offices side by side: the number of their sites, the country of the reference headquarters for each, and the operators that serve the most of them.",
-      chapo:
-        "Two ministries or government offices side by side, according to the day’s collection. Facts, never a ranking.",
+      chapo: "The day’s figures for two ministries or government offices, side by side. This page does not rank them.",
       premier: "First ministry or office",
       second: "Second ministry or office",
       bouton: "Compare",
@@ -552,7 +555,7 @@ export const en = {
       total: "All sites",
       // The ministry's official name stands alone (« Ministère des Transports » takes no article inside a sentence).
       exploitants: (nom: string) => `${nom}: the operators that serve the most sites`,
-      exploitantsNote: "At most five, from the largest number of sites to the smallest.",
+      exploitantsNote: "Five operators at most. The one that serves the most sites comes first.",
       lien: "Compare two ministries",
       lienDepuis: "Compare with another ministry or office",
     },
@@ -589,7 +592,7 @@ export const en = {
     departements: "Départements",
     outreMer: CARTE_CADRE.en.outreMer,
     regionUnique:
-      "The region also counts its council’s own websites: its total, the one on the map, is higher than the département’s.",
+      "The region also counts its council’s own websites. Its total, the one on the map, is therefore higher than the département’s.",
     conseilRegional: "Sites of the regional council",
     conseilDepartemental: "Sites of the département council",
     conseilCollectivite: "Sites of the local authority",
@@ -605,19 +608,18 @@ export const en = {
       categorie: "Reference headquarters",
       domaines: "Sites",
     },
-    aucun: "No site attached to this territory that day.",
-    /** What a commune's page says first: how many sites, then how the retained seats divide. */
+    aucun: "No site is linked to this territory that day.",
+    /** What a commune's page says first: how many sites, then where the retained seats are (as for a territory). */
     resume: {
-      sites: (n: number, texte: string) => (n === 1 ? "1 site measured" : `${texte} sites measured`),
-      /** The sentence: “3 sites measured. Reference headquarters: 2 in France, 1 outside Europe.” */
-      phrase: (sites: string, parts: string) => `${sites}. Reference headquarters: ${parts}.`,
-      parts: {
-        France: (n: string) => `${n} in France`,
-        "UE hors France": (n: string) => `${n} in the European Union outside France`,
-        "Europe hors UE": (n: string) => `${n} in Europe outside the European Union`,
-        "hors d'Europe": (n: string) => `${n} outside Europe`,
-        "non déterminé": (n: string) => `${n} undetermined`,
-        "ne répond pas": (n: string) => `${n} did not answer that day`,
+      sites: (n: number, texte: string) =>
+        n === 1 ? "The commune has a single measured site." : `The commune has ${texte} measured sites.`,
+      /** One site alone. */
+      un: (ou: string) => `The reference headquarters of its operator is ${ou}.`,
+      lieux: {
+        France: "in France",
+        "UE hors France": "in the European Union outside France",
+        "Europe hors UE": "in Europe outside the European Union",
+        "hors d'Europe": "outside Europe",
       },
     },
     /** The territories above a commune, as links. */
@@ -642,15 +644,15 @@ export const en = {
     titre: COQUE_EN.coque.navigation.journal,
     description:
       "Which French public websites have changed hosts? The changes day by day, each seen by two collections in a row.",
-    chapo: "A change enters it when two collections in a row see it.",
-    etatInitial: "Initial state: the first day published, nothing to compare.",
+    chapo: "A change enters the log when two collections in a row see it.",
+    etatInitial: "This is the first day published: there is nothing to compare.",
     reglesChangees: "This day is not compared with the previous one: nothing enters the log.",
-    aucunDemenagement: "A list or the method changed that day: no move beyond doubt to report.",
-    seulsCertains: "A list or the method changed that day: only the moves beyond doubt are shown.",
+    aucunDemenagement: "A list or the method changed that day. No move is certain enough to be shown.",
+    seulsCertains: "A list or the method changed that day. Only the certain moves are shown.",
     noteJours:
-      "When the method or a list changes, the log keeps only the moves beyond doubt that day: another network and another operator, seen two days running.",
+      "When the method or a list changes, the log keeps only the certain moves that day. It then needs another network and another operator, seen two days running.",
     autresJours: (n: number, texte: string) =>
-      n === 1 ? "1 other day, no change to show." : `${texte} other days, no change to show.`,
+      n === 1 ? "One other day has no change to show." : `The other ${texte} days have no change to show.`,
     changements: (n: number, texte: string) => (n === 0 ? "No changes" : n === 1 ? "1 change" : `${texte} changes`),
     jour: (date: string) => date,
     titreJour: (date: string) => `Hosting changes of ${date}`,
@@ -663,21 +665,24 @@ export const en = {
       courriel: (qui: string) => `email received by ${qui}`,
       et: " and ",
       avecLieu: (nom: string, lieux: string) => `${nom} (${lieux})`,
-      separateur: "; ",
+      separateur: ", ",
       horsUE: (pays: string) => `${pays}, outside the EU`,
-      mere: (pays: string) => `parent company: ${pays}`,
+      mere: (ou: string) => `parent company ${ou}`,
       mereNonTrouvee: "parent company not found",
       reseauSeul: (reseau: string) => `a network whose operator is not known (${reseau})`,
       sansExploitant: "an operator that is not known",
       muets: (n: number, total: number) => `${n} of ${total} servers with no identified operator`,
-      tousIdentifies: "every server linked to an operator again",
-      avantInconnu: "earlier detail not available",
-      sansDetail: "detail not available that day",
-      serveurs: (n: number) => (n === 1 ? "1 server" : `${n} servers`),
-      autreOrdre: "same operators, in another order",
-      autreRepartition: "same operators, spread differently across the servers",
-      autreClassement: "same operators, classed differently",
-      autreReseau: "same operators, another delivery network",
+      avecMuets: (qui: string, muets: string) => `${qui}, with ${muets}`,
+      tousIdentifies: "every server is linked to an operator again",
+      puis: (avant: string, apres: string, role: boolean) => `${avant}, then ${role ? "" : "by "}${apres}`,
+      avantInconnu: "the earlier measurement did not give the operator",
+      sansDetail: "that day’s measurement does not give the operator",
+      serveurs: (avant: number, apres: number) =>
+        `${apres} server${apres === 1 ? "" : "s"} instead of ${avant === 1 ? "one" : avant}`,
+      autreOrdre: "only their order has changed",
+      autreRepartition: "only the way they share the servers has changed",
+      autreClassement: "only the classification of the reference headquarters has changed",
+      autreReseau: "only the delivery network has changed",
       precise: (phrase: string, detail: string) => `${phrase}: ${detail}`,
     },
     retour: "All days",
@@ -698,7 +703,7 @@ export const en = {
     honnetete: `${REPONSES_EN.siegeRetenu} That headquarters does not say where the servers are. An operator whose parent company has not been found is not counted in any country.`,
     societes: "Operators",
     base: "These totals include confirmed and probable results. The figure on the home page is stricter: it counts websites only, and confirmed results only.",
-    aucune: "No operator whose reference headquarters is in this country, that day.",
+    aucune: "That day, no operator has its reference headquarters in this country.",
     /** The companies tied to the country whose retained seat is elsewhere. */
     liees: "Operators tied to this country, whose reference headquarters is elsewhere",
     lieesNote:
@@ -766,19 +771,17 @@ export const en = {
             ? " The days before it follow other rules and are not shown."
             : ""
       }`,
-    recalcules: (nombre: number, premier: string, dernier: string) =>
-      nombre === 1
-        ? `${premier} was recomputed with today’s method and tables, from the data published at the time.`
-        : `${nombre} days, from ${premier} to ${dernier}, were recomputed with today’s method and tables, from the data published at the time.`,
+    recalcules: (jours: string | null, quand: string) =>
+      `Sovermap has recomputed ${jours === null ? quand : `${jours} days, ${quand},`} with today’s method and tables. It started from the data published at the time.`,
     effetDesPreuves: (date: string | null, avant: string, apres: string, sites: string, monte: boolean) =>
       `${date === null ? "That day" : `On ${date}`}, the home page’s figure ${monte ? "rose" : "fell"} from ${avant} to ${apres}, mainly because ${sites} ${
         monte ? "more" : "fewer"
       } sites are confirmed by two sources. None of these sites changed hosts.`,
     barres: {
       date: (date: string) => `at least, on ${date}`,
-      entre: (jours: number, bas: string, haut: string) =>
+      entre: (jours: string, bas: string, haut: string) =>
         `Over the ${jours} days shown, the figure stayed between ${bas} and ${haut}.`,
-      stable: (jours: number, valeur: string) => `Over the ${jours} days shown, the figure did not move: ${valeur}.`,
+      stable: (jours: string, valeur: string) => `Over the ${jours} days shown, the figure did not move: ${valeur}.`,
       valeurs: "The values, day by day",
       jour: (date: string, pourcent: string) => `${date}: at least ${pourcent}`,
       jourRecalcule: (date: string, pourcent: string) => `${date}: at least ${pourcent} (recomputed day)`,

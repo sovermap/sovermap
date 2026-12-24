@@ -32,7 +32,7 @@ export const donneesOuvertes = {
   licencesTexte: [
     `Les données${NBSP}: Licence Ouverte${NBSP}2.0, sauf les noms d’organisations tirés de la base du RIPE, qui restent soumis à ses conditions.`,
     `Le code${NBSP}: EUPL${NBSP}1.2.`,
-    `Le titulaire${NBSP}: «${NBSP}Les contributeurs de Sovermap${NBSP}».`,
+    `Le titulaire des droits${NBSP}: «${NBSP}Les contributeurs de Sovermap${NBSP}».`,
   ],
   sources: "Les sources du jour",
   methode: (version: string) => `Version de la méthode${NBSP}: ${version}.`,
@@ -64,7 +64,7 @@ export const donneesOuvertes = {
     secnumcloud: "Catalogue des offres qualifiées SecNumCloud (ANSSI)",
   },
   sourcesDates:
-    "Pour chaque source, la date du fichier lu. Sauf mention, c’est le plus récent publié au moment de la collecte.",
+    "Voici la date du fichier lu, pour chaque source. Sauf mention contraire, c’était le plus récent publié au moment de la collecte.",
   source: {
     duJour: (date: string) => `${date}.`,
     deLaSemaine: (date: string) => `${date}, relu une fois par semaine.`,
@@ -74,7 +74,7 @@ export const donneesOuvertes = {
   },
   sansDate: "date inconnue",
   verifier: "Vérifier un fichier",
-  verifierTexte: `Chaque fichier a sa somme de contrôle SHA-256 dans SHA256SUMS. Pour la vérifier, dans le dossier des fichiers téléchargés${NBSP}:`,
+  verifierTexte: `Une somme de contrôle est l’empreinte d’un fichier${NBSP}: elle change dès que le fichier change. Celle de chaque fichier (SHA-256) est dans SHA256SUMS. Pour la vérifier, lancez la commande de votre système dans le dossier des fichiers téléchargés${NBSP}:`,
   commandes: {
     windows: "Get-FileHash -Algorithm SHA256 sovermap-domains.csv",
     unix: "sha256sum -c SHA256SUMS",
@@ -86,9 +86,9 @@ export const donneesOuvertes = {
   attributions: {
     exigees: "Les attributions exigées",
     exigeesIntro:
-      "Celles que la licence ou les conditions de chaque source exigent, avec la date de la donnée quand elles la demandent. Aucune ne vaut aval du producteur.",
+      "La licence ou les conditions de ces sources les exigent, avec la date de la donnée quand elles la demandent. Aucune ne veut dire que le producteur approuve Sovermap.",
     courtoisie: "Les attributions de courtoisie",
-    courtoisieIntro: "Celles qu’aucune licence n’exige, données par courtoisie.",
+    courtoisieIntro: "Aucune licence ne les exige. Sovermap les donne par courtoisie.",
     /** « du 21 novembre 2026 », or both days for files or readings of several days. */
     periode: (debut: string, fin: string) => (debut === fin ? `du ${fin}` : `du ${debut} au ${fin}`),
     dinumArchive: (date: string) =>

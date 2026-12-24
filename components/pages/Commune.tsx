@@ -6,6 +6,7 @@ import { Lien } from "@/components/texte/Lien";
 import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
+import { phrasesDeLaCommune } from "@/lib/donnees/phrases";
 import {
   adresseCommune,
   adresseDepartement,
@@ -16,7 +17,6 @@ import {
 } from "@/lib/donnees/territoires";
 import { fichierDepartementDuJour, indexTerritoiresDuJour } from "@/lib/donnees/territoires-lecture";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
-import { formats } from "@/lib/i18n/format";
 import { chemin } from "@/lib/i18n/langue";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA } from "./proprietes";
@@ -40,7 +40,6 @@ async function communeDe(cle: string) {
 export async function PageCommune({ langue, params, searchParams }: PropsPageA<"cle">) {
   const d = dictionnaire(langue);
   const t = d.territoires;
-  const { nombre } = formats(langue);
   const { cle } = await params;
   await exigerAdressePropre(chemin(langue, `/communes/${cle}`), searchParams);
   const { commune, departement, region } = await communeDe(cle);
@@ -74,16 +73,9 @@ export async function PageCommune({ langue, params, searchParams }: PropsPageA<"
       />
       <p className="etiquette-capitales">{t.surtitres.commune}</p>
       <TitrePage mesure={t.titreCommune(commune.nom)}>{t.titreCommune(commune.nom)}</TitrePage>
-      {/* What the page holds, in one sentence before the table: how many sites, and how their retained seats divide. */}
+      {/* What the page holds, before the table: how many sites, and where their retained seats are. */}
       {commune.domaines.length > 0 ? (
-        <p className="chapo">
-          {t.resume.phrase(
-            t.resume.sites(commune.domaines.length, nombre(commune.domaines.length)),
-            repartitionDesSites(commune.domaines)
-              .map(([part, n]) => t.resume.parts[part](nombre(n)))
-              .join(", "),
-          )}
-        </p>
+        <p className="chapo">{phrasesDeLaCommune(repartitionDesSites(commune.domaines), langue).join(" ")}</p>
       ) : null}
       <section className="releve" aria-labelledby="commune-sites">
         <h2 id="commune-sites">{t.sites}</h2>

@@ -1,5 +1,5 @@
 // Tests of the stakes page (« Les enjeux » / “What is at stake”, address /pourquoi-ca-compte, unchanged): the order of
-// its parts, a dated source at the end of every factual sentence, no verdict, no person named, and the same name for
+// its parts, a dated source at the end of every factual paragraph, no verdict, no person named, and the same name for
 // every link that leads to it.
 import { describe, expect, it } from "vitest";
 import { PAGES_DE_TEXTE as TEXTES_FR, pourquoi as pageFr } from "@/lib/i18n/fr-textes";
@@ -75,12 +75,13 @@ describe("the stakes page", () => {
     }
   });
 
-  it("ends every factual sentence with a parenthesis that holds a dated source", () => {
+  it("ends every factual paragraph with a parenthesis that holds a dated source", () => {
     for (const { langue, page } of PAGES) {
       const factuelles = page.sections.slice(0, -1).flatMap((s) =>
         s.blocs.flatMap((b, i) => {
           // The debate's three lead-ins (who speaks next) state nothing: they have no source.
-          const introduction = s.titre === (langue === "fr" ? "Le débat" : "The debate") && [0, 1, 3].includes(i);
+          const introduction =
+            s.titre?.startsWith(langue === "fr" ? "Le débat" : "The debate") && [0, 1, 3].includes(i);
           return introduction ? [] : phrasesDuBloc(b);
         }),
       );

@@ -111,7 +111,7 @@ describe("the first sentences of a ministry", () => {
       ["Alpha", "France", 2],
     ]);
     expect(inconnu).toBe(
-      "Ses six sites sont mesurés chaque jour. Le siège retenu est en France pour deux sites. Pour quatre autres, ce siège n’est pas connu : il manque l’exploitant ou sa maison mère.",
+      "Ses six sites sont mesurés chaque jour. Le siège retenu est en France pour deux sites. Pour quatre autres, ce siège n’est pas connu : Sovermap n’a pas trouvé l’exploitant ou sa maison mère.",
     );
   });
 
@@ -123,10 +123,10 @@ describe("the first sentences of a ministry", () => {
     const muets = domaines.map((x) => (x.societe === null ? { ...x, motif: "ne-repond-pas" as const } : x));
     const dit = (langue: Langue) => phrasesDesSites(muets, groupes, langue).join(" ").replaceAll("\u00a0", " ");
     expect(dit("fr")).toBe(
-      "Alpha sert deux de ses cinq sites, plus que tout autre exploitant. Le siège retenu est en France pour deux sites. Les trois restants ne répondent pas : le DNS, l’annuaire d’Internet, ne leur donne aucune adresse.",
+      "Alpha sert deux de ses cinq sites, plus que tout autre exploitant. Le siège retenu est en France pour deux sites. Les trois autres ne répondent pas : le DNS, l’annuaire d’Internet, ne leur donne aucune adresse.",
     );
     expect(dit("en")).toMatch(
-      /The remaining three did not answer: the DNS, the internet’s directory, gives no address for them\.$/,
+      /The other three did not answer: the DNS, the internet’s directory, gives no address for them\.$/,
     );
   });
 

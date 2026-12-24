@@ -71,6 +71,30 @@ describe("the English formats", () => {
   });
 });
 
+describe("from one day to another, in a sentence", () => {
+  const dit = (langue: "fr" | "en", debut: string, fin: string) =>
+    formats(langue).intervalleDit(debut, fin).replaceAll(INSECABLE, " ");
+
+  it("says once the month and the year that the two days share", () => {
+    expect(dit("fr", "2026-12-11", "2026-12-23")).toBe("du 11 au 23 décembre 2026");
+    expect(dit("en", "2026-12-11", "2026-12-23")).toBe("from 11 to 23 December 2026");
+    expect(dit("fr", "2027-01-01", "2027-01-03")).toBe("du 1er au 3 janvier 2027");
+    expect(dit("fr", "2026-11-28", "2026-12-23")).toBe("du 28 novembre au 23 décembre 2026");
+    expect(dit("en", "2026-11-28", "2026-12-23")).toBe("from 28 November to 23 December 2026");
+  });
+
+  it("writes both days in full in two different years, the same month included", () => {
+    expect(dit("fr", "2026-12-30", "2027-01-02")).toBe("du 30 décembre 2026 au 2 janvier 2027");
+    expect(dit("en", "2026-12-11", "2027-12-23")).toBe("from 11 December 2026 to 23 December 2027");
+  });
+
+  it("never cuts a day, and never writes an unreadable one", () => {
+    expect(formats("fr").intervalleDit("2026-12-11", "2026-12-23").split(" ")).toHaveLength(2);
+    expect(dit("fr", "hier", "2026-12-23")).toBe("");
+    expect(dit("en", "2026-12-11", "")).toBe("");
+  });
+});
+
 const FINE = " ";
 
 describe("the French formats", () => {

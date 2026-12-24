@@ -8,6 +8,8 @@ import { nomPays, type IndexSocietes } from "@/lib/donnees/radiographie";
 import { REMPLACEES } from "@/lib/donnees/societes-remplacees";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import type { Langue } from "@/lib/i18n/langue";
+import { dansLePays } from "@/lib/i18n/lieux";
+import { nomDansUneListe } from "@/lib/i18n/noms";
 import { chaineDepuisSociete, siegeRetenu, type ReferentielSocietes } from "@/pipeline/societes";
 import referentiel from "@/referentiels/societes.json";
 
@@ -56,7 +58,10 @@ function societeDe(cle: string, societes: IndexSocietes): { nom: string; pays: s
 export const nomDeLExploitant = (cle: string, societes: IndexSocietes): string | null =>
   societeDe(cle, societes)?.nom ?? null;
 
-/** A company, or a network, with the country of its seat and, when it counts, its parent's. */
+/**
+ * A company as a sentence names it (never two brackets side by side), or a network, with the country of its seat and,
+ * when it counts, its parent's.
+ */
 function exploitant(cle: string, societes: IndexSocietes, langue: Langue): string {
   const t = dictionnaire(langue).journal.phrase;
   if (cle === "") return t.sansExploitant;
@@ -64,7 +69,7 @@ function exploitant(cle: string, societes: IndexSocietes, langue: Langue): strin
   const connue = societeDe(cle, societes);
   if (connue === null) return t.sansExploitant;
   const nom = (code: string) => nomPays(code, langue) ?? code;
-  const situe = (code: string) => (paysHorsUE(code) ? t.horsUE(nom(code)) : nom(code));
+  const situe = (code: string, dit = nom(code)) => (paysHorsUE(code) ? t.horsUE(dit) : dit);
   // The seat that gives the category (the company's or its parent's); null when the parent was not found.
   const retenu = connue.retenu;
   const lieux =
@@ -72,19 +77,27 @@ function exploitant(cle: string, societes: IndexSocietes, langue: Langue): strin
       ? [situe(connue.pays), t.mereNonTrouvee]
       : retenu === connue.pays
         ? [situe(connue.pays)]
-        : [nom(connue.pays), t.mere(situe(retenu))];
-  return t.avecLieu(connue.nom, lieux.join(t.separateur));
+        : [nom(connue.pays), t.mere(situe(retenu, dansLePays(retenu, langue) ?? nom(retenu)))];
+  return t.avecLieu(nomDansUneListe(connue.nom, langue), lieux.join(t.separateur));
 }
 
-/** Who serves on one side, joined: « A (France) et B (États-Unis, hors UE) ». */
+/** « A », « A et B », « A, B et C ». */
+const enumerer = (elements: readonly string[], et: string): string =>
+  elements.length < 2 ? elements.join("") : `${elements.slice(0, -1).join(", ")}${et}${elements.at(-1)}`;
+
+/** Who serves on one side: « A (France) et B (Suisse, hors UE), avec 1 serveur sur 3 sans exploitant identifié ». */
 const operateurs = (couche: Couche, cote: Cote, societes: IndexSocietes, langue: Langue): string => {
   const t = dictionnaire(langue).journal.phrase;
   // Name and email servers with no operator are counted: one of three silent servers answering again is no newcomer.
-  return cote.cles
-    .map((c) =>
-      c === "" && couche !== "adresses" ? t.muets(cote.muets, cote.serveurs) : exploitant(c, societes, langue),
-    )
-    .join(t.et);
+  const comptes = couche !== "adresses" && cote.cles.includes("");
+  const connus = cote.cles.filter((c) => c !== "" || !comptes);
+  const qui = enumerer(
+    connus.map((c) => exploitant(c, societes, langue)),
+    t.et,
+  );
+  if (!comptes) return qui;
+  const muets = t.muets(cote.muets, cote.serveurs);
+  return connus.length === 0 ? muets : t.avecMuets(qui, muets);
 };
 
 function decrire(couche: Couche, cote: Cote, societes: IndexSocietes, langue: Langue): string {
@@ -115,21 +128,21 @@ export function phraseDuChangement(changement: Changement, societes: IndexSociet
     const a = connus(avant);
     const b = connus(apres);
     if (a.cles.length === 0 && b.cles.length > 0) return t.precise(dire(b), t.avantInconnu);
-    if (b.cles.length === 0 && a.cles.length > 0) return `${dire(a)} → ${t.sansDetail}`;
+    if (b.cles.length === 0 && a.cles.length > 0) return t.precise(dire(a), t.sansDetail);
     if (a.cles.join("|") === b.cles.join("|") && avant.muets !== apres.muets)
       return t.precise(dire(b), apres.muets > 0 ? t.muets(apres.muets, apres.serveurs) : t.tousIdentifies);
   }
   const memes = avant.cdn === apres.cdn && avant.cles.join("|") === apres.cles.join("|");
   if (!memes) {
-    // The role is said again only when it changes (hosted by → delivered by).
-    const ensuite = avant.cdn === apres.cdn ? operateurs(changement.couche, apres, societes, langue) : dire(apres);
-    return `${dire(avant)} → ${ensuite}`;
+    // The role is said again only when it changes (hosted by, then delivered by).
+    const role = avant.cdn !== apres.cdn;
+    return t.puis(dire(avant), role ? dire(apres) : operateurs(changement.couche, apres, societes, langue), role);
   }
   // The same operators before and after. The signature names no server: say only what it shows.
   const enOrdre = (c: Cote) => c.repartition.split(";").sort().join(";");
   const detail =
     avant.serveurs !== apres.serveurs
-      ? `${t.serveurs(avant.serveurs)} → ${t.serveurs(apres.serveurs)}`
+      ? t.serveurs(avant.serveurs, apres.serveurs)
       : avant.reseau !== apres.reseau
         ? t.autreReseau
         : avant.repartition === apres.repartition

@@ -79,7 +79,9 @@ export async function PageJournal({ langue }: PropsPage) {
       </p>
       <p className="releve-note">{t.noteJours}</p>
       {avecChangements.length > 0 ? <ul className="liste-societes">{avecChangements.map(ligne)}</ul> : null}
-      {autres.length > 0 ? <p className="releve-note">{t.autresJours(autres.length, nombre(autres.length))}</p> : null}
+      {autres.length > 0 ? (
+        <p className="releve-note">{t.autresJours(autres.length, nombreDit(autres.length))}</p>
+      ) : null}
     </Coque>
   );
 }

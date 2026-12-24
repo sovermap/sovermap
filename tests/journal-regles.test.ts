@@ -135,7 +135,7 @@ describe("the day when the proofs moved the figure", () => {
     publier([changement]);
     expect(await liste("fr")).toMatch(new RegExp(`1 changement.*${FR.slice(0, 40)}`));
     const html = await page("fr", "2026-12-24");
-    expect(html).toContain("seuls les déménagements sûrs sont montrés.");
+    expect(html).toContain("Seuls les déménagements sûrs sont montrés.");
     expect(html).toContain(FR);
     expect(html).toContain("service.example");
   });

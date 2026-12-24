@@ -151,7 +151,7 @@ for (const { chemin, mots, chiffre } of [
     await expect(page.locator("main")).toContainText(chiffre);
     await page.goto(chemin);
     // The other days are said once, in one sentence.
-    const phrase = page.locator("p.releve-note", { hasText: /(sans changement à montrer|no change to show)\.$/ });
+    const phrase = page.locator("p.releve-note", { hasText: /(aucun changement à montrer|no change to show)\.$/ });
     expect(await phrase.count()).toBeLessThanOrEqual(1);
   });
 }

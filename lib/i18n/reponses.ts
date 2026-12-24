@@ -50,7 +50,7 @@ export const REPONSES_FR = {
   /** The pieces that several sentences share: here too, so that the tests of the texts read them with the others. */
   morceaux: { servis, dontEtat },
   /** What « siège retenu » means, once per page, before its lists. */
-  siegeRetenu: `Le siège retenu est celui de l’exploitant ou celui de sa maison mère. Sovermap retient celui qui vient en dernier dans cet ordre${NBSP}: France, reste de l’Union européenne, reste de l’Europe, reste du monde. Une société française dont la maison mère est à l’étranger compte donc pour l’étranger, et une société étrangère d’un groupe français aussi.`,
+  siegeRetenu: `Le siège retenu est celui de l’exploitant ou de sa maison mère. C’est le dernier des deux dans cet ordre${NBSP}: France, reste de l’Union européenne, reste de l’Europe, reste du monde. Une société française d’un groupe étranger compte donc pour l’étranger, comme une société étrangère d’un groupe français.`,
   /** What a public body, an association or a foundation is: said in place of « no parent company ». */
   natures: {
     administration: "une administration de l’État",
@@ -92,7 +92,7 @@ export const REPONSES_FR = {
     mereMemePays: (qui: string | null, mere: string, ou: string) =>
       `${qui ?? "Cet exploitant"} et sa maison mère, ${mere}, ont leur siège ${ou}.`,
     mereAilleurs: (qui: string | null, mere: string, ou: string) =>
-      `${qui ?? "Cet exploitant"} a pour maison mère ${mere}, dont le siège est ${ou}.`,
+      `${qui === null ? "Sa maison mère est" : `${qui} a pour maison mère`} ${mere}, dont le siège est ${ou}.`,
     mereSansNom: (ou: string) => `La maison mère de cet exploitant a son siège ${ou}.`,
     /** The public body, or the foundation, that controls it: never called a parent company. */
     controle: (corps: string) => `Cet exploitant est contrôlé par ${corps}.`,
@@ -275,17 +275,17 @@ export const REPONSES_FR = {
     tous: (ou: string, total: number) => `Le siège retenu est ${ou} pour ${total === 2 ? "les deux" : "tous"}.`,
     lUnLAutre: (ou: string, autre: string) => `Pour l’un, le siège retenu est ${ou}. Pour l’autre, il est ${autre}.`,
     un: (ou: string) => `Le siège retenu de cet exploitant est ${ou}.`,
-    aucun: `Le siège retenu n’est connu pour aucun${NBSP}: il manque l’exploitant ou sa maison mère.`,
+    aucun: `Le siège retenu n’est connu pour aucun${NBSP}: Sovermap n’a pas trouvé l’exploitant ou sa maison mère.`,
     /** One site alone: which of the two is missing, when it is known. */
-    inconnuSeul: `Le siège retenu n’est pas connu${NBSP}: il manque l’exploitant ou sa maison mère.`,
+    inconnuSeul: `Le siège retenu n’est pas connu${NBSP}: Sovermap n’a pas trouvé l’exploitant ou sa maison mère.`,
     inconnu: `Le siège retenu n’est pas connu${NBSP}: l’exploitant n’a pas été trouvé.`,
     inconnuSansMere: `Le siège retenu n’est pas connu${NBSP}: la maison mère de cet exploitant n’a pas été trouvée.`,
     inconnus: ({ n, texte }: Compte) =>
-      `Pour ${n === 1 ? "un autre" : `${texte} autres`}, ce siège n’est pas connu${NBSP}: il manque l’exploitant ou sa maison mère.`,
+      `Pour ${n === 1 ? "un autre" : `${texte} autres`}, ce siège n’est pas connu${NBSP}: Sovermap n’a pas trouvé l’exploitant ou sa maison mère.`,
     muets: ({ n, texte }: Compte, tous: boolean) =>
       n === 1 && !tous
-        ? `Le site restant ne répond pas${NBSP}: le DNS, l’annuaire d’Internet, ne lui donne aucune adresse.`
-        : `${tous ? "Aucun ne répond" : `Les ${texte} restants ne répondent pas`}${NBSP}: le DNS, l’annuaire d’Internet, ne leur donne aucune adresse.`,
+        ? `Le dernier ne répond pas${NBSP}: le DNS, l’annuaire d’Internet, ne lui donne aucune adresse.`
+        : `${tous ? "Aucun ne répond" : `Les ${texte} autres ne répondent pas`}${NBSP}: le DNS, l’annuaire d’Internet, ne leur donne aucune adresse.`,
     /** What a ministry's page gives besides, at the end of its description. */
     suite: "La page donne l’exploitant de chaque site, et le pays de son siège.",
     suiteUn: "La page donne aussi la source de chaque fait.",
@@ -313,11 +313,11 @@ export const REPONSES_FR = {
     lieu: (ou: string, { n, texte }: Compte, premier: boolean) =>
       `${ou} pour ${texte}${premier ? `${NBSP}démarche${n === 1 ? "" : "s"}` : ""}`,
     inconnues: ({ n, texte }: Compte) =>
-      `Pour ${n === 1 ? "une autre" : `${texte} autres`}, ce siège n’est pas connu${NBSP}: il manque l’exploitant ou sa maison mère.`,
+      `Pour ${n === 1 ? "une autre" : `${texte} autres`}, ce siège n’est pas connu${NBSP}: Sovermap n’a pas trouvé l’exploitant ou sa maison mère.`,
     muettes: ({ n, texte }: Compte) =>
       `Pour ${n === 1 ? "une autre" : `${texte} autres`}, le DNS, l’annuaire d’Internet, ne donne aucune adresse.`,
     nonMesurees: ({ n, texte }: Compte) =>
-      n === 1 ? "La démarche restante n’est pas mesurée." : `Les ${texte} restantes ne sont pas mesurées.`,
+      n === 1 ? "La dernière n’est pas mesurée." : `Les ${texte} autres ne sont pas mesurées.`,
   },
   societes: {
     phrase: (total: string) =>
@@ -325,7 +325,7 @@ export const REPONSES_FR = {
     sieges: (france: string, ue: string, horsUE: string) =>
       `Le siège retenu est en France pour ${france} d’entre eux, dans le reste de l’Union européenne pour ${ue} et hors de l’Union pour ${horsUE}.`,
     sansMere: ({ n, texte }: Compte) =>
-      `Pour ${n === 1 ? "un autre" : `les ${texte} autres`}, on ne sait pas s’il y a une maison mère, ni laquelle.`,
+      `Pour ${n === 1 ? "un autre" : `les ${texte} autres`}, la maison mère, s’il y en a une, n’a pas été trouvée.`,
   },
   journal: {
     phrase: (date: string, { n, texte }: Compte) =>
@@ -396,7 +396,7 @@ const dontEtatEn = (total: Compte, etat: Compte): string =>
 export const REPONSES_EN: Dictionnaire["reponses"] = {
   morceaux: { servis: servisEn, dontEtat: dontEtatEn },
   siegeRetenu:
-    "The reference headquarters is the operator’s or its parent company’s. Sovermap keeps the one that comes last in this order: France, the rest of the European Union, the rest of Europe, the rest of the world. A French company with a foreign parent company therefore counts as foreign, and so does a foreign company in a French group.",
+    "The reference headquarters is the operator’s or its parent company’s. It is whichever comes last in this order: France, the rest of the European Union, the rest of Europe, the rest of the world. A French company in a foreign group therefore counts as foreign, and so does a foreign company in a French group.",
   natures: {
     administration: "a French government body",
     gip: "a French public consortium (groupement d’intérêt public, GIP)",
@@ -433,7 +433,7 @@ export const REPONSES_EN: Dictionnaire["reponses"] = {
     mereMemePays: (qui: string | null, mere: string, ou: string) =>
       `${qui ?? "This operator"} and its parent company, ${mere}, are both headquartered ${ou}.`,
     mereAilleurs: (qui: string | null, mere: string, ou: string) =>
-      `${qui === null ? "This operator’s parent company" : `The parent company of ${qui}`} is ${mere}, headquartered ${ou}.`,
+      `${qui === null ? "Its parent company" : `The parent company of ${qui}`} is ${mere}, headquartered ${ou}.`,
     mereSansNom: (ou: string) => `This operator’s parent company is headquartered ${ou}.`,
     controle: (corps: string) => `This operator is controlled by ${corps}.`,
     controleMemePays: (ou: string) => `Both are headquartered ${ou}.`,
@@ -595,8 +595,8 @@ export const REPONSES_EN: Dictionnaire["reponses"] = {
       `For ${n === 1 ? "one other" : `${texte} others`}, that headquarters is not known: the operator or its parent company has not been found.`,
     muets: ({ n, texte }: Compte, tous: boolean) =>
       n === 1 && !tous
-        ? "The remaining one did not answer: the DNS, the internet’s directory, gives no address for it."
-        : `${tous ? "None of them answered" : `The remaining ${texte} did not answer`}: the DNS, the internet’s directory, gives no address for them.`,
+        ? "The last one did not answer: the DNS, the internet’s directory, gives no address for it."
+        : `${tous ? "None of them answered" : `The other ${texte} did not answer`}: the DNS, the internet’s directory, gives no address for them.`,
     suite: "The page gives the operator of each site, and the country of its headquarters.",
     suiteUn: "The page also gives the source of each fact.",
   },
@@ -621,7 +621,7 @@ export const REPONSES_EN: Dictionnaire["reponses"] = {
       `For ${n === 1 ? "one other" : `${texte} others`}, that headquarters is not known: the operator or its parent company has not been found.`,
     muettes: ({ n, texte }: Compte) =>
       `For ${n === 1 ? "one other" : `${texte} others`}, the DNS, the internet’s directory, gives no address.`,
-    nonMesurees: ({ n, texte }: Compte) => `The remaining ${n === 1 ? "one is" : `${texte} are`} not measured.`,
+    nonMesurees: ({ n, texte }: Compte) => `The ${n === 1 ? "last one is" : `other ${texte} are`} not measured.`,
   },
   societes: {
     phrase: (total: string) =>
@@ -629,7 +629,7 @@ export const REPONSES_EN: Dictionnaire["reponses"] = {
     sieges: (france: string, ue: string, horsUE: string) =>
       `The reference headquarters is in France for ${france} of them, in the rest of the European Union for ${ue} and outside the EU for ${horsUE}.`,
     sansMere: ({ n, texte }: Compte) =>
-      `For ${n === 1 ? "one other" : `the other ${texte}`}, it is not known whether there is a parent company, or which one.`,
+      `For ${n === 1 ? "one other" : `the other ${texte}`}, the parent company, if there is one, has not been found.`,
   },
   journal: {
     phrase: (date: string, { n, texte }: Compte) =>
