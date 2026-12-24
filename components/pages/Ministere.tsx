@@ -17,7 +17,7 @@ import { domainesServis, estSlug, ministereDe } from "@/lib/donnees/ministere-le
 import { estUnMinistere, groupesDe, libelleLigne, nomUsuel, parCategorie } from "@/lib/donnees/ministeres";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
 import { descriptionDuMinistere, phrasesDesSites } from "@/lib/donnees/phrases";
-import { lireIndexSocietes, nomPays } from "@/lib/donnees/radiographie";
+import { estHorsUE, lireIndexSocietes, nomPays } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin } from "@/lib/i18n/langue";
@@ -102,7 +102,7 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
             cle: c,
             nom: libelleLigne(c, mots),
             valeur: nombre(n),
-            horsUE: n > 0 && (c === "hors d'Europe" || c === "Europe hors UE"),
+            horsUE: n > 0 && estHorsUE(c),
           }))}
         />
         <p className="releve-note">{t.repartitionNote}</p>

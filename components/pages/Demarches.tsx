@@ -61,7 +61,9 @@ function Servie({ d, societes, langue }: { d: DemarcheServie; societes: IndexSoc
                   {nom === null ? (
                     mots.radiographie.mere.nomNonPublie
                   ) : (
-                    <Lien href={chemin(langue, `/societes/${cle}`)}>{nomAffiche(nom, langue)}</Lien>
+                    <Lien href={chemin(langue, `/societes/${cle}`)}>
+                      <Texte texte={nomAffiche(nom, langue)} />
+                    </Lien>
                   )}
                 </span>
               ))}

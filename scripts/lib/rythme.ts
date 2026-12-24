@@ -223,8 +223,8 @@ export function releverLeRythme(): Rythme {
       enGrille ? Math.max(...textes.flatMap((x) => (x && Math.abs(x.haut - a.haut) < 2 ? [x.bas] : []))) : a.bas;
     for (const [i, b] of textes.entries()) {
       const a = textes[i - 1];
-      // Two rows of the same column: the next column of a list starts again at the top.
-      if (a && b && Math.abs(a.gauche - b.gauche) < 2 && b.haut >= a.bas - 1) ecarts.add(Math.round(b.haut - basDe(a)));
+      // Two rows of the same column (the next column of a list starts again at the top); under nought, they overlap.
+      if (a && b && Math.abs(a.gauche - b.gauche) < 2) ecarts.add(Math.round(b.haut - basDe(a)));
     }
     if (ecarts.size > 0) rangs.push({ sorte, nom: nom(e), ecarts: [...ecarts].sort((x, y) => x - y), ou: debut(e) });
   }
@@ -346,9 +346,26 @@ const RANGS: Readonly<Record<string, readonly number[]>> = {
   valeurs: [25],
   // On a phone, the rows of a long table are folded: two lines each, closer.
   tableau: [25, 17],
-  // Lines of one block (4), domains (8), targets of 44 px (18, 19 with their hairline), rows (25), plates (38, 46), gauges (52).
-  liste: [4, 8, 18, 19, 25, 38, 46, 52],
   "liste d’un groupe": [8],
+};
+
+/** The same for each list that has its own drawing, by its class: a new list is written here with its step. */
+const PAS_DES_LISTES: Readonly<Record<string, number>> = {
+  // The lines of one block.
+  "atlas-sous-chiffres": 4,
+  "couche-liste": 4,
+  "legende-preuve": 4,
+  "liste-domaines": 8,
+  // Targets of 44 px, one against the other, with a hairline between them.
+  "carte-communes": 19,
+  "carte-liste": 19,
+  // Rows, 12 px above and below their hairline.
+  fichiers: 25,
+  "liste-societes": 25,
+  // Plates and gauges.
+  "entrees-liste": 38,
+  couches: 46,
+  reglettes: 52,
 };
 
 /** The one line of each size of text (px). The big figure and the signs of the keys have their own. */
@@ -386,10 +403,11 @@ export function ecartsDuRythme(rythme: Rythme, telephone: boolean): EcartDuRythm
   for (const r of rythme.rangs) {
     const ou = `${r.nom}, « ${r.ou} »`;
     const [min = 0, max = 0] = [r.ecarts[0], r.ecarts.at(-1)];
+    const pas = r.sorte === "liste" ? [PAS_DES_LISTES[r.nom.split(".")[1] ?? ""] ?? Number.NaN] : RANGS[r.sorte];
     if (max - min > TOLERANCE)
       ecarts.push({ quoi: `${r.sorte} : ses lignes sont à ${r.ecarts.join(", ")} px les unes des autres`, ou });
-    else if (!(RANGS[r.sorte] ?? []).some((pas) => Math.abs(pas - min) <= 1))
-      ecarts.push({ quoi: `${r.sorte} : ses lignes sont à ${min} px, un pas inconnu`, ou });
+    else if (!(pas ?? []).some((voulu) => Math.abs(voulu - min) <= 1))
+      ecarts.push({ quoi: `${r.sorte} ${r.nom} : ses lignes sont à ${min} px, au lieu de ${pas?.join(" ou ")}`, ou });
   }
   for (const b of rythme.bases)
     ecarts.push({ quoi: `${b.nom} : ${b.ecart} px sous la ligne de base de son nom`, ou: `« ${b.ou} »` });

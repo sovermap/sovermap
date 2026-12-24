@@ -16,6 +16,8 @@ type Niveau = {
   selecteur: string;
   /** What is inside the level yet is another one: the label of a layer's level of confidence, its number. */
   sauf?: string;
+  /** What leaves the level on a phone only: the title of a page with a long word (lib/titre.ts). */
+  saufTel?: string;
   /** The size, in px, on a computer (from 62 rem) and on a phone. */
   ordi: number;
   tel: number;
@@ -26,7 +28,8 @@ type Niveau = {
 const NIVEAUX: Niveau[] = [
   {
     nom: "titre de la page",
-    selecteur: "h1.titre-page:not(.titre-long, .titre-tres-long, .titre-immense, .mot-long, .mot-tres-long)",
+    selecteur: "h1.titre-page:not(.titre-long, .titre-tres-long, .titre-immense)",
+    saufTel: ".mot-long, .mot-tres-long",
     ordi: 52,
     tel: 32,
     pages: 24,
@@ -167,7 +170,7 @@ async function lire(page: Page, ordi: boolean): Promise<Lecture> {
       return lecture;
     },
     [
-      NIVEAUX.map(({ nom, selecteur, sauf }) => ({ nom, selecteur, sauf })),
+      NIVEAUX.map(({ nom, selecteur, sauf, saufTel }) => ({ nom, selecteur, sauf: ordi ? sauf : (saufTel ?? sauf) })),
       ordi ? PALIERS_ORDI : PALIERS_TEL,
       ordi ? TITRES_ORDI : TITRES_TEL,
     ] as const,

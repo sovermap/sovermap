@@ -73,13 +73,15 @@ for (const chemin of ["/", "/en"]) {
   });
 }
 
-// The menu says where the page stands: its family is underlined in the bar, and the page, or the list it belongs to, is the
-// reversed key. The record of a site comes from every list of « Explorer »: the family alone. The home stands nowhere.
-test("menu de l'ordinateur : la famille de la page lue est soulignée, et la liste dont elle vient est marquée", async ({
+// The menu says where the page stands: its family is said to who listens, and underlined in the bar; the page, or the list it
+// belongs to, is the reversed key. The record of a site comes from every list of « Explorer »: the family alone. The home
+// stands nowhere.
+test("menu : la famille de la page lue est dite et soulignée, et la liste dont elle vient est marquée", async ({
   page,
 }, info) => {
-  test.skip(telephone(info), "la barre de l'ordinateur");
-  await page.setViewportSize({ width: 1366, height: 768 });
+  const auTelephone = telephone(info);
+  if (!auTelephone) await page.setViewportSize({ width: 1366, height: 768 });
+  const menu = auTelephone ? ".navigation-compacte" : ".navigation-barre";
   for (const [chemin, famille, marque] of [
     ["/societes", 0, "page"],
     ["/ministeres/ministere-de-l-exemple", 0, "true"],
@@ -93,14 +95,22 @@ test("menu de l'ordinateur : la famille de la page lue est soulignée, et la lis
     ["/a-propos", null, null],
   ] as const) {
     await page.goto(chemin);
-    const vus = await page.locator(".navigation-barre li.famille").evaluateAll((familles) =>
-      familles.map((f) => ({
-        souligne: getComputedStyle(f.querySelector("summary") as Element).textDecorationLine === "underline",
-        marques: [...f.querySelectorAll("a[aria-current]")].map((a) => a.getAttribute("aria-current")),
-      })),
+    const vus = await page.locator(`${menu} li.famille`).evaluateAll((familles) =>
+      familles.map((f) => {
+        const nom = f.querySelector("summary, .famille-nom");
+        return {
+          dite: nom?.getAttribute("aria-current") === "true",
+          soulignee: nom !== null && getComputedStyle(nom).textDecorationLine === "underline",
+          marques: [...f.querySelectorAll("a[aria-current]")].map((a) => a.getAttribute("aria-current")),
+        };
+      }),
     );
     expect(vus, chemin).toEqual(
-      [0, 1, 2].map((i) => ({ souligne: i === famille, marques: i === famille && marque !== null ? [marque] : [] })),
+      [0, 1, 2].map((i) => ({
+        dite: i === famille,
+        soulignee: i === famille && !auTelephone,
+        marques: i === famille && marque !== null ? [marque] : [],
+      })),
     );
   }
 });

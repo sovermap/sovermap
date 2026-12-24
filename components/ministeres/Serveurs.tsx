@@ -1,7 +1,7 @@
 import { Lien } from "@/components/texte/Lien";
 import type { Groupe } from "@/lib/donnees/ministeres";
 import { libelleLigne, rangsDesExploitants } from "@/lib/donnees/ministeres";
-import type { Categorie } from "@/lib/donnees/radiographie";
+import { type Categorie, estHorsUE } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
@@ -70,7 +70,7 @@ export function Serveurs({
                 <Lien href={chemin(langue, `/societes/${r.societe}`)}>{nomAffiche(r.nom ?? "", langue)}</Lien>
               )}
             </th>
-            <td className={r.categorie === "hors d'Europe" || r.categorie === "Europe hors UE" ? "hors-ue" : undefined}>
+            <td className={estHorsUE(r.categorie) ? "hors-ue" : undefined}>
               <i className={`serveurs-puce serveurs-${TEINTE[r.categorie]}`} aria-hidden="true" />
               {libelleLigne(r.categorie, mots)}
             </td>

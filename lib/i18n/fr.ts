@@ -554,9 +554,8 @@ export const fr = {
     /** « Comparer deux ministères » (R13): facts side by side, never a ranking. */
     comparer: {
       titre: "Comparer deux ministères",
-      description: `Deux ministères ou services de l’État côte à côte${NBSP}: le nombre de leurs sites, le pays du siège retenu pour chacun, et les exploitants qui en servent le plus.`,
-      chapo:
-        "Deux ministères ou services de l’État côte à côte, d’après la collecte du jour. Des faits, jamais un classement.",
+      description: `Deux ministères ou services de l’État côte${NBSP}à${NBSP}côte${NBSP}: le nombre de leurs sites, le pays du siège retenu pour chacun, et les exploitants qui en servent le plus.`,
+      chapo: `Deux ministères ou services de l’État côte${NBSP}à${NBSP}côte, d’après la collecte du jour. Des faits, jamais un classement.`,
       // The list holds the Prime Minister and services too (the page of the ministries says « ministères et services »).
       premier: "Premier ministère ou service",
       second: "Second ministère ou service",

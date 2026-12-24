@@ -19,7 +19,6 @@ describe("jetons (DESIGN.md §3)", () => {
     expect(jeton("encre")).toBe(JETONS.encre);
     expect(jeton("discret")).toBe(JETONS.discret);
     expect(jeton("accent")).toBe(JETONS.accent);
-    expect(jeton("filet")).toBe(JETONS.scene.cote);
   });
   // « static »: without it Tailwind leaves out the tokens that a component alone names, and the flags were black.
   it("les défauts de Tailwind sont remis à zéro, et tous nos jetons sont écrits", () => {
@@ -51,7 +50,14 @@ describe("valeurs brutes", () => {
     expect(morceaux("2606:4700::6810")).toEqual(["2606:", "4700:", ":", "6810"]);
   });
   it("coupe aussi après ses traits d'union un mot plus long que la ligne d'un téléphone", () => {
-    expect(morceaux("concertation-strategie-energie-climat.gouv.fr")).toEqual(["concertation-", "strategie-", "energie-", "climat.", "gouv.", "fr"]);
+    expect(morceaux("concertation-strategie-energie-climat.gouv.fr")).toEqual([
+      "concertation-",
+      "strategie-",
+      "energie-",
+      "climat.",
+      "gouv.",
+      "fr",
+    ]);
   });
   it("garde entier le nom d'un site dans une phrase, et laisse un nom très long passer à la ligne", () => {
     const html = (texte: string) => renderToStaticMarkup(createElement(Texte, { texte }));
@@ -62,6 +68,16 @@ describe("valeurs brutes", () => {
     expect(html("Le site concertation-climat-energie.gouv.fr répond.")).toBe(
       'Le site <span class="nb">concertation-</span><wbr/><span class="nb">climat-</span><wbr/><span class="nb">energie.</span><wbr/><span class="nb">gouv.fr</span> répond.',
     );
+  });
+  it("garde ensemble la fin du nom d'une société et sa forme, jamais « AS » et son numéro", () => {
+    const html = (texte: string) => renderToStaticMarkup(createElement(Texte, { texte }));
+    expect(html("La première est OVH SAS : 24 démarches.")).toBe(
+      'La première est <span class="nb">OVH SAS</span> : 24 démarches.',
+    );
+    expect(html("Amazon Web Services, Inc. et Signet B.V. servent")).toBe(
+      'Amazon Web <span class="nb">Services, Inc.</span> et <span class="nb">Signet B.V.</span> servent',
+    );
+    expect(html("Le réseau AS 16276 répond.")).toBe("Le réseau AS 16276 répond.");
   });
   it("laisse une adresse web passer à la ligne après une barre oblique ou un point, jamais dans un mot", () => {
     const html = renderToStaticMarkup(

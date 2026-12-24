@@ -19,7 +19,7 @@ export function EnTete({ q, f, langue }: { q: Qualite; f: Fraicheur; langue: Lan
           <strong>{d.fraicheur.enRetard}</strong> {d.fraicheur.retard}
         </p>
       ) : null}
-      <p className="bulletin-tete">
+      <p className="releve-note">
         {fin === null ? t.nonPublie : t.entete(dateDite(q.date), dateDite(fin))} · {t.jours(q.jours)}
       </p>
     </>

@@ -148,9 +148,13 @@ describe("la règle des voisinages (scripts/lib/rythme.ts)", () => {
 
   it("dit une ligne de base, un pas de liste, une hauteur de ligne ou un débordement qui ne va pas", () => {
     expect(quoi(page({ bases: [{ nom: "li › span", ecart: 2, ou: "x" }] }))).toHaveLength(1);
-    expect(quoi(page({ rangs: [{ sorte: "liste", nom: "ul", ecarts: [8], ou: "x" }] }))).toEqual([]);
-    expect(quoi(page({ rangs: [{ sorte: "liste", nom: "ul", ecarts: [8, 14], ou: "x" }] }))).toHaveLength(1);
-    expect(quoi(page({ rangs: [{ sorte: "liste", nom: "ul", ecarts: [10], ou: "x" }] }))).toHaveLength(1);
+    const rangs = (nom: string, ecarts: number[]) => quoi(page({ rangs: [{ sorte: "liste", nom, ecarts, ou: "x" }] }));
+    expect(rangs("ul.liste-domaines", [8])).toEqual([]);
+    expect(rangs("ul.liste-domaines", [8, 14])).toHaveLength(1);
+    // The step of another list, lines that overlap, a list that has no step yet.
+    expect(rangs("ul.liste-domaines", [25])).toHaveLength(1);
+    expect(rangs("ul.fichiers", [-6])).toHaveLength(1);
+    expect(rangs("ul.une-liste-neuve", [8])).toHaveLength(1);
     expect(quoi(page({ interlignes: { "16 26": "p", "14 14": "button.bouton" } }))).toEqual([]);
     expect(quoi(page({ interlignes: { "16 24": "p" } }))).toHaveLength(1);
     expect(quoi(page({ interlignes: { "15 22": "p" } }))).toHaveLength(1);

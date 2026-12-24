@@ -232,12 +232,17 @@ describe("the Radiographie of a domain (D.2)", () => {
     expect(rendu("fr")).toContain(`<li>Hébergeur Exemple${NBSP}· France</li>`);
   });
 
-  it("says how well the operator is proven on its own line, and the whole chain on its parent's", () => {
+  it("says how well the operator is proven in its own layer, and the whole chain in its parent's", () => {
     const etat: EtatPublie = { date: "2026-11-21", statut: "preparation", jours: 1, sommes: {}, brut: {} };
-    const couches = (societe: string, niveau: "confirmé" | "probable") => {
-      const exploitants = [
-        { role: "hébergé par" as const, societe, preuve: "AS64496", niveau, niveauSociete: "confirmé" as const },
-      ];
+    type Servie = [societe: string, niveau: "confirmé" | "probable", niveauSociete?: "confirmé" | "probable"];
+    const couches = (...servies: Servie[]) => {
+      const exploitants = servies.map(([societe, niveau, niveauSociete = "confirmé"], i) => ({
+        role: "hébergé par" as const,
+        societe,
+        preuve: `AS${64496 + i}`,
+        niveau,
+        niveauSociete,
+      }));
       const html = renderToStaticMarkup(
         createElement(VueRadiographie, {
           r: radiographieDe(
@@ -253,13 +258,30 @@ describe("the Radiographie of a domain (D.2)", () => {
         }),
       );
       const couche = (n: number) => html.slice(html.indexOf(`id="couche-${n}"`), html.indexOf(`id="couche-${n + 1}"`));
-      return [couche(5), couche(6)].map((texte) => [...texte.matchAll(/Niveau[\s\u00a0]: ([^<]+)</g)].map((m) => m[1]));
+      // A level at the end of the title of its layer, « titre », or under a line, « ligne ».
+      const NIVEAU = /Niveau[\s\u00a0]: (<\/span>)?([^<]+)</g;
+      return [couche(5), couche(6)].map((texte) =>
+        [...texte.matchAll(NIVEAU)].map((m) => `${m[1] === undefined ? "ligne" : "titre"} : ${m[2]}`),
+      );
     };
-    // The operator has two sources, the link to its parent only one: each line says its own.
-    expect(couches("filiale-us", "probable")).toEqual([["confirmé"], ["probable"]]);
-    expect(couches("filiale-us", "confirmé")).toEqual([["confirmé"], ["confirmé"]]);
+    // The operator has two sources, the link to its parent only one: each layer says its own.
+    expect(couches(["filiale-us", "probable"])).toEqual([["titre : confirmé"], ["titre : probable"]]);
+    expect(couches(["filiale-us", "confirmé"])).toEqual([["titre : confirmé"], ["titre : confirmé"]]);
     // A parent not found has no level: the line says that it was not found, and nothing more.
-    expect(couches("sans-mere", "probable")).toEqual([["confirmé"], []]);
+    expect(couches(["sans-mere", "probable"])).toEqual([["titre : confirmé"], []]);
+    // Several companies: the level is said once when they share it, under each line when they do not.
+    expect(couches(["filiale-us", "confirmé"], ["groupe-us", "confirmé"])).toEqual([
+      ["titre : confirmé"],
+      ["titre : confirmé"],
+    ]);
+    expect(couches(["filiale-us", "probable", "probable"], ["groupe-us", "confirmé"])).toEqual([
+      ["ligne : probable", "ligne : confirmé"],
+      ["ligne : probable", "ligne : confirmé"],
+    ]);
+    expect(couches(["sans-mere", "probable"], ["groupe-us", "confirmé"])).toEqual([
+      ["titre : confirmé"],
+      ["ligne : confirmé"],
+    ]);
   });
 
   it("has the French words for the country of every parent company of the tables", () => {

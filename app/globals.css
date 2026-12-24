@@ -22,7 +22,6 @@
   --color-trait: rgb(32 37 44 / 0.14);
   --color-trait-fort: rgb(32 37 44 / 0.32);
   /* The colour of the coasts of the globe (the mirror of its token), and the hairline of the contents of a text page. */
-  --color-filet: #C0CCD8;
   --color-controle: #4D555D;
   /* The finish (DESIGN.md §4). A hairline is engraved: a dark line with a light one under it, a second line and never a
      blur (--color-gravure); a row or a link under the pointer takes a quiet tint (--color-survol). The plates (the layers,
@@ -191,6 +190,10 @@
 
   .contenu a:not(.bouton):not(.etiquette-pays):hover {
     text-decoration-color: var(--color-accent);
+  }
+
+  ::placeholder {
+    color: var(--color-discret);
   }
 
   ::selection {
@@ -424,7 +427,7 @@
   }
 
   /* The pages of the open family: one column of keys of the same width, one under the other, in the order of the menu, on a
-     plate that hangs 6 px under the header, its left edge on its family's key (it has no left: it keeps the place it
+     plate that hangs 8 px under the header, its left edge on its family's key (it has no left: it keeps the place it
      would have had). It covers the page and moves nothing; a label never runs onto a second line. */
   .navigation-barre .famille-liens {
     position: absolute;
@@ -521,7 +524,7 @@
 
   /* The page being read is marked the same way everywhere: the reversed key (ink), a heavier weight. In the bar, the name
      of its family is underlined too. */
-  .famille[data-lue] > details > summary {
+  .famille > details > summary[aria-current] {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 0.4em;
@@ -975,7 +978,8 @@
   }
 
   /* Spaced capitals only for the question of the home page and for labels of three words at most. */
-  .etiquette-capitales {
+  .etiquette-capitales,
+  .texte-sommaire h2 {
     margin: 0;
     font-family: var(--font-texte);
     font-size: var(--text-sm);
@@ -1162,13 +1166,7 @@
     margin-bottom: 0.75rem;
   }
 
-  /* Quality page: the head of the day and the delay notice, then the term-value rows on fine rules. */
-  .bulletin-tete {
-    margin: 0;
-    font-size: var(--text-lg);
-    line-height: var(--ligne-lg);
-  }
-
+  /* Quality page: the notice of a delay. */
   .bulletin-retard {
     margin: 0;
     padding-top: 0.75rem;
@@ -1425,6 +1423,16 @@
     color: var(--color-encre);
   }
 
+  .releve-table tbody th.hors-ue {
+    color: var(--color-accent);
+  }
+
+  /* The total closes the table: in full ink, heavier than the rows it adds up. */
+  .releve-table tfoot :is(th, td) {
+    font-weight: 600;
+    color: var(--color-encre);
+  }
+
   /* Quality page, proposal B (« les garde-fous »): a fine scale per guard, its limit a tick, its value a dot. */
   .reglettes {
     display: flex;
@@ -1482,7 +1490,7 @@
     gap: var(--entre-parties);
   }
 
-  /* Its own gap is 2.5 rem: a titled section there keeps 2 rem of margin, so that two sections stay 4.5 rem apart, as on every page. */
+  /* Its own gap is the one of two parts: a titled section adds what is missing, so that two sections are as far apart as on every page. */
   .radiographie .releve:has(> h2) {
     margin-top: calc(var(--entre-sections) - var(--entre-parties));
   }
@@ -1925,11 +1933,13 @@
     .releve-table tbody th a {
       /* Never a flex box: it would drop the spaces between the words' spans (components/texte/Valeur.tsx). */
       display: inline-block;
+      min-inline-size: 44px;
       padding-block: max(0px, calc((44px - 1lh) / 2));
     }
 
     /* A name on two lines keeps the figures of its row level with its first line: a block's baseline is its first line's,
        an inline block's its last. */
+    .paires a,
     .releve-table tbody th a {
       display: block;
       inline-size: fit-content;
@@ -1953,8 +1963,14 @@
       gap: 0 1.5rem;
     }
 
-    .rangee-liens {
+    .rangee-liens:has(> a) {
       margin-block: min(0px, calc((1lh - 44px) / 2));
+    }
+
+    /* « CSV » and « JSON » end on the edge of the column. */
+    .fichiers .rangee-liens {
+      column-gap: 1rem;
+      text-align: end;
     }
   }
 
@@ -1971,16 +1987,11 @@
   .texte-sommaire {
     margin-top: 1rem;
     padding-block: 0.75rem;
-    border-block: 1px solid var(--color-filet);
+    border-block: 1px solid var(--color-trait);
   }
 
   .texte-sommaire h2 {
-    margin: 0 0 0.5rem;
-    font-size: var(--text-sm);
-    line-height: var(--ligne-sm);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-discret);
+    margin-bottom: 0.5rem;
   }
 
   .texte-sommaire ol {
@@ -1999,6 +2010,7 @@
     display: block;
     inline-size: fit-content;
     padding-block: calc((44px - 1lh) / 2);
+    text-wrap: pretty;
   }
 
   .texte-section p,
@@ -2037,9 +2049,7 @@
     .chapo .valeur,
     .chapo .nb,
     .chapo code,
-    .hist-d .nb,
-    .atlas-definition .valeur,
-    .atlas-definition .nb {
+    .hist-d .nb {
       hyphens: manual;
     }
   }
@@ -2056,7 +2066,7 @@
     margin-top: var(--entre-lignes);
   }
 
-  /* The day's files: what they hold, then the file in each of its formats, beside it when there is room. */
+  /* The day's files: what they hold, then the file in each of its formats, at the right of the first line. */
   .texte-section > .fichiers {
     margin-top: calc(var(--entre-blocs) - 0.75rem);
     padding: 0;
@@ -2064,11 +2074,10 @@
   }
 
   .texte-section > .fichiers > li {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
-    gap: 0.25rem 1rem;
+    column-gap: 1rem;
     margin: 0;
     padding-block: 0.75rem;
     border-bottom: 1px solid var(--color-trait);
@@ -2288,16 +2297,15 @@
       order: 4;
     }
 
+    /* The figures, then the sentence that explains them: two blocks, as far apart as anywhere else. */
     .atlas-haut .atlas-voisins {
       order: 5;
-    }
-
-    .atlas-haut .atlas-sous-chiffres {
-      order: 6;
+      margin-top: calc(var(--entre-blocs) - 0.5rem);
     }
 
     .atlas-haut .atlas-recherche {
       order: 7;
+      margin-top: calc(var(--entre-parties) - 0.5rem);
     }
 
     .atlas-globe-bloc .releve-note {
@@ -2404,7 +2412,7 @@
     text-overflow: ellipsis;
   }
 
-  /* The site's own chevron, drawn like the one of « How to read this map », at the same distance from the edge. */
+  /* The site's own chevron, in the place of the browser's. */
   .comparer-choix {
     position: relative;
     display: inline-block;
@@ -2530,7 +2538,7 @@
     justify-content: space-between;
     gap: 0.5rem;
     min-height: 3.5rem;
-    padding: 0.5rem 0.75rem;
+    padding: 0.75rem 1rem;
     border: 1px solid var(--color-trait);
     border-radius: var(--radius-plaque);
     background-color: var(--color-plaque);
@@ -2634,6 +2642,7 @@
   @media (max-width: 61.99rem) {
     .atlas-haut .demarche {
       order: 6;
+      margin-top: calc(var(--entre-blocs) - 0.5rem);
     }
   }
 

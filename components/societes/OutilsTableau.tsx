@@ -72,7 +72,7 @@ export function OutilsTableau({ corps, tris, langue }: { corps: string; tris: re
           aria-describedby={`${id}-aide`}
         />
         <div className="filtre-aide">
-          <p id={`${id}-aide`} className="releve-note" data-tu={etat.texte === "" ? undefined : "oui"}>
+          <p id={`${id}-aide`} className="releve-note" data-tu={etat.texte.trim() === "" ? undefined : "oui"}>
             {t.aide}
           </p>
           <p role="status" className="releve-note">

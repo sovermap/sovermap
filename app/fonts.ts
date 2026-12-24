@@ -36,6 +36,8 @@ export const titreExt = localFont({
   ],
 });
 
+// The one change to Manrope's latin file (its licence allows it): the narrow no-break space of the numbers (U+202F), which
+// it did not have, takes the width of its own space. A browser drew it half too narrow, and « 428 000 000 » read as one word.
 export const texte = localFont({
   src: "./fonts/manrope-latin-wght-normal.woff2",
   weight: "200 800",

@@ -10,7 +10,7 @@ import type { IndexSocietes, SocieteIndex } from "@/lib/donnees/radiographie";
 import { REMPLACEES } from "@/lib/donnees/societes-remplacees";
 import referentiel from "@/referentiels/societes.json";
 import { fichiersDesFiches } from "./fiches-essai";
-import { rendreServeur } from "./rendu-serveur";
+import { rendreServeur, sansAttaches } from "./rendu-serveur";
 
 const NBSP = " ";
 
@@ -296,7 +296,8 @@ describe("a company's page and the « État » index", () => {
 
 describe("what a company's page says first", () => {
   it("says how many domains it serves, how many are the State's, and where its headquarters is", async () => {
-    const chapo = (html: string) => /<p class="chapo">([^<]*)<\/p>/.exec(html)?.[1]?.replaceAll(NBSP, " ") ?? "";
+    const chapo = (html: string) =>
+      /<p class="chapo">([^<]*)<\/p>/.exec(sansAttaches(html))?.[1]?.replaceAll(NBSP, " ") ?? "";
     expect(chapo(await page("exemple", "fr"))).toMatch(
       /^Exemple SA sert cinq domaines d’organismes publics, dont trois de l’État\. Ce compte réunit les sites, les serveurs de noms et le courriel\. Le siège de cet exploitant est en France\./,
     );

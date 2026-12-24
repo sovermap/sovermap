@@ -83,6 +83,27 @@ const CONTROLES: Record<string, Controle[]> = {
   ],
 };
 
+// The original file of the text's font has no narrow no-break space: a browser then draws one of half its width, and
+// « 428 000 000 » reads as one word. Ours gives it the width of the font's own space (app/fonts.ts).
+test("l'espace fine des nombres a la largeur d'une espace dans la police du texte", async ({ page }) => {
+  await page.goto("/");
+  const largeurs = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const temoin = document.createElement("span");
+    temoin.style.cssText = "position: absolute; white-space: pre; font-size: 100px";
+    document.body.append(temoin);
+    const de = (texte: string) => {
+      temoin.textContent = texte;
+      return temoin.getBoundingClientRect().width;
+    };
+    const lues = { espace: de("8 0") - de("80"), fine: de("8\u202f0") - de("80") };
+    temoin.remove();
+    return lues;
+  });
+  expect(largeurs.espace, "l'espace").toBeGreaterThan(15);
+  expect(Math.abs(largeurs.fine - largeurs.espace), "l'espace fine").toBeLessThan(1);
+});
+
 /** For each element asked: its computed writing, and whether it is drawn like a witness of the same font file. */
 const lire = (page: Page, selecteurs: string[]) =>
   page.evaluate(async (liste) => {

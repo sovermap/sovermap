@@ -1,7 +1,7 @@
 // The rhythm of the pages on a real build (DESIGN.md § 3): about ten pages of each family, the longest and the shortest among
 // them, in both languages, at the widths of computers and of phones. Says what does not keep the rule, page by page.
 //   npx tsx scripts/design/rythme.ts [--largeurs 1366,432] [--pages /methode,/en] [--voisinages]
-// --voisinages also lists every kind of neighbours with the spaces found. The build of this folder is served at ORIGINE.
+// --voisinages also lists every kind of neighbours and of lists with the spaces found. The build of this folder is served at ORIGINE.
 import { readFileSync, statSync } from "node:fs";
 import type { Browser } from "@playwright/test";
 import { ecartsDuRythme, releverLeRythme, TELEPHONE_JUSQU_A, type Rythme } from "../lib/rythme";
@@ -81,7 +81,7 @@ async function mesurer(navigateur: Browser, pages: string[], largeurs: number[])
   return mesures;
 }
 
-/** Every kind of neighbours, with the spaces found and where. */
+/** Every kind of neighbours, then every kind of list, with the spaces found and where. */
 function direLesVoisinages(mesures: Mesure[]): void {
   for (const telephone of [false, true]) {
     const sortes = new Map<string, Map<number, { n: number; exemple: string }>>();
@@ -98,6 +98,15 @@ function direLesVoisinages(mesures: Mesure[]): void {
     for (const [cle, ecarts] of [...sortes].sort(([a], [b]) => a.localeCompare(b, "fr")))
       for (const [ecart, { n, exemple }] of [...ecarts].sort(([, a], [, b]) => b.n - a.n))
         console.log(`  ${cle} : ${ecart} px, ${n} fois (${exemple})`);
+    const listes = new Map<string, { n: number; exemple: string }>();
+    for (const m of mesures.filter((x) => x.largeur <= TELEPHONE_JUSQU_A === telephone))
+      for (const r of m.rythme.rangs) {
+        const cle = `${r.sorte}, ${r.nom} : ses lignes à ${r.ecarts.join(", ")} px`;
+        const vu = listes.get(cle) ?? { n: 0, exemple: `${m.page} à ${m.largeur} px` };
+        listes.set(cle, { ...vu, n: vu.n + 1 });
+      }
+    for (const [cle, { n, exemple }] of [...listes].sort(([a], [b]) => a.localeCompare(b, "fr")))
+      console.log(`  ${cle}, ${n} fois (${exemple})`);
   }
 }
 

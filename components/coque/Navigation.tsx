@@ -5,7 +5,7 @@ import { RechercheEntete } from "./RechercheEntete";
 import { Lien } from "@/components/texte/Lien";
 import type { Langue } from "@/lib/i18n/langue";
 import { COQUE } from "@/lib/i18n/navigateur-coque";
-import { famillesDeMenu, type LienDeMenu, placeDansLeMenu } from "@/lib/navigation";
+import { type Famille, famillesDeMenu, type LienDeMenu, placeDansLeMenu } from "@/lib/navigation";
 
 /**
  * A list of links, one under the other. A menu is a list (RGAA 4.1.2, criterion 9.3): the roles are said, should a
@@ -55,7 +55,8 @@ export function Navigation({
 }) {
   const t = COQUE[langue].coque.navigation;
   const familles = famillesDeMenu(langue);
-  const { famille } = placeDansLeMenu(adresse);
+  /** The family of the page being read: said to who listens in both menus, underlined in the bar. */
+  const lue = (cle: Famille) => (cle === placeDansLeMenu(adresse).famille ? "true" : undefined);
   const langues =
     bascule === undefined ? null : (
       <li className="langues" role="listitem">
@@ -67,9 +68,9 @@ export function Navigation({
       <BarreDeFamilles libelle={t.libelle}>
         <ul className="familles" role="list">
           {familles.map((f) => (
-            <li key={f.cle} role="listitem" className="famille" data-lue={f.cle === famille ? "oui" : undefined}>
+            <li key={f.cle} role="listitem" className="famille">
               <details name="famille">
-                <summary>{f.nom}</summary>
+                <summary aria-current={lue(f.cle)}>{f.nom}</summary>
                 <Liens liens={f.liens} adresse={adresse} />
               </details>
             </li>
@@ -91,7 +92,7 @@ export function Navigation({
           <ul className="familles" role="list">
             {familles.map((f) => (
               <li key={f.cle} role="listitem" className="famille">
-                <p className="famille-nom" id={`famille-nom-${f.cle}`}>
+                <p className="famille-nom" id={`famille-nom-${f.cle}`} aria-current={lue(f.cle)}>
                   {f.nom}
                 </p>
                 <Liens liens={f.liens} adresse={adresse} nomme={`famille-nom-${f.cle}`} />

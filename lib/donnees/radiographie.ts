@@ -50,6 +50,8 @@ const CATEGORIES: readonly Categorie[] = [
   "hors d'Europe",
   "non déterminé",
 ];
+/** What the accent of the site means: a seat outside the European Union. */
+export const estHorsUE = (c: string): boolean => c === "hors d'Europe" || c === "Europe hors UE";
 const NIVEAUX: readonly Niveau[] = ["confirmé", "probable", "non déterminé"];
 const objet = (v: unknown): Record<string, unknown> | null =>
   typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null;

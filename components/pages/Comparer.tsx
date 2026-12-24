@@ -11,7 +11,7 @@ import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { libelleLigne, LIGNES, nomCourt } from "@/lib/donnees/ministeres";
 import { domainesServis, listeMinisteres } from "@/lib/donnees/ministere-lecture";
-import { lireIndexSocietes } from "@/lib/donnees/radiographie";
+import { estHorsUE, lireIndexSocietes } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
@@ -66,6 +66,9 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
   const courts = cotes === null ? null : cotes.map((c) => nomCourt(c.ministere.nom));
   const enTetes =
     cotes === null || courts === null ? [] : courts[0] === courts[1] ? cotes.map((c) => c.ministere.nom) : courts;
+  /** The accent: this line counts what is outside the European Union, and this ministry has some. */
+  const accent = (ligne: (typeof LIGNES)[number], c: CoteComparaison) =>
+    estHorsUE(ligne) && (c.categories.get(ligne) ?? 0) > 0;
   return (
     <Coque
       langue={langue}
@@ -120,7 +123,7 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
               <tbody>
                 {LIGNES.filter((l, i) => i < 4 || cotes.some((c) => c.categories.has(l))).map((categorie) => (
                   <tr key={categorie}>
-                    <th scope="row">
+                    <th scope="row" className={cotes.some((c) => accent(categorie, c)) ? "hors-ue" : undefined}>
                       <Texte
                         texte={libelleLigne(categorie, {
                           categories: d.radiographie.categories,
@@ -130,7 +133,7 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
                       />
                     </th>
                     {cotes.map((c) => (
-                      <td key={c.ministere.id} className="nombre">
+                      <td key={c.ministere.id} className={accent(categorie, c) ? "nombre hors-ue" : "nombre"}>
                         {nombre(c.categories.get(categorie) ?? 0)}
                       </td>
                     ))}

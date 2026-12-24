@@ -1364,7 +1364,7 @@ export const planDuSite: PageDeTexte = soignee({
             ],
             [
               { lien: "Comparer deux ministères", vers: "/ministeres/comparer" },
-              " : leurs sites et leurs exploitants, côte à côte.",
+              ` : leurs sites et leurs exploitants, côte${NBSP}à${NBSP}côte.`,
             ],
             [
               { lien: "Sociétés et organismes", vers: "/societes" },
@@ -1586,7 +1586,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
           { lien: "la liste", vers: "/ministeres" },
           " a sa page. Elle donne ses sites, l’exploitant de chacun et le pays du siège retenu. La page ",
           { lien: "Comparer deux ministères", vers: "/ministeres/comparer" },
-          " les met côte à côte.",
+          ` les met côte${NBSP}à${NBSP}côte.`,
         ],
       },
     ],
