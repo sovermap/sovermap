@@ -4,3 +4,7 @@
 # 24/12/2026 : une société des données d’essai change de nom (« Štít Exemple Ltd ») : sa lettre demande la seconde moitié des polices.
 /societes
 /en/societes
+# 24/12/2026 : sans carte graphique, la phrase de l’image fixe du globe prend la place gardée aux touches, sous le globe :
+# rien ne bouge plus quand la page apprend qu’elle n’aura pas de 3D.
+/
+/en
