@@ -75,14 +75,14 @@ Le B+ reste donc, par choix, pour les raisons ci-dessus. À revoir quand Next.js
 
 - Chaque action de GitHub Actions est épinglée par l’empreinte complète de son commit.
 - Chaque tâche a ses seules permissions, chacune expliquée par un commentaire.
-- Aucune extraction du dépôt ne garde de jeton, sauf les deux qui écrivent la branche `donnees`. Celles-là n’envoient aucun artefact.
+- Aucune extraction du dépôt ne garde de jeton, sauf les trois qui écrivent la branche `donnees`. Celles-là n’envoient aucun artefact.
 - Une PR venue d’un fork ne lance aucun essai. Une condition dans les workflows l’empêche. Le réglage des Actions fait aussi attendre l’accord du mainteneur avant tout workflow d’un contributeur extérieur (« Require approval for all external contributors »).
 
 ### Les analyses
 
 - **zizmor**, l’analyse statique des workflows, tourne dans la CI, à une version fixée et vérifiée par son empreinte. Un constat de gravité élevée rend la CI rouge.
   - Au 29/11/2026, zizmor 1.33.1 ne faisait aucun constat au profil normal, et un seul au profil « auditeur » : le secret de la liste des mots interdits n’est pas rangé dans un environnement. Il ne sert qu’à une tâche sans dépendance, qui n’affiche que des nombres. Un environnement ajouterait des déploiements publics à chaque PR.
-  - Deux exceptions justifiées (`zizmor: ignore[artipacked]`) : les deux extractions qui gardent leur jeton pour écrire `donnees`.
+  - Trois exceptions justifiées (`zizmor: ignore[artipacked]`) : les trois extractions qui gardent leur jeton pour écrire `donnees` (la collecte, le rejeu et l’annuaire).
   - Une troisième (`zizmor: ignore[dangerous-triggers]`, 14/12/2026) porte sur les départs par `workflow_run`. Le déploiement suit la collecte et le contrôle de fraîcheur, et la fusion des mises à jour suit le contrôle de fraîcheur. Ils partent sur `main` seulement, sans rien extraire ni lire de l’exécution qui les lance.
 - **OpenSSF Scorecard** note chaque semaine la chaîne du dépôt. L’OpenSSF publie ses résultats (le badge du README). Ils ne sont jamais versés aux alertes du dépôt, car un projet tenu par un seul robot ne peut pas remplir certains contrôles : une relecture humaine de chaque changement, le fuzzing, le badge de l’OpenSSF. Ils y resteraient des alertes ouvertes pour toujours.
 - **CodeQL** analyse le code et les workflows. L’analyse des secrets et la protection des envois sont actives.

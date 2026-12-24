@@ -9,9 +9,9 @@ import { REPONSES_FR } from "./reponses";
 
 const NBSP = " ";
 /** The day the pages were last rewritten, in one of their two languages: the site maps give it, so it is a true one. */
-const REVISION = "2026-12-23";
-/** The privacy and legal pages, whose words have not moved since. */
-const REVISION_LEGALE = "2026-12-14";
+const REVISION = "2026-12-24";
+/** The privacy and legal pages: a day of their own, for their words move less often. */
+const REVISION_LEGALE = "2026-12-24";
 
 /**
  * French typography for a text written with plain spaces: a non-breaking space before « : ; ! ? », inside « », and
@@ -186,7 +186,7 @@ export const corrections: PageDeTexte = soignee({
         {
           liste: [
             [
-              "Votre signalement attend qu’une personne le lise, sans délai garanti. Il est alors comparé aux sources de la couche en cause, c’est-à-dire de l’étape de la mesure où l’erreur se trouverait.",
+              "Votre signalement attend qu’une personne le lise, sans délai garanti. Elle le compare alors aux sources de la couche en cause : l’étape de la mesure où l’erreur se trouverait.",
             ],
             ["Si l’erreur est confirmée, la donnée est corrigée à la collecte suivante, et la correction est datée."],
             [
@@ -366,7 +366,7 @@ export const pourquoi: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Quand un tribunal ou une autorité d’un pays tiers, hors de l’Union, demande de transférer ou de communiquer des données personnelles, sa décision n’y a pas d’effet automatique. Elle ne peut être reconnue ou rendue exécutoire que si elle repose sur un accord international en vigueur, comme un traité d’entraide judiciaire (RGPD, règlement 2016/679, article 48).",
+            "Un tribunal ou une autorité d’un pays tiers, hors de l’Union, peut demander de transférer ou de communiquer des données personnelles. Sa décision ne peut être reconnue ou rendue exécutoire que si elle repose sur un accord international en vigueur, comme un traité d’entraide judiciaire (RGPD, règlement 2016/679, article 48).",
           ],
         },
         {
@@ -411,7 +411,7 @@ export const pourquoi: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "L’article 31 de la loi n° 2024-449 du 21 mai 2024 protège des données d’une sensibilité particulière. L’administration de l’État, ses opérateurs et certains groupements doivent veiller à ce que le service de cloud les protège contre tout accès par des autorités publiques d’États tiers. Seule exception : l’accès que permet le droit de l’Union ou d’un État membre (rapport n° 3054 de l’Assemblée nationale, 8 juillet 2026).",
+            "L’article 31 de la loi n° 2024-449 du 21 mai 2024 protège des données d’une sensibilité particulière. L’administration de l’État, ses opérateurs et certains groupements doivent veiller à ce que le service de cloud les protège contre tout accès par des autorités publiques d’États tiers. Seule exception : l’accès que permet le droit de l’Union ou d’un État membre (rapport n° 3054 de l’Assemblée nationale, 8 juillet 2026). Il ne vise pas les collectivités territoriales. Une proposition de loi l’étendrait notamment aux régions, aux départements et aux communes de plus de 30 000 habitants (rapport n° 2522 de l’Assemblée nationale, 25 février 2026).",
           ],
         },
         {
@@ -421,7 +421,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "La doctrine de l’État, dite Cloud au centre, ne demande une offre qualifiée SecNumCloud que pour certaines données d’une sensibilité particulière. Leur violation pourrait porter atteinte à l’ordre public, à la sécurité publique, à la santé ou à la vie des personnes, ou à la propriété intellectuelle. Cette doctrine vient d’une circulaire du 5 juillet 2021, mise à jour par celle du 31 mai 2023 (DINUM, règle R9, et rapport n° 3054, 2026).",
+            "La doctrine de l’État, dite Cloud au centre, ne demande une offre qualifiée SecNumCloud que pour certaines données d’une sensibilité particulière. Leur violation pourrait porter atteinte à l’ordre public, à la sécurité publique, à la santé ou à la vie des personnes, ou à la propriété intellectuelle. Une qualification européenne d’un niveau au moins équivalent convient aussi. Cette doctrine vient d’une circulaire du 5 juillet 2021, mise à jour par celle du 31 mai 2023 (DINUM, règle R9, et rapport n° 3054, 2026).",
           ],
         },
         {
@@ -466,7 +466,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "En 2025, 99 % des commandes de cloud des administrations centrales, au sens strict, allaient à des acteurs européens, surtout français. La DINUM, la direction du numérique de l’État, l’a dit à la commission d’enquête à propos de l’hébergement des données. Selon le rapport, c’est 89 % en ajoutant les opérateurs de l’État. Sur l’ensemble du marché de l’Ugap, c’est 70 %. La même année, les offres qualifiées SecNumCloud ont reçu 49,7 % des commandes des administrations centrales sur le marché Nuage public (rapport n° 3054, 2026).",
+            "Selon la DINUM, la direction du numérique de l’État, 99 % des commandes de cloud des administrations centrales, au sens strict, allaient en 2025 à des acteurs européens, surtout français. Elle l’a dit à la commission d’enquête à propos de l’hébergement des données. Selon le rapport, c’est 89 % en ajoutant les opérateurs de l’État. Sur l’ensemble du marché de l’Ugap, c’est 70 %. La même année, les offres qualifiées SecNumCloud ont reçu 49,7 % des commandes des administrations centrales sur le marché Nuage public (rapport n° 3054, 2026).",
           ],
         },
         {
@@ -476,12 +476,12 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Le Data Act supprime les frais de changement de fournisseur à compter du 12 janvier 2027, frais de sortie des données compris. Pendant une transition commencée le 11 janvier 2024, ils pouvaient être facturés. En France, un arrêté du 17 novembre 2025 fixe à zéro euro le montant maximal des frais de transfert de données lors d’un changement. Proposé par l’Arcep, qui régule les télécoms, il a été publié le 30 novembre 2025 (Commission européenne, 27 novembre 2026, et Arcep, 2 et 24 juillet 2026).",
+            "Le Data Act supprime les frais de changement de fournisseur à compter du 12 janvier 2027, frais de sortie des données compris. Une transition, commencée le 11 janvier 2024, permet de les facturer jusque-là. En France, un arrêté du 17 novembre 2025 fixe à zéro euro, jusqu’à la même date, le montant maximal des frais de transfert de données lors d’un changement. Proposé par l’Arcep, qui régule les télécoms, il a été publié le 30 novembre 2025 (Commission européenne, 27 novembre 2026, et Arcep, 2 et 24 juillet 2026).",
           ],
         },
         {
           paragraphe: [
-            "Le 8 décembre 2026, la Commission a désigné Amazon Web Services et Microsoft Azure contrôleurs d’accès au titre de la loi sur les marchés numériques. Ce sont, écrit-elle, les deux plus grands fournisseurs de cloud de l’Union. Selon elle, des fonctions techniques propriétaires rendent difficile le changement de fournisseur. Les deux entreprises avaient six mois pour mettre leurs services en conformité avec les obligations de cette loi (Commission européenne, 8 décembre 2026).",
+            "Le 8 décembre 2026, la Commission a désigné Amazon Web Services et Microsoft Azure contrôleurs d’accès au titre de la loi sur les marchés numériques. Ce sont, écrit-elle, les deux plus grands fournisseurs de cloud de l’Union. Selon elle, des fonctions techniques propriétaires rendent difficile le changement de fournisseur. Les deux entreprises ont six mois, à partir de cette date, pour mettre leurs services en conformité avec les obligations de cette loi (Commission européenne, 8 décembre 2026).",
           ],
         },
         {
@@ -646,6 +646,9 @@ export const pourquoi: PageDeTexte = soignee({
     ],
     [
       "Assemblée nationale, rapport n° 3054 du 8 juillet 2026, tome I, commission d’enquête sur les dépendances structurelles et les vulnérabilités systémiques dans le secteur du numérique, sur assemblee-nationale.fr.",
+    ],
+    [
+      "Assemblée nationale, rapport n° 2522 du 25 février 2026, commission des lois, sur la proposition de loi qui ajouterait un article 31-1 à la loi n° 2024-449, sur assemblee-nationale.fr.",
     ],
     [
       "Banque des Territoires, « SecNumCloud : 6 GIP assujettis, les données sensibles enfin définies », 16 avril 2026, sur banquedesterritoires.fr.",
@@ -964,7 +967,7 @@ export const methode: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Un résolveur est un serveur qui cherche les réponses dans le DNS. Chaque jour, tous les domaines de l’État sont mesurés une seconde fois par un résolveur européen de contrôle, Quad9. Les autres sites reçoivent un second avis, celui d’un autre résolveur public, Cloudflare. Un nom est « confirmé » dès que les deux résolveurs voient les mêmes sociétés. Quand la réponse vient déjà de Quad9 (le repli, plus bas), le nom n’a pas ce second avis ce jour-là.",
+            "Un résolveur est un serveur qui cherche les réponses dans le DNS. Chaque jour, tous les domaines de l’État sont mesurés une seconde fois par un résolveur européen de contrôle, Quad9. Les autres le sont à tour de rôle, une fois tous les 33 jours. Entre deux tours, un autre résolveur public, Cloudflare, peut donner un second avis. Un nom est « confirmé » dès que les deux résolveurs voient les mêmes sociétés. Quand la réponse vient déjà de Quad9 (le repli, plus bas), le nom n’a pas ce second avis ce jour-là.",
           ],
         },
         {
@@ -1009,17 +1012,17 @@ export const methode: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Ce repli est limité. Au plus 800 de ces domaines sont reposés à Quad9 par moitié de la collecte. Le repli s’arrête aussi dix minutes quand dix domaines de suite restent sans réponse. Au-delà, un domaine en échec est compté tout de suite. La collecte ne s’arrête que si 15 % des domaines échouent encore après ce repli.",
+            "Ce repli est limité. Au plus 800 de ces domaines sont reposés à Quad9 par moitié de la collecte. Le repli s’arrête aussi dix minutes quand dix domaines de suite restent sans réponse. Au-delà, un domaine en échec est compté tout de suite. Si 15 % des 1 000 derniers domaines mesurés échouent encore après ce repli, la collecte fait une pause de dix minutes. À la troisième fois de suite, elle s’arrête, et ses mesures ne sont pas publiées.",
           ],
         },
         {
           paragraphe: [
-            "La mesure est polie : son agent utilisateur s’identifie, son débit est limité, et elle n’envoie aucune requête aux sites mesurés. L’objectif est de ne jamais dépasser 10 questions par seconde vers un même serveur. La limite publiée est plus large : 15 questions au plus en une seconde, et une seconde au plus au-delà de 10 (ou 0,1 % des secondes, si c’est plus).",
+            "La mesure est polie : son agent utilisateur s’identifie, son débit est limité, et elle n’envoie aucune requête aux sites mesurés. L’objectif est de ne jamais dépasser 10 questions par seconde vers un même serveur. Une version de la collecte n’est acceptée que si elle tient, à l’essai, une limite un peu plus large. Un serveur n’y reçoit jamais plus de 15 questions en une seconde, et une seconde au plus dépasse 10 (ou 0,1 % des secondes, si c’est plus).",
           ],
         },
         {
           paragraphe: [
-            "Chaque jour, les dépassements de la collecte sont publiés dans les données ouvertes, puis étudiés. Ils comprennent les questions que le résolveur pose de lui-même, pour sa validation DNSSEC par exemple.",
+            "Certains jours dépassent cette limite. Chaque jour, les dépassements de la collecte sont publiés dans les données ouvertes, puis étudiés. Ils comprennent les questions que le résolveur pose de lui-même, pour sa validation DNSSEC par exemple.",
           ],
         },
       ],
@@ -1159,7 +1162,7 @@ export const confidentialite: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Les données mesurées concernent des organismes et des sociétés, pas des personnes. De rares champs du DNS peuvent contenir une donnée personnelle : l’adresse e-mail d’un administrateur dans un enregistrement SOA, les contacts des registres. Ils ne sont jamais gardés.",
+            "Les données mesurées concernent des organismes et des sociétés, pas des personnes. De rares champs peuvent contenir une donnée personnelle : dans le DNS, l’adresse e-mail d’un administrateur (enregistrement SOA), et dans les registres d’adresses, les contacts. Ils ne sont jamais gardés.",
           ],
         },
       ],

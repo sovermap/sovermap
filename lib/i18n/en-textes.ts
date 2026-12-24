@@ -14,9 +14,9 @@ import { REPONSES_EN } from "./reponses";
 
 const NBSP = " ";
 /** The day the pages were last rewritten, in one of their two languages: the site maps give it, so it is a true one. */
-const REVISION = "2026-12-23";
-/** The privacy and legal pages, whose words have not moved since. */
-const REVISION_LEGALE = "2026-12-14";
+const REVISION = "2026-12-24";
+/** The privacy and legal pages: a day of their own, for their words move less often. */
+const REVISION_LEGALE = "2026-12-24";
 
 /**
  * English typography for a text written with plain spaces. English puts no space before « : ; ! ? % » and its quotes
@@ -201,7 +201,7 @@ export const corrections: PageDeTexte = soignee({
         {
           liste: [
             [
-              "Your report waits until a person reads it, with no guaranteed delay. It is then checked against the sources of the layer in question, that is, the step of the measurement where the error would be.",
+              "Your report waits for a person to read it, with no guaranteed response time. That person then checks it against the sources of the layer in question: the step of the measurement where the error would be.",
             ],
             ["If the error is confirmed, the data is corrected at the next collection, and the correction is dated."],
             ["If the rule itself is at fault, the method changes version. That day is marked “new rules”."],
@@ -381,7 +381,7 @@ export const pourquoi: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "When a court or authority in a third country, outside the EU, asks for the transfer or disclosure of personal data, its decision has no automatic effect in the EU. It can be recognised or enforced only if it is based on an international agreement in force, such as a mutual legal assistance treaty (GDPR, Regulation 2016/679, Article 48).",
+            "A court or authority in a third country, outside the EU, may ask for the transfer or disclosure of personal data. Its decision can be recognised or enforced only if it is based on an international agreement in force, such as a mutual legal assistance treaty (GDPR, Regulation 2016/679, Article 48).",
           ],
         },
         {
@@ -426,7 +426,7 @@ export const pourquoi: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Article 31 of loi n° 2024-449, the French law of 21 May 2024, protects data of particular sensitivity. The state administration, its agencies and certain groupings must make sure that the cloud service protects it against any access by public authorities of third countries. The one exception is access that EU law or the law of a Member State allows (report 3054 of the National Assembly, 8 July 2026).",
+            "Article 31 of loi n° 2024-449, the French law of 21 May 2024, protects data of particular sensitivity. The state administration, its agencies and certain groupings must make sure that the cloud service protects it against any access by public authorities of third countries. The one exception is access that EU law or the law of a Member State allows (report 3054 of the National Assembly, 8 July 2026). The article does not cover local authorities. A bill would extend it to regions, départements and communes of more than 30,000 inhabitants, among others (report 2522 of the National Assembly, 25 February 2026).",
           ],
         },
         {
@@ -436,7 +436,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "The state’s policy, known as “Cloud au centre”, asks for a SecNumCloud-qualified service only for certain data of particular sensitivity. A breach of that data could harm public order, public safety, people’s health or lives, or intellectual property. The policy comes from a circular of 5 July 2021, updated by that of 31 May 2023 (DINUM, rule R9, and report 3054, 2026).",
+            "The state’s policy, known as “Cloud au centre”, asks for a SecNumCloud-qualified service only for certain data of particular sensitivity. A breach of that data could harm public order, public safety, people’s health or lives, or intellectual property. A European qualification of at least an equivalent level is also accepted. The policy comes from a circular of 5 July 2021, updated by that of 31 May 2023 (DINUM, rule R9, and report 3054, 2026).",
           ],
         },
         {
@@ -481,7 +481,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "In 2025, 99% of the cloud orders of central administrations, in the strict sense, went to European players, mostly French. DINUM, the French government’s digital directorate, told the committee of inquiry so, on the subject of data hosting. According to the report, the figure is 89% when state agencies are added. Across the whole Ugap market, it is 70%. In the same year, SecNumCloud-qualified offerings received 49.7% of the orders of central administrations on the Nuage public market (report 3054, 2026).",
+            "According to DINUM, the French government’s digital directorate, 99% of the cloud orders of central administrations, in the strict sense, went to European players in 2025, mostly French. It told the committee of inquiry so, on the subject of data hosting. According to the report, the figure is 89% when state agencies are added. Across the whole Ugap market, it is 70%. In the same year, SecNumCloud-qualified offerings received 49.7% of the orders of central administrations on the Nuage public market (report 3054, 2026).",
           ],
         },
         {
@@ -491,12 +491,12 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "The Data Act removes the charges for switching provider from 12 January 2027, data egress charges included. During a transition that began on 11 January 2024, they could still be charged. In France, an order of 17 November 2025 sets at zero euros the maximum charge for transferring data when switching. Proposed by Arcep, the telecoms regulator, it was published on 30 November 2025 (European Commission, 27 November 2026, and Arcep, 2 and 24 July 2026).",
+            "The Data Act removes the charges for switching provider from 12 January 2027, data egress charges included. A transition that began on 11 January 2024 allows them to be charged until then. In France, an order of 17 November 2025 sets at zero euros, until the same date, the maximum charge for transferring data when switching. Proposed by Arcep, the telecoms regulator, it was published on 30 November 2025 (European Commission, 27 November 2026, and Arcep, 2 and 24 July 2026).",
           ],
         },
         {
           paragraphe: [
-            "On 8 December 2026, the Commission designated Amazon Web Services and Microsoft Azure as gatekeepers under the Digital Markets Act. It writes that they are the two largest cloud providers in the EU. In its view, proprietary technical features make it difficult to switch provider. The two companies had six months to bring their services into line with the obligations of that law (European Commission, 8 December 2026).",
+            "On 8 December 2026, the Commission designated Amazon Web Services and Microsoft Azure as gatekeepers under the Digital Markets Act. It writes that they are the two largest cloud providers in the EU. In its view, proprietary technical features make it difficult to switch provider. The two companies have six months, from that date, to bring their services into line with the obligations of that law (European Commission, 8 December 2026).",
           ],
         },
         {
@@ -571,7 +571,7 @@ export const pourquoi: PageDeTexte = soignee({
               "The same committee discusses so-called hybrid offerings, which pair a European operator with the technology of a foreign supplier. In its view, their customer is vulnerable to a lack of updates from the main technology supplier (report 3054, 2026).",
             ],
             [
-              "For the Director General of ANSSI, no purely technological answer can deal with these risks. Encryption, an argument often put forward by some cloud players, protects neither against the CLOUD Act nor against a cut-off. The Director General finds it insufficient: to process the data, the key that decrypts it must be in the cloud, alongside it, and the provider can then access it. This leads to asking about the nationality of providers, without keeping to a binary reading (report 3054, 2026).",
+              "For the Director General of ANSSI, no purely technological answer can deal with these risks. Encryption, an argument often put forward by some cloud players, protects neither against the CLOUD Act nor against a cut-off. The Director General finds it insufficient: to process the data, the key that decrypts it must be in the cloud, alongside it, and the provider can then access it. This raises the question of the providers’ nationality, though not as a simple yes or no (report 3054, 2026).",
             ],
             [
               "CISPE describes itself as the voice of cloud infrastructure service providers in Europe. It sees the Commission’s proposal as a step towards Europe’s strategic autonomy, but notes fundamental flaws and significant omissions in public procurement. It asks that public buyers at least study European offerings. Levels 1 and 2, in its view, should not be called sovereign (press release of 4 June 2026).",
@@ -661,6 +661,9 @@ export const pourquoi: PageDeTexte = soignee({
     ],
     [
       "Assemblée nationale, the National Assembly, report No. 3054 of 8 July 2026, volume I, committee of inquiry on structural dependencies and systemic vulnerabilities in the digital sector, on assemblee-nationale.fr.",
+    ],
+    [
+      "Assemblée nationale, report No. 2522 of 25 February 2026, law committee, on the bill that would add an Article 31-1 to loi n° 2024-449, on assemblee-nationale.fr.",
     ],
     [
       "Banque des Territoires, article on the six public interest groupings brought under SecNumCloud and the definition of sensitive data, 16 April 2026, on banquedesterritoires.fr.",
@@ -976,7 +979,7 @@ export const methode: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "A resolver is a server that looks up answers in the DNS. Every day, all French government domains are measured a second time by a European control resolver, Quad9. The other sites get a second opinion from another public resolver, Cloudflare. A name is “confirmed” as soon as both resolvers see the same companies. When the answer already comes from Quad9 (the fallback, below), the name has no such second opinion that day.",
+            "A resolver is a server that looks up answers in the DNS. Every day, all French government domains are measured a second time by a European control resolver, Quad9. The others take turns, once every 33 days. Between two turns, another public resolver, Cloudflare, can give a second opinion. A name is “confirmed” as soon as both resolvers see the same companies. When the answer already comes from Quad9 (the fallback, below), the name has no such second opinion that day.",
           ],
         },
         {
@@ -1019,17 +1022,17 @@ export const methode: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "This fallback is limited. At most 800 of these domains are put to Quad9 in each half of the collection. The fallback also stops for ten minutes when ten domains in a row get no answer. Beyond that, a failing domain is counted as failed at once. The collection stops only if 15% of the domains still fail after this fallback.",
+            "This fallback is limited. At most 800 of these domains are put to Quad9 in each half of the collection. The fallback also stops for ten minutes when ten domains in a row get no answer. Beyond that, a failing domain is counted as failed at once. If 15% of the last 1,000 domains measured still fail after this fallback, the collection pauses for ten minutes. The third time in a row, it stops, and its measurements are not published.",
           ],
         },
         {
           paragraphe: [
-            "The measurement is polite: its user agent identifies itself, its rate is limited, and it sends no request to the measured sites. The aim is never to exceed 10 queries per second to any one server. The published limit is wider: at most 15 queries in one second, and at most one second above 10 (or 0.1% of the seconds, if that is more).",
+            "The measurement is polite: its user agent identifies itself, its rate is limited, and it sends no request to the measured sites. The aim is never to exceed 10 queries per second to any one server. A version of the collection is accepted only if, when tested, it keeps within a slightly wider limit. No server then gets more than 15 queries in one second, and at most one second goes above 10 (or 0.1% of the seconds, if that is more).",
           ],
         },
         {
           paragraphe: [
-            "Every day, the collection’s overruns are published in the open data, then examined. They include the queries that the resolver sends of its own accord, for its DNSSEC validation for example.",
+            "Some days go beyond that limit. Every day, the collection’s overruns are published in the open data, then examined. They include the queries that the resolver sends of its own accord, for its DNSSEC validation for example.",
           ],
         },
       ],
@@ -1171,7 +1174,7 @@ export const confidentialite: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "The data measured concerns organisations and companies, not people. A few DNS fields may contain personal data: an administrator’s email address in an SOA record, the registries’ contacts. They are never kept.",
+            "The data measured concerns organisations and companies, not people. A few fields may contain personal data: in the DNS, an administrator’s email address (SOA record), and in the address registries, the contacts. They are never kept.",
           ],
         },
       ],
