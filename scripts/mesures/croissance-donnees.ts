@@ -1,4 +1,4 @@
-// B.6 and G.3, the growth of « donnees » between two of its commits: the compressed size they add (a thin pack, as git
+// The growth of « donnees » between two of its commits: the compressed size they add (a thin pack, as git
 // stores the new objects against the old ones), then which fields of the records change, on a sample of the fragments
 // that changed, so that one-time changes (rules, provenance) are told from the daily churn. Read only, on local git
 // objects (fetch the branch first).

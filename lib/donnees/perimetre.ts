@@ -1,6 +1,6 @@
 // The domains of the « État » perimeter of the day (index/domaines.json, read by the server): the ones that have an
-// English Radiographie (plan K: beyond the perimeter, the English pages lead to the French one, so that no link of the
-// site ever leads to a 404 and the cost of the English pages stays within the target, plan § 11).
+// English Radiographie (beyond the perimeter, the English pages lead to the French one, so that no link of the
+// site ever leads to a 404 and the cost of the English pages stays within the target).
 import "server-only";
 import { lireIndexDomaines } from "./domaines";
 import { lecteur } from "./lecture";

@@ -74,7 +74,7 @@ describe("the pinned copies", () => {
     expect(workflow).toContain('titre="Copie épinglée à renouveler"');
   });
 
-  it("gives the token to a job of its own, with neither npm nor the repository: the script never meets it (G.9)", () => {
+  it("gives the token to a job of its own, with neither npm nor the repository: the script never meets it", () => {
     const workflow = readFileSync(".github/workflows/copies.yml", "utf8");
     const tache = (nom: string) => {
       const debut = workflow.indexOf(`\n  ${nom}:\n`);

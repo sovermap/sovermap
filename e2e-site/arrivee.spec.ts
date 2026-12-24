@@ -1,5 +1,5 @@
 // A page arrives whole: the compositor's frames are recorded from the click (or the load) for two
-// seconds; every frame that shows the new page is the same as the last one, the globe apart (its own test, E.1). Chromium
+// seconds; every frame that shows the new page is the same as the last one, the globe apart (its own test). Chromium
 // only: the frames come from its protocol.
 import { writeFileSync } from "node:fs";
 import { expect, type Page, test, type TestInfo } from "@playwright/test";

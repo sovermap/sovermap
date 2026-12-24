@@ -1,4 +1,4 @@
-// The daily and monthly checks (A.5 and E.7):
+// The daily and monthly checks:
 //   node scripts/controle/controle.mjs quotidien   the scheduled workflows enabled again, Dependabot's pull requests (the
 //                                                    ones open for too long are closed), the certificates and the expiry
 //                                                    of the domain, a production paused by Vercel, a deployment that has
@@ -22,7 +22,7 @@
 //                                                    whether that log was read): past the budget, an issue.
 // Each problem opens an issue of a fixed title (scripts/controle/regles.mjs), or comments the one already open; an issue
 // whose problem is gone is closed. What the robot can repair, it repairs, and the issue says what it did. An e-mail goes
-// only for what the owner alone can do (the domain's renewal that failed, a project paused by Vercel, a deployment that
+// only for what the maintainer alone can do (the domain's renewal that failed, a project paused by Vercel, a deployment that
 // has failed for a week, a token to make again): this script writes its subject and body to GITHUB_OUTPUT, and the workflow calls the alert workflow
 // (.github/workflows/alerte.yml). An issue is commented every day while its problem lasts, but its e-mail goes once,
 // then again each Monday: a condition that lasts is never forgotten, and never sent every day. A service that does not
@@ -77,7 +77,7 @@ const MODE = process.argv[2];
 const JETON = process.env.GH_TOKEN ?? "";
 const DEPOT = process.env.REPO ?? "";
 const ORIGINE = (process.env.ORIGINE ?? "https://sovermap.com").replace(/\/$/, "");
-// None until the domain is served by Vercel (the variable DOMAINES_CERTIFICATS, set at C.2): no certificate to read.
+// None until the domain is served by Vercel (the variable DOMAINES_CERTIFICATS): no certificate to read.
 const DOMAINES = (process.env.DOMAINES ?? "").split(/\s+/).filter(Boolean);
 const ESSAI = (process.env.ESSAI_REACTIVATION ?? "").trim();
 const RUN = process.env.RUN ?? "?";
@@ -197,8 +197,7 @@ async function dernierMot(issue) {
  * would then sit beside the robot's. A lock that fails is said, never an alarm.
  */
 async function verrouiller(numero) {
-  // Twice at most: a lock that fails leaves the issue open to anyone's words; the run then ends in red (the fresh audit
-  // of the whole site, G.9).
+  // Twice at most: a lock that fails leaves the issue open to anyone's words; the run then ends in red.
   for (let essai = 1; essai <= 2; essai++) {
     try {
       await api(`repos/${DEPOT}/issues/${numero}/lock`, { methode: "PUT", corps: { lock_reason: "resolved" } });
@@ -214,7 +213,7 @@ async function verrouiller(numero) {
 
 /**
  * Our word on one of our issues. They are locked, and an app cannot comment a locked issue (GitHub's answer, community
- * discussion 25230; the second fresh review): it is unlocked for the comment, then locked again, whatever happened.
+ * discussion 25230): it is unlocked for the comment, then locked again, whatever happened.
  */
 async function commenter(issue, texte) {
   if (issue.locked === true) {
@@ -232,7 +231,7 @@ async function commenter(issue, texte) {
 }
 
 /**
- * Opens the issue, or comments the one already open. With `courriel` (only what the owner alone can do), an e-mail goes
+ * Opens the issue, or comments the one already open. With `courriel` (only what the maintainer alone can do), an e-mail goes
  * with a new issue, and with a comment that says something new (another problem than the last one said): never the same
  * alert twice in a row. With `rappel` too (the Mondays, LUNDI), the e-mail goes again while the problem lasts: a
  * condition that only a person can mend is never forgotten, and never sent every day. Without `courriel`, the issue is
@@ -279,7 +278,7 @@ async function controle(nom, fonction) {
   }
 }
 
-// Every scheduled workflow, enabled again (E.7): one GitHub disabled for inactivity (its 60-day rule) is enabled again and
+// Every scheduled workflow, enabled again: one GitHub disabled for inactivity (its 60-day rule) is enabled again and
 // said in an issue, without any e-mail (the clock, horloge/worker.mjs, does the same every 15 minutes, from Cloudflare,
 // so that this check is not the only one: GitHub disables them all at once); one disabled by hand is a decision (the
 // collection's politeness lever) and stays as it is, except the workflow of a trial.
@@ -591,7 +590,7 @@ async function certificats() {
 /**
  * The domain's expiry, read from the registry's public answer (RDAP, one request a day). The registrar renews by itself
  * about 30 days before the end: the issue opens at 45 days (the normal course, said without an e-mail), and the e-mail
- * goes under 21 days and under 7 days, when the renewal and its retries have failed and only the owner can pay.
+ * goes under 21 days and under 7 days, when the renewal and its retries have failed and only the maintainer can pay.
  * No live figure in the e-mail's sentences: the same words are never sent twice in a row, and the e-mail comes again
  * each Monday while the renewal has not happened. A registry that does not answer (a time limit, a 429 or a 5xx twice, an
  * answer without an end date) fails the check: the run ends in red, and the monthly check lists it among the red runs.
@@ -629,7 +628,7 @@ async function domaine() {
 
 /**
  * A production paused by Vercel (a limit of the team's free plan reached): it answers 503 « DEPLOYMENT_PAUSED ». Vercel
- * resumes nothing by itself on that plan, and only the owner of the team can resume the project: one e-mail. A challenge or
+ * resumes nothing by itself on that plan, and only the team's owner can resume the project: one e-mail. A challenge or
  * an unreadable answer says nothing (the daily probe tells the production's state).
  */
 async function pause() {
@@ -704,9 +703,8 @@ async function mensuel() {
     }
     echeances.push({ genre: "securite-txt", nom: "la date Expires de security.txt", fin: expires });
     if (deploiementTropAncien(expires, maintenant)) {
-      // A deployment that runs or waits renews security.txt itself: never a second one (the second fresh review of PR
-      // 17: with the clock, a late start of this control may fall during the daily deployment). Runs that cannot be
-      // read never stop the renewal.
+      // A deployment that runs or waits renews security.txt itself: never a second one (with the clock, a late
+      // start of this control may fall during the daily deployment). Runs that cannot be read never stop the renewal.
       const recents = await api(`repos/${DEPOT}/actions/workflows/deploiement.yml/runs?per_page=5`).catch(() => null);
       if ((recents?.workflow_runs ?? []).some((r) => r.status !== "completed")) {
         note("security.txt a plus de 25 jours, mais un déploiement tourne déjà : aucun autre n'est lancé");
@@ -725,7 +723,7 @@ async function mensuel() {
     note(`échéances : ${echeances.length} suivies, ${proches.length} proche(s)`);
     if (proches.length === 0) await clore(TITRES.echeance, "Plus aucune échéance n'est proche.");
     else
-      // An e-mail only when one of them is for the owner alone (the token that deploys the site, from 45 days before
+      // An e-mail only when one of them is for the maintainer alone (the token that deploys the site, from 45 days before
       // its end); the others (the end of a version of Node.js) are an issue.
       await signaler(
         TITRES.echeance,
@@ -776,8 +774,7 @@ async function mensuel() {
     const mois = moisArchive(maintenant);
     if (await existe(mois)) note(`archive du mois ${mois} : présente`);
     else await signaler(TITRES.archive, [`L'archive du mois ${mois} (Release « donnees-${mois} ») n'existe pas.`]);
-    // The issue closes only when every month it names has its archive: the next month's never hides a missing one
-    // (the second review of PR 5).
+    // The issue closes only when every month it names has its archive: the next month's never hides a missing one.
     const ouverte = await issueOuverte(TITRES.archive);
     if (ouverte !== null) {
       const nommes = [...new Set([...`${ouverte.body ?? ""}`.matchAll(/donnees-(\d{4}-\d{2})/g)].map((x) => x[1]))];
@@ -800,7 +797,7 @@ async function mensuel() {
     }
   });
   // The runs of main of the month, outside the pull requests' trials: a workflow failing every day must never let the
-  // month say that all is well (the fresh review of PR 5). A red run that a later run of the same workflow repaired (a day
+  // month say that all is well. A red run that a later run of the same workflow repaired (a day
   // lost, explained, then published) no longer rings for a month; a workflow whose last run is red does, and so does one
   // that keeps failing and recovering (three red runs or more), repaired or not.
   await controle("exécutions", async () => {
@@ -815,8 +812,7 @@ async function mensuel() {
       const lot = reponse.workflow_runs ?? [];
       lues += lot.length;
       // The repository's own runs only: a pull request from a fork, from a branch it named « main », is a run of
-      // « main » for the API's filter, and its green run would repair a workflow that is red (the security review of
-      // this change).
+      // « main » for the API's filter, and its green run would repair a workflow that is red.
       runs.push(
         ...lot.filter(
           (r) =>
@@ -892,9 +888,9 @@ async function production() {
 }
 
 /**
- * Code 3 of probe:prod: Vercel's « Security Checkpoint » answered before any gap was found: neither green nor red
- * (CLAUDE.md). Nothing is closed on it; its own issue says the gesture (the same list in Edge), its e-mail goes once,
- * and a green probe closes it (the fresh review of PR 5).
+ * Code 3 of probe:prod: Vercel's « Security Checkpoint » answered before any gap was found: neither green nor red.
+ * Nothing is closed on it; its own issue says the gesture (the same list in Edge), its e-mail goes once,
+ * and a green probe closes it.
  */
 async function nonConcluant() {
   await signaler(TITRES.nonConcluant, [
@@ -906,13 +902,13 @@ async function nonConcluant() {
 /**
  * The deployment's outcome (RESULTAT, the deployment job's result; DEPLOYE, « true » once Vercel has deployed): a
  * failure opens its issue, a success closes it. A failure after the deployment is probe:prod finding the new
- * production off its course: never said as « the previous deployment is still served » (the fresh review).
+ * production off its course: never said as « the previous deployment is still served ».
  */
 async function deploiement() {
   if (process.env.RESULTAT === "success" && process.env.SONDE !== "vert") {
     // Deployed, but unseen (the Checkpoint, or a probe whose outcome never came): nothing is closed. An issue of a failed
     // deployment still open gets a fixed word, so that the next failure, said with the same words as the last one, is
-    // new again and sends its e-mail (the second review of PR 5).
+    // new again and sends its e-mail.
     const echec = await issueOuverte(TITRES.deploiement);
     if (echec !== null) {
       await commenter(
@@ -1102,7 +1098,7 @@ switch (MODE) {
   case "entretien":
     await controle("workflows", entretien);
     break;
-  // Within controle(): an error of GitHub's API never stops the script (the fresh review of PR 5).
+  // Within controle(): an error of GitHub's API never stops the script.
   case "production":
     await controle("probe:prod", production);
     break;
@@ -1120,7 +1116,7 @@ switch (MODE) {
   default:
     throw new Error(`mode inconnu : ${MODE}`);
 }
-// An e-mail only for what the owner alone can do (an issue opened with `courriel`); a check that could not finish says it
+// An e-mail only for what the maintainer alone can do (an issue opened with `courriel`); a check that could not finish says it
 // in its run, which ends in red, never by e-mail.
 const message =
   nouvelles.length === 0

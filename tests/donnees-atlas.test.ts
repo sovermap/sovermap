@@ -1,4 +1,4 @@
-// Tests of the Atlas' data (D.2): made-up figures and countries, the map and the countries' table of the repository.
+// Tests of the Atlas' data: made-up figures and countries, the map and the countries' table of the repository.
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -6,7 +6,7 @@ const { filsDe, lireChiffres, origineDe } = await import("@/lib/donnees/atlas");
 
 const chiffre = { auMoinsPourcent: 5.3, domaines: 1424, probablePourcent: 2.1, nonDeterminePourcent: 41.4 };
 
-describe("the Atlas (D.2)", () => {
+describe("the Atlas", () => {
   it("reads the day's figures, checked: no headline figure, no figures; never their warning", () => {
     expect(
       lireChiffres({ avertissement: "Provisoire.", chiffreTitre: chiffre, messagerie: { ...chiffre, domaines: -1 } }),

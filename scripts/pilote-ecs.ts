@@ -1,7 +1,7 @@
 // The measurement point's pilot, run once on GitHub's runners by its own workflow (.github/workflows/pilote-ecs.yml),
 // never on a personal computer. It reads the published state (the « donnees » branch), the IPtoASN copy and the
-// referentials, downloads the CDNs' official ranges as the collection does (card 27), then asks Google Public DNS's
-// JSON API (card 15, control only) for the A records of each drawn web name, once per explicit client subnet (France,
+// referentials, downloads the CDNs' official ranges as the collection does, then asks Google Public DNS's
+// JSON API (control only) for the A records of each drawn web name, once per explicit client subnet (France,
 // United States), through the project's polite downloader (robots.txt first, one question a second at most, 15
 // seconds at most each). It writes its report even when it stops early, and prints counts only (the job's log is
 // public: no company, no address).
@@ -25,8 +25,7 @@ import { bilanDuPilote, domainesDuPilote, mesureVide, mesurer, SOUS_RESEAUX } fr
 const { values: o } = parseArgs({
   options: { donnees: { type: "string" }, iptoasn: { type: "string" }, sortie: { type: "string" } },
 });
-if (process.env["GITHUB_ACTIONS"] !== "true")
-  throw new Error("le pilote ne tourne que sur les runners de GitHub (B.4)");
+if (process.env["GITHUB_ACTIONS"] !== "true") throw new Error("le pilote ne tourne que sur les runners de GitHub");
 if (o.donnees === undefined || o.iptoasn === undefined || o.sortie === undefined)
   throw new Error("--donnees, --iptoasn et --sortie sont demandés");
 const sortie = o.sortie;
@@ -55,7 +54,7 @@ const telechargeur = new Telechargeur({
   tailleMax: 4 * 1024 * 1024,
 });
 
-// The CDNs' official ranges (card 27), downloaded as the collection downloads them; a list in failure is left out.
+// The CDNs' official ranges, downloaded as the collection downloads them; a list in failure is left out.
 const travail = mkdtempSync(path.join(tmpdir(), "pilote-ecs-"));
 const ID_PLAGES = new Set(LISTES_DES_RELAIS.map((l) => l.source));
 const etats = await telechargerSources(

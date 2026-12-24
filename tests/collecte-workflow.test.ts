@@ -1,4 +1,4 @@
-// The daily collection's workflow guards (the code review of PR 6, findings 2, 3, 4 and 5): read as text, so that a
+// The daily collection's workflow guards: read as text, so that a
 // later edit cannot drop one silently.
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
@@ -50,9 +50,9 @@ describe("the collection's workflow", () => {
   });
 
   it("ends a trial's first pass at its deadline, so that a degraded trial's three jobs still end in 100 minutes", () => {
-    // Trap 67 (23/11/2026, 07:07): two emergency pauses at one domain a second took a trial past its job's limit; the
-    // domains already open at the deadline may still take up to 20 minutes on a harder day (the third review of PR 25,
-    // the reviews of B.8). A day's half counts its limits from its job's start, and its job keeps 30 minutes past them;
+    // Two emergency pauses at one domain a second took a trial past its job's limit; the
+    // domains already open at the deadline may still take up to 20 minutes on a harder day.
+    // A day's half counts its limits from its job's start, and its job keeps 30 minutes past them;
     // a trial's half counts them from the start of its measurement (the first half's downloads never eat its first
     // pass), and its job keeps room for the downloads; a trial's jobs add up to 100 minutes (pipeline/creneau.ts).
     expect(tache("mesurer-1")).toContain("timeout-minutes: ${{ github.event_name == 'pull_request' && 45 || 180 }}");
@@ -87,7 +87,7 @@ describe("the collection's workflow", () => {
     expect(assemblage).toContain("needs.mesurer-1.outputs.arret == 'true'");
     // What a half hands on (the sources, downloaded once a day; the day's context; its measurement) goes through the
     // Actions cache under the run's own key, read back after saving, never through an artifact, which any GitHub
-    // account may download (the reviews of B.8: RIS's dumps, the RIPE's files, the DILA's zip, the CDNs' lists are
+    // account may download (RIS's dumps, the RIPE's files, the DILA's zip, the CDNs' lists are
     // never republished; a half's file names the busiest servers by their address, and third parties' zones).
     for (const texte of [premiere, seconde]) expect(texte).not.toContain("actions/upload-artifact@");
     expect(assemblage).not.toContain("name: tranche-");
@@ -110,7 +110,7 @@ describe("the collection's workflow", () => {
     expect(seconde).not.toContain("--iptoasn");
     expect(assemblage).not.toContain("--conteneur");
     expect(assemblage).not.toContain("docker run");
-    // The witnesses are asked in each half (each half's resolver is checked on its own; the second review of B.8), and
+    // The witnesses are asked in each half (each half's resolver is checked on its own), and
     // a re-run of the assembly never compares the day with itself.
     const collecter = readFileSync("pipeline/cli/collecter.ts", "utf8");
     expect(collecter).toContain("const nomsTemoins = ref.temoins.temoins.map((t) => t.nom);");
@@ -210,7 +210,7 @@ describe("the collection's workflow", () => {
     expect(publier).not.toContain("diagnostic");
   });
 
-  it("gives the day's Release the words of the state it carries, never a red publication (I.3, the reviews of the opening)", () => {
+  it("gives the day's Release the words of the state it carries, never a red publication", () => {
     const publier = tache("publier");
     // The status comes from the published etat.json, never from PORTE at the time of the Release.
     expect(publier).toContain(`statut="$(jq -r '.statut // empty' etat.json)"`);
@@ -267,8 +267,8 @@ describe("the collection's workflow", () => {
   });
 
   it("never lets a trial take the place of a day's measurement, nor measure during or around one", () => {
-    // Both halves wait in the same queue, and both check the slot: a trial's second half may have waited in it (the
-    // review of B.8: another trial's first half measured meanwhile).
+    // Both halves wait in the same queue, and both check the slot: a trial's second half may have waited in it (another
+    // trial's first half measured meanwhile).
     for (const nom of ["mesurer-1", "mesurer-2"]) {
       const mesurer = tache(nom);
       // The jobs that wait keep their turn: by default GitHub keeps one and cancels the others.
@@ -289,14 +289,14 @@ describe("the collection's workflow", () => {
     const attente = mesurer.indexOf("--event pull_request");
     expect(attente).toBeGreaterThan(-1);
     expect(attente).toBeLessThan(mesurer.indexOf("docker run -d --name knot"));
-    // A day's second half is never re-run after midnight: two days would mix (the review of B.8).
+    // A day's second half is never re-run after midnight: two days would mix.
     const seconde = tache("mesurer-2");
     const horloge = seconde.indexOf('if [ "$(date -u +%F)" != "$DATE" ]; then');
     expect(horloge).toBeGreaterThan(-1);
     expect(horloge).toBeLessThan(seconde.indexOf("docker run -d --name knot"));
   });
 
-  it("unlocks one of our locked issues for each word, then locks it again and checks the lock (G.9)", () => {
+  it("unlocks one of our locked issues for each word, then locks it again and checks the lock", () => {
     let mots = 0;
     for (const fichier of readdirSync(".github/workflows").filter((f) => f.endsWith(".yml"))) {
       const texte = readFileSync(`.github/workflows/${fichier}`, "utf8");
@@ -330,7 +330,7 @@ describe("the collection's workflow", () => {
         );
       }
       // A new issue is locked as soon as it is opened: « verrouiller » of its number within the lines that follow its
-      // creation (a count of every lock of the file stayed green without it: the fresh review of PR 5).
+      // creation (a count of every lock of the file stayed green without it).
       lignes.forEach((l, i) => {
         if (!l.startsWith("adresse=$(gh issue create")) return;
         const ensuite = lignes.slice(i + 1, i + 6);
@@ -365,7 +365,7 @@ describe("the collection's workflow", () => {
     // One bash per block: slow to start on Windows, beyond the default 5 s when the whole suite runs at once.
   }, 30_000);
 
-  it("gives the resolver views Knot Resolver 6.5.1 accepts, over the collection's own address (the review of 96f0218)", () => {
+  it("gives the resolver views Knot Resolver 6.5.1 accepts, over the collection's own address", () => {
     const config = readFileSync("pipeline/knot/config.yaml", "utf8");
     // The resolver listens where the collection asks.
     expect(config).toContain("interface: 127.0.0.1@5300");
@@ -483,7 +483,7 @@ describe("the collection's workflow", () => {
     expect(jour).toContain('[ "$publie" = "$DATE" ] || [ "${gardees:-0}" -gt 0 ] || [ "$nouvelle" != "true" ]');
   });
 
-  it("probes each machine before its first question, and starts nothing on a degraded path (B.3, the probe)", () => {
+  it("probes each machine before its first question, and starts nothing on a degraded path", () => {
     for (const nom of ["mesurer-1", "mesurer-2"]) {
       const t = tache(nom);
       // The probe, after the resolver is up and before any mark or question; its verdict is the job's output.
@@ -513,7 +513,7 @@ describe("the collection's workflow", () => {
     expect(sonde).toContain("reprises: 0,");
   });
 
-  it("resumes a day at its second half: the first half kept by an earlier start is never measured again (B.3)", () => {
+  it("resumes a day at its second half: the first half kept by an earlier start is never measured again", () => {
     const jour = tache("jour");
     // The mark « complete » of a first half that ended well, and the half itself, still there (the cache may drop it).
     expect(jour).toContain('--key "collecte-tranche-1-complete-$DATE-"');
@@ -527,7 +527,7 @@ describe("the collection's workflow", () => {
     // clock starts again three hours after a run began, the mark of a second half is laid about 130 minutes into it.
     expect(jour).toContain('--key "collecte-commencee-$DATE-moitie2-"');
     // 40 minutes, not an hour: the clock's restart 180 minutes into a run, the mark of a second half laid about 133 minutes
-    // into it, must never be refused (the review of 04/12/2026).
+    // into it, must never be refused.
     expect(jour).toContain('if [ "$age2" -lt 2400 ]; then nouvelle=false; fi');
     expect(jour).toContain('if [ "${commencees2:-0}" -ge 3 ]; then nouvelle=false; fi');
     expect(jour).toContain('if [ "$(date -u +%H%M)" -ge 1830 ]; then nouvelle=false; fi');
@@ -555,7 +555,7 @@ describe("the collection's workflow", () => {
     expect(premiere).toContain("if: env.ESSAI != 'true' && steps.collecte.outputs.arret == 'false'");
   });
 
-  it("starts the collection again, on another machine, after a probe that found the path degraded (B.3)", () => {
+  it("starts the collection again, on another machine, after a probe that found the path degraded", () => {
     const relance = tache("relancer");
     // Only after a degraded verdict of either half, never for a trial.
     expect(relance).toContain("needs: [jour, mesurer-1, mesurer-2]");
@@ -583,11 +583,11 @@ describe("the collection's workflow", () => {
     expect(relance.slice(relance.indexOf("run: |"))).not.toContain("${{");
   });
 
-  it("tells the owner when the relaunch itself fails (the review of 04/12/2026): no silent red run", () => {
+  it("tells the maintainer when the relaunch itself fails: no silent red run", () => {
     expect(tache("alerter")).toContain("needs.relancer.result == 'failure'");
   });
 
-  it("opens the issue and sends the e-mail only when no start of the day remains possible (point 12, 04/12/2026)", () => {
+  it("opens the issue and sends the e-mail only when no start of the day remains possible", () => {
     const alerte = tache("alerter");
     // The rule is the clock's, in one place (horloge/horaires.mjs), read by a plain Node.js script: no npm ci, no secret.
     expect(alerte).toContain("node scripts/controle/depart-possible.mjs");
@@ -642,7 +642,7 @@ describe("the collection's workflow", () => {
     }
   });
 
-  it("keeps the second opinion behind the publication: after it, never on a trial, never a reason for a red day (chantier 6, C.2)", () => {
+  it("keeps the second opinion behind the publication: after it, never on a trial, never a reason for a red day", () => {
     const passe = tache("second-avis");
     // It starts when the day is published, and its failure is not the run's.
     expect(passe).toMatch(/needs: \[jour, publier\]/);

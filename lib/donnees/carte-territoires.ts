@@ -1,4 +1,4 @@
-// The territories of the map (chantier 4): what the page tells the browser about each région and each
+// The territories of the map: what the page tells the browser about each région and each
 // département, from the day's répartitions (lib/donnees/territoires-parts.ts) and their frames on the base map
 // (lib/carte/cadres.json, made from the IGN's outlines: fiche 53 of the register). The overseas collectivities
 // are framed by their inset, the others by their outline. Pure, and light: the browser reads it too. The outlines

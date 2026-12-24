@@ -1,4 +1,4 @@
-// The bars of the figure's history (proposal D): one bar for each comparable day, all of them on one scale that starts at
+// The bars of the figure's history: one bar for each comparable day, all of them on one scale that starts at
 // zero, with no axis. Pure, shared by the server's drawing and by its tests.
 import { joursEntre, type JourPublie } from "./historique";
 
@@ -17,7 +17,7 @@ export type Barre = {
   x: number;
   largeur: number;
   hauteur: number;
-  /** The day was replayed with the rules of today (K.2). */
+  /** The day was replayed with the rules of today. */
   rejoue?: true;
 };
 

@@ -1,4 +1,4 @@
-// Every company whose referential says who controls it has that said in one plain sentence, in both languages (E.2).
+// Every company whose referential says who controls it has that said in one plain sentence, in both languages.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { controleSimple, phraseDeControle } from "@/lib/i18n/controles";

@@ -1,4 +1,4 @@
-// Tests of the territories' indexes as the site reads them (D.2): made-up indexes, documentation names (RFC 2606).
+// Tests of the territories' indexes as the site reads them: made-up indexes, documentation names (RFC 2606).
 import { describe, expect, it } from "vitest";
 import { dansLeFondDeCarte } from "@/lib/donnees/carte-territoires";
 import fond from "@/lib/carte/fond-de-carte.json";
@@ -25,7 +25,7 @@ const INDEX = {
   groupements: { "200000001": "35" },
 };
 
-describe("the territories' index, read at the border (D.2)", () => {
+describe("the territories' index, read at the border", () => {
   it("reads the régions, the départements and each group's département", () => {
     const lu = lireIndexTerritoires(INDEX);
     expect(lu?.regions.get("53")).toEqual({
@@ -49,7 +49,7 @@ describe("the territories' index, read at the border (D.2)", () => {
     expect(lireIndexTerritoires(null)).toBeNull();
   });
 
-  it("knows when no site is attached to any territory yet (the local directory has published nothing, E.1)", () => {
+  it("knows when no site is attached to any territory yet (the local directory has published nothing)", () => {
     const plein = lireIndexTerritoires(INDEX);
     expect(plein !== null && territoiresVides(plein)).toBe(false);
     const vide = lireIndexTerritoires({
@@ -85,7 +85,7 @@ describe("the territories' index, read at the border (D.2)", () => {
     expect(lireFichierDepartement(autreCategorie, "35")).toBeNull();
   });
 
-  it("reads « repond »: absent (an older file) means it answered, false means it did not, anything else is refused (D.2)", () => {
+  it("reads « repond »: absent (an older file) means it answered, false means it did not, anything else is refused", () => {
     const avec = (repond: unknown) => ({
       departement: "35",
       conseil: [
@@ -105,7 +105,7 @@ describe("the territories' index, read at the border (D.2)", () => {
     expect(lireFichierDepartement(avec("non"), "35")).toBeNull();
   });
 
-  it("reads « raison »: absent means none, a known reason is kept, any other is refused (D.7)", () => {
+  it("reads « raison »: absent means none, a known reason is kept, any other is refused", () => {
     const avec = (raison: unknown) => ({
       departement: "35",
       conseil: [
@@ -125,7 +125,7 @@ describe("the territories' index, read at the border (D.2)", () => {
   });
 });
 
-describe("the territories' addresses (spec EX-26)", () => {
+describe("the territories' addresses", () => {
   it("puts the official code first, then the name without accents nor spaces", () => {
     expect(adresseRegion("53", "Bretagne")).toBe("/regions/53-bretagne");
     expect(adresseDepartement("35", "Ille-et-Vilaine")).toBe("/departements/35-ille-et-vilaine");

@@ -1,4 +1,4 @@
-// The data's own French words on an English page (plan K; WCAG 3.1.2, language of parts): a company's control, a
+// The data's own French words on an English page (WCAG 3.1.2, language of parts): a company's control, a
 // source's state are marked in French there; on a French page, nothing changes. An edition's period is a date: said in
 // the page's language.
 import { createElement } from "react";

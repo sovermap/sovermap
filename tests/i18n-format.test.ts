@@ -1,5 +1,5 @@
-// Tests of the formats (DESIGN.md § 6): in French, narrow no-break spaces, decimal comma, dates and UTC times; in English
-// (plan K), commas between thousands, a decimal point, « % » glued to its number, dates in words, never cut.
+// Tests of the formats (DESIGN.md § 6): in French, narrow no-break spaces, decimal comma, dates and UTC times; in English,
+// commas between thousands, a decimal point, « % » glued to its number, dates in words, never cut.
 import { describe, expect, it } from "vitest";
 import {
   dateEn,

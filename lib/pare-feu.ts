@@ -1,6 +1,6 @@
 // The rules of Vercel's firewall that are not the training robots' one: the challenge of the stale Chromes, always on,
 // and the emergency rule (b), ready and disabled until an emergency: (b) refuse everything but the waiting
-// page and its files (lib/porte.ts), then, in the case I.4 names, the whole site. A request the firewall refuses costs
+// page and its files (lib/porte.ts), then, in an emergency, the whole site. A request the firewall refuses costs
 // nothing; a 404 of the door does. With the training robots' rule (lib/robots-ia.ts),
 // they are the three custom rules of the Hobby plan. Their copies are in docs/referencement.md (a test keeps them equal).
 // Pure: no `@/` alias, scripts read this file too.
@@ -55,7 +55,7 @@ export const REGLE_DEFI_CHROME = {
   action: { mitigate: { action: "challenge" } },
 } as const;
 
-/** (b) Everything refused but the waiting page and its files: past 80 % of a limit of the team, or I.4. */
+/** (b) Everything refused but the waiting page and its files: past 80 % of a limit of the team, or in a security emergency (docs/urgence.md). */
 export const REGLE_URGENCE_PORTE = {
   name: "Urgence (b) : seulement la page d'attente",
   description: "E.7 et I.4 : tout est refuse sauf la page d'attente et ses fichiers ; desactivee hors urgence.",

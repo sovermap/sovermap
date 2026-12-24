@@ -97,7 +97,7 @@ const IMAGE = 1000 / 30;
 const navigateur = await lancerEdge();
 const ctx = await navigateur.newContext(etroit ? { ...APPAREILS.telephone, viewport: { width: 360, height: 740 } } : APPAREILS[appareil]);
 await ctx.addInitScript({ content: HORLOGE });
-// The hand: drawn in the films of the proposals (the hover and the gesture must be seen); never in the checks of the site.
+// The hand: drawn in the films of the variants (the hover and the gesture must be seen); never in the checks of the site.
 if (process.env["PROFIL_FILM"] === "proposition") await ctx.addInitScript({ content: CURSEUR });
 const page = await ctx.newPage();
 const cdp = await ctx.newCDPSession(page);

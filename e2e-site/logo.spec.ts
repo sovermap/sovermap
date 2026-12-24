@@ -5,7 +5,7 @@ import { fr } from "../lib/i18n/fr";
 import { adressesDuSite, enAnglais, routeDe, routesDesPages, routesNonCouvertes } from "./adresses-du-site";
 import { codeLance } from "./appareil";
 
-// The logo of the pages (decision of 22/12/2026), door and indexing open, on the made-up published state of
+// The logo of the pages, door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts, in both languages, on a computer and a Pixel 7: the same logo, the same size, at the same
 // place and at the same distance, to the left of the title of EVERY page of the site, the pages that answer « not found »
 // included. The addresses are not a list of families written here: they come from the site's sitemaps, from its families

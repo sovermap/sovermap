@@ -11,7 +11,7 @@ const pays = (code: string, lat: number, lon: number, sites: number): Fil => ({ 
 const FILS = [pays("US", 39.5, -98.5, 437), pays("NL", 52.1, 5.3, 388), pays("JP", 36.2, 138.3, 1), pays("VN", 14.1, 108.3, 1)];
 
 describe("the resting view", () => {
-  it("is France itself, whatever the far countries (D.1: France at the centre of the disc)", () => {
+  it("is France itself, whatever the far countries (France at the centre of the disc)", () => {
     expect(poseDeRepos(FRANCE)).toEqual({ lat: FRANCE.lat, lon: FRANCE.lon });
     // France's projected point is the centre of the disc, at the computer (wide) and on the phone (tall).
     for (const [aspect, fils] of [[1, FILS], [0.46, FILS], [1.78, [pays("JP", 36.2, 138.3, 900)]]] as const) {

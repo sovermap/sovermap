@@ -1,6 +1,6 @@
 // The checks' script itself (scripts/controle/controle.mjs), run in a child process against a made-up GitHub: its
 // fetch is replaced by a module preloaded with --import, which answers from a scenario and writes down every call. No
-// network, no real token. The fresh review of chantier 3 asked for it: the mode « entretien » once fell into the
+// network, no real token. It guards a past fault: the mode « entretien » once fell into the
 // deployment's branch.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -16,7 +16,7 @@ const DOSSIER = mkdtempSync(path.join(tmpdir(), "controle-script-"));
 afterAll(() => rmSync(DOSSIER, { recursive: true, force: true }));
 
 // Like GitHub, it refuses a comment on a locked issue, even from an app with « issues: write » (community discussion
-// 25230; the second fresh review): our issues are locked, so the script must unlock them for its word.
+// 25230): our issues are locked, so the script must unlock them for its word.
 const FAUX_GITHUB = `
 import { appendFileSync, readFileSync } from "node:fs";
 const scenario = JSON.parse(readFileSync(process.env.SCENARIO, "utf8"));
@@ -260,7 +260,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(creee?.corps?.["title"]).toBe("Workflow planifié désactivé");
     expect(String(creee?.corps?.["body"])).toContain("Exécution n° 7 (Actions › Fraîcheur).");
     expect(r.appels.some((a) => a.methode === "PUT" && a.chemin === "repos/exemple/depot/issues/41/lock")).toBe(true);
-    // Enabled again by the robot: nothing is left for the owner to do.
+    // Enabled again by the robot: nothing is left for the maintainer to do.
     expect(r.appels.some((a) => a.methode === "PUT" && a.chemin.endsWith("/workflows/copies.yml/enable"))).toBe(true);
     expect(r.sortie).toContain("alerte=false");
   });
@@ -309,7 +309,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(r.sortie).toContain("alerte=false");
   });
 
-  it("« deploiement » failing again after an unseen success is a new comment of its issue, with no e-mail (the second review of PR 5)", () => {
+  it("« deploiement » failing again after an unseen success is a new comment of its issue, with no e-mail", () => {
     const r = lancer(
       "deploiement",
       {
@@ -405,7 +405,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(suite(r, 9)).toEqual(["DELETE /lock", "POST /comments", "PUT /lock", "PATCH /"]);
   });
 
-  it("tries a lost lock once more, then ends in red: the issue would stay open to anyone's words (G.9)", () => {
+  it("tries a lost lock once more, then ends in red: the issue would stay open to anyone's words", () => {
     const r = lancer(
       "deploiement",
       { issues: [issue(9, "Déploiement en échec", "github-actions[bot]", true)], verrouRefuse: true },
@@ -478,7 +478,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(defi.resume).toContain("l'issue de sécurité reste comme elle est");
   });
 
-  it("« quotidien » opens an issue, with no e-mail, when an advisory touches Next.js, and says Dependabot proposes the fix (B.6)", () => {
+  it("« quotidien » opens an issue, with no e-mail, when an advisory touches Next.js, and says Dependabot proposes the fix", () => {
     const avis = [
       {
         ghsa_id: "GHSA-aaaa-bbbb-cccc",
@@ -505,7 +505,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(retire.appels.filter((a) => a.methode === "POST")).toEqual([]);
   });
 
-  it("« quotidien » deletes npm's caches over 7 GB of the Actions cache, never a marker of the collection, and says so (B.3)", () => {
+  it("« quotidien » deletes npm's caches over 7 GB of the Actions cache, never a marker of the collection, and says so", () => {
     const go = 1_000_000_000;
     const caches = [
       { id: 1, key: "node-cache-Linux-x64-npm-aaa", size_in_bytes: 2 * go, last_accessed_at: "2026-12-10T00:00:00Z" },
@@ -709,7 +709,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     const issueProche = proche.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
     expect(issueProche?.corps?.["title"]).toBe("Domaine : l'échéance approche");
     expect(proche.sortie).toContain("alerte=false");
-    // 15 days: the renewal and its retries have failed, and only the owner can pay: the e-mail goes, in plain words.
+    // 15 days: the renewal and its retries have failed, and only the maintainer can pay: the e-mail goes, in plain words.
     const tard = lancer("quotidien", { workflows: ACTIFS, rdap: rdap(15) });
     expect(tard.sortie).toContain("alerte=true");
     expect(tard.sortie).toContain("objet=Domaine : l'échéance approche");
@@ -725,7 +725,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(suite(renouvele, 30)).toContain("PATCH /");
   });
 
-  it("« quotidien » writes to the owner when the production answers 503 DEPLOYMENT_PAUSED, and closes the issue when it answers", () => {
+  it("« quotidien » writes to the maintainer when the production answers 503 DEPLOYMENT_PAUSED, and closes the issue when it answers", () => {
     const pause = lancer("quotidien", {
       workflows: ACTIFS,
       production: { statut: 503, entetes: { "x-vercel-error": "DEPLOYMENT_PAUSED" } },
@@ -981,7 +981,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(suite(r, 12)).toContain("PATCH /");
     // The repository is under 800 MB: its issue closes on its own.
     expect(suite(r, 13)).toContain("PATCH /");
-    // The workflows of main whose last run ended in red (C.3): « CI » only; « Collecte » was repaired, and a pull
+    // The workflows of main whose last run ended in red: « CI » only; « Collecte » was repaired, and a pull
     // request's trial is never counted.
     expect(pointsDuMois(r)).toContain("1 workflow(s) dont la dernière exécution est en échec (« CI »)");
     expect(pointsDuMois(r)).not.toContain("Collecte");
@@ -1465,7 +1465,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
       const troisieme = veille(laisse(deuxieme), "2026-12-26", { site: site(FERMEE) });
       expect(lancements(troisieme)).toEqual([]);
       expect(ouvertes(troisieme)).toEqual([{ title: PAGES, body: expect.stringContaining("- /methode") }]);
-      // The robot repaired what it could: nothing is asked of the owner by e-mail.
+      // The robot repaired what it could: nothing is asked of the maintainer by e-mail.
       expect(troisieme.sortie).toContain("alerte=false");
 
       const rouverte = veille(laisse(troisieme), "2026-12-27", { issues: [issue(12, PAGES, "github-actions[bot]")] });
@@ -1561,7 +1561,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
       expect(ouvertes(lourd)).toEqual([
         { title: POIDS, body: expect.stringContaining("radiographie (147 Mo), code (4 Mo)") },
       ]);
-      // A budget holds nothing back and asks nothing of the owner.
+      // A budget holds nothing back and asks nothing of the maintainer.
       expect(lourd.sortie).toContain("alerte=false");
       const juste = peser({ POIDS_LU: "true", POIDS: dit(POIDS_MAX) }, [issue(13, POIDS, "github-actions[bot]")]);
       expect(juste.resume).toContain("4767 pages, 24630 fichiers");
@@ -1583,14 +1583,14 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     });
   });
 
-  it("writes no e-mail in any mode but for what the owner alone can do, and no phrase for a work session", () => {
+  it("writes no e-mail in any mode but for what the maintainer alone can do, and no phrase for a work session", () => {
     const code =
       readFileSync("scripts/controle/controle.mjs", "utf8") + readFileSync("scripts/controle/regles.mjs", "utf8");
     expect(code).not.toMatch(
       /session de travail|dans ta session|regarde l'issue|applique l'urgence|fais le point des quotas/i,
     );
     // Each call of the e-mail is a choice made on one line: the domain, the pause, a deployment that has failed for a
-    // week, and the deadlines of the owner's (the token that deploys the site, from 45 days before its end).
+    // week, and the deadlines of the maintainer's (the token that deploys the site, from 45 days before its end).
     expect([...readFileSync("scripts/controle/controle.mjs", "utf8").matchAll(/courriel: /g)]).toHaveLength(4);
   });
 });

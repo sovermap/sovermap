@@ -25,7 +25,7 @@ env:
 
 jobs:
   # Each copy read with npm's packages, without any right to write: a package that ran its own code here could change
-  # nothing (the fresh audit of the whole site, G.9). The report goes to the next job as this run's artifact, a day.
+  # nothing. The report goes to the next job as this run's artifact, a day.
   verifier:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -85,9 +85,9 @@ jobs:
           titre="Copie épinglée à renouveler"
           { cat rapport.md; echo; echo "Exécution n° $RUN (Actions › Copies épinglées)."; } > corps.md
           n=$(gh issue list --repo "$REPO" --state open --author app/github-actions --search "\"$titre\" in:title" --json number,title --jq "map(select(.title == \"$titre\")) | .[0].number // empty")
-          # A new issue is locked: only the robot comments it. An app cannot comment a locked issue (the second fresh
-          # review): unlocked for the comment, locked again after. The lock is checked: one that fails twice leaves the
-          # issue open to anyone's words; the job ends in red (G.9).
+          # A new issue is locked: only the robot comments it. An app cannot comment a locked issue:
+          # it is unlocked for the comment, locked again after. The lock is checked: one that fails twice leaves the
+          # issue open to anyone's words; the job ends in red.
           verrouiller() {
             for _ in 1 2; do
               gh issue lock "$1" --repo "$REPO" --reason resolved > /dev/null 2>&1 || true

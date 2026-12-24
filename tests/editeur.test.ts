@@ -1,6 +1,6 @@
 // Who publishes Sovermap: a private individual, publishing as a
 // non-professional, named on the legal notices only, from the server's environment; his address and telephone private
-// (LCEN, article 1-1, II), his identity held by the host (C.11, done).
+// (LCEN, article 1-1, II), his identity held by the host.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -86,7 +86,7 @@ describe("the legal notices, as probe:prod sees them behind an open door", () =>
     expect(ecartsMentions({ status: 200, texte: avecNom, robots: "index" }, true).join(" ")).not.toContain(NOM);
   });
 
-  it("are checked in English too, by the same rules (plan K)", () => {
+  it("are checked in English too, by the same rules", () => {
     const anglaise = MENTIONS.find((m) => m.chemin === "/en/mentions-legales");
     if (anglaise === undefined) throw new Error("la page anglaise manque à MENTIONS");
     const avecNomEn = `<p>Publisher and director of the publication: ${NOM}, private individual, in a non-professional capacity.</p>`;

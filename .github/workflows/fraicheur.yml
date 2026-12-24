@@ -55,7 +55,7 @@ jobs:
           heures=$(( ($(date -u +%s) - $(date -u -d "$fin" +%s)) / 3600 ))
           echo "Dernière collecte publiée : $fin (il y a $heures h)."
           # Each lock is checked: a lock that fails twice leaves the issue open to anyone's words; the step then ends in
-          # red (G.9).
+          # red.
           jour=$(date -u +%F)
           verrouiller() {
             for _ in 1 2; do
@@ -75,7 +75,7 @@ jobs:
               echo "Le site sert l'état publié le plus récent, avec sa date. Le robot relance la collecte seul (jusqu'à trois départs par jour, et l'horloge en plus) ; cette issue se ferme seule dès que la collecte est de nouveau à jour. Exécution n° $RUN (Actions › Fraîcheur)."
             } > corps.md
             # One line a day at most: an issue already written today (opened, or commented) is left as it is. Our issues
-            # are locked, and an app cannot comment a locked issue (the second fresh review): unlocked for the comment,
+            # are locked, and an app cannot comment a locked issue: unlocked for the comment,
             # locked again after.
             if [ -n "$n" ]; then
               maj=$(gh api "repos/$REPO/issues/$n" --jq .updated_at 2> /dev/null | cut -c1-10)

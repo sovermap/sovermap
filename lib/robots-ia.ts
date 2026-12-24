@@ -206,9 +206,9 @@ export function refuseeParLePareFeu(chemin: string, agent: string): boolean {
 }
 
 /**
- * The named keys that Next.js takes away before a page or a route reads the query (specs/001-sovermap/pieges-connus.md,
- * 92): each new value would be a new entry of the CDN, the page rendered in full, and only the firewall sees them
- * (measured on the open preview of 30/11/2026, tasks.md I.0 bis). « _rsc » is refused unless it comes with the header
+ * The named keys that Next.js takes away before a page or a route reads the query:
+ * each new value would be a new entry of the CDN, the page rendered in full, and only the firewall sees them
+ * (measured on the open preview of 30/11/2026). « _rsc » is refused unless it comes with the header
  * « RSC: 1 » that Next.js's own navigations send with it: Next.js 16.4.6 renders a request as RSC only for that exact
  * value (is-rsc-request.js), so « RSC: 0 » would render the page in full. An empty pair (« ?& »),
  * the prefixed keys (« nxtP… », « nxtI… ») and a made-up « _rsc » with « RSC: 1 » have no name or value to aim at:

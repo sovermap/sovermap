@@ -1,4 +1,4 @@
-// The English dictionaries follow the French ones key for key (plan K, step 2): the same keys, in the same order, with
+// The English dictionaries follow the French ones key for key: the same keys, in the same order, with
 // the same parameters; the text pages page for page, section for section, block for block and segment for segment,
 // each link of the site leading to the same page in English. The three legal pages open on one more block, which leads
 // to their French version, the one that counts.

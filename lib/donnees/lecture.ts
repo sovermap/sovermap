@@ -106,7 +106,7 @@ const MOTIF_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MOTIF_FRAGMENT = /^((?:noms|domaines)\/[0-9a-f]{2})\/([0-9a-f]{2}(?:\.\d+)?\.json)$/;
 
 /**
- * The account that publishes the data: the project's organization (chantier 3), unless the configuration names another
+ * The account that publishes the data: the project's organization, unless the configuration names another
  * one (SOVERMAP_GITHUB_OWNER: the tests' made-up account, never a person's).
  */
 export function compteDonnees(env: Env): string {
@@ -241,7 +241,7 @@ export class LecteurDonnees {
       try {
         return await this.#lireUneFois(chemin);
       } catch (erreur) {
-        // Never past a rate limit (CLAUDE.md): a 429 stops the build at once.
+        // Never past a rate limit: a 429 stops the build at once.
         if (essai === ESSAIS_DE_CONSTRUCTION || (erreur instanceof Error && erreur.cause === "HTTP 429")) throw erreur;
         await new Promise((fini) => setTimeout(fini, essai * ATTENTE_DE_CONSTRUCTION_MS));
         this.#pause = 0;
@@ -557,7 +557,7 @@ export class LecteurDonnees {
 const MOTIF_ADRESSE_LOCALE = /^\/[^/]+\/sovermap\/(?:donnees|[0-9a-f]{40})\/(.+)$/;
 
 /**
- * A fetch that reads a local folder of published data instead of GitHub: the end-to-end tests of the full site (D.8; the
+ * A fetch that reads a local folder of published data instead of GitHub: the end-to-end tests of the full site (the
  * folder written by scripts/donnees-essai.ts), and the pages prepared at build (the tree the build downloaded once,
  * below). Only the path after the branch or the commit in the address the reader builds, never a path that leaves the
  * folder; an absent file answers 404.

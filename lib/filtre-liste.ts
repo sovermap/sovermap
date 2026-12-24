@@ -1,4 +1,4 @@
-// The search of a long list's page (F.5): which items contain what is typed, and the sentence that says how many do.
+// The search of a long list's page: which items contain what is typed, and the sentence that says how many do.
 // Pure: the component that runs in the browser (components/societes/FiltreListe.tsx) and the tests share it.
 
 /** What the status line says: how many items are shown, or that none contains the typed text. */

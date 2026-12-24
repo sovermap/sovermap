@@ -1,4 +1,4 @@
-// Tests of the ministries' pages' data (D.2): made-up index, documentation names (RFC 2606), no network.
+// Tests of the ministries' pages' data: made-up index, documentation names (RFC 2606), no network.
 import { describe, expect, it } from "vitest";
 import {
   estUnMinistere,
@@ -13,8 +13,8 @@ import { lireIndexSocietes } from "@/lib/donnees/radiographie";
 
 const ID = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
 
-describe("the ministries' pages (D.2)", () => {
-  it("calls a ministry a ministry, and the other entries of the list what they are (E.1, the real data)", () => {
+describe("the ministries' pages", () => {
+  it("calls a ministry a ministry, and the other entries of the list what they are (the real data)", () => {
     expect(estUnMinistere("Ministère de la Culture")).toBe(true);
     expect(estUnMinistere("Ministère des petites et moyennes Entreprises, du Commerce")).toBe(true);
     expect(estUnMinistere("Premier ministre")).toBe(false);

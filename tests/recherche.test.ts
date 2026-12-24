@@ -1,4 +1,4 @@
-// Tests of the search (D.2, R4): a made-up index, documentation names (RFC 2606), no network.
+// Tests of the search: a made-up index, documentation names (RFC 2606), no network.
 import { describe, expect, it } from "vitest";
 import { natureDe } from "@/lib/donnees/nature";
 import { chercher, comparable, type Entree, lireIndexRecherche } from "@/lib/recherche";
@@ -15,7 +15,7 @@ const INDEX: Entree[] = [
   ["d", "culture-pop.example", 0],
 ];
 
-describe("the search (D.2)", () => {
+describe("the search", () => {
   it("compares without accents or case, whichever the apostrophe", () => {
     expect(comparable("Ministère de l’Œuvre")).toBe("ministere de l'oeuvre");
     expect(comparable("Ministère de l'Œuvre")).toBe(comparable("Ministère de l’Œuvre"));
@@ -62,7 +62,7 @@ describe("the search (D.2)", () => {
     expect(lireIndexRecherche(null)).toEqual([]);
   });
 
-  it("gives a public body its nature, never « Exploitant » alone (D.3, correction 1)", () => {
+  it("gives a public body its nature, never « Exploitant » alone", () => {
     // The referential's own words (referentiels/societes.json, « controle »).
     expect(
       [

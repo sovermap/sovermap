@@ -1,4 +1,4 @@
-// Tests of the sources' attributions (F.1): the real dates of the files a made-up state was made from, the period of
+// Tests of the sources' attributions: the real dates of the files a made-up state was made from, the period of
 // files or readings of several days, and nothing for a source whose date or name the state does not give. No network.
 import { describe, expect, it } from "vitest";
 import { attributionsDe } from "@/lib/donnees/attributions";
@@ -38,7 +38,7 @@ const PERIODE = `du ${JOUR}(?: au ${JOUR})?`;
 /** « 11 décembre 2024 », with the spaces that hold it on one line. */
 const le = (date: string) => date.replaceAll(" ", "\u00a0");
 
-describe("the sources' attributions (F.1)", () => {
+describe("the sources' attributions", () => {
   it("dates each source by the file the state was made from, and gives a period for several days", () => {
     const a = attributionsDe(complet);
     const exigees = a.exigees.join("\n");
@@ -57,7 +57,7 @@ describe("the sources' attributions (F.1)", () => {
     expect(exigees).toContain(`BANATIC (base nationale sur l’intercommunalité), fichier du ${le("27 janvier 2025")}`);
     // INPI (fiche 35): credited with the date of the state read.
     expect(exigees).toContain(`du registre national des entreprises), dans son état du ${le("15 décembre 2026")}`);
-    // The Observatoire of the démarches (card 55): only when their page is published, with the edition and its period.
+    // The Observatoire of the démarches: only when their page is published, with the edition and its period.
     expect(exigees).not.toContain("Observatoire de la qualité des démarches");
     expect(attributionsDe(complet, { edition: 15, periode: "octobre 2026" }).exigees.join("\n")).toContain(
       "DINUM, Observatoire de la qualité des démarches en ligne, édition 15 (octobre 2026), Licence Ouverte",
@@ -77,7 +77,7 @@ describe("the sources' attributions (F.1)", () => {
     // The territories' sources, with the date of the directory's state (cards 50 and 52).
     expect(exigees).toContain("base de données locales, fichier all_latest.tar.bz2");
     expect(exigees).toMatch(/Code officiel géographique au 1er\sjanvier\s2026/);
-    // And the communes' SIREN numbers, as a courtesy (card 51), only on a day that used them.
+    // And the communes' SIREN numbers, as a courtesy, only on a day that used them.
     expect(courtoisie).toContain("API Découpage administratif (geo.api.gouv.fr), DINUM");
     const sansListe = attributionsDe(
       etat({ ...complet.brut, sources: [{ id: "communes-siren", fiche: 51, etat: "en échec", date: null }] }),
@@ -102,7 +102,7 @@ describe("the sources' attributions (F.1)", () => {
     expect(tout).not.toMatch(
       /Service-Public\.gouv\.fr \/ DILA|SIG|RIPE Database|IPtoASN|Public Suffix|registres Internet/,
     );
-    // The AMF's documents (card 67) come with the companies' table: credited, dated, in both languages.
+    // The AMF's documents come with the companies' table: credited, dated, in both languages.
     expect(a.exigees.join("\n")).toContain("Autorité des marchés financiers (AMF)");
     expect(tout).not.toMatch(/Code officiel géographique|base de données locales|Découpage administratif/);
     expect(attributionsDe(etat({}), null, "en").exigees.join("\n")).toMatch(

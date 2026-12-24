@@ -29,7 +29,7 @@ Relevé du 19/12/2026 : GitHub donne 171,9 Mo pour tout le dépôt (`size` : 167
 | 8,3 Mo par jour | 28/01/2027 | 21/02/2027 | 05/03/2027 | 29/03/2027 |
 | 5,7 Mo par jour | 15/02/2027 | 22/03/2027 | 09/04/2027 | 14/05/2027 |
 
-Ce que la partie K peut changer : le champ nouveau de la couche réseau (schéma 4) ajoute environ 9 Mo, une seule fois (mesuré le 10/12/2026 sur un seizième des fragments de `donnees`, dans un dépôt d'essai hors du projet : 46 ko un jour normal, 616 ko le premier jour du schéma 4, soit environ 570 ko de plus, seize fois) ; le rejeu écrit une série à part, qu'il **remplace** à chaque recalcul (jamais empilée) : il ajoute une taille fixe, pas un rythme. À mesurer après le premier rejeu (relever la taille avant et après, au journal).
+Ce que le rejeu peut changer : le champ nouveau de la couche réseau (schéma 4) ajoute environ 9 Mo, une seule fois (mesuré le 10/12/2026 sur un seizième des fragments de `donnees`, dans un dépôt d'essai hors du projet : 46 ko un jour normal, 616 ko le premier jour du schéma 4, soit environ 570 ko de plus, seize fois) ; le rejeu écrit une série à part, qu'il **remplace** à chaque recalcul (jamais empilée) : il ajoute une taille fixe, pas un rythme. À mesurer après le premier rejeu (relever la taille avant et après).
 
 ## 3. Refaire la mesure à la main
 
@@ -45,7 +45,7 @@ Ce que la partie K peut changer : le champ nouveau de la couche réseau (schéma
 2. **Avant l'alerte**, regarder si la croissance vient d'un champ inutile : un champ qui change chaque jour sans apporter d'information (un horodatage, un compteur recalculable) fait réécrire un fichier entier pour rien. Les 6 400 fichiers du jour se comparent avec `git diff --numstat donnees~1 donnees` ; un fichier dont le seul changement est une date se corrige dans l'écriture des fichiers, pour les jours à venir seulement.
 3. **À l'alerte**, une seule question, avec ces deux chemins :
    - **Continuer.** Passer 1 Go sans rien faire : GitHub le tolère, mais le déconseille au-delà (relire sa page sur la taille des dépôts avant de répondre). Aucun geste, un risque qui monte.
-   - **Archiver et repartir.** L'historique entier de `donnees` est copié tel quel dans un dépôt public d'archive (création d'un dépôt : une décision nouvelle du projet), puis `donnees` repart d'un seul commit qui garde l'état du jour et un fichier qui nomme l'archive. C'est une réécriture de la branche : à n'écrire qu'avec sa réponse, jamais par défaut. Le site ne lit que l'état du jour et ses fichiers (`lib/donnees/lecture.ts`) ; la série « Le chiffre dans le temps » et le journal liraient les jours anciens dans l'archive (à prévoir dans le code avant le geste, avec ses tests).
+   - **Archiver et repartir.** L'historique entier de `donnees` est copié tel quel dans un dépôt public d'archive (la création d'un dépôt se décide à part), puis `donnees` repart d'un seul commit qui garde l'état du jour et un fichier qui nomme l'archive. C'est une réécriture de la branche : à n'écrire qu'avec sa réponse, jamais par défaut. Le site ne lit que l'état du jour et ses fichiers (`lib/donnees/lecture.ts`) ; la série « Le chiffre dans le temps » et le journal liraient les jours anciens dans l'archive (à prévoir dans le code avant le geste, avec ses tests).
 4. **Les archives du mois** (`archives.yml`) restent une copie de sauvegarde, jamais un moyen d'alléger la branche : elles ne retirent rien de `donnees`.
 
 Ce qui ne se fait jamais : supprimer ou réécrire un fichier d'un jour déjà publié, ou réécrire `donnees`, sans l'accord du projet.

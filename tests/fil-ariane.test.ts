@@ -1,8 +1,8 @@
-// Tests of the breadcrumb's structured data (D.7): a collected name can never close the script that carries them.
+// Tests of the breadcrumb's structured data: a collected name can never close the script that carries them.
 import { describe, expect, it } from "vitest";
 import { jsonLdFilAriane } from "@/components/coque/FilAriane";
 
-describe("the breadcrumb's structured data (D.7)", () => {
+describe("the breadcrumb's structured data", () => {
   it("lists the steps with absolute addresses, in order", () => {
     const json = JSON.parse(
       jsonLdFilAriane(

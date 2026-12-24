@@ -86,7 +86,7 @@ jobs:
       - run: google-chrome --version
       - run: /usr/bin/firefox --version
       - run: npx playwright test --project=desktop --project=pixel-7
-      # The full site, door open, on a made-up published state read from a local folder (D.8): no network, no real data.
+      # The full site, door open, on a made-up published state read from a local folder: no network, no real data.
       - run: npm run e2e:site
       # The writing of the pages against main’s, picture by picture (e2e-site/ecritures-images.spec.ts): main is built here,
       # its pages are photographed, then the branch’s are compared with them, on the same machine and browsers. An update of

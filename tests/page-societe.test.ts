@@ -1,4 +1,4 @@
-// A company's page (D.2, F.5), rendered with made-up data (documentation names, RFC 2606): the views of its long list, the
+// A company's page, rendered with made-up data (documentation names, RFC 2606): the views of its long list, the
 // ministries of its « État » perimeter's domains, the redirect of a view that holds nothing, the field that narrows a
 // page, and the page that never depends on the « État » index to be shown. The reader of the data and Next's own
 // navigation functions are replaced; nothing is read from the network.
@@ -142,7 +142,7 @@ afterEach(() => {
   process.env = { ...environnement };
 });
 
-describe("the ministries of a company's « État » perimeter domains (F.5)", () => {
+describe("the ministries of a company's « État » perimeter domains", () => {
   it("come before the list, all of them, in alphabetical order, each with its count", async () => {
     const html = await page("exemple", "fr");
     expect(html.indexOf('id="titre-ministeres"')).toBeGreaterThan(0);
@@ -199,7 +199,7 @@ describe("the ministries of a company's « État » perimeter domains (F.5)", ()
   });
 });
 
-describe("the views of a long list (F.5)", () => {
+describe("the views of a long list", () => {
   it("are three choices in a list, the current one no link, the others not followed by the engines", async () => {
     const html = await page("exemple", "fr", { perimetre: "etat" });
     const debutNav = html.indexOf('<nav class="filtres-perimetre"');
@@ -349,7 +349,7 @@ describe("what a company's page says first", () => {
   });
 });
 
-describe("the field that narrows a page of the list (F.5)", () => {
+describe("the field that narrows a page of the list", () => {
   it("is offered for a page of more than twenty domains, disabled until the page runs, with its status line and its note without script", async () => {
     const html = await page("grande", "fr");
     expect(html).toContain('class="filtre-liste"');
@@ -369,7 +369,7 @@ describe("the field that narrows a page of the list (F.5)", () => {
   });
 });
 
-describe("what a view says of itself in its <head> (F.5)", () => {
+describe("what a view says of itself in its <head>", () => {
   const fiche = (nom: string, mere: string | null, controle: string | null = null) =>
     ({ nom, pays: "FR", mere, paysMere: "FR", categorie: "France", maillons: [], controle }) as unknown as SocieteIndex;
   const societes: IndexSocietes = new Map([

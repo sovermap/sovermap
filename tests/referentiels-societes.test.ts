@@ -409,7 +409,7 @@ const resolusLot11 = ["claranet-sas", "dhh-spa", "cloud-dns-ltd"];
 // The entries whose sources were read on 10/12/2026 (the lot 11), besides those of 04/12/2026.
 const luSousLot11 = (cle: string, jour: string): boolean =>
   jour === "2026-12-10" && [...resolusLot11, ...nouvellesLot11, "claranet-group-limited"].includes(cle);
-// Lot 12 (version 0.16, 11/12/2026, method 0.5): the two research lots of the sixth chantier (C.3). Three companies are
+// Lot 12 (version 0.16, 11/12/2026, method 0.5): the two research lots. Three companies are
 // written, at the end of the file; seven entries get a top or a parent where they had none.
 const nouvellesLot12 = ["zayo-group-holdings", "nvl", "auric"];
 const resolusLot12 = ["inherent", "ozinvest", "zayo-infrastructure-france-sa", "idline-sas", "ordipat-sas", "sdv6tm"];
@@ -555,7 +555,7 @@ const relusLot14 = [
   "heart-internet-limited",
   "team-blue-carrier-limited",
 ];
-// Lot 15 (version 0.19, 14/12/2026, chantier 7): the companies it adds, at the end of the file; those whose parent or top
+// Lot 15 (version 0.19, 14/12/2026): the companies it adds, at the end of the file; those whose parent or top
 // it found; those it searched again without finding (a new day of search); and those it only rewrote.
 const nouvellesLot15 = [
   "cnova",
@@ -595,7 +595,7 @@ const luSousLot15 = (cle: string, jour: string): boolean =>
   [...nouvellesLot15, ...resolusLot15, ...recherchesLot15, "digicert-inc", "zayo-group-holdings", "keyyo"].includes(
     cle,
   );
-// Lot 16 (version 0.20, AS table 0.13, 14/12/2026, chantier 7): the companies it adds, at the end of the file; the three
+// Lot 16 (version 0.20, AS table 0.13, 14/12/2026): the companies it adds, at the end of the file; the three
 // whose parent it found; and the networks it links, at the end of the AS table, by ascending number.
 const nouvellesLot16 = restent([
   "chevrillon-compagnie",
@@ -668,7 +668,7 @@ const asLot16 = [
 ];
 const luSousLot16 = (cle: string, jour: string): boolean =>
   jour === "2026-12-14" && [...nouvellesLot16, ...resolusLot16].includes(cle);
-// Lot 19 (version 0.21, 15/12/2026, chantier 7): the French business register (INPI). The companies it adds, at the end
+// Lot 19 (version 0.21, 15/12/2026): the French business register (INPI). The companies it adds, at the end
 // of the file; those whose parent or top it found; those whose link it wrote again on a better source; and those it
 // searched again without finding (a new day of search, on which their note now opens).
 const nouvellesLot19 = ["altissimum", "fortytwo", "jb-concept"];
@@ -1291,7 +1291,7 @@ describe("the companies' referential", () => {
     expect(validerReferentiels(cdn, tableAs, societes)).toEqual([]);
   });
 
-  it("takes the tops of Thales, Worldline and Bouygues from their own annual documents: « probable », GLEIF's exception is their own declaration (D.5, 0.12)", () => {
+  it("takes the tops of Thales, Worldline and Bouygues from their own annual documents: « probable », GLEIF's exception is their own declaration", () => {
     for (const cle of ["thales", "worldline", "bouygues", "bouygues-telecom"]) {
       const chaine = chaineDepuisSociete(cle, societes);
       expect(chaine.niveau, cle).toBe("probable");
@@ -1309,7 +1309,7 @@ describe("the companies' referential", () => {
     const chaine = chaineDepuisSociete("f5-networks-sarl", societes);
     expect(chaine.mere?.cle).toBe("f5-inc");
     expect(chaine.niveauSociete).toBe("confirmé");
-    // Its tax report and its 10-K are both F5's own: one producer in substance (the fresh review of PR 18).
+    // Its tax report and its 10-K are both F5's own: one producer in substance.
     expect(chaine.niveau).toBe("probable");
     // The exact host, never a part of the address (CodeQL: incomplete URL substring sanitization).
     const hotes = (societes.societes["f5-networks-sarl"]?.sources_mere ?? []).map((x) => new URL(x.url).hostname);
@@ -1352,7 +1352,7 @@ describe("the companies' referential", () => {
     expect(textes).not.toMatch(/\bM\.\s|\bMme\s|\bMM\.\s/);
   });
 
-  it("takes Outscale's chain up to its top, GIMD, by Dassault Systèmes' 2025 registration document: « probable », GLEIF being the group's own declaration (D.2, 0.12)", () => {
+  it("takes Outscale's chain up to its top, GIMD, by Dassault Systèmes' 2025 registration document: « probable », GLEIF being the group's own declaration", () => {
     const chaine = chaineDepuisSociete("outscale", societes);
     expect(chaine.mere?.cle).toBe("groupe-industriel-marcel-dassault");
     expect(chaine.niveau).toBe("probable");
@@ -1370,7 +1370,7 @@ describe("the companies' referential", () => {
   });
 });
 
-// Version 0.7 (chantier 4, partie D, 04/12/2026): the end of the « non déterminé », lots 1 to 3 of the research.
+// Version 0.7 (04/12/2026): the end of the « non déterminé », lots 1 to 3 of the research.
 const nouvelles = restent([
   "strikwerda-investments-bv",
   "your-world-finco-i-bv",
@@ -1877,7 +1877,7 @@ describe("the companies' referential, version 0.8, lot 5", () => {
     const noms = hotes.map((x) => new URL(x.url).hostname);
     for (const refuse of ["www.digicert.com", "digicert.com", "dnsmadeeasy.com", "www.ca-idia.com", "www.ciodive.com"])
       expect(noms, refuse).not.toContain(refuse);
-    // Since 08/12/2026 (the project's decision, card 37): Mimecast's accounts, downloaded by hand, cited at the address of
+    // Since 08/12/2026 (card 37): Mimecast's accounts, downloaded by hand, cited at the address of
     // the company's filings; still never the register of persons with significant control.
     expect(
       adresses.filter((a) => new URL(a).hostname === "find-and-update.company-information.service.gov.uk"),
@@ -2022,7 +2022,7 @@ describe("the companies' referential, version 0.8, lot 5", () => {
     expect(siegeRetenu("GB", "DE")).toEqual({ pays: "GB", categorie: "Europe hors UE" });
     expect(noteAs("15418")).toContain("ionos-se");
     // The page of the British register of persons with significant control is no source of this company (card 37): since
-    // the project's decision of 08/12/2026 its corporate entry is said in the note, as the company's own declaration.
+    // 08/12/2026 its corporate entry is said in the note, as the company's own declaration.
     const fasthosts = societes.societes["fasthosts-internet-limited"];
     expect(JSON.stringify([fasthosts?.sources, fasthosts?.sources_mere, tableAs.as["15418"]])).not.toMatch(
       /persons-with-significant-control/,
@@ -2302,7 +2302,7 @@ describe("the AS table, version 0.6", () => {
       expect(tableAs.as[n]?.societe, n).toBe(cle);
   });
 
-  it("cites only hosts that the registry of sources names (the fresh review of the pull request 42 found one that it did not)", () => {
+  it("cites only hosts that the registry of sources names", () => {
     const registre = readFileSync("docs/sources.md", "utf8");
     const hotes = new Set<string>();
     const noter = (sources: readonly { url: string; lu_le: string }[]) => {
@@ -2332,7 +2332,7 @@ describe("the AS table, version 0.6", () => {
       expect(tableAs.as[n]?.sources[0]?.url, n).toBe("https://iptoasn.com/data/ip2asn-combined.tsv.gz");
   });
 
-  it("names in no note a host or a page that the registry says was read without being cited, or not read (the fresh review of the lot 6)", () => {
+  it("names in no note a host or a page that the registry says was read without being cited, or not read", () => {
     // The notes say what was tried, but a fact of a broadcaster of regulated news, of a group's news page or of a page
     // set aside never enters a note: the check reads the notes, not only the addresses of the sources.
     // (The note of Eurofiber France says that the site is not cited: it names no fact of it, and stays.)
@@ -4654,7 +4654,7 @@ describe("the companies' referential, version 0.15, lot 11 (three documents set 
     expect(registre).not.toMatch(
       /écartés tant qu'ils n'ont pas leur fiche : le registre danois \(CVR\), le registre bulgare,/,
     );
-    // The sheet 58 carries the project's decision of 10/12/2026 for a document that a robots.txt closes to robots.
+    // The sheet 58 carries the decision of 10/12/2026 for a document that a robots.txt closes to robots.
     expect(registre).toContain("**Décision du 10/12/2026 (réponse du projet du lot 11");
     // Who did what is the same everywhere: downloaded by hand, read by hand, never by a robot.
     expect(registre).toContain("téléchargés à la main et posés dans `entrees`");
@@ -4692,7 +4692,7 @@ describe("the companies' referential, version 0.15, lot 11 (three documents set 
   });
 });
 
-describe("the companies' referential, version 0.16, lot 12 (the two research lots of the sixth chantier, C.3)", () => {
+describe("the companies' referential, version 0.16, lot 12 (the two research lots)", () => {
   // PROXIMA, which consolidates the accounts of inherent, is written above it since 0.23, with inherent's former control.
   const sommets = ["proxima", "ozinvest", "nvl", "ordipat-sas", "zayo-group-holdings"];
 
@@ -4795,7 +4795,7 @@ describe("the companies' referential, version 0.16, lot 12 (the two research lot
   });
 });
 
-describe("the companies' referential, version 0.17, lot 13 (the networks of France linked to their company, chantier 6, C.1, C.2)", () => {
+describe("the companies' referential, version 0.17, lot 13 (the networks of France linked to their company)", () => {
   const notes = (cle: string) => (tableAs.as[cle] as { note?: string } | undefined)?.note ?? "";
   const url = (cle: string) => (tableAs.as[cle]?.sources ?? []).map((x) => x.url);
 
@@ -5050,7 +5050,7 @@ describe("the referentials 0.18 and 0.12, lot 14 (foreign networks, 12/12/2026)"
   });
 });
 
-// Version 0.19, lot 15 (14/12/2026, chantier 7): the parents found on their own documents, each at one producer but
+// Version 0.19, lot 15 (14/12/2026): the parents found on their own documents, each at one producer but
 // one; nothing is written without a page read.
 describe("the referential 0.19, lot 15", () => {
   const meres = {
@@ -5108,7 +5108,7 @@ describe("the referential 0.19, lot 15", () => {
   });
 });
 
-// Version 0.20, lot 16 (14/12/2026, chantier 7): the networks the AS table did not have, and parents found on the pages
+// Version 0.20, lot 16 (14/12/2026): the networks the AS table did not have, and parents found on the pages
 // of an authority, of the groups and of their filings; nothing is written that a document read does not say.
 describe("the referentials 0.20 and 0.13, lot 16", () => {
   const ligne = (n: string) => tableAs.as[n] as (LigneAs & { note?: string }) | undefined;
@@ -5223,7 +5223,7 @@ describe("the referentials 0.20 and 0.13, lot 16", () => {
   });
 });
 
-// Version 0.21, lot 17 (14/12/2026, chantier 7): three links at one producer get a second one; the RIPE, which IPtoASN
+// Version 0.21, lot 17 (14/12/2026): three links at one producer get a second one; the RIPE, which IPtoASN
 // relays, never counts as a second producer.
 describe("the referentials 0.21 and 0.14, lot 17", () => {
   it("makes Infomaniak's network and the two joint authorities « confirmé » on a producer of their own", () => {
@@ -5255,7 +5255,7 @@ describe("the referentials 0.21 and 0.14, lot 17", () => {
   });
 });
 
-// Version 0.21, lot 19 (15/12/2026, chantier 7): the French business register (INPI), where the company's own filings
+// Version 0.21, lot 19 (15/12/2026): the French business register (INPI), where the company's own filings
 // count for the company; a shareholder that no document names is not written.
 describe("the companies' referential, version 0.21, lot 19 (INPI)", () => {
   const fiche = (cle: string) => societes.societes[cle] as AvecRecherche | undefined;

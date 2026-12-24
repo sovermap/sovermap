@@ -30,7 +30,7 @@ export type Referentiels = { cdn: ReferentielCdn; tableAs: ReferentielAs; societ
 
 export type Verdict = { horsUE: boolean | null; niveau: Niveau; raison: Raison | null; categorie: Categorie };
 
-/** The share of the headline a verdict falls in: only this matters to the figure (D1; D.2 of method 0.4). */
+/** The share of the headline a verdict falls in: only this matters to the figure. */
 export type Part = "hors-ue-confirme" | "hors-ue-probable" | "mere-non-trouvee" | "non-determine" | "autre";
 
 /** In which share of the headline a verdict falls: the same tests as `chiffres()` of the publication. */

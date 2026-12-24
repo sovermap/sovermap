@@ -1,4 +1,4 @@
-// The replay's script (scripts/historique/rejeu.ts, K.2) on a small repository made for the test: a branch « donnees » of two
+// The replay's script (scripts/historique/rejeu.ts) on a small repository made for the test: a branch « donnees » of two
 // days, the referentials of this very repository. Offline, no network. It proves what the pure tests cannot: the days are read
 // from git, a day of an old schema is left out with its reason, the days of a sound previous file are kept, and a method of the
 // code that is not the one of the last published state writes nothing.

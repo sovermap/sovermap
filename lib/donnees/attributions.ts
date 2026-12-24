@@ -1,4 +1,4 @@
-// The attributions of the sources (F.1; docs/sources.md, « Attributions à afficher sur la page Données »), each with
+// The attributions of the sources (docs/sources.md, « Attributions à afficher sur la page Données »), each with
 // the real date of what the day's state was made from: the day's downloads and the dated copies, from etat.json; the
 // countries and the companies, from the referentials the site is built with. Files or readings of several days give
 // their period. A source whose date is not given is left out, never dated wrong. Pure.
@@ -56,7 +56,7 @@ function lues(producteur: string): (string | null)[] {
 const citeHote = (hote: string): boolean =>
   Object.values(societes.societes).some((s) => s.sources.some((x) => new URL(x.url).host === hote));
 
-/** The dates of the AMF's documents the companies' table cites (card 67): the date in each file's name. */
+/** The dates of the AMF's documents the companies' table cites: the date in each file's name. */
 function documentsAmf(): (string | null)[] {
   const dates: (string | null)[] = [];
   for (const s of Object.values(societes.societes)) {
@@ -70,11 +70,11 @@ function documentsAmf(): (string | null)[] {
 
 /**
  * The attributions of the day's state, those the licences or the conditions require first, then by courtesy, in a
- * language (plan K): their words and their dates; the sources' own names stay as they are.
+ * language: their words and their dates; the sources' own names stay as they are.
  */
 export function attributionsDe(
   etat: EtatPublie,
-  /** The démarches' edition and its period (index/demarches.json), when their page is published (card 55). */
+  /** The démarches' edition and its period (index/demarches.json), when their page is published. */
   demarches: { edition: number; periode: string } | null = null,
   langue: Langue = "fr",
 ): Attributions {
@@ -94,7 +94,7 @@ export function attributionsDe(
     .map(jour)
     .filter(presente)
     .sort();
-  // The perimeter's dated copies (C.5): « sig:2026-11-01:<print> », « mesr:2026-11-21:<print> ».
+  // The perimeter's dated copies: « sig:2026-11-01:<print> », « mesr:2026-11-21:<print> ».
   const copies = new Map<string, string>();
   for (const c of Array.isArray(regles?.["perimetre"]) ? (regles["perimetre"] as unknown[]) : []) {
     const m = typeof c === "string" ? /^(sig|mesr):(\d{4}-\d{2}-\d{2}):[0-9a-f]+$/.exec(c) : null;

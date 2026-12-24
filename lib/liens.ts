@@ -1,4 +1,4 @@
-// The links of a page to a Radiographie, in each language (plan K). The English Radiographies exist for the « État »
+// The links of a page to a Radiographie, in each language. The English Radiographies exist for the « État »
 // perimeter only: beyond it, an English page leads to the French one, said by its language (hreflang), never to a 404.
 // Pure: the pages and the tests share it.
 import { chemin, type Langue } from "@/lib/i18n/langue";

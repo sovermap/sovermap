@@ -1,9 +1,9 @@
-// Films ONE proposal of a visual change (four proposals, one video each) from a route, on the
+// Films ONE variant of a visual change (one video each) from a route, on the
 // local production build (npm run build, then npx next start -p 3101, with SOVERMAP_DONNEES_LOCALES pointing at a copy
-// of the published data): a title card, the proposal on a 1920 × 1080 screen, a second card, then the same route on a
+// of the published data): a title card, the variant on a 1920 × 1080 screen, a second card, then the same route on a
 // Pixel 7, in one H.264 video. Nothing of a browser, an account or a preview is ever in it: the images are the page's
 // own, taken by scripts/design/filmer.ts (a virtual clock, Edge without a window).
-//   npx tsx scripts/design/proposition.ts --titre "Globe · proposition B" --parcours <parcours.json> --sortie <film.mp4>
+//   npx tsx scripts/design/proposition.ts --titre "Globe · direction B" --parcours <parcours.json> --sortie <film.mp4>
 //     [--parcours-telephone <parcours.json>]   a route of its own for the phone (default: the same)
 //     [--telephones]  no computer: the phone at 360 px and at 412 px, side by side (a phone-only change: the menu)
 //     [--fond 0x0A0D12] [--texte 0xE6ECF3]     the colours of the cards, and of the band around the phone clip (default: Brume douce)

@@ -4,11 +4,11 @@
 // the team's whole Fast Origin Transfer in a few hours). So each page names the keys it reads and the one way it writes
 // each value, in the order of its rules; any other address answers at once with a 308 to its clean address, before any
 // read, and a link that carries a tracking key (utm_…, fbclid) still lands on its page, kept by the CDN.
-// What this cannot see (Next.js 16.4.6; specs/001-sovermap/pieges-connus.md, 92): Next.js cleans the
+// What this cannot see (Next.js 16.4.6): Next.js cleans the
 // query before any page or route reads it. An empty pair (« ?& »), a « __proto__ » key, its own keys (« _rsc »,
 // « nxtP… », « nxtI… », « nextInternalLocale ») never reach this code, and each key and value arrives decoded (« %65 »
 // is « e »): such an address is taken for clean and rendered, each its own entry at the CDN. Their parade sits where the
-// raw address is seen, and is due before the opening (specs/001-sovermap/tasks.md, C3, I.0 bis).
+// raw address is seen: the firewall's rules (lib/robots-ia.ts).
 import "server-only";
 import { permanentRedirect } from "next/navigation";
 

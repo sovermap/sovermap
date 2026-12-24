@@ -1,9 +1,9 @@
-// The English words of the ministries' names (F.15): descriptive, never official, none for an unknown name.
+// The English words of the ministries' names: descriptive, never official, none for an unknown name.
 import { describe, expect, it } from "vitest";
 import { slugMinistere } from "@/lib/donnees/ministeres";
 import { traductionMinistere } from "@/lib/i18n/ministeres-en";
 
-describe("the ministries' descriptive translations (F.15)", () => {
+describe("the ministries' descriptive translations", () => {
   it("finds a name whatever its apostrophes, accents or case, and says nothing of one it does not know", () => {
     expect(traductionMinistere("Ministère de la Culture")).toBe("Ministry of Culture");
     expect(traductionMinistere("Ministère de l'Éducation nationale")).toBe("Ministry of National Education");

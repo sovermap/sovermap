@@ -9,7 +9,7 @@ import { attendrePlaques } from "./plaques";
 import { telephone } from "./appareil";
 import { lirePng, pixelsDifferents } from "./png";
 
-// The globe of the Atlas (proposal A), door and indexing open, on the made-up published state of
+// The globe of the Atlas, door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts, in both languages, on a computer and a Pixel 7: the static first image and the plates are on
 // the page before any script; a plate is a real link; a click on a country opens its page (a double click zooms, it never
 // opens a page); the keyboard does what the pointer does; the view is kept from one language to the other without
@@ -290,7 +290,7 @@ test("globe : la molette zoome, et quand tout le globe est en vue elle laisse la
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
 
-test("globe : la France est au centre du disque à l'arrivée, puis après une rotation, un zoom et « Recentrer » (D.1)", async ({
+test("globe : la France est au centre du disque à l'arrivée, puis après une rotation, un zoom et « Recentrer »", async ({
   page,
 }) => {
   // On a runner without a graphics card every look at the page waits for a frame drawn in software: three times the time.
@@ -361,7 +361,7 @@ test("globe : à son zoom maximal, un double clic recentre le globe (il ne zoome
   await expect.poll(async () => (await lireVue(page))?.zoom ?? 9, { timeout: 10_000 }).toBeLessThan(1.0005);
 });
 
-test("globe : en tournant, jamais deux plaques l'une sur l'autre, jamais une plaque à moitié effacée (D.3)", async ({
+test("globe : en tournant, jamais deux plaques l'une sur l'autre, jamais une plaque à moitié effacée", async ({
   page,
 }) => {
   // The same as above: each look waits for a frame drawn in software on a runner without a graphics card.
@@ -677,9 +677,7 @@ for (const taille of [
   });
 }
 
-test("globe : « − », « + » et « Recentrer » (et « Explorer ») sont des cibles de 44 px au moins (D.4)", async ({
-  page,
-}) => {
+test("globe : « − », « + » et « Recentrer » (et « Explorer ») sont des cibles de 44 px au moins", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".scene")).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
   test.skip(

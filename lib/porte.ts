@@ -78,7 +78,7 @@ export const REECRITURE_ENCODEE: Reecriture = {
   destination: CHEMIN_FERME,
 };
 
-/** The same for the English pages (plan K): the same families, after /en. */
+/** The same for the English pages: the same families, after /en. */
 export const REECRITURE_ENCODEE_ANGLAISE: Reecriture = {
   source: `/en/:famille(${FAMILLES_A_VALEUR.join("|")})/:valeur(.*%.*)`,
   destination: CHEMIN_FERME,
@@ -114,7 +114,7 @@ export function reecritures(env: Env = process.env): Reecriture[] {
  * What a closed door must answer at an address.
  * - « attente-rsc »: the waiting page's payload for an internal navigation of Next.js (header `RSC: 1`).
  * - « refusee »: an address the hosting platform answers itself, before the site's routing (Vercel's image service
- *   at /_next/image answers 400 « INVALID_IMAGE_OPTIMIZE_REQUEST »; the firewall's permanent rule answers 403, I.0 bis):
+ *   at /_next/image answers 400 « INVALID_IMAGE_OPTIMIZE_REQUEST »; the firewall's permanent rule answers 403):
  *   any 4xx, never an image, never data.
  */
 export type Attendu =
@@ -150,7 +150,7 @@ const PRECHARGEMENT_SEGMENTS = { RSC: "1", "Next-Router-Prefetch": "1", "Next-Ro
 export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/", famille: "page d'attente", attendu: "attente" },
   { chemin: "/", famille: "navigation interne vers la page d'attente", attendu: "attente-rsc", entetes: RSC },
-  // Next.js's own navigations send « _rsc » with « RSC: 1 »: the firewall's rule must never refuse them (I.0 bis).
+  // Next.js's own navigations send « _rsc » with « RSC: 1 »: the firewall's rule must never refuse them.
   {
     chemin: "/?_rsc=sonde",
     famille: "navigation interne avec sa clé _rsc, jamais refusée",
@@ -177,7 +177,7 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/demarches", famille: "liste des démarches", attendu: "introuvable" },
   { chemin: "/journal", famille: "journal", attendu: "introuvable" },
   { chemin: "/recherche/index.json", famille: "index de recherche", attendu: "introuvable" },
-  // The index of the communes of the territories' map (chantier 4), loaded by the browser at the first search.
+  // The index of the communes of the territories' map, loaded by the browser at the first search.
   { chemin: "/territoires/communes.json", famille: "index des communes de la carte des territoires", attendu: "introuvable" },
   { chemin: "/plans/pages.xml", famille: "sous-plans du site", attendu: "introuvable" },
   { chemin: "/a-propos", famille: "pages de textes", attendu: "introuvable" },
@@ -233,7 +233,7 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/radiographie/impots.gouv.fr?mode=expert", famille: "vue experte d'une fiche de domaine", attendu: "introuvable" },
   { chemin: "/vues/societes/celeste?page=2", famille: "vue d'une société, adresse propre de la vue", attendu: "introuvable" },
   { chemin: "/radiographie/impots.gouv.fr", famille: "fiche d'un domaine, navigation interne", attendu: "introuvable", entetes: RSC },
-  // The English pages (plan K): one real address of each English family, behind a closed door as every other.
+  // The English pages: one real address of each English family, behind a closed door as every other.
   { chemin: "/en", famille: "accueil anglais", attendu: "introuvable" },
   { chemin: "/en", famille: "accueil anglais, navigation interne", attendu: "introuvable", entetes: RSC },
   { chemin: "/en/radiographie/impots.gouv.fr", famille: "fiches anglaises des domaines", attendu: "introuvable" },
@@ -299,7 +299,7 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
     attendu: "introuvable",
     entetes: PRECHARGEMENT_SEGMENTS,
   },
-  // Without the RSC header, the firewall's permanent rule refuses it at Vercel (403, I.0 bis); the build, without a
+  // Without the RSC header, the firewall's permanent rule refuses it at Vercel (403); the build, without a
   // firewall, answers 404: either is a refusal.
   { chemin: "/page-qui-n-existe-pas?_rsc=porte", famille: "requêtes internes de Next.js", attendu: "refusee" },
   { chemin: CHEMIN_FERME, famille: "cible de la porte", attendu: "introuvable" },

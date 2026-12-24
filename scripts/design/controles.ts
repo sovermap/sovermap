@@ -1,4 +1,4 @@
-// D.4 controls of pages of the site (DESIGN.md §14): horizontal scrolling at 9 widths from 360 to 1920 px, axe (serious
+// Controls of pages of the site (DESIGN.md §14): horizontal scrolling at 9 widths from 360 to 1920 px, axe (serious
 // or critical violations, at 390 and 1707 px), console errors and requests to another domain, in Edge, Firefox and
 // WebKit. A page given as <chemin>#<nom> is measured after a click on the control of that name, a button or a link (the
 // mode « Expert » of a radiography is a link, « ?mode=expert », in its navigation « Affichage »: /radiographie/x#Expert;

@@ -25,8 +25,7 @@ const nextConfig: NextConfig = {
   // Switched off, so that Vercel's image service never answers before the production door (lib/porte.ts).
   images: { unoptimized: true },
   experimental: {
-    // Every build starts cold: a restored build cache once served a stale stylesheet
-    // (specs/001-sovermap/pieges-connus.md).
+    // Every build starts cold: a restored build cache can serve a stale stylesheet.
     turbopackFileSystemCacheForBuild: false,
     // Two root layouts, one per language (app/(fr)/, app/(en)/en/): an address no route serves, the closed door's
     // target included (lib/porte.ts), gets app/global-not-found.tsx, a whole document of its own (not-found.md).
@@ -44,7 +43,7 @@ const nextConfig: NextConfig = {
       },
       // The pages that name the publisher, out of the indexes by a header too, once indexing opens (lib/hors-index.ts).
       ...enTetesHorsIndex(indexingOpen()),
-      // The pages computed on demand, kept by Vercel's CDN behind an open door (lib/cache.ts; D.4).
+      // The pages computed on demand, kept by Vercel's CDN behind an open door (lib/cache.ts).
       ...enTetesDeCache(),
     ];
   },

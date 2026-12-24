@@ -25,8 +25,6 @@ Sovermap est un instrument de mesure public. Chaque jour, par le DNS seulement, 
 | [`docs/methode.md`](docs/methode.md) | La méthode de mesure, pas à pas, et ses limites |
 | [`docs/sources.md`](docs/sources.md) | Le registre des sources, avec leurs licences et leurs conditions |
 | [`docs/juridique.md`](docs/juridique.md) | Le cadre juridique (ce n’est pas un avis juridique) |
-| [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | Les principes du projet |
-| [`specs/001-sovermap/`](specs/001-sovermap/) | La spécification, le plan et les tâches |
 
 ## La collecte quotidienne
 
@@ -48,7 +46,7 @@ Ouvrez une [issue](../../issues) en décrivant le domaine, la couche en cause et
 - `npm install`, puis `npm run dev` : le site local tourne sur le port 3101.
 - `npm run check` : lint, types, tests et contrôle des informations personnelles (`scan:prive`).
 - `npm run build`, `npm run e2e` : build de production et tests de bout en bout.
-- `scripts/mesures/` : les mesures de chaque point, en lecture seule (`npx tsx scripts/mesures/<outil>.ts`) : les avis de sécurité de Next et de React, les minutes des Actions, les parts de C.10 et le diagnostic des échecs d’une collecte (sur un état publié, ou le fichier joint d’une exécution), la croissance de la branche `donnees` entre deux de ses commits.
+- `scripts/mesures/` : les outils de mesure, en lecture seule (`npx tsx scripts/mesures/<outil>.ts`) : les avis de sécurité de Next et de React, les minutes des Actions, les parts de chaque niveau de preuve, l’incertitude d’un jour publié et le diagnostic des échecs d’une collecte (sur un état publié, ou le fichier joint d’une exécution), la croissance de la branche `donnees` entre deux de ses commits.
 
 ## Licences
 

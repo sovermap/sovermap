@@ -1,4 +1,4 @@
-// Tests of the text pages (part E, E.6): each has a real day of revision, at least one source, its own address, links
+// Tests of the text pages: each has a real day of revision, at least one source, its own address, links
 // to pages of the site only, a description of about 155 characters, and French typography; and the typography helper.
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -67,7 +67,7 @@ describe("what the screen no longer says", () => {
   });
 });
 
-describe("the text pages (E.6)", () => {
+describe("the text pages", () => {
   it("each has a real day of revision, at least one source, its own address and links to the site only", () => {
     const chemins = new Set<string>();
     expect(PAGES_DE_TEXTE.length).toBeGreaterThan(0);

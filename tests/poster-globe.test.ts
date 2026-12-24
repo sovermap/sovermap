@@ -61,7 +61,7 @@ describe("the land of the poster", () => {
     expect(chemin).toMatch(/^[-0-9 MlZ]+$/);
     expect(terreDuPoster(poseDeRepos(FRANCE), distanceDeRepos(FRANCE, FILS))).toBe(chemin);
   });
-  it("is seen from France (D.1): the centre of the square is land, and the Atlantic off Spain, a good way to its left, is sea", () => {
+  it("is seen from France: the centre of the square is land, and the Atlantic off Spain, a good way to its left, is sea", () => {
     expect(dansLaTerre(anneaux, 500, 500)).toBe(true);
     const d = distanceDeRepos(FRANCE, FILS);
     const atlantique = projeter(surSphere(40, -20, 1), poseDeRepos(FRANCE), d);

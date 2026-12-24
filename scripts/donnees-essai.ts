@@ -1,4 +1,4 @@
-// A small published state for the end-to-end tests of the full site (D.8), written by the collection's own publication
+// A small published state for the end-to-end tests of the full site, written by the collection's own publication
 // code (pipeline/publication.ts: fragments, indexes, figures, checksums), so that it always has the real format:
 // made-up domains under .example (RFC 2606), documentation AS numbers (RFC 5398), no person, no network. Two domains are
 // named after real sites, since only a site of the list that people look for has a page in the engines' index
@@ -26,7 +26,7 @@ if (dossier === undefined) throw new Error("usage : npx tsx scripts/donnees-essa
 
 const DATE_ESSAI = "2026-11-21";
 const MINISTERE = "00000000-0000-4000-8000-000000000001";
-/** A second made-up ministry, for « Comparer deux ministères » (E.3): it shares one domain with the first. */
+/** A second made-up ministry, for « Comparer deux ministères »: it shares one domain with the first. */
 const MINISTERE_2 = "00000000-0000-4000-8000-000000000002";
 
 /** The AS of each made-up company: the CDN's, the relay's (an American subsidiary of a French group), the host's. */
@@ -98,7 +98,7 @@ const etat: Etat = {
   noms: new Map([
     ["www.service.example", nom("www.service.example", "service.example", "hebergeur-fr", "hébergé par", "France")],
     ["www.nuage.example", nom("www.nuage.example", "nuage.example", "cdn-us", "diffusé par", "hors d'Europe")],
-    // The Imperva case (rule C2-4): served by an American subsidiary of a French group, « hors d'Europe » by its seat.
+    // The Imperva case: served by an American subsidiary of a French group, « hors d'Europe » by its seat.
     ["www.relais.gouv.fr", nom("www.relais.gouv.fr", "relais.gouv.fr", "relais-us", "hébergé par", "hors d'Europe")],
     ["www.impots.gouv.fr", nom("www.impots.gouv.fr", "impots.gouv.fr", "hebergeur-fr", "hébergé par", "France")],
     ["www.senat.fr", nom("www.senat.fr", "senat.fr", "hebergeur-fr", "hébergé par", "France")],
@@ -229,7 +229,7 @@ const fichiers = new Map<string, string>([
       [MINISTERE_2, { nom: "Ministère du Second Exemple", sigle: null, ministere: null }],
     ]),
     organismesDe: new Map(),
-    // Three made-up démarches (C.8, D.2): one on a measured name, one on a name the day does not measure, one without
+    // Three made-up démarches: one on a measured name, one on a name the day does not measure, one without
     // an online address.
     demarches: {
       edition: 15,
@@ -295,7 +295,7 @@ if (!fichiers.has("index/domaines.json")) {
     .sort(([a], [b]) => (a < b ? -1 : 1));
   fichiers.set("index/domaines.json", `${jsonStable({ domaines })}\n`);
 }
-// The territories' index (D.2), until the collection's own writes it (pipeline/territoires-index.ts), in its published
+// The territories' index, until the collection's own writes it (pipeline/territoires-index.ts), in its published
 // format, with the répartition of each territory's domains counted by the collection's own function. Ille-et-Vilaine has
 // enough domains to be coloured (a commune with the town hall's site, 22 made-up communes, a made-up group of communes);
 // Morbihan (Bretagne) and Guadeloupe (an overseas département, its own région) have too few: hatched on the map.
@@ -387,7 +387,7 @@ paysDuGlobe["AT"] ??= { domaines: 1, domainesEtat: 1 };
 fichiers.set("index/pays.json", `${jsonStable(paysDuGlobe)}\n`);
 // A domain whose record cannot be read: its file is altered after its checksum was taken, so that the reader finds
 // it unreadable, with no copy of the day before. Its Radiographie must answer an error, never a page that Vercel's
-// CDN would keep (lib/donnees/indisponible.ts, D.4). Its bucket holds no other domain of the state.
+// CDN would keep (lib/donnees/indisponible.ts). Its bucket holds no other domain of the state.
 const [hautPanne, basPanne] = seau("panne.example").split("/");
 const fichierPanne = `domaines/${hautPanne}/${basPanne}.json`;
 if ([...etat.domaines.keys()].some((d) => d !== "panne.example" && seau(d) === seau("panne.example"))) {

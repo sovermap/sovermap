@@ -112,7 +112,7 @@ for (const [chemin, titre] of PAGES) {
   });
 }
 
-// The text pages (E.6), in English: their sources and the day of their revision in English, only where they are asked for.
+// The text pages, in English: their sources and the day of their revision in English, only where they are asked for.
 for (const p of PAGES_DE_TEXTE) {
   test(`anglais, texte : ${p.chemin} donne ses sources et sa date seulement s'il le doit`, async ({ page }) => {
     await page.goto(p.chemin);
@@ -377,7 +377,7 @@ test("anglais : une clé inventée ou une valeur inutile renvoie vers l'adresse 
     const cible = new URL(reponse.headers()["location"] ?? "", "http://localhost");
     expect(cible.pathname + cible.search, sale).toBe(propre);
   }
-  // The old address of the comparison, with its query, leads to the page of its pair (a 307: the day's list decides, trap 94).
+  // The old address of the comparison, with its query, leads to the page of its pair (a 307: the day's list decides).
   {
     const reponse = await request.get(
       "/en/ministeres/comparer?a=ministere-du-second-exemple&b=ministere-de-l-exemple",

@@ -277,7 +277,7 @@ jobs:
           echo "deploye=true" >> "$GITHUB_OUTPUT"
 
   # probe:prod runs npm's packages: on another machine, without any secret. Code 3: Vercel's « Security Checkpoint »
-  # answered (403, a challenge) before any gap was found: neither green nor red (CLAUDE.md); the same list is then asked
+  # answered (403, a challenge) before any gap was found: neither green nor red; the same list is then asked
   # in Edge. A gap found before the challenge is code 1, red.
   sonder:
     needs: [decider, deployer]
@@ -290,7 +290,7 @@ jobs:
       sonde: ${{ steps.sonde.outputs.sonde }}
     env:
       ORIGINE: https://sovermap.com
-      # The site's other addresses, each a permanent redirect to the same page of the origin (C.6).
+      # The site's other addresses, each a permanent redirect to the same page of the origin.
       AUTRES_ADRESSES: https://www.sovermap.com http://sovermap.com http://www.sovermap.com https://sovermap.vercel.app
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

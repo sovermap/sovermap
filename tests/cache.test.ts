@@ -1,4 +1,4 @@
-// Tests of the pages computed on demand and of their shared cache (D.4): nothing behind a closed door; behind an open
+// Tests of the pages computed on demand and of their shared cache: nothing behind a closed door; behind an open
 // door, kept by Vercel's CDN only, until the deployment that follows the next publication. The routing that sends the
 // addresses of the views to them is lib/vues.ts.
 import { existsSync } from "node:fs";
@@ -41,7 +41,7 @@ describe("the fixed files a browser keeps", () => {
   });
 });
 
-describe("the shared cache of the pages computed on demand (D.4)", () => {
+describe("the shared cache of the pages computed on demand", () => {
   it("adds nothing behind a closed door", () => {
     expect(enTetesDeCache({})).toEqual([]);
     expect(enTetesDeCache({ SITE_PUBLIC: "closed" })).toEqual([]);

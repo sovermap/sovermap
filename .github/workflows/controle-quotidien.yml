@@ -9,7 +9,7 @@ name: Contrôle quotidien
 # search engine reads them (closed two days in a row, the site is deployed again, once). The freshness of the last
 # collection has its own workflow, every 6 hours (fraicheur.yml), and the weight of a deployment is read when it is made
 # (deploiement.yml). Each problem opens an issue, or comments the one already open, and says what the robot did. An
-# e-mail (alerte.yml) goes only for what the owner alone can do: the domain's renewal that failed, a project paused by
+# e-mail (alerte.yml) goes only for what the maintainer alone can do: the domain's renewal that failed, a project paused by
 # Vercel, a deployment that has failed for a week. It goes once, then again each Monday while the condition lasts.
 
 on:
@@ -58,13 +58,13 @@ jobs:
           RUN: ${{ github.run_number }}
           WORKFLOW: ${{ github.workflow }}
           ESSAI_REACTIVATION: ${{ github.event_name == 'workflow_dispatch' && inputs.essai_reactivation || '' }}
-          # Empty until sovermap.com is served by Vercel (C.2): then « sovermap.com www.sovermap.com ».
+          # Empty until sovermap.com is served by Vercel: then « sovermap.com www.sovermap.com ».
           DOMAINES: ${{ vars.DOMAINES_CERTIFICATS }}
         run: node scripts/controle/controle.mjs quotidien
 
   # probe:prod needs npm ci: it runs in a job that holds no token at all; the issue is opened by the next job, with a
   # fresh checkout and no package, which reads the probe's lines as data (the automated security review).
-  # One pass of probe:prod at a time (CLAUDE.md): while a deployment runs, its own probe:prod checks the production, and
+  # One pass of probe:prod at a time: while a deployment runs, its own probe:prod checks the production, and
   # this one waits for tomorrow.
   sonder:
     runs-on: ubuntu-24.04
@@ -99,7 +99,7 @@ jobs:
       lignes: ${{ steps.probe.outputs.lignes }}
     env:
       ORIGINE: https://sovermap.com
-      # The site's other addresses, each a permanent redirect to the same page of the origin (C.6).
+      # The site's other addresses, each a permanent redirect to the same page of the origin.
       AUTRES_ADRESSES: https://www.sovermap.com http://sovermap.com http://www.sovermap.com https://sovermap.vercel.app
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

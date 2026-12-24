@@ -1,6 +1,6 @@
 // The alert and the daily check, read as text so that a later edit cannot drop a guard silently: the
 // alert fails when Cloudflare delivers nothing and never shows the address; the probe of the production runs without
-// any token, and an unchecked production is said (the fresh review of PR 5).
+// any token, and an unchecked production is said.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -34,7 +34,7 @@ describe("who may write an e-mail", () => {
   const dossier = ".github/workflows";
   const fichiers = readdirSync(dossier).filter((f) => f.endsWith(".yml"));
 
-  it("sends nothing unless the caller says that only the owner can act, before it reads a secret", () => {
+  it("sends nothing unless the caller says that only the maintainer can act, before it reads a secret", () => {
     const alerte = lire("alerte.yml");
     expect(alerte).toMatch(
       /exige_une_main:\n {8}description: [^\n]*\n {8}type: boolean\n {8}required: false\n {8}default: false\n/,
@@ -46,7 +46,7 @@ describe("who may write an e-mail", () => {
     expect(envoyer).toContain("EXIGE: ${{ inputs.exige_une_main }}");
   });
 
-  it("fails, in red, when an e-mail that only the owner can answer has no secret to go with: never silent", () => {
+  it("fails, in red, when an e-mail that only the maintainer can answer has no secret to go with: never silent", () => {
     const envoyer = tache(lire("alerte.yml"), "envoyer");
     const debut = envoyer.indexOf('if [ -z "$JETON" ]');
     const branche = envoyer.slice(debut, envoyer.indexOf("\n          fi\n", debut));
@@ -106,7 +106,7 @@ describe("who may write an e-mail", () => {
 describe("the monthly check (.github/workflows/controle-mensuel.yml)", () => {
   const mensuel = lire("controle-mensuel.yml");
 
-  it("writes an e-mail, for what only the owner can do, through a job that calls the alert", () => {
+  it("writes an e-mail, for what only the maintainer can do, through a job that calls the alert", () => {
     const controles = tache(mensuel, "controles");
     for (const sortie of ["alerte", "objet", "corps"]) {
       expect(controles).toContain(sortie + ": ${{ steps.controle.outputs." + sortie + " }}");

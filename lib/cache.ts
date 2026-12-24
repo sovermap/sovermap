@@ -1,4 +1,4 @@
-// The shared cache of the pages computed on demand (D.4; plan § 11). Almost every page is prepared at build from the
+// The shared cache of the pages computed on demand. Almost every page is prepared at build from the
 // day's publication and needs no rule: the pages of the lists and the texts, « Comparer deux ministères » (one page for
 // each pair), and the record pages the search engines may index: each company, région and département, and the
 // Radiographie of the domains that end in « .gouv.fr » (lib/vues.ts), in both languages (lib/donnees/pre-rendu.ts). A
@@ -35,7 +35,7 @@ export const CACHE_A_LA_DEMANDE = "max-age=86400, stale-while-revalidate=3600";
 
 /**
  * The record pages prepared at build for every value of the day's indexes, by their French address (their English one
- * comes after /en: plan K): any other value answers « not found ». Their views that read the query are in lib/vues.ts.
+ * comes after /en): any other value answers « not found ». Their views that read the query are in lib/vues.ts.
  */
 export const FICHES_PREPAREES = ["/societes/:cle", "/regions/:cle", "/departements/:cle"];
 

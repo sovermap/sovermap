@@ -1,4 +1,4 @@
-// index/domaines.json, checked at the border (D.2, D.7): every registered domain of the day, with 1 for the « État »
+// index/domaines.json, checked at the border: every registered domain of the day, with 1 for the « État »
 // perimeter, and the day of its last confirmed change once the collection publishes it. Pure.
 
 export type DomaineIndex = { domaine: string; etat: boolean; date: string | null };

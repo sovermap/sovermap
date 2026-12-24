@@ -1,11 +1,11 @@
-// Tests of the journal's pages' data (D.2): a made-up state and days, documentation names (RFC 2606), no network.
+// Tests of the journal's pages' data: a made-up state and days, documentation names (RFC 2606), no network.
 import { describe, expect, it } from "vitest";
 import { cheminJour, estJour, joursPublies, lireJour, parCouche } from "@/lib/donnees/journal";
 import type { EtatPublie } from "@/lib/donnees/lecture";
 
 const SOMME = "a".repeat(64);
 
-describe("the journal (D.2)", () => {
+describe("the journal", () => {
   it("lists the published days, the latest first, and only real journal files", () => {
     const etat: EtatPublie = {
       date: "2026-11-23",

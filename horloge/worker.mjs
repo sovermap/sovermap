@@ -7,13 +7,13 @@
 //  - when the day is not published at 08:00 and at 12:00 UTC, asks the workflow « Fraîcheur » for a line in the issue
 //    « Collecte du jour en retard ».
 // It writes an e-mail in one case only: it can no longer act on GitHub for good (GitHub refuses its application, or the
-// Worker has lost its secrets: a key, an application, an installation that only the owner can mend), once a week on
+// Worker has lost its secrets: a key, an application, an installation that only the maintainer can mend), once a week on
 // Monday at 07:00 UTC. A key that cannot be read, a request for the token refused as it is made (422) and missing secrets
 // count as a refusal; a rate limit (a 403 that says so) never does. Everything else is the robot's to repair, and its
 // own issue says it. Its rules: horloge/horaires.mjs, proved by tests/horloge.test.ts.
 // It acts as the clock's own GitHub App (Actions: read and write; Metadata: read), installed on this repository only. Its
 // secrets (never in this repository): APP_CLIENT_ID, INSTALLATION_ID, CLE_APPLICATION (the App's private key, as GitHub
-// gives it, PKCS#1 or PKCS#8), ALERTE_DESTINATION (the owner's verified address); its binding ALERTE (send_email, without
+// gives it, PKCS#1 or PKCS#8), ALERTE_DESTINATION (the maintainer's verified address); its binding ALERTE (send_email, without
 // destination_address). It logs counts and names of workflows only, never a secret, never an address.
 // Free plan: 50 subrequests and 10 ms of processor a turn. Every subrequest is counted (creerCompteur): the reads (the
 // published day, the token, the runs: 26 at the very most with the eleven workflows the clock may start, two tries each)
@@ -99,7 +99,7 @@ const longueurDer = (n) => (n < 0x80 ? [n] : n < 0x100 ? [0x81, n] : [0x82, n >>
 /**
  * A private key given as PKCS#1 (the header of a key as GitHub lets one download it names RSA), wrapped as PKCS#8 (what
  * Web Crypto reads): the same key bytes, in a sequence made of the version, the RSA algorithm and an octet string. The
- * owner who has to replace the key then pastes the downloaded file as it is, with no tool to convert it.
+ * maintainer who has to replace the key then pastes the downloaded file as it is, with no tool to convert it.
  */
 export function cleEnPkcs8(pkcs1) {
   const corps = [
@@ -402,7 +402,7 @@ function courrielDuRefus() {
   };
 }
 
-/** An e-mail to the owner, by the send_email binding (an address and a name, as Cloudflare's Workers API takes them). */
+/** An e-mail to the maintainer, by the send_email binding (an address and a name, as Cloudflare's Workers API takes them). */
 async function ecrire(env, sujet, texte) {
   if (!env.ALERTE || !env.ALERTE_DESTINATION) {
     console.log("alerte : liaison ou adresse absente, rien n'est envoyé");

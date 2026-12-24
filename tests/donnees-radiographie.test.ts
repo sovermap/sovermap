@@ -1,4 +1,4 @@
-// Tests of the Radiographie's assembly (D.2): made-up records and indexes, documentation names (RFC 2606) and AS
+// Tests of the Radiographie's assembly: made-up records and indexes, documentation names (RFC 2606) and AS
 // numbers (RFC 5398), no network.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -145,7 +145,7 @@ const web: EnregistrementNom = {
   controle: { resolveur: "quad9", accord: true },
 };
 
-describe("the Radiographie of a domain (D.2)", () => {
+describe("the Radiographie of a domain", () => {
   it("reads the day's indexes entry by entry, leaving out what is not one", () => {
     expect([...(societes?.keys() ?? [])]).toEqual([
       "hebergeur-fr",
@@ -368,7 +368,7 @@ describe("the Radiographie of a domain (D.2)", () => {
     ]);
     expect(r.serveurs).toMatchObject({ ns: ["ns1.service.example", "ns2.service.example"], dnssec: true });
     expect(r.messagerie.hotes[0]?.exploitants[0]?.societe?.mere).toBeNull();
-    // The day a parent was searched for without result is read (D.2): a date, or nothing.
+    // The day a parent was searched for without result is read: a date, or nothing.
     expect(r.messagerie.hotes[0]?.exploitants[0]?.societe?.mereCherchee).toBe("2026-12-04");
     expect(societeVue("date-illisible", societes ?? new Map())?.mereCherchee).toBeNull();
     expect(societeVue("hebergeur-fr", societes ?? new Map())?.mereCherchee).toBeNull();

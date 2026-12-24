@@ -1,7 +1,7 @@
 // Shared by the design tools (DESIGN.md §14). They measure the local production build (npm run build, then
 // npx next start -p 3101), or the site at ORIGINE. Their measures go outside the repository (the folder MESURES, or
-// sovermap-mesures in the system temporary folder): what counts is copied, dated, into
-// specs/001-sovermap/journal-design.md.
+// sovermap-mesures in the system temporary folder): what counts is copied, dated, into the
+// design log.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -22,7 +22,7 @@ export function adresse(chemin: string): string {
  */
 export type Appareil = "ordinateur" | "telephone";
 /**
- * With PROFIL_FILM=proposition (scripts/design/proposition.ts: the four proposals of a visual change), the two
+ * With PROFIL_FILM=proposition (scripts/design/proposition.ts: the variants of a visual change), the two
  * devices are a 1920 × 1080 screen at scale 1 and a Pixel 7.
  */
 const PROPOSITION = process.env["PROFIL_FILM"] === "proposition";

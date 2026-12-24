@@ -1,4 +1,4 @@
-// The file of the replayed history (rejeu/historique-rejoue.json, K.2): the days published before today's rules, replayed with
+// The file of the replayed history (rejeu/historique-rejoue.json): the days published before today's rules, replayed with
 // them. It is written apart from the day's state (the collection replaces everything but this folder), so it carries its own
 // checksum: `somme`, the SHA-256 of the rest of the file in canonical form (jsonStable), which the site checks before it
 // serves a day of it (lib/donnees/lecture.ts, fichierAPart). Nothing here reads git or the network.

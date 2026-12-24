@@ -84,7 +84,7 @@ describe("the merged pages' old addresses", () => {
     ]);
   });
 
-  it("send the old « Comparer » address with its query to the page of its pair, by a 307, in both languages (D.2)", () => {
+  it("send the old « Comparer » address with its query to the page of its pair, by a 307, in both languages", () => {
     const comparer = redirections({ SITE_PUBLIC: "open" }).filter((r) => r.statusCode === 307);
     expect(comparer).toEqual([
       {

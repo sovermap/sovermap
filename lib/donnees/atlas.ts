@@ -1,4 +1,4 @@
-// The Atlas (D.2): the day's figures (agregats/chiffres.json) and the threads of the globe (index/pays.json), checked at
+// The Atlas: the day's figures (agregats/chiffres.json) and the threads of the globe (index/pays.json), checked at
 // the border; the countries' positions come from the map of the globe (lib/carte/monde.json, Natural Earth) and their
 // names and Union membership from the repository's countries' table. Server only, pure.
 import "server-only";
@@ -12,7 +12,7 @@ export type Chiffre = {
   auMoinsPourcent: number;
   domaines: number;
   probablePourcent: number;
-  /** Undetermined for any reason but the one below (D.2, method 0.4). */
+  /** Undetermined for any reason but the one below (method 0.4). */
   nonDeterminePourcent: number;
   /** The company is known, its parent was searched and not found: counted apart; 0 in the files of earlier days. */
   mereNonTrouveePourcent: number;
@@ -66,7 +66,7 @@ const PAYS = new Map(pays.pays.map((p) => [p.a2, { fr: p.fr, en: p.en, ue: p.ue 
 /**
  * The threads of the globe: from France to each country of a seat of the « État » perimeter's domains, thicker with
  * more domains; a country without a position on the map or a name is left out (said by the table that follows the
- * globe). France itself is the origin, never a thread. Each country is named in the page's language (plan K).
+ * globe). France itself is the origin, never a thread. Each country is named in the page's language.
  */
 export function filsDe(index: ReadonlyMap<string, { domainesEtat: number }>, langue: Langue = "fr"): Fil[] {
   return [...index]

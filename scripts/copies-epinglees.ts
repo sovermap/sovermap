@@ -1,6 +1,6 @@
 // Once a month (.github/workflows/copies.yml): is a newer version out of a copy
-// the collection pins? The Knot Resolver image (Docker Hub's tags, card 12), the Public Suffix List (publicsuffix.org,
-// card 42) and the INSEE's COG (data.gouv.fr's API, card 48). Each host's robots.txt is read first and obeyed, with a
+// the collection pins? The Knot Resolver image (Docker Hub's tags), the Public Suffix List (publicsuffix.org)
+// and the INSEE's COG (data.gouv.fr's API). Each host's robots.txt is read first and obeyed, with a
 // second between two requests to a host and the project's user agent (pipeline/sources.ts). Writes a report in French
 // to the standard output; exits 3 when a newer version exists (even if another source cannot be read), 1 when a source
 // cannot be read and nothing is to renew, 0 when every copy is current.

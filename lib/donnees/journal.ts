@@ -1,4 +1,4 @@
-// The journal (D.2, R10): the changes of hosting confirmed by two successive collections, day by day. The days are
+// The journal: the changes of hosting confirmed by two successive collections, day by day. The days are
 // those whose file the day's state publishes (etat.json, sommes); each day's file is checked against its schema.
 import { JOURNAL, valider } from "@/pipeline/schemas";
 import type { EtatPublie } from "./lecture";

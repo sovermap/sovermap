@@ -1,4 +1,4 @@
-// G.4 and each point: the runs of GitHub Actions since a day, by workflow and event: their number and their minutes,
+// The runs of GitHub Actions since a day, by workflow and event: their number and their minutes,
 // from each run's start to its last update (an estimate of the wall time; a public repository's minutes are free).
 // Read only, through gh, page by page. With a date filter, GitHub gives 1 000 runs at most, without saying so: the
 // tool warns when it reaches that number (take a later day).   npx tsx scripts/mesures/minutes-actions.ts [AAAA-MM-JJ]

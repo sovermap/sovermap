@@ -4,9 +4,9 @@ import { telephone } from "./appareil";
 // The weight budget of each family of pages: what a visitor's browser receives for the code of the page
 // (scripts, style sheet, fonts, images), counted as it travels (compressed), until the page is settled (network idle, the
 // globe's live scene ready or kept static). A change that makes a family heavier than its budget fails the CI: the page is
-// then lightened, or the budget is raised in the same pull request, with its reason (journal-design.md). The data a page
+// then lightened, or the budget is raised in the same pull request, with its reason. The data a page
 // shows (its document, the JSON it fetches) depends on the day's data, not on the code: it is measured on the real site
-// (Lighthouse, journal-design.md), not here on the made-up state.
+// (Lighthouse), not here on the made-up state.
 //
 // The budgets are the measured weights of 10/12/2026 with a margin of about 8 % (the next chunk of a library, a new
 // icon). Sizes are in thousands of bytes (ko). The style sheet budget rose from 11 to 12.5 ko on 12/12/2026 (Brume

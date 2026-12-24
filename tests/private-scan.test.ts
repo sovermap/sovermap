@@ -81,7 +81,7 @@ describe("scanText", () => {
     expect(trouves.map((f) => f.where)).toEqual(["f.md:1", "f.md:2", "f.md:3", "f.md:4", "f.md:5", "f.md:6"]);
     expect(scanText("un mot-clé ordinaire, une clé étrangère, sk-court", "f.md", ctx)).toEqual([]);
   });
-  it("finds an address whose domain is accented, or written with a full-width at sign (G.9)", () => {
+  it("finds an address whose domain is accented, or written with a full-width at sign", () => {
     expect(scanText(`écrire à ${mail("jean", "mairie-évry.fr")}`, "f.md", ctx)).toEqual([
       { where: "f.md:1", kind: "adresse e-mail non autorisée (@mairie-évry.fr)" },
     ]);
