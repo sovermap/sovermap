@@ -3,7 +3,7 @@ import { createElement, Fragment } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { lireCarte } from "../components/globe/geo";
-import { texteAvecAppels } from "../components/texte/Texte";
+import { Texte, texteAvecAppels } from "../components/texte/Texte";
 import { morceaux } from "../components/texte/Valeur";
 import { JETONS } from "../lib/design/tokens";
 import { findHardcodedTexts } from "../scripts/lib/texte-en-dur";
@@ -48,6 +48,16 @@ describe("valeurs brutes", () => {
     expect(morceaux("www.univ-grenoble-alpes.fr")).toEqual(["www.", "univ-grenoble-alpes.", "fr"]);
     expect(morceaux("https://example.org/a")).toEqual(["https://", "example.", "org/", "a"]);
     expect(morceaux("2606:4700::6810")).toEqual(["2606:", "4700:", ":", "6810"]);
+  });
+  it("coupe aussi après ses traits d'union un mot plus long que la ligne d'un téléphone", () => {
+    expect(morceaux("concertation-strategie-energie-climat.gouv.fr")).toEqual(["concertation-", "strategie-", "energie-", "climat.", "gouv.", "fr"]);
+  });
+  it("garde entier le nom d'un site dans une phrase, et laisse un nom très long passer à la ligne", () => {
+    const html = (texte: string) => renderToStaticMarkup(createElement(Texte, { texte }));
+    expect(html("Le site education.gouv.fr répond.")).toBe('Le site <span class="nb">education.gouv.fr</span> répond.');
+    expect(html("Le site concertation-climat-energie.gouv.fr répond.")).toBe(
+      'Le site <span class="nb">concertation-</span><wbr/><span class="nb">climat-</span><wbr/><span class="nb">energie.</span><wbr/><span class="nb">gouv.fr</span> répond.',
+    );
   });
 });
 

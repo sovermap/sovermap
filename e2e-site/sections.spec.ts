@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { telephone } from "./appareil";
 
 // The title of a section: a short rule of ink above a large title, on every
 // family of pages, in both languages, on a computer and on a phone. No rule under the title, no plate around the section.
@@ -108,12 +109,11 @@ for (const chemin of ["/methode", "/pourquoi-ca-compte", "/questions-frequentes"
   });
 }
 
-// Two titled sections that follow each other are 4.5 rem apart (3.25 rem of margin and the 1.25 rem of the column), on
-// the pages whose sections sit in a flex column of their own (the Radiographie keeps 2 rem of margin and a 2.5 rem gap).
+// Two titled sections that follow each other are 4 rem apart on a computer and 3 rem on a phone, on every page.
 for (const chemin of ["/methode", "/radiographie/service.example", "/en/radiographie/service.example"] as const) {
-  test(`sections : ${chemin} : deux sections titrées qui se suivent sont à 4,5 rem l'une de l'autre`, async ({
+  test(`sections : ${chemin} : deux sections titrées qui se suivent ont le même écart partout`, async ({
     page,
-  }) => {
+  }, info) => {
     await page.goto(chemin);
     const ecarts = await page.evaluate(() => {
       const titre = (e: Element | null): e is HTMLElement =>
@@ -128,7 +128,7 @@ for (const chemin of ["/methode", "/radiographie/service.example", "/en/radiogra
         );
     });
     expect(ecarts.length, `${chemin} : au moins deux sections titrées qui se suivent`).toBeGreaterThan(0);
-    for (const e of ecarts) expect(e).toBe(72);
+    for (const e of ecarts) expect(e).toBe(telephone(info) ? 48 : 64);
   });
 }
 

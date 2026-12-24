@@ -17,5 +17,9 @@ async function resolu(noeud: ReactNode): Promise<ReactNode> {
   return Array.isArray(enfants) ? cloneElement(noeud, undefined, ...enfants) : cloneElement(noeud, undefined, enfants);
 }
 
+/** The sentences of a page as they are read: without the marks that keep a name whole (components/texte/Texte.tsx). */
+export const sansAttaches = (html: string): string =>
+  html.replaceAll("<wbr/>", "").replaceAll(/<span class="nb(?:-long)?">([^<]*)<\/span>/g, "$1");
+
 export const rendreServeur = async (page: unknown): Promise<string> =>
   renderToStaticMarkup(await resolu(page as ReactNode));

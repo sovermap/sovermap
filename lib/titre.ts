@@ -14,3 +14,16 @@ export function classeDeTitre(nom: string): string {
   for (const p of PALIERS_DE_TITRE) if (n <= p.jusqua) return p.classe;
   return " titre-immense";
 }
+
+/** Where the name of a site may break: after a hyphen or a dot, never inside its ending (« gouv.fr », « rennes.fr »). */
+export const morceauxDuNom = (site: string): string[] => site.split(/(?<=[-.])(?!-)(?=.*\.)/);
+
+/** The longest word that a phone's title holds on one line, at its full size and at the smaller one, in characters. */
+const MOT_ENTIER = 15;
+const MOT_LONG = 20;
+
+/** The class to add to the title of a site: on a phone, a long word takes a smaller title and stays whole. */
+export function classeDuNom(site: string): string {
+  const n = Math.max(...morceauxDuNom(site).map((m) => m.length));
+  return n <= MOT_ENTIER ? "" : n <= MOT_LONG ? " mot-long" : " mot-tres-long";
+}

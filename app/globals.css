@@ -1049,6 +1049,25 @@
     }
   }
 
+  /* The name of a site breaks after a hyphen or a dot, never inside a word: on a phone, a name that holds a long word takes
+     a smaller title (lib/titre.ts gives the step). Only the few words longer than the screen break where they must. */
+  .titre-page.mot-tres-long .nb {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 61.99rem) {
+    .titre-page.mot-long {
+      font-size: var(--text-2xl);
+      line-height: var(--ligne-2xl);
+    }
+
+    .titre-page.mot-tres-long {
+      font-size: var(--text-xl);
+      line-height: var(--ligne-xl);
+    }
+  }
+
   .chapo {
     margin: 0;
     font-size: var(--text-lg);
@@ -1071,6 +1090,12 @@
      value breaks only between its pieces (components/texte/). */
   .nb {
     white-space: nowrap;
+  }
+
+  /* Only a piece longer than a phone's line breaks where it must, rather than run out of the page. */
+  .nb-long {
+    overflow-wrap: anywhere;
+    hyphens: manual;
   }
 
   .pied {
@@ -2047,12 +2072,6 @@
     break-inside: avoid;
   }
 
-  /* A name longer than its column wraps, after a hyphen first, rather than run out of the page. */
-  .liste-domaines .nb {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
   /* The Atlas (D.2, DESIGN.md §8): the question in spaced capitals, the headline figure, its neighbours, the globe. */
   .question {
     margin: 0;
@@ -2202,6 +2221,11 @@
     .atlas-globe-bloc .releve-note {
       font-size: var(--text-sm);
       line-height: var(--ligne-sm);
+    }
+
+    /* The line where the search will say what it found takes no room as long as it is empty. */
+    .atlas-haut .recherche-etat:empty {
+      margin-block-end: calc(-1 * (var(--ligne-sm) + var(--entre-lignes)));
     }
   }
 
@@ -2473,6 +2497,7 @@
     flex: none;
     grid-column: 2;
     grid-row: 1 / span 2;
+    align-self: center;
     inline-size: 1.25rem;
     block-size: 1.25rem;
     color: var(--color-encre);
@@ -2506,7 +2531,10 @@
     }
   }
 
+  /* Two plates of a row are as tall as each other: their names stay level, and each phrase right under its name. */
   .contenu .entrees-grille a.entree:not(.bouton):not(.etiquette-pays) {
+    grid-template-rows: auto 1fr;
+    align-items: start;
     block-size: 100%;
     min-height: 5rem;
     padding: 0.75rem 1rem;
@@ -2543,6 +2571,13 @@
   .serveurs-table .nombre {
     text-align: right;
     white-space: nowrap;
+  }
+
+  /* Four columns on a phone: the two of figures are closer, and the last one ends on the edge of the column. */
+  @media (max-width: 40rem) {
+    .serveurs-table :is(th, td).nombre {
+      padding-inline-start: 0.25rem;
+    }
   }
 
   .serveurs-table .serveurs-discret {
@@ -3767,8 +3802,8 @@ a.etiquette-pays:focus-visible {
   align-items: baseline;
   gap: 0.75rem;
   width: 100%;
-  min-height: 44px;
-  padding: 0.25rem 0;
+  /* A target of 44 px and its hairline; a name on two lines keeps the same space around it. */
+  padding: calc((44px - var(--ligne-base)) / 2) 0;
   border: 0;
   border-bottom: 1px solid var(--color-trait);
   background: none;
@@ -3836,11 +3871,10 @@ a.etiquette-pays:focus-visible {
   background: var(--color-surface-2);
   font-weight: 600;
 }
-/* A commune's link is a touch target of 44 px at least (.claude/rules/ui.md): the row's own padding gives way to it. */
+/* A commune's link is a touch target of 44 px; a name on two lines keeps the same space around it. */
 .carte-communes li a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
+  display: inline-block;
+  padding-block: calc((44px - var(--ligne-base)) / 2);
 }
 .carte-liens {
   margin: 0.5rem 0 0;

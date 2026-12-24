@@ -8,8 +8,8 @@ import { adressesDuSite, enAnglais } from "./adresses-du-site";
 
 /** A fraction of a pixel's worth of rounding. */
 const TOLERANCE = 0.6;
-/** The gap between two blocks of the top of a page: 1.25 rem. */
-const ECART = 20;
+/** The gap between two blocks of the top of a page: 1 rem. */
+const ECART = 16;
 
 type Haut = {
   adresse: string;

@@ -99,12 +99,12 @@ export async function PageMinisteres({ langue }: PropsPage) {
                 <Lien href={chemin(langue, `/ministeres/${m.slug}`)} lang={langueDesDonnees(langue)}>
                   {m.nom}
                 </Lien>
-                {/* An entry that is no ministry (the SGDSN, the CNCT…) says what it is in the list too (F.8). */}
-                {estUnMinistere(m.nom) ? null : <span className="liste-controle">{t.surtitreService}</span>}
-                {/* The descriptive translation, on a line of its own: never a bracket next to the name's own (F.15). */}
+                {/* The descriptive translation, on a line of its own: never a bracket next to the name's own. */}
                 {langue === "en" && traductionMinistere(m.nom) !== null ? (
                   <span className="liste-controle">{traductionMinistere(m.nom)}</span>
                 ) : null}
+                {/* An entry that is no ministry (the SGDSN, the CNCT…) says what it is in the list too. */}
+                {estUnMinistere(m.nom) ? null : <span className="liste-controle">{t.surtitreService}</span>}
               </th>
               <td className="nombre">{nombre(m.domaines.length)}</td>
             </tr>

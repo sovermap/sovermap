@@ -20,6 +20,7 @@ import { fr } from "@/lib/i18n/fr";
 import type { EnregistrementDomaine, EnregistrementNom } from "@/pipeline/publication";
 import { chaineDepuisSociete, type ReferentielSocietes } from "@/pipeline/societes";
 import referentiel from "@/referentiels/societes.json";
+import { sansAttaches } from "./rendu-serveur";
 
 const MINISTERE = "00000000-0000-4000-8000-000000000001";
 const societes = lireIndexSocietes({
@@ -212,20 +213,23 @@ describe("the Radiographie of a domain (D.2)", () => {
     );
     const etat: EtatPublie = { date: "2026-11-21", statut: "preparation", jours: 1, sommes: {}, brut: {} };
     const rendu = (langue: "fr" | "en") =>
-      renderToStaticMarkup(
-        createElement(VueRadiographie, {
-          r,
-          s: sourcesDe(etat),
-          dates: { domaine: etat.date, nom: etat.date },
-          slugs: new Map(),
-          mode: "simple",
-          langue,
-        }),
+      sansAttaches(
+        renderToStaticMarkup(
+          createElement(VueRadiographie, {
+            r,
+            s: sourcesDe(etat),
+            dates: { domaine: etat.date, nom: etat.date },
+            slugs: new Map(),
+            mode: "simple",
+            langue,
+          }),
+        ),
       );
-    expect(rendu("fr")).toContain("<li>Filiale Exemple · Irlande (maison mère aux États-Unis)</li>");
-    expect(rendu("en")).toContain("<li>Filiale Exemple · Ireland (parent company in the United States)</li>");
+    const NBSP = "\u00a0";
+    expect(rendu("fr")).toContain(`<li>Filiale Exemple${NBSP}· Irlande (maison mère aux États-Unis)</li>`);
+    expect(rendu("en")).toContain(`<li>Filiale Exemple${NBSP}· Ireland (parent company in the United States)</li>`);
     // The name servers' company is its own parent: its line is left as it was.
-    expect(rendu("fr")).toContain("<li>Hébergeur Exemple · France</li>");
+    expect(rendu("fr")).toContain(`<li>Hébergeur Exemple${NBSP}· France</li>`);
   });
 
   it("says how well the operator is proven on its own line, and the whole chain on its parent's", () => {

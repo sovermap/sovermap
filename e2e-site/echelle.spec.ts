@@ -26,7 +26,7 @@ type Niveau = {
 const NIVEAUX: Niveau[] = [
   {
     nom: "titre de la page",
-    selecteur: "h1.titre-page:not(.titre-long):not(.titre-tres-long):not(.titre-immense)",
+    selecteur: "h1.titre-page:not(.titre-long, .titre-tres-long, .titre-immense, .mot-long, .mot-tres-long)",
     ordi: 52,
     tel: 32,
     pages: 24,
@@ -102,7 +102,7 @@ const PALIERS_ORDI = [14, 16, 18, 24];
 const PALIERS_TEL = [14, 16, 18, 24];
 /** The title of a page, with its steps for a long name (lib/titre.ts). */
 const TITRES_ORDI = [52, 38, 30, 24];
-const TITRES_TEL = [32, 20, 18, 16];
+const TITRES_TEL = [32, 24, 20, 18, 16];
 
 /** Two pages more than `PAGES`: the page of an unknown address (404), and the Expert view of a domain prepared at build (/vues/radiographie). */
 const AUTRES_PAGES = ["/une-adresse-qui-n-existe-pas", "/radiographie/relais.gouv.fr?mode=expert"];

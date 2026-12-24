@@ -1,27 +1,30 @@
 import { Fragment, type ReactNode } from "react";
+import { Morceaux } from "@/components/texte/Valeur";
+import { morceauxDuNom } from "@/lib/titre";
 
 /**
- * What never breaks at its hyphen: a compound name (États-Unis, Royaume-Uni, Pays-Bas…), and a word with the small one
- * that leans on it (« sont-ils », « mesure-t-il », « ce jour-là », « celui-ci », « lui-même », « au-delà »).
+ * What a sentence never cuts: the name of a site, in which a browser would put the hyphen of a French word
+ * (« educa-tion.gouv.fr »); a compound name (États-Unis, Royaume-Uni, Pays-Bas…); a word with the small one that leans on
+ * it (« sont-ils », « mesure-t-il », « ce jour-là », « celui-ci », « lui-même », « au-delà »).
  */
-const NOM_COMPOSE =
-  /(\p{Lu}[\p{L}’']*(?:-\p{Lu}[\p{L}’']*)+|[\p{L}’']+-(?:là|ci|ce|il|ils|elle|elles|on|nous|vous|moi|même|mêmes|delà|t-(?:il|ils|elle|elles|on))(?![\p{L}-]))/u;
+const ENTIER =
+  /((?:[a-z0-9-]+\.)+[a-z]{2,}|\p{Lu}[\p{L}’']*(?:-\p{Lu}[\p{L}’']*)+|[\p{L}’']+-(?:là|ci|ce|il|ils|elle|elles|on|nous|vous|moi|même|mêmes|delà|t-(?:il|ils|elle|elles|on))(?![\p{L}-]))/u;
+/** The longest name of a site that a sentence keeps whole, in characters: beyond, it breaks after a hyphen or a dot. */
+const NOM_ENTIER = 24;
 /** A word and its note calls, « Unis [1] », « Unis[1] » or « Unis[1][2] »: the calls stay glued to their word. */
 const APPEL = /(\S+?)((?:\s?\[\d+\])+)/;
 
 function noms(texte: string, cle: string): ReactNode[] {
-  return texte.split(NOM_COMPOSE).map((morceau, i) =>
+  return texte.split(ENTIER).map((m, i) =>
     i % 2 === 1 ? (
-      <span key={`${cle}-${i}`} className="nb">
-        {morceau}
-      </span>
+      <Morceaux key={`${cle}-${i}`} de={m.includes(".") && m.length > NOM_ENTIER ? morceauxDuNom(m) : [m]} />
     ) : (
-      morceau
+      m
     ),
   );
 }
 
-/** A sentence of the site: its compound names never break. */
+/** A sentence of the site: the names it holds stay whole. */
 export function Texte({ texte }: { texte: string }) {
   // A separator « · » never starts a line: a non-breaking space glues it to the word before it.
   return <>{noms(texte.replaceAll(" · ", "\u00a0· "), "t")}</>;

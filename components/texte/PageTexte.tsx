@@ -112,7 +112,9 @@ export function PageTexte({
           <Segments segments={page.avis} donnees={donnees} langue={langue} />
         </p>
       )}
-      <p className="chapo">{page.chapo}</p>
+      <p className="chapo">
+        <Texte texte={page.chapo} />
+      </p>
       {sommaire ? (
         <nav className="texte-sommaire" aria-labelledby="texte-sommaire">
           <h2 id="texte-sommaire">{t.sommaire}</h2>
