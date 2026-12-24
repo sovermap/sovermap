@@ -47,7 +47,7 @@ describe("l'échelle des espaces (app/globals.css)", () => {
   /** What does not follow the scale, and why: a drawing, or the size of the logo. */
   const DESSINS: Readonly<Record<string, string>> = {
     ".titre-marque | gap": "0.4em",
-    ".titre-marque > .signe | margin-top": "0.16em",
+    ".titre-marque > .signe | margin-top": "calc((1lh - 0.8em) / 2)",
     ".titre-page.titre-immense > .signe | margin-inline-end": "0.4em",
     // The keys of the globe and their two spaces: 4 + 44 + 8 px.
     ".scene | margin-bottom": "3.5rem",

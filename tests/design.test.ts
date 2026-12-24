@@ -21,8 +21,9 @@ describe("jetons (DESIGN.md §3)", () => {
     expect(jeton("accent")).toBe(JETONS.accent);
     expect(jeton("filet")).toBe(JETONS.scene.cote);
   });
-  it("les défauts de Tailwind sont remis à zéro", () => {
-    expect(readFileSync("app/globals.css", "utf8")).toMatch(/@theme \{\s*--\*: initial;/);
+  // « static »: without it Tailwind leaves out the tokens that a component alone names, and the flags were black.
+  it("les défauts de Tailwind sont remis à zéro, et tous nos jetons sont écrits", () => {
+    expect(readFileSync("app/globals.css", "utf8")).toMatch(/@theme static \{\s*--\*: initial;/);
   });
 });
 
@@ -55,8 +56,19 @@ describe("valeurs brutes", () => {
   it("garde entier le nom d'un site dans une phrase, et laisse un nom très long passer à la ligne", () => {
     const html = (texte: string) => renderToStaticMarkup(createElement(Texte, { texte }));
     expect(html("Le site education.gouv.fr répond.")).toBe('Le site <span class="nb">education.gouv.fr</span> répond.');
+    expect(html("L’affaire C-703/22, la loi 2007-1527 et SHA-256.")).toBe(
+      'L’affaire <span class="nb">C-703/22</span>, la loi <span class="nb">2007-1527</span> et <span class="nb">SHA-256</span>.',
+    );
     expect(html("Le site concertation-climat-energie.gouv.fr répond.")).toBe(
       'Le site <span class="nb">concertation-</span><wbr/><span class="nb">climat-</span><wbr/><span class="nb">energie.</span><wbr/><span class="nb">gouv.fr</span> répond.',
+    );
+  });
+  it("laisse une adresse web passer à la ligne après une barre oblique ou un point, jamais dans un mot", () => {
+    const html = renderToStaticMarkup(
+      createElement(Texte, { texte: "État publié, https://sovermap.com/donnees, licence." }),
+    );
+    expect(html).toBe(
+      'État publié, <span class="nb">https://</span><wbr/><span class="nb">sovermap.</span><wbr/><span class="nb">com/</span><wbr/><span class="nb">donnees</span>, licence.',
     );
   });
 });

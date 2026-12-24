@@ -27,9 +27,8 @@ const SANS_FIL_HORS_UE = [
 
 /** A fraction of a pixel's worth of rounding: positions and sizes are read in fractions of a pixel. */
 const TOLERANCE = 0.6;
-/** The rule of the logo, in em of the title: its size, its height under the top of the title, its distance to the text. */
+/** The rule of the logo, in em of the title: its size, its distance to the text; and it sits at the middle of the first line. */
 const TAILLE_EM = 0.8;
-const HAUT_EM = 0.16;
 const ECART_EM = 0.4;
 
 type Mesure = {
@@ -50,10 +49,11 @@ type Mesure = {
   trait: string;
   contraste: number;
   mots: string[];
-  /** The title: its text, its class, its size, and where the logo sits in it (px). */
+  /** The title: its text, its class, its size, the height of its line, and where the logo sits in it (px). */
   texte: string;
   classe: string;
   taille: number;
+  ligne: number;
   largeur: number;
   haut: number;
   gauche: number;
@@ -128,6 +128,7 @@ async function mesurer(page: Page, adresse: string): Promise<Mesure> {
       texte: (texte?.textContent ?? "").trim(),
       classe: titre?.className ?? "",
       taille: titre ? Number.parseFloat(getComputedStyle(titre).fontSize) : 0,
+      ligne: titre ? Number.parseFloat(getComputedStyle(titre).lineHeight) : 0,
       largeur: rs?.width ?? 0,
       haut: rs && rt ? rs.top - rt.top : 0,
       gauche: rs && rt ? rs.left - rt.left : 0,
@@ -161,9 +162,10 @@ function verifierLeTitre(m: Mesure): void {
     TOLERANCE,
   );
   expect(Math.abs(m.gauche), `${ou} : le logo est au bord gauche du titre`).toBeLessThan(TOLERANCE);
-  expect(Math.abs(m.haut - HAUT_EM * e), `${ou} : logo à ${m.haut} px du haut d'un titre de ${e} px`).toBeLessThan(
-    TOLERANCE,
-  );
+  expect(
+    Math.abs(m.haut + m.largeur / 2 - m.ligne / 2),
+    `${ou} : logo à ${m.haut} px du haut d'un titre de ${e} px, sur une ligne de ${m.ligne} px`,
+  ).toBeLessThan(TOLERANCE);
   expect(
     Math.abs(m.ecart - ECART_EM * e),
     `${ou} : ${m.ecart} px entre le logo et le texte, pour un titre de ${e} px`,

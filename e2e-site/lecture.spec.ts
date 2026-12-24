@@ -153,7 +153,7 @@ test("texte justifié : au téléphone, le texte reste aligné à gauche (des li
 
 // The one rule, on every family of pages: what is justified is the running text, and nothing else. The list is the
 // stylesheet's own (app/globals.css); a new running text enters both.
-const TEXTE_COURANT = ".texte-section p, .chapo";
+const TEXTE_COURANT = ".texte-section p, .chapo, .hist-d > p";
 
 /** The elements of the page that are justified without being running text, by their tag and class. */
 async function justifiesEnTrop(page: Page): Promise<string[]> {

@@ -48,7 +48,7 @@ const CONTROLES: Record<string, Controle[]> = {
     {
       quoi: "un nombre de la colonne des domaines",
       selecteur: ".liste-releve td.nombre",
-      famille: "mono",
+      famille: "texte",
       taille: "14px",
       graisse: "400",
     },
@@ -76,7 +76,7 @@ const CONTROLES: Record<string, Controle[]> = {
     {
       quoi: "un nombre de la colonne des domaines",
       selecteur: ".liste-releve td.nombre",
-      famille: "mono",
+      famille: "texte",
       taille: "14px",
       graisse: "400",
     },

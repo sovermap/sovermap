@@ -1,7 +1,7 @@
 // /llms.txt (the llms.txt convention, https://llmstxt.org): what Sovermap
 // is, the day's headline figure, where an AI finds the day's whole files, and the pages that answer the questions it is
 // asked, in Markdown. Only with indexing open; before, one sentence. Pure: the route and the tests share it.
-import { FICHIERS_OUVERTS, ORGANISATION } from "@/lib/donnees/ouvertes";
+import { FICHIERS_OUVERTS, nomDuFichier, ORGANISATION } from "@/lib/donnees/ouvertes";
 import { llms as llmsEn } from "@/lib/i18n/en-donnees";
 import { donneesOuvertes, llms } from "@/lib/i18n/fr-donnees";
 
@@ -26,7 +26,7 @@ export type JourLlms = {
 export function llmsTxt(origine: string, indexationOuverte: boolean, jour: JourLlms | null = null): string {
   if (!indexationOuverte) return `# ${llms.titre}\n\n${llms.ferme}\n`;
   const fichiers = FICHIERS_OUVERTS.map(
-    (f) => `- [${f}](${DEPOT}/releases/download/donnees-courant/${f}) : ${donneesOuvertes.noms[f]}`,
+    (f) => `- [${f}](${DEPOT}/releases/download/donnees-courant/${f}) : ${nomDuFichier(f, donneesOuvertes.noms)}`,
   );
   const lien = ([nom = "", description = ""]: readonly string[], adresse: string) =>
     `- [${nom}](${adresse}) : ${description}`;

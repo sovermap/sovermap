@@ -217,10 +217,14 @@ export function releverLeRythme(): Rythme {
         return t.length === 0 ? null : { ...autour(t), gauche: boite(r).gauche };
       });
     const ecarts = new Set<number>();
+    // In a grid, the rows side by side have one height: the longest name of a line ends them all.
+    const enGrille = style(e).display === "grid";
+    const basDe = (a: Boite) =>
+      enGrille ? Math.max(...textes.flatMap((x) => (x && Math.abs(x.haut - a.haut) < 2 ? [x.bas] : []))) : a.bas;
     for (const [i, b] of textes.entries()) {
       const a = textes[i - 1];
       // Two rows of the same column: the next column of a list starts again at the top.
-      if (a && b && Math.abs(a.gauche - b.gauche) < 2 && b.haut >= a.bas - 1) ecarts.add(Math.round(b.haut - a.bas));
+      if (a && b && Math.abs(a.gauche - b.gauche) < 2 && b.haut >= a.bas - 1) ecarts.add(Math.round(b.haut - basDe(a)));
     }
     if (ecarts.size > 0) rangs.push({ sorte, nom: nom(e), ecarts: [...ecarts].sort((x, y) => x - y), ou: debut(e) });
   }
@@ -322,8 +326,12 @@ const ESPACES: Readonly<Record<string, Espace>> = {
   "texte → plaque": ENSEMBLE,
 };
 
-/** The words of the home's first screen are centred on the globe: there, the space from the date is the least one. */
-const AU_MOINS: ReadonlySet<string> = new Set(["date → premier écran"]);
+/**
+ * Two spaces of the home that are the least ones. The words of its first screen are centred on the globe: more room may come
+ * after the date. And the line that says what the search found keeps its room under the field, so that nothing moves while
+ * one types: the next title comes after it.
+ */
+const AU_MOINS: ReadonlySet<string> = new Set(["date → premier écran", "premier écran → titre de section"]);
 
 /** The space wanted between two kinds of neighbours. */
 export function espaceVoulu(avant: string, apres: string, telephone: boolean): number {

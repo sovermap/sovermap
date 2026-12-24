@@ -3,6 +3,7 @@ import type { Langue } from "@/lib/i18n/langue";
 import { MORCEAUX } from "@/lib/i18n/navigateur-morceaux";
 import { ORIGINE } from "@/lib/site";
 import { Partager } from "./Partager";
+import { Valeur } from "./Valeur";
 
 /**
  * « Citer cette page »: the page's title, the date of the data it shows and its canonical address, as plain text of the
@@ -27,7 +28,9 @@ export function Citer({
       <h2 id="citer-titre">{t.titre}</h2>
       <p>
         {t.modele(titre, formats(langue).dateDite(date))}
-        <span className="citer-adresse">{adresse}</span>
+        <span className="citer-adresse">
+          <Valeur texte={adresse} />
+        </span>
         {t.fin}
       </p>
       <Partager titre={titre} adresse={adresse} libelle={t.partager} />

@@ -114,9 +114,7 @@ export const fr = {
     jours: (n: number) => (n === 1 ? "1er jour publié" : `${n}${NBSP}jours publiés de suite`),
     sections: {
       collecte: "La collecte",
-      couverture: "La couverture",
       echecs: "Les échecs",
-      controles: "Les contrôles",
       gardeFous: "Les garde-fous",
       sources: "Les sources",
     },
@@ -398,7 +396,6 @@ export const fr = {
     /** The ministries linked to the « État » perimeter domains of a company's page (F.5): all of them, never a ranking. */
     parMinistere: {
       titre: "Les domaines de l’État, par ministère",
-      domaines: (n: number, texte: string) => (n === 1 ? "1 domaine" : `${texte}${NBSP}domaines`),
       note: "Dans l’ordre alphabétique, d’après l’annuaire de l’État (le Référentiel de la DILA). Un domaine peut dépendre de plusieurs ministères ou services.",
       /** What the list leaves out: the domains that the Référentiel links to no ministry (shown only when there are some). */
       sansRattachement: (n: number, texte: string, total: string) =>
@@ -501,7 +498,7 @@ export const fr = {
     source: (edition: string, periode: string) =>
       `Source${NBSP}: DINUM, Observatoire de la qualité des démarches en ligne, édition ${edition} (${periode}), Licence Ouverte${NBSP}2.0. Mesure des noms${NBSP}: Sovermap.`,
     /** The link from the ministries' list. */
-    lien: "Voir aussi qui sert les démarches en ligne les plus utilisées.",
+    lien: "Voir qui sert les démarches en ligne les plus utilisées",
   },
   /** The ministries (D.2, R8): the sites the DILA's Référentiel links to each ministry, and who serves them. */
   ministeres: {
@@ -545,14 +542,13 @@ export const fr = {
     repartitionNote: `Chaque site compte pour l’exploitant qui le sert${NBSP}: celui qui le diffuse quand un réseau de diffusion (CDN) s’interpose, sinon celui qui l’héberge. Les résultats confirmés et probables sont réunis. Le chiffre de la page d’accueil, lui, les sépare.`,
     groupes: "Les sites, par exploitant",
     sansSociete: "Exploitant inconnu",
-    ligne: (categorie: string, n: string) => `${categorie}${NBSP}: ${n}`,
     /** « Who serves its sites, and from where »: one sentence, then the operators in a table (DESIGN.md §5). */
     serveurs: {
       titre: "Qui sert ses sites, et d’où",
       colonnes: { exploitant: "Exploitant", siege: "Siège retenu", sites: "Sites", part: "Part" },
       /** The line that adds up the operators past the first ten. */
       autres: (n: number) => (n === 1 ? "1 autre exploitant" : `${n}${NBSP}autres exploitants`),
-      moinsDeUn: `<${NBSP}1${NBSP}%`,
+      moinsDeUn: `<${NBSP}1\u202f%`,
     },
     source: `Source${NBSP}: Référentiel de l’organisation administrative de l’État (DILA), et collecte du jour.`,
     /** « Comparer deux ministères » (R13): facts side by side, never a ranking. */
@@ -567,8 +563,6 @@ export const fr = {
       bouton: "Comparer",
       /** The empty choice of each list, before one is made. */
       choixVide: "—",
-      /** Between a company and its number of domains. */
-      separateur: `${NBSP}: `,
       choisir: `Choisissez deux ministères ou services différents, puis «${NBSP}Comparer${NBSP}».`,
       tableau: "Les sites de chaque ministère ou service, par pays du siège retenu",
       categorie: "Pays du siège retenu",
@@ -576,7 +570,6 @@ export const fr = {
       // The ministry's official name stands alone (« Ministère des Transports » takes no article inside a sentence).
       exploitants: (nom: string) => `${nom}${NBSP}: les exploitants qui servent le plus de sites`,
       exploitantsNote: "Au plus cinq, du plus grand nombre de sites au plus petit.",
-      domaines: (n: number) => (n === 1 ? "1 site" : `${n}${NBSP}sites`),
       lien: "Comparer deux ministères",
       lienDepuis: "Comparer avec un autre ministère ou service",
     },

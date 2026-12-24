@@ -70,7 +70,11 @@ test("téléphone : les liens du pied et des listes font 44 px de haut au moins"
   ]) {
     await page.goto(chemin);
     const trouves = await page.evaluate(() =>
-      [...document.querySelectorAll(".pied-liens a, .liste-societes a, .chaine-b a, .releve-table tbody th a")]
+      [
+        ...document.querySelectorAll(
+          ".pied-liens a, .liste-societes a, .chaine-b a, .couche-liste a, .releve-table tbody th a",
+        ),
+      ]
         .map((e) => ({
           texte: (e.textContent ?? "").trim().slice(0, 24),
           h: e.getBoundingClientRect().height,

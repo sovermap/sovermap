@@ -163,7 +163,7 @@ describe("the table", () => {
       i === 0 ? 400 : 1,
     ]);
     const html = table("fr", douze);
-    expect(html.replace(/ /g, " ")).toContain("&lt; 1 %");
+    expect(html.replace(/\s/g, " ")).toContain("&lt; 1 %");
     expect(html.replace(/ /g, " ")).toContain("2 autres exploitants");
     expect(html.match(/<tr>/g)?.length).toBe(1 + 10 + 1);
   });

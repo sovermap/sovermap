@@ -17,6 +17,36 @@ export const FICHIERS_OUVERTS = [
   "donnees-courant.tar.gz",
 ] as const;
 
+export type FichierOuvert = (typeof FICHIERS_OUVERTS)[number];
+
+/** What the files hold, in the order of the page: the same data comes in two formats, CSV and JSON. */
+export const CONTENUS = [
+  "sovermap-domains",
+  "sovermap-operators",
+  "sovermap-ministries",
+  "sovermap-countries",
+  "datapackage.json",
+  "SHA256SUMS",
+  "donnees-courant.tar.gz",
+] as const;
+export type Contenu = (typeof CONTENUS)[number];
+
+/** What a file holds, whatever its format. */
+export const contenuDe = (fichier: FichierOuvert): Contenu =>
+  CONTENUS.find((c) => fichier === c || fichier === `${c}.csv` || fichier === `${c}.json`) ?? "SHA256SUMS";
+
+/** « CSV » or « JSON » when a content comes in the two formats; null for a file alone of its kind. */
+export function formatDuFichier(fichier: FichierOuvert): string | null {
+  const contenu = contenuDe(fichier);
+  return fichier === contenu ? null : fichier.slice(contenu.length + 1).toUpperCase();
+}
+
+/** « les domaines, couche par couche (CSV) »: what a file holds, and its format when there are two. */
+export function nomDuFichier(fichier: FichierOuvert, noms: Readonly<Record<Contenu, string>>): string {
+  const [nom, format] = [noms[contenuDe(fichier)], formatDuFichier(fichier)];
+  return format === null ? nom : `${nom} (${format})`;
+}
+
 /**
  * The project's GitHub organization (chantier 3): the only account a page names, and the one that publishes the data.
  */
@@ -27,10 +57,7 @@ export const ORGANISATION = "sovermap";
  * organization (a made-up account of the tests, lib/donnees/lecture.ts, compteDonnees): the files are then listed
  * without links.
  */
-export function adresseFichierOuvert(
-  fichier: (typeof FICHIERS_OUVERTS)[number],
-  compte: string | undefined,
-): string | null {
+export function adresseFichierOuvert(fichier: FichierOuvert, compte: string | undefined): string | null {
   return compte?.trim() === ORGANISATION
     ? `https://github.com/${ORGANISATION}/sovermap/releases/download/donnees-courant/${fichier}`
     : null;

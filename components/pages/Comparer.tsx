@@ -4,6 +4,7 @@ import { FormulaireComparer } from "@/components/comparer/FormulaireComparer";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
 import { Lien } from "@/components/texte/Lien";
+import { Paires } from "@/components/texte/Paires";
 import { adresseComparer } from "@/lib/comparer-adresse";
 import { type CoteComparaison, coteDe, paireDe } from "@/lib/donnees/comparaison";
 import { indisponible } from "@/lib/donnees/indisponible";
@@ -120,11 +121,13 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
                 {LIGNES.filter((l, i) => i < 4 || cotes.some((c) => c.categories.has(l))).map((categorie) => (
                   <tr key={categorie}>
                     <th scope="row">
-                      {libelleLigne(categorie, {
-                        categories: d.radiographie.categories,
-                        raisons: d.radiographie.raisonsCourtes,
-                        neRepondPas: d.territoires.neRepondPas,
-                      })}
+                      <Texte
+                        texte={libelleLigne(categorie, {
+                          categories: d.radiographie.categories,
+                          raisons: d.radiographie.raisonsCourtes,
+                          neRepondPas: d.territoires.neRepondPas,
+                        })}
+                      />
                     </th>
                     {cotes.map((c) => (
                       <td key={c.ministere.id} className="nombre">
@@ -153,19 +156,18 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
                 {/* The ministry's official name stays in French in the English sentence, marked as such (F.15). */}
                 <AvecValeurFrancaise langue={langue} phrase={t.exploitants} valeur={c.ministere.nom} />
               </h2>
-              <ul className="couche-liste">
-                {c.societes.map((s) => (
-                  <li key={s.societe ?? "aucune"}>
-                    {s.societe === null ? (
+              <Paires
+                lignes={c.societes.map((s) => ({
+                  cle: s.societe ?? "aucune",
+                  nom:
+                    s.societe === null ? (
                       d.ministeres.sansSociete
                     ) : (
                       <Lien href={chemin(langue, `/societes/${s.societe}`)}>{nomAffiche(s.nom ?? "", langue)}</Lien>
-                    )}
-                    {t.separateur}
-                    <span>{t.domaines(s.domaines)}</span>
-                  </li>
-                ))}
-              </ul>
+                    ),
+                  valeur: nombre(s.domaines),
+                }))}
+              />
               <p className="releve-note">{t.exploitantsNote}</p>
             </section>
           ))}

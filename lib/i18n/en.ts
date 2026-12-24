@@ -118,9 +118,7 @@ export const en = {
     jours: (n: number) => (n === 1 ? "First day published" : `${n} consecutive days published`),
     sections: {
       collecte: "Collection",
-      couverture: "Coverage",
       echecs: "Failures",
-      controles: "Checks",
       gardeFous: "Safeguards",
       sources: "Sources",
     },
@@ -397,7 +395,6 @@ export const en = {
     /** The ministries linked to the French government domains of a company's page (F.5): all of them, never a ranking. */
     parMinistere: {
       titre: "French government domains, by ministry",
-      domaines: (n: number, texte: string) => (n === 1 ? "1 domain" : `${texte} domains`),
       note: "In alphabetical order, from the state’s directory (DILA’s Référentiel). A domain can belong to several ministries or offices.",
       /** What the list leaves out: the domains that the Référentiel links to no ministry (shown only when there are some). */
       sansRattachement: (n: number, texte: string, total: string) =>
@@ -489,7 +486,7 @@ export const en = {
     source: (edition: string, periode: string) =>
       `Source: DINUM, Observatoire de la qualité des démarches en ligne, edition ${edition} (${periode}), Licence Ouverte${NBSP}2.0. Measurement of the names: Sovermap.`,
     /** The link from the ministries' list. */
-    lien: "See also who serves the most used online services.",
+    lien: "See who serves the most used online services",
   },
   /** The ministries (D.2, R8): the sites the DILA's Référentiel links to each ministry, and who serves them. */
   ministeres: {
@@ -528,7 +525,6 @@ export const en = {
       "Each site counts for the operator that serves it: the one that delivers it when a content delivery network (CDN) stands in between, otherwise the one that hosts it. Confirmed and probable results are counted together. The figure on the home page keeps them apart.",
     groupes: "Sites, by operator",
     sansSociete: "Operator unknown",
-    ligne: (categorie: string, n: string) => `${categorie}: ${n}`,
     /** “Who serves its sites, and from where”: one sentence, then the operators in a table (DESIGN.md §5). */
     serveurs: {
       titre: "Who serves its sites, and from where",
@@ -550,8 +546,6 @@ export const en = {
       bouton: "Compare",
       /** The empty choice of each list, before one is made. */
       choixVide: "—",
-      /** Between a company and its number of domains. */
-      separateur: ": ",
       choisir: "Choose two different ministries or offices, then “Compare”.",
       tableau: "The sites of each ministry or office, by country of the reference headquarters",
       categorie: "Country of reference headquarters",
@@ -559,7 +553,6 @@ export const en = {
       // The ministry's official name stands alone (« Ministère des Transports » takes no article inside a sentence).
       exploitants: (nom: string) => `${nom}: the operators that serve the most sites`,
       exploitantsNote: "At most five, from the largest number of sites to the smallest.",
-      domaines: (n: number) => (n === 1 ? "1 site" : `${n} sites`),
       lien: "Compare two ministries",
       lienDepuis: "Compare with another ministry or office",
     },

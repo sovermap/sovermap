@@ -9,6 +9,7 @@ import { adresseComparer } from "@/lib/comparer-adresse";
 import { langueDesDonnees } from "@/components/texte/Francais";
 import { traductionMinistere } from "@/lib/i18n/ministeres-en";
 import { LienDuSite } from "@/components/texte/LienDuSite";
+import { Paires } from "@/components/texte/Paires";
 import { Valeur } from "@/components/texte/Valeur";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
@@ -90,19 +91,20 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
       </p>
       <p className="releve-note">{d.reponses.siegeRetenu}</p>
       <DernierChangement duGroupe={(x) => siens.has(x)} societes={societes} langue={langue} />
-      <p className="releve-note">
+      <p className="rangee-liens">
         <Lien href={adresseComparer(langue, m.slug)}>{t.comparer.lienDepuis}</Lien>
       </p>
       <section className="releve" aria-labelledby="titre-repartition">
         <h2 id="titre-repartition">{t.repartition}</h2>
         <p>{t.domaines(domaines.length, nombre(domaines.length))}</p>
-        <ul className="couche-liste">
-          {parCategorie(domaines).map(([c, n]) => (
-            <li key={c} className={c === "hors d'Europe" || c === "Europe hors UE" ? "hors-ue" : undefined}>
-              {t.ligne(libelleLigne(c, mots), nombre(n))}
-            </li>
-          ))}
-        </ul>
+        <Paires
+          lignes={parCategorie(domaines).map(([c, n]) => ({
+            cle: c,
+            nom: libelleLigne(c, mots),
+            valeur: nombre(n),
+            horsUE: n > 0 && (c === "hors d'Europe" || c === "Europe hors UE"),
+          }))}
+        />
         <p className="releve-note">{t.repartitionNote}</p>
       </section>
       {domaines.length === 0 ? null : (

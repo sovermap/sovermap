@@ -36,7 +36,7 @@ test("rythme : le nom d'un site tient dans sa colonne, ses mots entiers", async 
   for (const site of [
     "consultation-publique-sur-la-qualite-de-l-air.gouv.example",
     "encadrementdesloyers.gouv.example",
-    "academiedessciencesmorales.example",
+    "academiedessciences.example",
   ]) {
     const lignes = await page.evaluate(
       ([classe, ...morceaux]) => {

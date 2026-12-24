@@ -2,7 +2,16 @@
 // Dataset structured data. A made-up account name and state, no network.
 import { describe, expect, it } from "vitest";
 import { referenceACiter } from "../pipeline/citer";
-import { adresseFichierOuvert, donneesOuvertesDe } from "@/lib/donnees/ouvertes";
+import {
+  adresseFichierOuvert,
+  contenuDe,
+  CONTENUS,
+  donneesOuvertesDe,
+  FICHIERS_OUVERTS,
+  formatDuFichier,
+  nomDuFichier,
+} from "@/lib/donnees/ouvertes";
+import { donneesOuvertes as mots } from "@/lib/i18n/fr-donnees";
 import type { EtatPublie } from "@/lib/donnees/lecture";
 import { jsonLdDataset } from "@/lib/referencement";
 
@@ -57,6 +66,18 @@ describe("the open data's page (F.1)", () => {
     expect(adresseFichierOuvert("SHA256SUMS", "exemple")).toBeNull();
     expect(adresseFichierOuvert("SHA256SUMS", undefined)).toBeNull();
     expect(adresseFichierOuvert("SHA256SUMS", "ex/../autre")).toBeNull();
+  });
+
+  it("names each file by what it holds, and by its format when the same content comes in two", () => {
+    expect(formatDuFichier("sovermap-domains.csv")).toBe("CSV");
+    expect(formatDuFichier("sovermap-domains.json")).toBe("JSON");
+    expect(formatDuFichier("datapackage.json")).toBeNull();
+    expect(nomDuFichier("sovermap-domains.csv", mots.noms)).toBe("les domaines, couche par couche (CSV)");
+    expect(nomDuFichier("SHA256SUMS", mots.noms)).toBe("les sommes de contrôle");
+    // Every file is on a line of the page, once, and every line has a file.
+    expect(CONTENUS.map((c) => FICHIERS_OUVERTS.filter((f) => contenuDe(f) === c).length)).toEqual([
+      2, 2, 2, 2, 1, 1, 1,
+    ]);
   });
 
   it("describes the dataset for the engines, as JSON that no « < » can close", () => {

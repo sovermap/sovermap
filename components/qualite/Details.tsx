@@ -1,88 +1,57 @@
+import { type Paire, Paires } from "@/components/texte/Paires";
 import type { Qualite } from "@/lib/donnees/qualite";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import type { Langue } from "@/lib/i18n/langue";
 
-/** One « term : value » row; a value not published says so (`nonPublie`, in the page's language). */
-function Ligne({ terme, valeur, nonPublie }: { terme: string; valeur: string | null; nonPublie: string }) {
-  return (
-    <div className="releve-ligne">
-      <dt>{terme}</dt>
-      <dd>{valeur ?? nonPublie}</dd>
-    </div>
-  );
-}
-
-/** The figures of the day's collection as term-value rows (its method, coverage, failures, controls), under the scales. */
+/**
+ * The figures of the day's collection under the scales: what it measured, with which method and which control, then what did
+ * not answer. A value that is not published says so.
+ */
 export function Details({ q, langue }: { q: Qualite; langue: Langue }) {
   const t = dictionnaire(langue).qualite;
   const { nombre, pourcent } = formats(langue);
-  const n = (v: number | null) => (v === null ? null : nombre(v));
+  const ligne = (cle: string, nom: string, valeur: string | null): Paire => ({
+    cle,
+    nom,
+    valeur: valeur ?? t.nonPublie,
+  });
+  const compte = (n: number | null, part: number | null = null) =>
+    n === null ? null : part === null ? nombre(n) : `${nombre(n)} (${pourcent(part)})`;
   return (
     <>
       <section className="releve" aria-labelledby="q-collecte">
         <h2 id="q-collecte">{t.sections.collecte}</h2>
-        <dl>
-          <Ligne nonPublie={t.nonPublie} terme={t.collecte.methode} valeur={q.methode} />
-        </dl>
-      </section>
-
-      <section className="releve" aria-labelledby="q-couverture">
-        <h2 id="q-couverture">{t.sections.couverture}</h2>
-        <dl>
-          <Ligne nonPublie={t.nonPublie} terme={t.couverture.noms} valeur={n(q.couverture.nomsMesures)} />
-          <Ligne nonPublie={t.nonPublie} terme={t.couverture.domaines} valeur={n(q.couverture.domaines)} />
-          <Ligne nonPublie={t.nonPublie} terme={t.couverture.dontEtat} valeur={n(q.couverture.domainesEtat)} />
-        </dl>
-      </section>
-
-      <section className="releve" aria-labelledby="q-echecs">
-        <h2 id="q-echecs">{t.sections.echecs}</h2>
-        <dl>
-          <Ligne
-            nonPublie={t.nonPublie}
-            terme={t.echecs.noms}
-            valeur={
-              q.echecs.noms === null
-                ? null
-                : `${nombre(q.echecs.noms)}${q.echecs.pourcent === null ? "" : ` (${pourcent(q.echecs.pourcent)})`}`
-            }
-          />
-          {Object.entries(q.echecs.parCode).map(([code, k]) => (
-            <Ligne
-              nonPublie={t.nonPublie}
-              key={code}
-              terme={t.echecs.codes[code] ?? t.echecs.autreCode}
-              valeur={nombre(k)}
-            />
-          ))}
-          <Ligne
-            nonPublie={t.nonPublie}
-            terme={t.echecs.pannes}
-            valeur={
-              q.echecs.pannesConfirmees === null
-                ? null
-                : `${nombre(q.echecs.pannesConfirmees)}${q.echecs.pannesPourcent === null ? "" : ` (${pourcent(q.echecs.pannesPourcent)})`}`
-            }
-          />
-        </dl>
-      </section>
-
-      <section className="releve" aria-labelledby="q-controles">
-        <h2 id="q-controles">{t.sections.controles}</h2>
-        <dl>
-          <Ligne
-            nonPublie={t.nonPublie}
-            terme={t.controles.temoins}
-            valeur={
+        <Paires
+          lignes={[
+            ligne("methode", t.collecte.methode, q.methode),
+            ligne("noms", t.couverture.noms, compte(q.couverture.nomsMesures)),
+            ligne("domaines", t.couverture.domaines, compte(q.couverture.domaines)),
+            ligne("etat", t.couverture.dontEtat, compte(q.couverture.domainesEtat)),
+            ligne(
+              "temoins",
+              t.controles.temoins,
               q.temoinsConcordants === null
                 ? null
                 : q.temoinsConcordants
                   ? t.controles.concordants
-                  : t.controles.discordants
-            }
-          />
-        </dl>
+                  : t.controles.discordants,
+            ),
+          ]}
+        />
+      </section>
+
+      <section className="releve" aria-labelledby="q-echecs">
+        <h2 id="q-echecs">{t.sections.echecs}</h2>
+        <Paires
+          lignes={[
+            ligne("noms", t.echecs.noms, compte(q.echecs.noms, q.echecs.pourcent)),
+            ...Object.entries(q.echecs.parCode).map(([code, k]) =>
+              ligne(code, t.echecs.codes[code] ?? t.echecs.autreCode, nombre(k)),
+            ),
+            ligne("pannes", t.echecs.pannes, compte(q.echecs.pannesConfirmees, q.echecs.pannesPourcent)),
+          ]}
+        />
       </section>
     </>
   );

@@ -143,7 +143,7 @@ afterEach(() => {
 });
 
 describe("the ministries of a company's « État » perimeter domains (F.5)", () => {
-  it("come before the list, all of them, in alphabetical order, each with its count and its unit", async () => {
+  it("come before the list, all of them, in alphabetical order, each with its count", async () => {
     const html = await page("exemple", "fr");
     expect(html.indexOf('id="titre-ministeres"')).toBeGreaterThan(0);
     expect(html.indexOf('id="titre-ministeres"')).toBeLessThan(html.indexOf('id="titre-domaines"'));
@@ -158,8 +158,8 @@ describe("the ministries of a company's « État » perimeter domains (F.5)", ()
     );
     expect(noms[0]).not.toBe("Ministère de la Justice");
     // Culture links `d.example`, which is outside the perimeter: it counts for its one « État » domain only.
-    expect(bloc).toContain(`>2${NBSP}domaines<`);
-    expect([...bloc.matchAll(/>1 domaine</g)]).toHaveLength(2);
+    expect(bloc).toContain("<dd>2</dd>");
+    expect([...bloc.matchAll(/<dd>1<\/dd>/g)]).toHaveLength(2);
   });
 
   it("say how many of the « État » domains have no ministry, with true figures, and nothing when all have one", async () => {
@@ -183,11 +183,11 @@ describe("the ministries of a company's « État » perimeter domains (F.5)", ()
     );
   });
 
-  it("have a link of 44 px (its own list class), and the French name marked as such on an English page only", async () => {
+  it("are drawn as every pair of a name and its value, and have the French name marked as such on an English page only", async () => {
     expect(await page("exemple", "fr")).not.toContain('lang="fr"');
     const en = await page("exemple", "en");
     const bloc = en.slice(en.indexOf('id="titre-ministeres"'), en.indexOf('id="titre-domaines"'));
-    expect(bloc).toContain('class="liste-par-ministere"');
+    expect(bloc).toContain('class="paires"');
     expect([...bloc.matchAll(/<a [^>]*lang="fr"[^>]*>/g)]).toHaveLength(3);
     expect(bloc).toContain("French government domains, by ministry");
   });

@@ -471,10 +471,10 @@ export function VueRadiographie({
                 <ul className="couche-liste">
                   {exploitants.map((e, i) => (
                     <li key={`${e.role}-${e.societe?.cle ?? i}`}>
-                      <p className="ligne-role">
-                        <span>{t.exploitant.role[e.role]}</span>
+                      <p>
+                        {t.exploitant.role[e.role]}{" "}
                         {e.societe === null ? (
-                          <span>{t.exploitant.sansSociete}</span>
+                          t.exploitant.sansSociete
                         ) : (
                           <LienSociete langue={langue} cle={e.societe.cle}>
                             <Texte texte={t.societe(nomAffiche(e.societe.nom, langue), pays(e.societe.pays))} />

@@ -5,7 +5,7 @@ import { chemin, type Langue } from "@/lib/i18n/langue";
 import { COQUE, NOMS_COURTS } from "@/lib/i18n/navigateur-coque";
 
 export type Famille = "explorer" | "comprendre" | "donnees";
-export type LienDeMenu = { vers: string; texte: string };
+export type LienDeMenu = { page: string; vers: string; texte: string };
 
 /** The pages of each family, by their French addresses, in the order of the menu. Every page of the site stays reachable. */
 export const FAMILLES: readonly { cle: Famille; pages: readonly string[] }[] = [
@@ -16,6 +16,28 @@ export const FAMILLES: readonly { cle: Famille; pages: readonly string[] }[] = [
   },
   { cle: "donnees", pages: ["/donnees", "/qualite", "/journal", "/sources", "/citer"] },
 ];
+
+/** The pages that are reached from a list of the menu without lying under its address: the map's, and a country's companies. */
+const LISTE_DE: Readonly<Record<string, string>> = {
+  regions: "/territoires",
+  departements: "/territoires",
+  communes: "/territoires",
+  groupements: "/territoires",
+  pays: "/societes",
+};
+
+/**
+ * Where a page stands in the menu, from its French address: the page of the menu that it is, or that it belongs to (a
+ * ministry's belongs to the ministries), and its family. The record of a site comes from every list of « Explorer »: it has
+ * the family alone. The home and the pages of the footer have no place there.
+ */
+export function placeDansLeMenu(adresse: string | undefined): { famille?: Famille; page?: string } {
+  const debut = adresse?.split("/")[1] ?? "";
+  if (debut === "radiographie") return { famille: "explorer" };
+  const page = LISTE_DE[debut] ?? `/${debut}`;
+  const famille = FAMILLES.find((f) => f.pages.includes(page))?.cle;
+  return famille === undefined ? {} : { famille, page };
+}
 
 /** The footer: the pages about the site itself; the others are in the menu, and the site map lists them all. */
 export const PIED: readonly string[] = [
@@ -47,6 +69,7 @@ function nomDeLaPage(langue: Langue, adresse: string): string | undefined {
 }
 
 const lien = (langue: Langue, adresse: string): LienDeMenu => ({
+  page: adresse,
   vers: chemin(langue, adresse),
   texte: nomDeLaPage(langue, adresse) ?? adresse,
 });

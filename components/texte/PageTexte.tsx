@@ -121,7 +121,9 @@ export function PageTexte({
           <ol>
             {titres.map(({ i, titre, ancre }) => (
               <li key={i}>
-                <a href={`#${ancre}`}>{titre}</a>
+                <a href={`#${ancre}`}>
+                  <Texte texte={titre} />
+                </a>
               </li>
             ))}
           </ol>
@@ -134,7 +136,11 @@ export function PageTexte({
           id={s.ancre}
           aria-labelledby={s.titre === undefined ? undefined : `section-${i}`}
         >
-          {s.titre === undefined ? null : <h2 id={`section-${i}`}>{s.titre}</h2>}
+          {s.titre === undefined ? null : (
+            <h2 id={`section-${i}`}>
+              <Texte texte={s.titre} />
+            </h2>
+          )}
           {s.blocs.map((b, j) =>
             "paragraphe" in b ? (
               <p key={j}>

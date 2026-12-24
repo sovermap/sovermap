@@ -5,7 +5,7 @@ import { ANCIENNES_ADRESSES, redirections } from "@/lib/anciennes-adresses";
 import { PAGES_DE_TEXTE as TEXTES_FR } from "@/lib/i18n/fr-textes";
 import { PAGES_DE_TEXTE as TEXTES_EN } from "@/lib/i18n/en-textes";
 import { cheminFrancais, type Langue } from "@/lib/i18n/langue";
-import { FAMILLES, famillesDeMenu, liensDuPied, PIED } from "@/lib/navigation";
+import { FAMILLES, famillesDeMenu, liensDuPied, PIED, placeDansLeMenu } from "@/lib/navigation";
 
 const LANGUES: readonly Langue[] = ["fr", "en"];
 
@@ -27,6 +27,26 @@ describe("the menu and the footer", () => {
     for (const pages of [TEXTES_FR, TEXTES_EN]) {
       for (const p of pages) expect(portes.has(cheminFrancais(p.chemin)), p.chemin).toBe(true);
     }
+  });
+
+  it("says where each page stands: itself, the list it belongs to, or its family alone", () => {
+    for (const f of FAMILLES)
+      for (const page of f.pages) expect(placeDansLeMenu(page)).toEqual({ famille: f.cle, page });
+    for (const [adresse, page] of [
+      ["/ministeres/ministere-de-la-justice", "/ministeres"],
+      ["/ministeres/comparer", "/ministeres"],
+      ["/societes/ovh-sas", "/societes"],
+      ["/pays/etats-unis", "/societes"],
+      ["/regions/53-bretagne", "/territoires"],
+      ["/departements/25-doubs", "/territoires"],
+      ["/communes/35238-rennes", "/territoires"],
+      ["/groupements/243500139", "/territoires"],
+    ])
+      expect(placeDansLeMenu(adresse), adresse).toEqual({ famille: "explorer", page });
+    expect(placeDansLeMenu("/journal/2026-12-24")).toEqual({ famille: "donnees", page: "/journal" });
+    // The record of a site comes from every list of the family.
+    expect(placeDansLeMenu("/radiographie/service.example")).toEqual({ famille: "explorer" });
+    for (const adresse of ["/", ...PIED, undefined]) expect(placeDansLeMenu(adresse), String(adresse)).toEqual({});
   });
 
   it("lists a page once", () => {

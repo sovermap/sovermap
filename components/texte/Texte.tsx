@@ -1,27 +1,26 @@
 import { Fragment, type ReactNode } from "react";
-import { Morceaux } from "@/components/texte/Valeur";
+import { Morceaux, morceaux } from "@/components/texte/Valeur";
 import { morceauxDuNom } from "@/lib/titre";
 
 /**
- * What a sentence never cuts: the name of a site, in which a browser would put the hyphen of a French word
- * (« educa-tion.gouv.fr »); a compound name (États-Unis, Royaume-Uni, Pays-Bas…); a word with the small one that leans on
- * it (« sont-ils », « mesure-t-il », « ce jour-là », « celui-ci », « lui-même », « au-delà »).
+ * What a sentence never cuts: a web address or the name of a site, in which a browser would put the hyphen of a French
+ * word (« educa-tion.gouv.fr »); a compound name (États-Unis, Royaume-Uni, Pays-Bas…); a date, a range or a number written
+ * with a hyphen (« 2026-12-22 », « 2024-2025 », « C-703/22 », « SHA-256 »); a word with the small one that leans on it
+ * (« sont-ils », « mesure-t-il », « ce jour-là », « celui-ci », « lui-même », « au-delà »).
  */
 const ENTIER =
-  /((?:[a-z0-9-]+\.)+[a-z]{2,}|\p{Lu}[\p{L}’']*(?:-\p{Lu}[\p{L}’']*)+|[\p{L}’']+-(?:là|ci|ce|il|ils|elle|elles|on|nous|vous|moi|même|mêmes|delà|t-(?:il|ils|elle|elles|on))(?![\p{L}-]))/u;
+  /(https?:\/\/[^\s,;)»]*[^\s,;)».]|(?:[a-z0-9-]+\.)+[a-z]{2,}|(?<![\p{L}\d-])(?:\p{Lu}+|\d+)(?:-\d+)+(?:\/\d+)?|\p{Lu}[\p{L}’']*(?:-\p{Lu}[\p{L}’']*)+|[\p{L}’']+-(?:là|ci|ce|il|ils|elle|elles|on|nous|vous|moi|même|mêmes|delà|t-(?:il|ils|elle|elles|on))(?![\p{L}-]))/u;
 /** The longest name of a site that a sentence keeps whole, in characters: beyond, it breaks after a hyphen or a dot. */
 const NOM_ENTIER = 24;
 /** A word and its note calls, « Unis [1] », « Unis[1] » or « Unis[1][2] »: the calls stay glued to their word. */
 const APPEL = /(\S+?)((?:\s?\[\d+\])+)/;
 
+/** The pieces of what a sentence never cuts: an address breaks after its slashes and its dots, a very long name after a hyphen. */
+const enMorceaux = (m: string): string[] =>
+  m.includes("://") ? morceaux(m) : m.includes(".") && m.length > NOM_ENTIER ? morceauxDuNom(m) : [m];
+
 function noms(texte: string, cle: string): ReactNode[] {
-  return texte.split(ENTIER).map((m, i) =>
-    i % 2 === 1 ? (
-      <Morceaux key={`${cle}-${i}`} de={m.includes(".") && m.length > NOM_ENTIER ? morceauxDuNom(m) : [m]} />
-    ) : (
-      m
-    ),
-  );
+  return texte.split(ENTIER).map((m, i) => (i % 2 === 1 ? <Morceaux key={`${cle}-${i}`} de={enMorceaux(m)} /> : m));
 }
 
 /** A sentence of the site: the names it holds stay whole. */

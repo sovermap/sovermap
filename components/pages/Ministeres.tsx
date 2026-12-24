@@ -72,7 +72,7 @@ export async function PageMinisteres({ langue }: PropsPage) {
       </p>
       {/* The démarches' page is also reached from here, but only once their index is published, so that the link never
           leads to « not found ». */}
-      <p className="releve-note rangee-liens">
+      <p className="rangee-liens">
         <Lien href={chemin(langue, "/ministeres/comparer")}>{t.comparer.lien}</Lien>
         {etat.donnees.sommes["index/demarches.json"] === undefined ? null : (
           <Lien href={chemin(langue, "/demarches")}>{d.demarches.lien}</Lien>

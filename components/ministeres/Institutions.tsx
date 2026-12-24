@@ -57,7 +57,10 @@ export function Institutions({
                   <Lien href={chemin(langue, `/radiographie/${domaine}`)} lang={langueDesDonnees(langue)}>
                     {nom}
                   </Lien>
-                  <span className="liste-controle">{langue === "en" ? `${anglais} · ${domaine}` : domaine}</span>
+                  <span className="liste-controle">
+                    {langue === "en" ? `${anglais} · ` : null}
+                    <span className="valeur">{domaine}</span>
+                  </span>
                 </th>
                 <td className={horsUE ? "hors-ue" : undefined}>{exploitant(site)}</td>
               </tr>,

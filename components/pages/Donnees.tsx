@@ -6,7 +6,15 @@ import { SourcesDuJour } from "@/components/donnees/SourcesDuJour";
 import { AvecValeurFrancaise } from "@/components/texte/Francais";
 import { attributionsDe } from "@/lib/donnees/attributions";
 import { editionDemarches } from "@/lib/donnees/demarches";
-import { adresseFichierOuvert, donneesOuvertesDe, FICHIERS_OUVERTS } from "@/lib/donnees/ouvertes";
+import {
+  adresseFichierOuvert,
+  contenuDe,
+  CONTENUS,
+  donneesOuvertesDe,
+  FICHIERS_OUVERTS,
+  type FichierOuvert,
+  formatDuFichier,
+} from "@/lib/donnees/ouvertes";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { compteDonnees, lecteur } from "@/lib/donnees/lecture";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
@@ -14,11 +22,25 @@ import { donneesOuvertes as anglais } from "@/lib/i18n/en-donnees";
 import { formats } from "@/lib/i18n/format";
 import { donneesOuvertes as francais } from "@/lib/i18n/fr-donnees";
 import { chemin, type Langue } from "@/lib/i18n/langue";
+import { avecMajuscule } from "@/lib/journal-phrases";
 import { jsonLdDataset, titreDePage } from "@/lib/referencement";
 import { origineDuSite, sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
 import { Texte } from "@/components/texte/Texte";
+
+/** « CSV », and the file's name for who listens to the page; the name alone when the content has no second format. */
+function NomCourt({ fichier }: { fichier: FichierOuvert }) {
+  const format = formatDuFichier(fichier);
+  return format === null ? (
+    fichier
+  ) : (
+    <>
+      {format}
+      <span className="cache"> {fichier}</span>
+    </>
+  );
+}
 
 /** The open data's words in a language (lib/i18n/fr-donnees.ts, lib/i18n/en-donnees.ts). */
 const motsDe = (langue: Langue) => (langue === "en" ? anglais : francais);
@@ -56,6 +78,29 @@ export async function PageDonnees({ langue }: PropsPage) {
       <section className="texte-section" aria-labelledby="donnees-fichiers">
         <h2 id="donnees-fichiers">{t.fichiers}</h2>
         <p>{t.fichiersDate(dateDite(d.date))}</p>
+        {fichiers.every(({ adresse }) => adresse === null) ? <p>{t.sansLiens}</p> : null}
+        <ul className="fichiers">
+          {CONTENUS.map((contenu) => (
+            <li key={contenu}>
+              <span>{avecMajuscule(t.noms[contenu])}</span>
+              <span className="rangee-liens">
+                {fichiers
+                  .filter(({ fichier }) => contenuDe(fichier) === contenu)
+                  .map(({ fichier, adresse }) =>
+                    adresse === null ? (
+                      <span key={fichier} className="valeur">
+                        <NomCourt fichier={fichier} />
+                      </span>
+                    ) : (
+                      <a key={fichier} href={adresse} className="valeur">
+                        <NomCourt fichier={fichier} />
+                      </a>
+                    ),
+                  )}
+              </span>
+            </li>
+          ))}
+        </ul>
         {/* The reference to cite, word for word the one of etat.json (pipeline/citer.ts), once the day is published; in
             French on an English page, marked as such (WCAG 3.1.2). */}
         {d.citer === null ? null : (
@@ -63,21 +108,6 @@ export async function PageDonnees({ langue }: PropsPage) {
             <AvecValeurFrancaise langue={langue} phrase={t.citer} valeur={d.citer} />
           </p>
         )}
-        {fichiers.every(({ adresse }) => adresse === null) ? <p>{t.sansLiens}</p> : null}
-        <ul>
-          {fichiers.map(({ fichier, adresse }) => (
-            <li key={fichier}>
-              {adresse === null ? (
-                <span className="valeur">{fichier}</span>
-              ) : (
-                <a href={adresse} className="valeur">
-                  {fichier}
-                </a>
-              )}{" "}
-              {t.noms[fichier]}
-            </li>
-          ))}
-        </ul>
       </section>
       <section className="texte-section" aria-labelledby="donnees-licences">
         <h2 id="donnees-licences">{t.licences}</h2>

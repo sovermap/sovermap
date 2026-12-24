@@ -81,15 +81,22 @@ export async function PagePays({ langue, params }: PropsPageA<"slug">) {
           <p>{t.aucune}</p>
         ) : (
           <ul className="liste-societes">
-            {liste.map(([cle, s]) => (
-              <li key={cle}>
-                <Lien href={chemin(langue, `/societes/${cle}`)}>
-                  <Texte texte={nomAffiche(s.nom, langue)} />
-                </Lien>
-                {s.controle === null ? null : <p>{phraseDeControle(cle, s, langue)}</p>}
-                <p>{d.societes.domaines(s.domaines, nombre(s.domaines))}</p>
-              </li>
-            ))}
+            {liste.map(([cle, s]) => {
+              const controle = s.controle === null ? null : phraseDeControle(cle, s, langue);
+              return (
+                <li key={cle}>
+                  <Lien href={chemin(langue, `/societes/${cle}`)}>
+                    <Texte texte={nomAffiche(s.nom, langue)} />
+                  </Lien>
+                  {controle === null ? null : (
+                    <p>
+                      <Texte texte={controle} />
+                    </p>
+                  )}
+                  <p>{d.societes.domaines(s.domaines, nombre(s.domaines))}</p>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

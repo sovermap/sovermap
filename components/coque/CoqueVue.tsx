@@ -101,7 +101,7 @@ export function CoqueVue({ children, langue, ouvert, entete, traduction, large =
           <Logo taille={26} />
           {NOM}
         </Lien>
-        {ouvert ? <Navigation langue={langue} bascule={bascule} /> : null}
+        {ouvert ? <Navigation langue={langue} adresse={entete.adresse} bascule={bascule} /> : null}
       </header>
       <main id="contenu" className={large ? "contenu contenu-large" : "contenu"}>
         {children}

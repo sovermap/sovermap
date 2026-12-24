@@ -19,14 +19,10 @@ export const donneesOuvertes = {
   /** The reference to cite the day's files: etat.json's own, word for word (pipeline/citer.ts). */
   citer: (reference: string) => `À citer${NBSP}: «${NBSP}${reference}${NBSP}»`,
   noms: {
-    "sovermap-domains.csv": "les domaines, couche par couche (CSV)",
-    "sovermap-domains.json": "les domaines (JSON)",
-    "sovermap-operators.csv": "les exploitants, sociétés ou organismes publics (CSV)",
-    "sovermap-operators.json": "les exploitants (JSON)",
-    "sovermap-ministries.csv": "les ministères et services (CSV)",
-    "sovermap-ministries.json": "les ministères et services (JSON)",
-    "sovermap-countries.csv": "les pays des sièges (CSV)",
-    "sovermap-countries.json": "les pays des sièges (JSON)",
+    "sovermap-domains": "les domaines, couche par couche",
+    "sovermap-operators": "les exploitants, sociétés ou organismes publics",
+    "sovermap-ministries": "les ministères et services",
+    "sovermap-countries": "les pays des sièges",
     "datapackage.json":
       "le schéma de chaque fichier, ses champs décrits en français et en anglais, sa licence et ses sources",
     SHA256SUMS: "les sommes de contrôle",

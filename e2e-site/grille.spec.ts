@@ -271,6 +271,14 @@ for (const accueil of ["/", "/en"] as const) {
           gauche: langue.getBoundingClientRect().left,
           droite: langue.getBoundingClientRect().right,
           actuel: langue.getAttribute("aria-current") === "true",
+          couleurs: [
+            ...new Set(
+              [...langue.querySelectorAll(".drapeau > *")].map((e) => {
+                const { fill, stroke } = getComputedStyle(e);
+                return stroke === "none" ? fill : stroke;
+              }),
+            ),
+          ],
         };
       }),
     );
@@ -287,6 +295,9 @@ for (const accueil of ["/", "/en"] as const) {
       Math.abs((m[0]?.ecartInterne ?? 0) - (m[1]?.ecartInterne ?? 100)),
       "même écart drapeau-code",
     ).toBeLessThanOrEqual(1);
+    // Each flag has its country's own colours: tokens that no rule of the style sheet names.
+    expect(m[0]?.couleurs).toEqual(["rgb(0, 85, 164)", "rgb(255, 255, 255)", "rgb(239, 65, 53)"]);
+    expect(m[1]?.couleurs).toEqual(["rgb(1, 33, 105)", "rgb(255, 255, 255)", "rgb(200, 16, 46)"]);
     expect(m.filter((l) => l.actuel)).toHaveLength(1);
     expect(m[0]?.actuel).toBe(accueil === "/");
   });
