@@ -14,6 +14,7 @@ import { titreDePage } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
+import { Texte } from "@/components/texte/Texte";
 
 // The territories (D.2, decision C2-2): the map of France, with the one list of the régions beside it and the overseas
 // collectivities that it does not draw (in the order of their names: a list, never a ranking), each with its number of
@@ -55,7 +56,9 @@ export async function PageTerritoires({ langue }: PropsPage) {
         miettes={[{ nom: d.coque.navigation.territoires, chemin: chemin(langue, "/territoires") }]}
       />
       <TitrePage>{t.titre}</TitrePage>
-      <p className="chapo">{[...phrases, t.chapo].join(" ")}</p>
+      <p className="chapo">
+        <Texte texte={[...phrases, t.chapo].join(" ")} />
+      </p>
       {phrases.length === 0 ? null : <p className="releve-note">{d.reponses.siegeRetenu}</p>}
       <section className="releve" aria-labelledby="territoires-carte">
         <h2 id="territoires-carte">{d.carteTerritoires.carte.section}</h2>

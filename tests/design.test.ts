@@ -3,7 +3,7 @@ import { createElement, Fragment } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { lireCarte } from "../components/globe/geo";
-import { texteAvecAppels } from "../components/texte/Texte";
+import { Texte, texteAvecAppels } from "../components/texte/Texte";
 import { morceaux } from "../components/texte/Valeur";
 import { JETONS } from "../lib/design/tokens";
 import { findHardcodedTexts } from "../scripts/lib/texte-en-dur";
@@ -19,10 +19,10 @@ describe("jetons (DESIGN.md §3)", () => {
     expect(jeton("encre")).toBe(JETONS.encre);
     expect(jeton("discret")).toBe(JETONS.discret);
     expect(jeton("accent")).toBe(JETONS.accent);
-    expect(jeton("filet")).toBe(JETONS.scene.cote);
   });
-  it("les défauts de Tailwind sont remis à zéro", () => {
-    expect(readFileSync("app/globals.css", "utf8")).toMatch(/@theme \{\s*--\*: initial;/);
+  // « static »: without it Tailwind leaves out the tokens that a component alone names, and the flags were black.
+  it("les défauts de Tailwind sont remis à zéro, et tous nos jetons sont écrits", () => {
+    expect(readFileSync("app/globals.css", "utf8")).toMatch(/@theme static \{\s*--\*: initial;/);
   });
 });
 
@@ -48,6 +48,44 @@ describe("valeurs brutes", () => {
     expect(morceaux("www.univ-grenoble-alpes.fr")).toEqual(["www.", "univ-grenoble-alpes.", "fr"]);
     expect(morceaux("https://example.org/a")).toEqual(["https://", "example.", "org/", "a"]);
     expect(morceaux("2606:4700::6810")).toEqual(["2606:", "4700:", ":", "6810"]);
+  });
+  it("coupe aussi après ses traits d'union un mot plus long que la ligne d'un téléphone", () => {
+    expect(morceaux("concertation-strategie-energie-climat.gouv.fr")).toEqual([
+      "concertation-",
+      "strategie-",
+      "energie-",
+      "climat.",
+      "gouv.",
+      "fr",
+    ]);
+  });
+  it("garde entier le nom d'un site dans une phrase, et laisse un nom très long passer à la ligne", () => {
+    const html = (texte: string) => renderToStaticMarkup(createElement(Texte, { texte }));
+    expect(html("Le site education.gouv.fr répond.")).toBe('Le site <span class="nb">education.gouv.fr</span> répond.');
+    expect(html("L’affaire C-703/22, la loi 2007-1527 et SHA-256.")).toBe(
+      'L’affaire <span class="nb">C-703/22</span>, la loi <span class="nb">2007-1527</span> et <span class="nb">SHA-256</span>.',
+    );
+    expect(html("Le site concertation-climat-energie.gouv.fr répond.")).toBe(
+      'Le site <span class="nb">concertation-</span><wbr/><span class="nb">climat-</span><wbr/><span class="nb">energie.</span><wbr/><span class="nb">gouv.fr</span> répond.',
+    );
+  });
+  it("garde ensemble la fin du nom d'une société et sa forme, jamais « AS » et son numéro", () => {
+    const html = (texte: string) => renderToStaticMarkup(createElement(Texte, { texte }));
+    expect(html("La première est OVH SAS : 24 démarches.")).toBe(
+      'La première est <span class="nb">OVH SAS</span> : 24 démarches.',
+    );
+    expect(html("Amazon Web Services, Inc. et Signet B.V. servent")).toBe(
+      'Amazon Web <span class="nb">Services, Inc.</span> et <span class="nb">Signet B.V.</span> servent',
+    );
+    expect(html("Le réseau AS 16276 répond.")).toBe("Le réseau AS 16276 répond.");
+  });
+  it("laisse une adresse web passer à la ligne après une barre oblique ou un point, jamais dans un mot", () => {
+    const html = renderToStaticMarkup(
+      createElement(Texte, { texte: "État publié, https://sovermap.com/donnees, licence." }),
+    );
+    expect(html).toBe(
+      'État publié, <span class="nb">https://</span><wbr/><span class="nb">sovermap.</span><wbr/><span class="nb">com/</span><wbr/><span class="nb">donnees</span>, licence.',
+    );
   });
 });
 

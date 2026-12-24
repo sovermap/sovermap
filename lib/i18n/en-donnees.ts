@@ -22,14 +22,10 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
   sansReference: "The reference to write appears once the day’s state is published.",
   citer: (reference: string) => `To cite: “${reference}”`,
   noms: {
-    "sovermap-domains.csv": "the domains, layer by layer (CSV)",
-    "sovermap-domains.json": "the domains (JSON)",
-    "sovermap-operators.csv": "the operators, companies or public bodies (CSV)",
-    "sovermap-operators.json": "the operators (JSON)",
-    "sovermap-ministries.csv": "the ministries and government offices (CSV)",
-    "sovermap-ministries.json": "the ministries and government offices (JSON)",
-    "sovermap-countries.csv": "the countries of the headquarters (CSV)",
-    "sovermap-countries.json": "the countries of the headquarters (JSON)",
+    "sovermap-domains": "the domains, layer by layer",
+    "sovermap-operators": "the operators, companies or public bodies",
+    "sovermap-ministries": "the ministries and government offices",
+    "sovermap-countries": "the countries of the headquarters",
     "datapackage.json":
       "the schema of each file, its fields described in French and in English, its licence and its sources",
     SHA256SUMS: "the checksums",

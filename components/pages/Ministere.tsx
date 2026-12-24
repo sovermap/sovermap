@@ -9,6 +9,7 @@ import { adresseComparer } from "@/lib/comparer-adresse";
 import { langueDesDonnees } from "@/components/texte/Francais";
 import { traductionMinistere } from "@/lib/i18n/ministeres-en";
 import { LienDuSite } from "@/components/texte/LienDuSite";
+import { Paires } from "@/components/texte/Paires";
 import { Valeur } from "@/components/texte/Valeur";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
@@ -16,7 +17,7 @@ import { domainesServis, estSlug, ministereDe } from "@/lib/donnees/ministere-le
 import { estUnMinistere, groupesDe, libelleLigne, nomUsuel, parCategorie } from "@/lib/donnees/ministeres";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
 import { descriptionDuMinistere, phrasesDesSites } from "@/lib/donnees/phrases";
-import { lireIndexSocietes, nomPays } from "@/lib/donnees/radiographie";
+import { estHorsUE, lireIndexSocietes, nomPays } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin } from "@/lib/i18n/langue";
@@ -25,6 +26,7 @@ import { lienRadiographie } from "@/lib/liens";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
+import { Texte } from "@/components/texte/Texte";
 
 // A ministry's page (D.2, R8): its domains, how many fall in each category of seat, and the domains grouped by the
 // company that serves them, each leading to its Radiographie (in English, to the French one beyond the « État »
@@ -84,22 +86,25 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
       {langue === "en" && traductionMinistere(m.nom) !== null ? (
         <p className="releve-note">{t.traduction(traductionMinistere(m.nom) ?? "")}</p>
       ) : null}
-      <p className="chapo">{phrasesDesSites(domaines, groupes, langue).join(" ")}</p>
+      <p className="chapo">
+        <Texte texte={phrasesDesSites(domaines, groupes, langue).join(" ")} />
+      </p>
       <p className="releve-note">{d.reponses.siegeRetenu}</p>
       <DernierChangement duGroupe={(x) => siens.has(x)} societes={societes} langue={langue} />
-      <p className="releve-note">
+      <p className="rangee-liens">
         <Lien href={adresseComparer(langue, m.slug)}>{t.comparer.lienDepuis}</Lien>
       </p>
       <section className="releve" aria-labelledby="titre-repartition">
         <h2 id="titre-repartition">{t.repartition}</h2>
         <p>{t.domaines(domaines.length, nombre(domaines.length))}</p>
-        <ul className="couche-liste">
-          {parCategorie(domaines).map(([c, n]) => (
-            <li key={c} className={c === "hors d'Europe" || c === "Europe hors UE" ? "hors-ue" : undefined}>
-              {t.ligne(libelleLigne(c, mots), nombre(n))}
-            </li>
-          ))}
-        </ul>
+        <Paires
+          lignes={parCategorie(domaines).map(([c, n]) => ({
+            cle: c,
+            nom: libelleLigne(c, mots),
+            valeur: nombre(n),
+            horsUE: n > 0 && estHorsUE(c),
+          }))}
+        />
         <p className="releve-note">{t.repartitionNote}</p>
       </section>
       {domaines.length === 0 ? null : (

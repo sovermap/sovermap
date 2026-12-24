@@ -5,7 +5,6 @@ import { type Mode, VueRadiographie } from "@/components/radiographie/Radiograph
 import { Citer } from "@/components/texte/Citer";
 import { DernierChangement } from "@/components/texte/DernierChangement";
 import { Lien } from "@/components/texte/Lien";
-import { Valeur } from "@/components/texte/Valeur";
 import { radiographieALIndex } from "@/lib/a-l-index";
 import { adressePropre, type Regles } from "@/lib/adresse-propre";
 import { fiche } from "@/lib/donnees/fiches";
@@ -30,6 +29,7 @@ import type { EnregistrementDomaine, EnregistrementNom } from "@/pipeline/public
 import { estNomDns } from "@/pipeline/schemas";
 import type { PropsPageA, PropsPageStatique } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
+import { Texte } from "@/components/texte/Texte";
 
 /** The one key of a Radiographie's address: « mode=expert », the Expert view; the simple view has none (G.9). */
 export const REGLES: Regles = { mode: (valeur) => (valeur === "expert" ? valeur : null) };
@@ -184,11 +184,11 @@ export async function rendreRadiographie({
         modifiee={preparee ? await jourDuDomaine(r.domaine) : null}
       />
       <p className="etiquette-capitales">{t.surtitre}</p>
-      <TitrePage horsUE={horsUE}>
-        <Valeur texte={r.domaine} />
-      </TitrePage>
+      <TitrePage horsUE={horsUE} site={r.domaine} />
       {horsUE ? <p className="marque-fil hors-ue">{dictionnaire(langue).coque.filExploitantHorsUE}</p> : null}
-      <p className="chapo">{phrasesDuSite(r, langue).join(" ")}</p>
+      <p className="chapo">
+        <Texte texte={phrasesDuSite(r, langue).join(" ")} />
+      </p>
       {preparee ? (
         <DernierChangement duGroupe={(x) => x === r.domaine} seul societes={indexSocietes} langue={langue} />
       ) : null}

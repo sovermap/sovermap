@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { MarqueDeTitre } from "@/components/coque/Logo";
-import { classeDeTitre } from "@/lib/titre";
+import { classeDeTitre, classeDuNom, morceauxDuNom } from "@/lib/titre";
 
 /**
  * The title of a page: the only way the site writes one (a test refuses any other `<h1>`, tests/titre-page.test.ts), so
@@ -19,6 +19,7 @@ import { classeDeTitre } from "@/lib/titre";
  */
 export function TitrePage({
   children,
+  site,
   mesure,
   horsUE = false,
   lang,
@@ -26,7 +27,9 @@ export function TitrePage({
   id,
   classe = "titre-page",
 }: {
-  children: ReactNode;
+  children?: ReactNode;
+  /** The name of a site, in place of a text: it breaks after a hyphen or a dot only (lib/titre.ts). */
+  site?: string;
   /** The name that sets the size of the title, when it is a name of the data that can be long (lib/titre.ts). */
   mesure?: string;
   horsUE?: boolean;
@@ -38,15 +41,20 @@ export function TitrePage({
   classe?: "titre-page" | "chiffre-titre";
 }) {
   const Balise = balise;
+  const taille = site !== undefined ? classeDuNom(site) : mesure !== undefined ? classeDeTitre(mesure) : "";
   return (
-    <Balise
-      id={id}
-      lang={lang}
-      data-titre-page=""
-      className={`${classe} titre-marque${mesure === undefined ? "" : classeDeTitre(mesure)}`}
-    >
+    <Balise id={id} lang={lang} data-titre-page="" className={`${classe} titre-marque${taille}`}>
       <MarqueDeTitre horsUE={horsUE} />
-      <span>{children}</span>
+      <span>
+        {site === undefined
+          ? children
+          : morceauxDuNom(site).map((morceau, i) => (
+              <Fragment key={i}>
+                {i > 0 ? <wbr /> : null}
+                <span className="nb">{morceau}</span>
+              </Fragment>
+            ))}
+      </span>
     </Balise>
   );
 }

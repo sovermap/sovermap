@@ -17,6 +17,7 @@ import { titreDePage } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
+import { Texte } from "@/components/texte/Texte";
 
 /**
  * The retained seat (the farther of the company's and its ultimate parent's), as the table says it, and the state of its
@@ -71,7 +72,9 @@ export async function PageSocietes({ langue }: PropsPage) {
         miettes={[{ nom: d.coque.navigation.societes, chemin: chemin(langue, "/societes") }]}
       />
       <TitrePage>{t.titre}</TitrePage>
-      <p className="chapo">{phrasesDesSocietes(index, langue).join(" ")}</p>
+      <p className="chapo">
+        <Texte texte={phrasesDesSocietes(index, langue).join(" ")} />
+      </p>
       <p className="releve-note" id="societes-liste">
         {t.entete(nombre(societes.length))}
       </p>
@@ -121,7 +124,7 @@ export async function PageSocietes({ langue }: PropsPage) {
                   {siege.texte}
                   <span className="liste-controle">{t.preuve[siege.etat]}</span>
                 </td>
-                <td className="nombre valeur">{nombre(s.domaines)}</td>
+                <td className="nombre">{nombre(s.domaines)}</td>
               </tr>
             );
           })}

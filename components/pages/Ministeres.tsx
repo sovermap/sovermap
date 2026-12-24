@@ -20,6 +20,7 @@ import { titreDePage } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
+import { Texte } from "@/components/texte/Texte";
 
 // The ministries (D.2, R8): those to which the DILA's Référentiel links measured sites, in alphabetical order (a list,
 // never a ranking), each with its number of domains, in a table; then the institutions that no ministry holds.
@@ -63,19 +64,19 @@ export async function PageMinisteres({ langue }: PropsPage) {
         miettes={[{ nom: d.coque.navigation.ministeres, chemin: chemin(langue, "/ministeres") }]}
       />
       <TitrePage>{t.titre}</TitrePage>
-      <p className="chapo">{phrasesDesSites(sites, groupesDe(sites, societes), langue, "leurs").join(" ")}</p>
+      <p className="chapo">
+        <Texte texte={phrasesDesSites(sites, groupesDe(sites, societes), langue, "leurs").join(" ")} />
+      </p>
       <p className="releve-note">
         {d.reponses.siegeRetenu} {t.chapo}
       </p>
-      {/* The démarches' page (C.8, D.2) is also reached from here, but only
-          once their index is published, so that the link never leads to « not found ». */}
-      {etat.donnees.sommes["index/demarches.json"] === undefined ? null : (
-        <p className="releve-note">
-          <Lien href={chemin(langue, "/demarches")}>{d.demarches.lien}</Lien>
-        </p>
-      )}
-      <p className="releve-note">
+      {/* The démarches' page is also reached from here, but only once their index is published, so that the link never
+          leads to « not found ». */}
+      <p className="rangee-liens">
         <Lien href={chemin(langue, "/ministeres/comparer")}>{t.comparer.lien}</Lien>
+        {etat.donnees.sommes["index/demarches.json"] === undefined ? null : (
+          <Lien href={chemin(langue, "/demarches")}>{d.demarches.lien}</Lien>
+        )}
       </p>
       <p className="releve-note" id="ministeres-liste">
         {t.entete(nombre(ministeres.length))}
@@ -98,14 +99,14 @@ export async function PageMinisteres({ langue }: PropsPage) {
                 <Lien href={chemin(langue, `/ministeres/${m.slug}`)} lang={langueDesDonnees(langue)}>
                   {m.nom}
                 </Lien>
-                {/* An entry that is no ministry (the SGDSN, the CNCT…) says what it is in the list too (F.8). */}
-                {estUnMinistere(m.nom) ? null : <span className="releve-note"> · {t.surtitreService}</span>}
-                {/* The descriptive translation, on a line of its own: never a bracket next to the name's own (F.15). */}
+                {/* The descriptive translation, on a line of its own: never a bracket next to the name's own. */}
                 {langue === "en" && traductionMinistere(m.nom) !== null ? (
                   <span className="liste-controle">{traductionMinistere(m.nom)}</span>
                 ) : null}
+                {/* An entry that is no ministry (the SGDSN, the CNCT…) says what it is in the list too. */}
+                {estUnMinistere(m.nom) ? null : <span className="liste-controle">{t.surtitreService}</span>}
               </th>
-              <td className="nombre valeur">{nombre(m.domaines.length)}</td>
+              <td className="nombre">{nombre(m.domaines.length)}</td>
             </tr>
           ))}
         </tbody>

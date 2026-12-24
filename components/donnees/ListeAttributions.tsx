@@ -1,3 +1,4 @@
+import { Texte } from "@/components/texte/Texte";
 import type { Attributions } from "@/lib/donnees/attributions";
 import { donneesOuvertes as anglais } from "@/lib/i18n/en-donnees";
 import { donneesOuvertes as francais } from "@/lib/i18n/fr-donnees";
@@ -16,7 +17,9 @@ export function ListeAttributions({ attributions, langue }: { attributions: Attr
         <p>{t.exigeesIntro}</p>
         <ul className="attributions">
           {attributions.exigees.map((l) => (
-            <li key={l}>{l}</li>
+            <li key={l}>
+              <Texte texte={l} />
+            </li>
           ))}
         </ul>
       </section>
@@ -25,7 +28,9 @@ export function ListeAttributions({ attributions, langue }: { attributions: Attr
         <p>{t.courtoisieIntro}</p>
         <ul className="attributions">
           {attributions.courtoisie.map((l) => (
-            <li key={l}>{l}</li>
+            <li key={l}>
+              <Texte texte={l} />
+            </li>
           ))}
         </ul>
       </section>

@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { expect, test } from "@playwright/test";
 import { fr } from "../lib/i18n/fr";
+import { placeDansLeMenu } from "../lib/navigation";
 import { telephone } from "./appareil";
 
 const require = createRequire(import.meta.url);
@@ -54,11 +55,12 @@ for (const chemin of PAGES) {
     // each a group with its name and its list of links, then the search key (« 4 of 5 »), then « FR · EN » (« 5 of 5 »):
     // the page's language as the current item, the other a link. On a phone the three families are the headings of the
     // compact menu's panel, each list named by its heading, and the language switch comes last, after the list, as it
-    // is drawn: the search key sits in the header, outside the panel.
+    // is drawn: the search key sits in the header, outside the panel. The family of the page being read says so.
     const { familles, ministeres, rechercher } = fr.coque.navigation;
     const mobile = telephone(testInfo);
+    const lue = placeDansLeMenu(chemin).famille === "explorer" ? ", current item" : "";
     const nomDeFamille = mobile
-      ? `paragraph\n${familles.explorer}\nend of paragraph\nlist, ${familles.explorer}`
+      ? `paragraph${lue}\n${familles.explorer}\nend of paragraph${lue}\nlist, ${familles.explorer}`
       : `group\n${familles.explorer}\nlist`;
     const taille = mobile ? 3 : 5;
     const lecture = phrases.join("\n");

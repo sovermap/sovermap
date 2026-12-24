@@ -4,7 +4,7 @@
 // written twice, and it holds no figure of the day (a figure of the day is a sentence's piece read from the data when
 // a page is rendered: here it is marked, and the day's figure is at the head of /llms.txt). Only with indexing open;
 // before, the same sentence as /llms.txt.
-import { FICHIERS_OUVERTS } from "@/lib/donnees/ouvertes";
+import { FICHIERS_OUVERTS, nomDuFichier } from "@/lib/donnees/ouvertes";
 import { llms as llmsEn, donneesOuvertes as donneesEn } from "@/lib/i18n/en-donnees";
 import { llms, donneesOuvertes as donneesFr } from "@/lib/i18n/fr-donnees";
 import type { Langue } from "@/lib/i18n/langue";
@@ -101,7 +101,7 @@ function pageDonnees(origine: string, langue: Langue): string[] {
     `#### ${d.fichiers}`,
     "",
     ...FICHIERS_OUVERTS.map(
-      (f) => `- [${f}](${DEPOT}/releases/download/donnees-courant/${f})${deuxPoints} ${d.noms[f]}`,
+      (f) => `- [${f}](${DEPOT}/releases/download/donnees-courant/${f})${deuxPoints} ${nomDuFichier(f, d.noms)}`,
     ),
     "",
     `#### ${d.licences}`,

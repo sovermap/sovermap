@@ -17,7 +17,7 @@ import { Citer } from "@/components/texte/Citer";
 import { Lien } from "@/components/texte/Lien";
 import { Valeur } from "@/components/texte/Valeur";
 import { cheminFrancais } from "@/lib/i18n/langue";
-import { tableDe } from "../scripts/lib/gabarits";
+import { formeDeLaLigne, tableDe } from "../scripts/lib/gabarits";
 
 /** The same HTML whatever the order of a tag's attributes. */
 const range = (html: string) =>
@@ -158,6 +158,19 @@ describe("the common gabarits", () => {
     expect(await pliee(e(balise, { ...attributs, id: "le-sien" }, "texte"))).toBe(
       range(renderToStaticMarkup(e(balise, { ...attributs, id: "le-sien" }, "texte"))),
     );
+  });
+
+  it("are read in the navigation data of a page, alone or after the fonts that the page asks for", () => {
+    const forme = { g: [["p"]], n: [[0, "Un crochet ] et une accolade } dans le texte"]] };
+    const deplier = `["$","$L1d",null,${JSON.stringify(forme)}]`;
+    for (const ligne of [
+      `0:${deplier}`,
+      `1c:[null,${deplier}]`,
+      `1c:[["$","$L1e",null,{"polices":["texte"]}],${deplier}]`,
+      `2:Tb4,un long texte1c:[null,${deplier}]`,
+    ])
+      expect(formeDeLaLigne(ligne), ligne).toEqual(forme);
+    expect(formeDeLaLigne(`0:["$","$L1e",null,{"polices":["texte"]}]`)).toBeUndefined();
   });
 
   it("are drawn from what comes back on enough pages: the most used first, never a page's own value nor the day's", () => {

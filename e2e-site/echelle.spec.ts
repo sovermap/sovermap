@@ -16,6 +16,8 @@ type Niveau = {
   selecteur: string;
   /** What is inside the level yet is another one: the label of a layer's level of confidence, its number. */
   sauf?: string;
+  /** What leaves the level on a phone only: the title of a page with a long word (lib/titre.ts). */
+  saufTel?: string;
   /** The size, in px, on a computer (from 62 rem) and on a phone. */
   ordi: number;
   tel: number;
@@ -26,7 +28,8 @@ type Niveau = {
 const NIVEAUX: Niveau[] = [
   {
     nom: "titre de la page",
-    selecteur: "h1.titre-page:not(.titre-long):not(.titre-tres-long):not(.titre-immense)",
+    selecteur: "h1.titre-page:not(.titre-long, .titre-tres-long, .titre-immense)",
+    saufTel: ".mot-long, .mot-tres-long",
     ordi: 52,
     tel: 32,
     pages: 24,
@@ -54,8 +57,9 @@ const NIVEAUX: Niveau[] = [
       ".texte-section li",
       ".texte-sommaire li",
       ".releve:not(.citer):not(.comparer) > p:not(.releve-note):not(.etiquette-capitales):not(.chapo)",
-      ".releve-ligne dt",
-      ".releve-ligne dd",
+      ".paires dt",
+      ".paires dd",
+      ".fichiers > li > span:first-child",
       ".couche-valeur p:not(.releve-note)",
       ".liste-societes a",
       ".carte-panneau p:not(.releve-note)",
@@ -102,7 +106,7 @@ const PALIERS_ORDI = [14, 16, 18, 24];
 const PALIERS_TEL = [14, 16, 18, 24];
 /** The title of a page, with its steps for a long name (lib/titre.ts). */
 const TITRES_ORDI = [52, 38, 30, 24];
-const TITRES_TEL = [32, 20, 18, 16];
+const TITRES_TEL = [32, 24, 20, 18, 16];
 
 /** Two pages more than `PAGES`: the page of an unknown address (404), and the Expert view of a domain prepared at build (/vues/radiographie). */
 const AUTRES_PAGES = ["/une-adresse-qui-n-existe-pas", "/radiographie/relais.gouv.fr?mode=expert"];
@@ -166,7 +170,7 @@ async function lire(page: Page, ordi: boolean): Promise<Lecture> {
       return lecture;
     },
     [
-      NIVEAUX.map(({ nom, selecteur, sauf }) => ({ nom, selecteur, sauf })),
+      NIVEAUX.map(({ nom, selecteur, sauf, saufTel }) => ({ nom, selecteur, sauf: ordi ? sauf : (saufTel ?? sauf) })),
       ordi ? PALIERS_ORDI : PALIERS_TEL,
       ordi ? TITRES_ORDI : TITRES_TEL,
     ] as const,

@@ -112,14 +112,18 @@ export function PageTexte({
           <Segments segments={page.avis} donnees={donnees} langue={langue} />
         </p>
       )}
-      <p className="chapo">{page.chapo}</p>
+      <p className="chapo">
+        <Texte texte={page.chapo} />
+      </p>
       {sommaire ? (
         <nav className="texte-sommaire" aria-labelledby="texte-sommaire">
           <h2 id="texte-sommaire">{t.sommaire}</h2>
           <ol>
             {titres.map(({ i, titre, ancre }) => (
               <li key={i}>
-                <a href={`#${ancre}`}>{titre}</a>
+                <a href={`#${ancre}`}>
+                  <Texte texte={titre} />
+                </a>
               </li>
             ))}
           </ol>
@@ -132,7 +136,11 @@ export function PageTexte({
           id={s.ancre}
           aria-labelledby={s.titre === undefined ? undefined : `section-${i}`}
         >
-          {s.titre === undefined ? null : <h2 id={`section-${i}`}>{s.titre}</h2>}
+          {s.titre === undefined ? null : (
+            <h2 id={`section-${i}`}>
+              <Texte texte={s.titre} />
+            </h2>
+          )}
           {s.blocs.map((b, j) =>
             "paragraphe" in b ? (
               <p key={j}>

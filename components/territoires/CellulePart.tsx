@@ -10,12 +10,12 @@ import type { Langue } from "@/lib/i18n/langue";
  */
 export function CellulePart({ r, langue }: { r: Repartition | undefined; langue: Langue }) {
   const d = dictionnaire(langue).carteTerritoires;
-  if (r === undefined || r.total === 0) return <td className="nombre valeur">{d.carte.sansChiffre}</td>;
+  if (r === undefined || r.total === 0) return <td className="nombre">{d.carte.sansChiffre}</td>;
   const classe = classeDe(r);
   const f = formats(langue);
   return (
     <td
-      className="nombre valeur cellule-part"
+      className="nombre cellule-part"
       title={classe === "peu" ? d.commun.peu(f.nombre(SEUIL_PEU_DE_DOMAINES)) : undefined}
     >
       <span className={`pastille part-${classe}`} aria-hidden="true" />

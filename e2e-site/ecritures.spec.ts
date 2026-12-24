@@ -18,8 +18,8 @@ const CONTROLES: Record<string, Controle[]> = {
     { quoi: "le chiffre-titre", selecteur: ".chiffre-titre", famille: "titre", taille: "52px", graisse: "600" },
     {
       quoi: "un nombre du tableau des pays",
-      selecteur: ".releve-table td.valeur",
-      famille: "mono",
+      selecteur: ".releve-table td.nombre",
+      famille: "texte",
       taille: "14px",
       graisse: "400",
     },
@@ -48,7 +48,7 @@ const CONTROLES: Record<string, Controle[]> = {
     {
       quoi: "un nombre de la colonne des domaines",
       selecteur: ".liste-releve td.nombre",
-      famille: "mono",
+      famille: "texte",
       taille: "14px",
       graisse: "400",
     },
@@ -63,12 +63,12 @@ const CONTROLES: Record<string, Controle[]> = {
   "/radiographie/service.example": [
     {
       quoi: "une valeur brute",
-      selecteur: "main .valeur:not(.couche-numero)",
+      selecteur: "main .valeur",
       famille: "mono",
       taille: "16px",
       graisse: "400",
     },
-    { quoi: "le numéro d’une couche", selecteur: ".couche-numero", famille: "mono", taille: "14px", graisse: "600" },
+    { quoi: "le numéro d’une couche", selecteur: ".couche-numero", famille: "texte", taille: "14px", graisse: "600" },
   ],
   "/qualite": [{ quoi: "le titre", selecteur: "main h1", famille: "titre", taille: "52px", graisse: "600" }],
   "/societes": [
@@ -76,12 +76,33 @@ const CONTROLES: Record<string, Controle[]> = {
     {
       quoi: "un nombre de la colonne des domaines",
       selecteur: ".liste-releve td.nombre",
-      famille: "mono",
+      famille: "texte",
       taille: "14px",
       graisse: "400",
     },
   ],
 };
+
+// The original file of the text's font has no narrow no-break space: a browser then draws one of half its width, and
+// « 428 000 000 » reads as one word. Ours gives it the width of the font's own space (app/fonts.ts).
+test("l'espace fine des nombres a la largeur d'une espace dans la police du texte", async ({ page }) => {
+  await page.goto("/");
+  const largeurs = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const temoin = document.createElement("span");
+    temoin.style.cssText = "position: absolute; white-space: pre; font-size: 100px";
+    document.body.append(temoin);
+    const de = (texte: string) => {
+      temoin.textContent = texte;
+      return temoin.getBoundingClientRect().width;
+    };
+    const lues = { espace: de("8 0") - de("80"), fine: de("8\u202f0") - de("80") };
+    temoin.remove();
+    return lues;
+  });
+  expect(largeurs.espace, "l'espace").toBeGreaterThan(15);
+  expect(Math.abs(largeurs.fine - largeurs.espace), "l'espace fine").toBeLessThan(1);
+});
 
 /** For each element asked: its computed writing, and whether it is drawn like a witness of the same font file. */
 const lire = (page: Page, selecteurs: string[]) =>

@@ -7,6 +7,7 @@ import { DernierMouvement } from "@/components/texte/DernierChangement";
 import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
 import { Lien } from "@/components/texte/Lien";
 import { LienDuSite } from "@/components/texte/LienDuSite";
+import { Paires } from "@/components/texte/Paires";
 import { Valeur } from "@/components/texte/Valeur";
 import { societeALIndex } from "@/lib/a-l-index";
 import { indisponible } from "@/lib/donnees/indisponible";
@@ -44,6 +45,7 @@ import { lienRadiographie } from "@/lib/liens";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageStatique } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
+import { Texte } from "@/components/texte/Texte";
 
 /**
  * What a company's page says of itself in its <head>: `valeurs` are its view of the list and its page (REGLES_SOCIETE).
@@ -173,6 +175,7 @@ export async function rendreSociete({
   const horsUE = siegeHorsUE(s);
   // A public body, an association or a foundation at the head of its own chain: what it is, in place of « no parent ».
   const nature = s.mere === cle ? natureDe(s.controle) : null;
+  const controle = s.controle === null ? null : phraseDeControle(cle, s, langue);
   // The country of its retained headquarters has a page: the other operators of the same country are there.
   const pays = s.paysRetenu === null ? null : slugDuCode(s.paysRetenu);
   const ou = dansLePays(s.paysRetenu, langue);
@@ -194,7 +197,9 @@ export async function rendreSociete({
         {nom}
       </TitrePage>
       {horsUE ? <p className="marque-fil hors-ue">{d.coque.filExploitantHorsUE}</p> : null}
-      <p className="chapo">{phrasesDeLaSociete(cle, index, servis, langue).join(" ")}</p>
+      <p className="chapo">
+        <Texte texte={phrasesDeLaSociete(cle, index, servis, langue).join(" ")} />
+      </p>
       {preparee ? <DernierMouvement duGroupe={(x) => x === cle} seul langue={langue} /> : null}
       <section className="releve" aria-labelledby="titre-chaine">
         <h2 id="titre-chaine">{t.chaine}</h2>
@@ -251,7 +256,11 @@ export async function rendreSociete({
         )}
         {s.controle === null ? null : (
           <>
-            <p>{phraseDeControle(cle, s, langue)}</p>
+            {controle === null ? null : (
+              <p>
+                <Texte texte={controle} />
+              </p>
+            )}
             <details className="releve-note">
               <summary>{t.controleDetail}</summary>
               <p>
@@ -285,16 +294,17 @@ export async function rendreSociete({
         <section className="releve" aria-labelledby="titre-ministeres">
           <h2 id="titre-ministeres">{t.parMinistere.titre}</h2>
           <p className="releve-note">{t.parMinistere.note}</p>
-          <ul className="liste-par-ministere">
-            {parMinisteres.ministeres.map(({ ministere, nombre: n }) => (
-              <li key={ministere.id}>
+          <Paires
+            lignes={parMinisteres.ministeres.map(({ ministere, nombre: n }) => ({
+              cle: ministere.id,
+              nom: (
                 <Lien href={chemin(langue, `/ministeres/${ministere.slug}`)} lang={langueDesDonnees(langue)}>
                   {ministere.nom}
                 </Lien>
-                <span>{t.parMinistere.domaines(n, nombre(n))}</span>
-              </li>
-            ))}
-          </ul>
+              ),
+              valeur: nombre(n),
+            }))}
+          />
           {parMinisteres.sansRattachement === 0 ? null : (
             <p className="releve-note">
               {t.parMinistere.sansRattachement(

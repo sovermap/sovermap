@@ -5,6 +5,7 @@ import { FilAriane } from "@/components/coque/FilAriane";
 import { OutilsTableau } from "@/components/societes/OutilsTableau";
 import { langueDesDonnees } from "@/components/texte/Francais";
 import { Lien } from "@/components/texte/Lien";
+import { Texte } from "@/components/texte/Texte";
 import { Valeur } from "@/components/texte/Valeur";
 import { type DemarcheServie, lireIndexDemarches, periodeDite, servieDe } from "@/lib/donnees/demarches";
 import { indisponible } from "@/lib/donnees/indisponible";
@@ -60,7 +61,9 @@ function Servie({ d, societes, langue }: { d: DemarcheServie; societes: IndexSoc
                   {nom === null ? (
                     mots.radiographie.mere.nomNonPublie
                   ) : (
-                    <Lien href={chemin(langue, `/societes/${cle}`)}>{nomAffiche(nom, langue)}</Lien>
+                    <Lien href={chemin(langue, `/societes/${cle}`)}>
+                      <Texte texte={nomAffiche(nom, langue)} />
+                    </Lien>
                   )}
                 </span>
               ))}
@@ -110,7 +113,9 @@ export async function PageDemarches({ langue }: PropsPage) {
         miettes={[{ nom: mots.coque.navigation.demarches, chemin: chemin(langue, "/demarches") }]}
       />
       <TitrePage>{t.titre}</TitrePage>
-      <p className="chapo">{phrasesDesDemarches(index.demarches, societes, langue).join(" ")}</p>
+      <p className="chapo">
+        <Texte texte={phrasesDesDemarches(index.demarches, societes, langue).join(" ")} />
+      </p>
       <p className="releve-note">{t.chapo}</p>
       <p className="releve-note">{t.entete(nombre(index.demarches.length), String(index.edition), periode)}</p>
       {/* The table follows a source's edition (its words, its host names): rather than be clipped by the page's frame,
@@ -145,7 +150,7 @@ export async function PageDemarches({ langue }: PropsPage) {
                   {d.nom}
                 </th>
                 <td lang={francais}>{d.perimetre}</td>
-                <td className="nombre valeur">{d.volumeTotal === null ? t.sansVolume : nombre(d.volumeTotal)}</td>
+                <td className="nombre">{d.volumeTotal === null ? t.sansVolume : nombre(d.volumeTotal)}</td>
                 <td>
                   <Adresse d={d} langue={langue} />
                 </td>

@@ -71,12 +71,14 @@ export function OutilsTableau({ corps, tris, langue }: { corps: string; tris: re
           spellCheck={false}
           aria-describedby={`${id}-aide`}
         />
-        <p id={`${id}-aide`} className="releve-note">
-          {t.aide}
-        </p>
-        <p role="status" className="releve-note">
-          {messageFiltre(t, etat.texte, etat.affiches, etat.total)}
-        </p>
+        <div className="filtre-aide">
+          <p id={`${id}-aide`} className="releve-note" data-tu={etat.texte.trim() === "" ? undefined : "oui"}>
+            {t.aide}
+          </p>
+          <p role="status" className="releve-note">
+            {messageFiltre(t, etat.texte, etat.affiches, etat.total)}
+          </p>
+        </div>
         <noscript>
           <p className="releve-note">{t.sansScript}</p>
         </noscript>

@@ -60,6 +60,7 @@ describe("the institutions that no ministry holds", () => {
     expect(senat).toMatch(
       /href="\/en\/radiographie\/senat\.fr"[^>]*lang="fr"|lang="fr"[^>]*href="\/en\/radiographie\/senat\.fr"/,
     );
-    expect(texte(senat)).toBe("|Sénat|Senate · senat.fr|Beta, Inc. · United States|");
+    // The site's address stands in its own span, in the font of the addresses.
+    expect(texte(senat)).toBe("|Sénat|Senate · |senat.fr|Beta, Inc. · United States|");
   });
 });

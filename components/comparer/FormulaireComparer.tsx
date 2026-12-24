@@ -65,16 +65,18 @@ export function FormulaireComparer({
     <p>
       <label htmlFor={`comparer-${nom}`}>{libelle}</label>{" "}
       {/* Both are needed (RGAA 11.10): the browser says so before sending, and the page's instruction says it in words. */}
-      <select id={`comparer-${nom}`} name={nom} required defaultValue={valeur ?? ""}>
-        <option value="" disabled>
-          {textes.choixVide}
-        </option>
-        {options.map((o) => (
-          <option key={o.slug} value={o.slug} lang={langueDesNoms}>
-            {o.nom}
+      <span className="comparer-choix">
+        <select id={`comparer-${nom}`} name={nom} required defaultValue={valeur ?? ""}>
+          <option value="" disabled>
+            {textes.choixVide}
           </option>
-        ))}
-      </select>
+          {options.map((o) => (
+            <option key={o.slug} value={o.slug} lang={langueDesNoms}>
+              {o.nom}
+            </option>
+          ))}
+        </select>
+      </span>
     </p>
   );
 

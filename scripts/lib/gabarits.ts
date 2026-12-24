@@ -2,6 +2,18 @@
 // attributes, come back on enough pages to be written once in the site's code. Pure: scripts/gabarits.ts reads the pages.
 import type { Attributs, Forme, Gabarit } from "../../components/pli/forme";
 
+/**
+ * The folded content of a page in its navigation data: what Deplier.tsx is given, at the end of a line. It comes alone, or
+ * last of the two pieces that Pli.tsx draws (the fonts that the page asks for, or nothing, come first).
+ */
+const PLIEE = /\["\$","\$L[0-9a-f]+",null,(\{"g":\[.*\})\]\]?$/;
+
+/** The folded page of a line of the navigation data, or undefined when the line holds something else. */
+export function formeDeLaLigne(ligne: string): Forme | undefined {
+  const pliee = PLIEE.exec(ligne)?.[1];
+  return pliee === undefined ? undefined : (JSON.parse(pliee) as Forme);
+}
+
 /** An attribute is common when it is the same, on the same tag, on this many pages at least. */
 const PAGES_AU_MOINS = 40;
 /** The length of the table: past it, a gabarit saves less than it weighs in the code that every visitor loads. */

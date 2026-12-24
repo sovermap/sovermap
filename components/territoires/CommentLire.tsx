@@ -13,7 +13,7 @@ export function CommentLire({ langue, sansPart = false }: { langue: Langue; sans
   const t = CARTE_LIRE[langue];
   return (
     <details className="carte-lire">
-      <summary className="carte-lire-titre">{t.titre}</summary>
+      <summary>{t.titre}</summary>
       <div className="carte-lire-corps">
         <ul>
           {sansPart ? null : (

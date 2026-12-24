@@ -85,6 +85,18 @@ describe("TitrePage", () => {
     expect(titre("x".repeat(101))).toContain('class="titre-page titre-marque"');
   });
 
+  it("writes the name of a site in pieces: it breaks after a hyphen or a dot, never inside its ending", () => {
+    expect(titre(null, { site: "impots.gouv.fr" })).toContain(
+      '<span><span class="nb">impots.</span><wbr/><span class="nb">gouv.fr</span></span></h1>',
+    );
+    // The first word of a long name sets its size on a phone (lib/titre.ts): the name is read whole, whatever its pieces.
+    const long = titre(null, { site: "rejoindrelesfinancespubliques.gouv.fr" });
+    expect(long).toContain('class="titre-page titre-marque mot-tres-long"');
+    expect(long.replace(/<wbr\/>|<span class="nb">|<\/span>/g, "")).toContain(
+      "rejoindrelesfinancespubliques.gouv.fr</h1>",
+    );
+  });
+
   it("marks a name of the data written in French on an English page, on the title", () => {
     expect(titre("Ministère", { lang: "fr" })).toMatch(/^<h1 lang="fr" /);
   });

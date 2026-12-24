@@ -12,6 +12,7 @@ import { VueRadiographie } from "@/components/radiographie/Radiographie";
 import type * as MinistereLecture from "@/lib/donnees/ministere-lecture";
 import type { Ministere } from "@/lib/donnees/ministeres";
 import type { Radiographie } from "@/lib/donnees/radiographie";
+import { en as dictionnaireAnglais } from "@/lib/i18n/en";
 import { rendreServeur as rendre } from "./rendu-serveur";
 
 const NBSP = " ";
@@ -140,10 +141,15 @@ describe("the list of the ministries", () => {
     });
     const en = await rendre(await liste("en"));
     expect(marques(en)).toBe(3);
-    expect(en).toContain('<span class="liste-controle">Ministry of Culture</span>');
-    expect(en).toContain('<span class="liste-controle">National Counter-Terrorism Centre</span>');
-    // No translation for a name that has none, and never two brackets in a row, nor one inside another.
-    expect([...en.matchAll(/liste-controle/g)]).toHaveLength(2);
+    // Under each name, its translation, then its nature when it is not a ministry. No translation for a name that has none,
+    // and never two brackets in a row, nor one inside another.
+    const nature = dictionnaireAnglais.ministeres.surtitreService;
+    expect([...en.matchAll(/<span class="liste-controle">([^<]*)<\/span>/g)].map(([, texte]) => texte)).toEqual([
+      "National Counter-Terrorism Centre",
+      nature,
+      "Ministry of Culture",
+      nature,
+    ]);
     expect(en).not.toMatch(/\)\s*\(/);
     expect(en).not.toMatch(/\([^)]*\([^)]*\)/);
     expect(en).toContain("The translation under each name is ours, not an official name.");

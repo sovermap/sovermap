@@ -7,7 +7,7 @@ import { PageJour } from "@/components/pages/JourDuJournal";
 import { PageJournal } from "@/components/pages/Journal";
 import { PageQualite } from "@/components/pages/Qualite";
 import { fluxDuJournal } from "@/lib/donnees/flux-journal";
-import { rendreServeur } from "./rendu-serveur";
+import { rendreServeur, sansAttaches } from "./rendu-serveur";
 
 const { donnees, ILLISIBLE } = vi.hoisted(() => ({
   donnees: { fichiers: new Map<string, unknown>() },
@@ -165,7 +165,7 @@ describe("the day when the proofs moved the figure", () => {
     publier([], false);
     expect(await liste("fr")).not.toContain("chiffre de l’accueil");
     const html = await page("fr", "2026-12-24");
-    expect(html).toContain("Une liste ou la méthode a changé ce jour-là");
+    expect(sansAttaches(html)).toContain("Une liste ou la méthode a changé ce jour-là");
     expect(html).not.toContain("chiffre de l’accueil");
   });
 });

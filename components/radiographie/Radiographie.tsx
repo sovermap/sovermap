@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
 import { Lien } from "@/components/texte/Lien";
+import { Texte } from "@/components/texte/Texte";
 import { Valeur } from "@/components/texte/Valeur";
 import { niveauMin, type Raison } from "@/pipeline/types";
 import { Chaine, type Etape } from "./Chaine";
@@ -8,6 +9,7 @@ import { CoucheLue } from "./CoucheLue";
 import { Verifier } from "./Verifier";
 import {
   type Categorie,
+  estHorsUE,
   type ExploitantVu,
   type HoteVu,
   type Niveau,
@@ -104,7 +106,13 @@ const CLASSE_DE_NIVEAU: Readonly<Record<Niveau, string>> = {
   "non déterminé": "niveau-inconnu",
 };
 
-/** One numbered layer (DESIGN.md §5): its title and value(s), then its source, its date and, when published, its level. */
+/** The level that every line of a layer has, said once at the end of its title; null when they differ, or when one has none. */
+const niveauCommun = (niveaux: readonly (Niveau | null)[]): Niveau | null => {
+  const premier = niveaux[0] ?? null;
+  return niveaux.every((n) => n === premier) ? premier : null;
+};
+
+/** One numbered layer (DESIGN.md §5): its title and, when published, its level, its value(s), then its source and its date. */
 function Couche(props: {
   numero: number;
   titre: string;
@@ -120,12 +128,13 @@ function Couche(props: {
   return (
     <li className="couche" id={`couche-${props.numero}`}>
       <h3 className="couche-titre">
-        <span className="couche-numero valeur">{props.numero}</span>
+        <span className="couche-numero">{props.numero}</span>
         <span>{props.titre}</span>
-        {/* The level at a glance, at the end of the title; its words are read in the line « Niveau » under the layer. */}
+        {/* The level at a glance, at the end of the title; who listens hears « Niveau : » before it. */}
         {props.niveau === null ? null : (
-          <span className={`niveau-couche ${CLASSE_DE_NIVEAU[props.niveau]}`} aria-hidden="true">
-            <i className="niveau-pastille" />
+          <span className={`niveau-couche ${CLASSE_DE_NIVEAU[props.niveau]}`}>
+            <i className="niveau-pastille" aria-hidden="true" />
+            <span className="cache">{t.champ(t.niveau, "")}</span>
             {niveau(props.niveau)}
           </span>
         )}
@@ -143,7 +152,6 @@ function Couche(props: {
           )}
         </p>
         {props.date === null ? null : <p>{t.champ(t.date, date(props.date))}</p>}
-        {props.niveau === null ? null : <p>{t.champ(t.niveau, niveau(props.niveau))}</p>}
       </div>
     </li>
   );
@@ -175,7 +183,11 @@ function Societes({ liste, m }: { liste: readonly SocieteVue[]; m: Mots }) {
       {liste.map((s) => {
         const societe = t.societe(nomAffiche(s.nom, langue), pays(s.pays));
         const mere = paysMereQuiClasse(s);
-        return <li key={s.cle}>{mere === null ? societe : t.societeSousMere(societe, mere, pays(mere))}</li>;
+        return (
+          <li key={s.cle}>
+            <Texte texte={mere === null ? societe : t.societeSousMere(societe, mere, pays(mere))} />
+          </li>
+        );
       })}
     </ul>
   );
@@ -238,6 +250,8 @@ export function VueRadiographie({
     mere: so.mere,
     jusquALaMere: niveauMin(...exploitants.flatMap((e) => (e.societe?.cle === so.cle ? [e.niveau] : []))),
   }));
+  const niveauDesExploitants = niveauCommun(exploitants.map((e) => e.niveauSociete));
+  const niveauDesMeres = niveauCommun(meres.map(({ mere, jusquALaMere }) => (mere === null ? null : jusquALaMere)));
   // The chain, from the site to the country of a seat (its forms: Chaine.tsx): each company's retained seat, the farther
   // of its own and its ultimate parent's, as the collection published it.
   const paysRetenus = [...new Set(lesSocietes.flatMap((so) => (so.paysRetenu === null ? [] : [pays(so.paysRetenu)])))];
@@ -245,6 +259,8 @@ export function VueRadiographie({
   const paysSansMere = [
     ...new Set(lesSocietes.flatMap((so) => (so.categorie === "non déterminé" ? [pays(so.pays)] : []))),
   ];
+  // Two measurements that disagree conclude nothing, and nothing takes the accent.
+  const conclue = web !== null && web.niveau !== "non déterminé";
   const etapes: Etape[] = [
     { couche: 1, libelle: t.site, valeur: r.nomWeb, brute: true, horsUE: null },
     {
@@ -300,9 +316,8 @@ export function VueRadiographie({
               ? t.pays.valeurSansMere(t.liste(paysSansMere))
               : categorie(web.categorie),
       brute: false,
-      // The collection's verdict: the company that serves the site, or its parent, outside the EU. Two measurements that
-      // disagree conclude nothing, and nothing is marked.
-      horsUE: web === null || web.niveau === "non déterminé" ? null : web.horsUE,
+      // The collection's verdict: the company that serves the site, or its parent, outside the EU.
+      horsUE: conclue ? web.horsUE : null,
     },
   ];
   return (
@@ -441,7 +456,8 @@ export function VueRadiographie({
                 <ul className="couche-liste">
                   {[...new Map(web.reseaux.map((x) => [x.as, x])).values()].map((x) => (
                     <li key={x.as}>
-                      <span className="valeur">{t.as(x.as, x.titulaire)}</span>
+                      <span className="valeur">{t.as(x.as)}</span>
+                      {x.titulaire === null ? null : `\u00a0· ${x.titulaire}`}
                       {expert && x.pays !== null ? (
                         <p className="releve-note">{t.reseau.enregistre(pays(x.pays))}</p>
                       ) : null}
@@ -457,7 +473,7 @@ export function VueRadiographie({
               source={t.exploitant.source}
               lien={chemin(langue, "/methode")}
               date={null}
-              niveau={null}
+              niveau={niveauDesExploitants}
             >
               {exploitants.length === 0 ? (
                 <p>{t.exploitant.aucune}</p>
@@ -465,17 +481,19 @@ export function VueRadiographie({
                 <ul className="couche-liste">
                   {exploitants.map((e, i) => (
                     <li key={`${e.role}-${e.societe?.cle ?? i}`}>
-                      <p className="ligne-role">
-                        <span>{t.exploitant.role[e.role]}</span>
+                      <p>
+                        {t.exploitant.role[e.role]}{" "}
                         {e.societe === null ? (
-                          <span>{t.exploitant.sansSociete}</span>
+                          t.exploitant.sansSociete
                         ) : (
                           <LienSociete langue={langue} cle={e.societe.cle}>
-                            {t.societe(nomAffiche(e.societe.nom, langue), pays(e.societe.pays))}
+                            <Texte texte={t.societe(nomAffiche(e.societe.nom, langue), pays(e.societe.pays))} />
                           </LienSociete>
                         )}
                       </p>
-                      <p className="releve-note">{t.champ(t.niveau, niveau(e.niveauSociete))}</p>
+                      {niveauDesExploitants === null ? (
+                        <p className="releve-note">{t.champ(t.niveau, niveau(e.niveauSociete))}</p>
+                      ) : null}
                       {/* The evidence is the collection's own words (« plage … de la liste officielle »). */}
                       {expert ? (
                         <p className="releve-note">
@@ -498,7 +516,7 @@ export function VueRadiographie({
               source={t.exploitant.source}
               lien={chemin(langue, "/methode")}
               date={null}
-              niveau={null}
+              niveau={niveauDesMeres}
             >
               {meres.length === 0 ? (
                 <p>{t.nonDetermine}</p>
@@ -519,15 +537,19 @@ export function VueRadiographie({
                         </LienSociete>
                       ) : mere.page && mere.nom !== null ? (
                         <LienSociete langue={langue} cle={mere.cle}>
-                          {t.societe(nomAffiche(mere.nom, langue), pays(mere.pays))}
+                          <Texte texte={t.societe(nomAffiche(mere.nom, langue), pays(mere.pays))} />
                         </LienSociete>
                       ) : (
-                        t.societe(
-                          mere.nom === null ? t.mere.nomNonPublie : nomAffiche(mere.nom, langue),
-                          pays(mere.pays),
-                        )
+                        <Texte
+                          texte={t.societe(
+                            mere.nom === null ? t.mere.nomNonPublie : nomAffiche(mere.nom, langue),
+                            pays(mere.pays),
+                          )}
+                        />
                       )}
-                      {mere === null ? null : <p className="releve-note">{t.champ(t.niveau, niveau(jusquALaMere))}</p>}
+                      {mere === null || niveauDesMeres !== null ? null : (
+                        <p className="releve-note">{t.champ(t.niveau, niveau(jusquALaMere))}</p>
+                      )}
                       {expert && so.maillons.length > 0 ? (
                         <p className="releve-note">
                           {t.mere.chaine([so, ...so.maillons].map((x) => nomAffiche(x.nom, langue)))}
@@ -553,16 +575,21 @@ export function VueRadiographie({
                 ) : (
                   <ul className="couche-liste">
                     {meres.map(({ so, mere }) => (
-                      <li key={so.cle}>
+                      <li key={so.cle} className={conclue && estHorsUE(so.categorie) ? "hors-ue" : undefined}>
                         {/* The retained seat (the farther of the company's and its parent's), then both seats
                           when they differ, or the parent left undetermined. */}
                         {so.categorie === "non déterminé" ? (
-                          t.pays.societeSeule(pays(so.pays), so.mereCherchee === null ? null : date(so.mereCherchee))
+                          <Texte
+                            texte={t.pays.societeSeule(
+                              pays(so.pays),
+                              so.mereCherchee === null ? null : date(so.mereCherchee),
+                            )}
+                          />
                         ) : so.paysRetenu === null ? (
-                          t.pays.valeur(pays(so.pays), categorie(so.categorie))
+                          <Texte texte={t.pays.valeur(pays(so.pays), categorie(so.categorie))} />
                         ) : (
                           <LienPays langue={langue} code={so.paysRetenu}>
-                            {t.pays.valeur(pays(so.paysRetenu), categorie(so.categorie))}
+                            <Texte texte={t.pays.valeur(pays(so.paysRetenu), categorie(so.categorie))} />
                           </LienPays>
                         )}
                         {mere === null ? (
@@ -570,7 +597,9 @@ export function VueRadiographie({
                             <p className="releve-note">{t.pays.sansMere}</p>
                           )
                         ) : mere !== "sommet" && mere.pays !== null && mere.pays !== so.pays ? (
-                          <p className="releve-note">{t.pays.deuxSieges(pays(so.pays), pays(mere.pays))}</p>
+                          <p className="releve-note">
+                            <Texte texte={t.pays.deuxSieges(pays(so.pays), pays(mere.pays))} />
+                          </p>
                         ) : null}
                       </li>
                     ))}

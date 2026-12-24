@@ -56,33 +56,46 @@ for (const largeur of LARGEURS) {
   }
 }
 
-// A touch target is 44 px at least (.claude/rules/ui.md) on the links of the foot and of the lists, on a phone.
-test("téléphone : les liens du pied et des listes font 44 px de haut au moins", async ({ page }) => {
+// A touch target is 44 px at least, high and wide (DESIGN.md § 10), on the links of the foot, of the rows and of the lists, on a phone.
+test("téléphone : les liens du pied, des rangées et des listes font 44 px au moins, de haut et de large", async ({
+  page,
+}) => {
   test.setTimeout(240_000);
   await page.setViewportSize({ width: 393, height: 800 });
   const petits: string[] = [];
   for (const chemin of [
     "/",
     "/societes",
+    "/societes/hebergeur-fr",
+    "/ministeres",
+    "/ministeres/ministere-de-l-exemple",
+    "/ministeres/comparer/ministere-de-l-exemple/ministere-du-second-exemple",
     "/communes/35238-rennes",
     "/pays/etats-unis",
     "/radiographie/service.example",
   ]) {
     await page.goto(chemin);
     const trouves = await page.evaluate(() =>
-      [...document.querySelectorAll(".pied-liens a, .liste-societes a, .chaine-b a, .releve-table tbody th a")]
+      [
+        ...document.querySelectorAll(
+          ".pied-liens a, .rangee-liens a, .paires a, .liste-societes a, .chaine-b a, .couche-liste a, .releve-table tbody th a",
+        ),
+      ]
         .map((e) => ({
           texte: (e.textContent ?? "").trim().slice(0, 24),
           h: e.getBoundingClientRect().height,
+          l: e.getBoundingClientRect().width,
           // The spaces between the words survive: a flex box would drop them (« UnitedStates »).
           colle:
             ((e as HTMLElement).innerText ?? "").replace(/\s+/g, " ").trim() !==
             (e.textContent ?? "").replace(/\s+/g, " ").trim(),
         }))
-        .filter((e) => (e.h > 0 && e.h < 43.5) || e.colle),
+        .filter((e) => (e.h > 0 && Math.min(e.h, e.l) < 43.5) || e.colle),
     );
     for (const t of trouves)
-      petits.push(`${chemin} : « ${t.texte} » ${Math.round(t.h)} px${t.colle ? ", mots collés" : ""}`);
+      petits.push(
+        `${chemin} : « ${t.texte} » ${Math.round(t.l)} × ${Math.round(t.h)} px${t.colle ? ", mots collés" : ""}`,
+      );
   }
   expect(petits, petits.join("\n")).toEqual([]);
 });

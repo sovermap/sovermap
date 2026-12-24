@@ -139,9 +139,13 @@ export function libelleLigne(
     neRepondPas: string;
   },
 ): string {
-  if (ligne === "ne-repond-pas") return mots.neRepondPas;
-  if (ligne === "mere-non-trouvee" || ligne === "exploitant-inconnu") return mots.raisons[ligne];
-  return mots.categories[ligne];
+  const nom =
+    ligne === "ne-repond-pas"
+      ? mots.neRepondPas
+      : ligne === "mere-non-trouvee" || ligne === "exploitant-inconnu"
+        ? mots.raisons[ligne]
+        : mots.categories[ligne];
+  return nom.charAt(0).toUpperCase() + nom.slice(1);
 }
 
 /** The lines of a ministry's split, in the method's order: the four categories of seat, then why the others have none. */

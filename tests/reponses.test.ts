@@ -15,6 +15,7 @@ import { Segments } from "@/components/texte/PageTexte";
 import { ADRESSES_PORTE } from "@/lib/porte";
 import { ecartsReponses, PAGES_DE_REPONSES } from "../scripts/lib/reponses-controle";
 import { CLES_DONNEES, donneesDe, liensDe, type PageDeTexte, PHRASES_DU_JOUR, type Segment } from "@/lib/textes";
+import { sansAttaches } from "./rendu-serveur";
 
 const chiffres: Chiffres = {
   chiffreTitre: {
@@ -442,8 +443,8 @@ describe("the pages of answers", () => {
         createElement(Segments, { segments: [{ donnee: "reference" }], donnees: { reference }, langue }),
       );
     const reference = ouvertes.citer ?? "";
-    expect(rendu("en", reference)).toBe(`<span lang="fr">${reference}</span>`);
-    expect(rendu("fr", reference)).toBe(reference);
+    expect(sansAttaches(rendu("en", reference))).toBe(`<span lang="fr">${reference}</span>`);
+    expect(sansAttaches(rendu("fr", reference))).toBe(reference);
     // A state not published gives a sentence, in the page's language: no mark.
     const sans =
       reponsesDe("en", { ...jour, ouvertes: { ...ouvertes, citer: null } }, ["reference"])?.["reference"] ?? "";

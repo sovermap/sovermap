@@ -76,8 +76,8 @@ describe("the Quality page, in plain words", () => {
       expect(html).toContain("copie du 19/12/2026, d’aujourd’hui");
       expect(html).toContain(`copie du 24/11/2026, il y a 25${NBSP}jours`);
       // A source downloaded that day keeps its bare date, and a source without a date an empty cell.
-      expect(html).toContain('<td class="valeur">19/12/2026</td>');
-      expect(html).toContain('<td class="valeur"></td>');
+      expect(html).toContain("<td>19/12/2026</td>");
+      expect(html).toContain("<td></td>");
       expect(html).toContain("copie datée");
     });
 

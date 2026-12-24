@@ -2,7 +2,7 @@ import { langueDesDonnees } from "@/components/texte/Francais";
 import { Lien } from "@/components/texte/Lien";
 import { INSTITUTIONS } from "@/lib/donnees/institutions";
 import type { DomaineServi } from "@/lib/donnees/ministeres";
-import { type IndexSocietes, nomPays } from "@/lib/donnees/radiographie";
+import { estHorsUE, type IndexSocietes, nomPays } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { nomAffiche } from "@/lib/i18n/noms";
@@ -50,16 +50,18 @@ export function Institutions({
           {INSTITUTIONS.flatMap(({ nom, domaine, anglais }) => {
             const site = parDomaine.get(domaine);
             if (site === undefined) return [];
-            const horsUE = site.categorie === "hors d'Europe" || site.categorie === "Europe hors UE";
             return [
               <tr key={domaine}>
                 <th scope="row">
                   <Lien href={chemin(langue, `/radiographie/${domaine}`)} lang={langueDesDonnees(langue)}>
                     {nom}
                   </Lien>
-                  <span className="liste-controle">{langue === "en" ? `${anglais} · ${domaine}` : domaine}</span>
+                  <span className="liste-controle">
+                    {langue === "en" ? `${anglais} · ` : null}
+                    <span className="valeur">{domaine}</span>
+                  </span>
                 </th>
-                <td className={horsUE ? "hors-ue" : undefined}>{exploitant(site)}</td>
+                <td className={estHorsUE(site.categorie) ? "hors-ue" : undefined}>{exploitant(site)}</td>
               </tr>,
             ];
           })}

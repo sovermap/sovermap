@@ -17,6 +17,7 @@ import { avecMajuscule, phraseDuChangement } from "@/lib/journal-phrases";
 import { lienRadiographie } from "@/lib/liens";
 import type { PropsPageA } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
+import { Texte } from "@/components/texte/Texte";
 
 // A day of the journal (D.2, R10): its confirmed changes by layer, each domain leading to its Radiographie (in English,
 // to the French one beyond the « État » perimeter: plan K). A day the state does not publish: « not found ». Behind a
@@ -68,12 +69,16 @@ export async function PageJour({ langue, params }: PropsPageA<"date">) {
       <TitrePage>{t.jour(jourDe(date))}</TitrePage>
       {raison !== null ? (
         <>
-          <p className="chapo">{t[raison]}</p>
+          <p className="chapo">
+            <Texte texte={t[raison]} />
+          </p>
           {preuves === undefined ? null : <p>{preuves}</p>}
         </>
       ) : (
         <>
-          <p className="chapo">{t.changements(jour.changements.length, nombre(jour.changements.length))}</p>
+          <p className="chapo">
+            <Texte texte={t.changements(jour.changements.length, nombre(jour.changements.length))} />
+          </p>
           {jour.reglesChangees ? <p>{t.seulsCertains}</p> : null}
           {preuves === undefined ? null : <p>{preuves}</p>}
           {parCouche(jour.changements).map(([couche, liste]) => (
@@ -85,7 +90,9 @@ export async function PageJour({ langue, params }: PropsPageA<"date">) {
                     <LienDuSite lien={lienRadiographie(langue, c.domaine, deLEtat)} className="valeur">
                       <Valeur texte={c.domaine} />
                     </LienDuSite>
-                    <p>{avecMajuscule(phraseDuChangement(c, societes, langue))}</p>
+                    <p>
+                      <Texte texte={avecMajuscule(phraseDuChangement(c, societes, langue))} />
+                    </p>
                   </li>
                 ))}
               </ul>

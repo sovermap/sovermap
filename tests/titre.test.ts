@@ -46,8 +46,13 @@ describe("the class of a page's title", () => {
       const source = readFileSync(`components/pages/${page}.tsx`, "utf8");
       expect(source, page).toMatch(/<TitrePage[^>]*\bmesure=\{/);
     }
+    // The eighth family, the profile of a site: its name breaks at its own points and sets the size by its longest word.
+    expect(readFileSync("components/pages/Radiographie.tsx", "utf8")).toMatch(/<TitrePage[^>]*\bsite=\{/);
     const composant = readFileSync("components/coque/TitrePage.tsx", "utf8");
-    expect(composant).toMatch(/import \{ classeDeTitre \} from "@\/lib\/titre"/);
-    expect(composant).toMatch(/\$\{classe\} titre-marque\$\{mesure === undefined \? "" : classeDeTitre\(mesure\)\}/);
+    expect(composant).toMatch(/import \{ classeDeTitre, classeDuNom, morceauxDuNom \} from "@\/lib\/titre"/);
+    expect(composant).toContain(
+      'site !== undefined ? classeDuNom(site) : mesure !== undefined ? classeDeTitre(mesure) : ""',
+    );
+    expect(composant).toContain("className={`${classe} titre-marque${taille}`}");
   });
 });
