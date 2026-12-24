@@ -17,6 +17,7 @@ import { chemin, type Langue } from "@/lib/i18n/langue";
 import { nomAffiche } from "@/lib/i18n/noms";
 import { sitePublic } from "@/lib/site";
 import { TitrePage } from "@/components/coque/TitrePage";
+import { Texte } from "@/components/texte/Texte";
 
 /** The ministries a page of « Comparer » names: none (the form), one (chosen), or two (their pair, in the order of their page). */
 export type ParametresComparer = { a?: string | undefined; b?: string | undefined };
@@ -83,7 +84,9 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
         ]}
       />
       <TitrePage>{t.titre}</TitrePage>
-      <p className="chapo">{t.chapo}</p>
+      <p className="chapo">
+        <Texte texte={t.chapo} />
+      </p>
       {/* A new form for each pair: the lists show what the page shows, whichever way one came. */}
       <FormulaireComparer
         key={`${a ?? ""}|${b ?? ""}`}
@@ -124,7 +127,7 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
                       })}
                     </th>
                     {cotes.map((c) => (
-                      <td key={c.ministere.id} className="nombre valeur">
+                      <td key={c.ministere.id} className="nombre">
                         {nombre(c.categories.get(categorie) ?? 0)}
                       </td>
                     ))}
@@ -135,7 +138,7 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
                 <tr>
                   <th scope="row">{t.total}</th>
                   {cotes.map((c) => (
-                    <td key={c.ministere.id} className="nombre valeur">
+                    <td key={c.ministere.id} className="nombre">
                       {nombre(c.total)}
                     </td>
                   ))}

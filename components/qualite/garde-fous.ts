@@ -37,7 +37,11 @@ export function gardeFous(q: Qualite, f: Fraicheur, langue: Langue = "fr"): Gard
     texteLimite: ecrire(limite),
     tenu: valeur === null ? null : inclus ? valeur <= limite : valeur < limite,
   });
-  const heures = (v: number) => g.heures(nombre(Math.floor(v)));
+  // In hours and minutes, counted up: « 36 h » beside « beyond its limit of 36 h » would contradict itself.
+  const heures = (v: number) => {
+    const minutes = Math.max(0, Math.ceil(v * 60 - 1e-6));
+    return g.heures(nombre(Math.floor(minutes / 60)), String(minutes % 60).padStart(2, "0"));
+  };
   return [
     garde("echecs", g.echecs, q.echecs.nonConfirmesPourcent, (v) => pourcent(v), 2, false),
     garde("pannes", g.pannes, q.echecs.pannesPourcent, (v) => pourcent(v), 8, false),

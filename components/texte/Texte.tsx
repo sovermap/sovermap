@@ -1,7 +1,11 @@
 import { Fragment, type ReactNode } from "react";
 
-/** Compound names that never break at their hyphen: États-Unis, Royaume-Uni, Pays-Bas… */
-const NOM_COMPOSE = /(\p{Lu}[\p{L}’']*(?:-\p{Lu}[\p{L}’']*)+)/u;
+/**
+ * What never breaks at its hyphen: a compound name (États-Unis, Royaume-Uni, Pays-Bas…), and a word with the small one
+ * that leans on it (« sont-ils », « mesure-t-il », « ce jour-là », « celui-ci », « lui-même », « au-delà »).
+ */
+const NOM_COMPOSE =
+  /(\p{Lu}[\p{L}’']*(?:-\p{Lu}[\p{L}’']*)+|[\p{L}’']+-(?:là|ci|ce|il|ils|elle|elles|on|nous|vous|moi|même|mêmes|delà|t-(?:il|ils|elle|elles|on))(?![\p{L}-]))/u;
 /** A word and its note calls, « Unis [1] », « Unis[1] » or « Unis[1][2] »: the calls stay glued to their word. */
 const APPEL = /(\S+?)((?:\s?\[\d+\])+)/;
 

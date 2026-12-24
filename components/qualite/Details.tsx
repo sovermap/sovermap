@@ -8,7 +8,7 @@ function Ligne({ terme, valeur, nonPublie }: { terme: string; valeur: string | n
   return (
     <div className="releve-ligne">
       <dt>{terme}</dt>
-      <dd className="valeur">{valeur ?? nonPublie}</dd>
+      <dd>{valeur ?? nonPublie}</dd>
     </div>
   );
 }

@@ -18,6 +18,7 @@ import { jsonLdDataset, titreDePage } from "@/lib/referencement";
 import { origineDuSite, sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
+import { Texte } from "@/components/texte/Texte";
 
 /** The open data's words in a language (lib/i18n/fr-donnees.ts, lib/i18n/en-donnees.ts). */
 const motsDe = (langue: Langue) => (langue === "en" ? anglais : francais);
@@ -49,7 +50,9 @@ export async function PageDonnees({ langue }: PropsPage) {
         miettes={[{ nom: dictionnaire(langue).coque.navigation.donnees, chemin: chemin(langue, "/donnees") }]}
       />
       <TitrePage>{t.titre}</TitrePage>
-      <p className="chapo">{t.chapo}</p>
+      <p className="chapo">
+        <Texte texte={t.chapo} />
+      </p>
       <section className="texte-section" aria-labelledby="donnees-fichiers">
         <h2 id="donnees-fichiers">{t.fichiers}</h2>
         <p>{t.fichiersDate(dateDite(d.date))}</p>

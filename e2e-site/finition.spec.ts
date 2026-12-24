@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { attendrePlaques } from "./plaques";
-import { telephone } from "./appareil";
+import { codeLance, telephone } from "./appareil";
 
 // The finish of the site (« Brume geste », DESIGN.md §4, §7, §8): the home's first screen holds whole at the
 // sizes of the charter and at two common ones, in both languages; no page shows « Chargement », a fade or an animation at rest; no request leaves the
@@ -198,10 +198,15 @@ test("finition : la lueur du pointeur est petite et pâle, suit un pointeur fin,
     return;
   }
   await page.setViewportSize({ width: 1440, height: 900 });
+  // Nothing before the pointer has moved, then the light under it.
+  await expect(lueur).toBeHidden();
+  await codeLance(page);
+  await page.mouse.move(300, 300);
   await expect(lueur).toBeVisible();
   // Half the radius it had, at 0.36 of its strength: 0.6 of the 0.6 it had.
-  expect(await lueur.evaluate((e) => [Math.round(parseFloat(getComputedStyle(e).width)), getComputedStyle(e).opacity])).toEqual([461, "0.36"]);
-  await page.mouse.move(300, 300);
+  expect(
+    await lueur.evaluate((e) => [Math.round(parseFloat(getComputedStyle(e).width)), getComputedStyle(e).opacity]),
+  ).toEqual([461, "0.36"]);
   await page.mouse.move(420, 360, { steps: 4 });
   await expect.poll(() => lueur.evaluate((e) => (e as HTMLElement).style.transform)).toContain("420px");
   // The local Firefox does not emulate the motion and colour preferences (as for the print media in site.spec.ts).

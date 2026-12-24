@@ -9,8 +9,8 @@ import { PAGES } from "./pages";
 // 1. A scrolling list keeps room between the end of its text (the « % » of the territories' list) and its scrollbar:
 //    12 px at least, at every width, in Edge and in Firefox (PW_NAVIGATEURS="firefox"). The scrollbar sits outside the client area:
 //    the room is measured to its edge, so it holds whatever the width of the bar.
-// 2. The running text is justified (the paragraphs of the text pages, the lead of each page, the home's definition and
-//    approach), its words cut in the language of the page; never a title, a list, a table, a button or a figure. On every
+// 2. The running text is justified (the paragraphs of the text pages, the lead of each page; never the home's narrow
+//    column), its words cut in the language of the page; never a title, a list, a table, a button or a figure. On every
 //    family of pages, at three widths, in both languages, nothing else is; on a phone, nothing.
 
 /** The room between the end of the text of a scrolling element and the edge of its client area, where its scrollbar starts, in px. */
@@ -153,7 +153,7 @@ test("texte justifié : au téléphone, le texte reste aligné à gauche (des li
 
 // The one rule, on every family of pages: what is justified is the running text, and nothing else. The list is the
 // stylesheet's own (app/globals.css); a new running text enters both.
-const TEXTE_COURANT = ".texte-section p, .chapo, .atlas-definition, .demarche > p";
+const TEXTE_COURANT = ".texte-section p, .chapo";
 
 /** The elements of the page that are justified without being running text, by their tag and class. */
 async function justifiesEnTrop(page: Page): Promise<string[]> {

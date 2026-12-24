@@ -66,14 +66,14 @@ export function Sources({
           {q.sources.map((s) => (
             <tr key={s.id}>
               <td>{Object.hasOwn(noms, s.id) ? noms[s.id] : s.id}</td>
-              <td className="valeur">{s.date === null ? "" : estUneCopie(s) ? datee(s.date) : date(s.date)}</td>
+              <td>{s.date === null ? "" : estUneCopie(s) ? datee(s.date) : date(s.date)}</td>
               <td>{Object.hasOwn(t.sources.etats, s.etat) ? t.sources.etats[s.etat] : ""}</td>
             </tr>
           ))}
           {copies.map((c) => (
             <tr key={c.id}>
               <td>{Object.hasOwn(noms, c.id) ? noms[c.id] : c.id}</td>
-              <td className="valeur">{datee(c.date)}</td>
+              <td>{datee(c.date)}</td>
               <td>{t.sources.copieEtat}</td>
             </tr>
           ))}

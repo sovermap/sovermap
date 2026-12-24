@@ -175,7 +175,7 @@ export const fr = {
       echecs: "Échecs non confirmés par le résolveur de contrôle",
       pannes: "Domaines en panne confirmée",
       fraicheur: "Âge de la dernière collecte",
-      heures: (h: string) => `${h}${NBSP}h`,
+      heures: (h: string, min: string) => (min === "00" ? `${h}${NBSP}h` : `${h}${NBSP}h${NBSP}${min}`),
       limite: (s: string) => `limite${NBSP}: ${s}`,
       tenu: "dans la limite",
       depasse: "au-delà de la limite",
@@ -226,8 +226,7 @@ export const fr = {
       return `${societe} (maison mère${dans === null ? `${NBSP}: ${paysMere}` : ` ${dans}`})`;
     },
     /** An AS: « AS34177 », and its holder when the day's index publishes it. */
-    as: (numero: number, titulaire: string | null) =>
-      titulaire === null ? `AS${numero}` : `AS${numero} · ${titulaire}`,
+    as: (numero: number) => `AS${numero}`,
     liste: (valeurs: readonly string[]) => valeurs.join(", "),
     /** A list whose items hold commas. */
     listeLongue: (valeurs: readonly string[]) => valeurs.join(`${NBSP}; `),

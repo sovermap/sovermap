@@ -14,6 +14,7 @@ import { titreDePage } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
+import { Texte } from "@/components/texte/Texte";
 
 // The journal (D.2, R10): every published day, the latest first, with its number of confirmed changes, or why it has
 // none (the first day; a day of new rules). Behind a closed door, no data is read: « not found ».
@@ -67,7 +68,9 @@ export async function PageJournal({ langue }: PropsPage) {
     >
       <FilAriane langue={langue} miettes={[{ nom: d.coque.navigation.journal, chemin: chemin(langue, "/journal") }]} />
       <TitrePage>{t.titre}</TitrePage>
-      <p className="chapo">{[...phrase, t.chapo].join(" ")}</p>
+      <p className="chapo">
+        <Texte texte={[...phrase, t.chapo].join(" ")} />
+      </p>
       {/* A file, not a page: a plain link (no prefetch, no navigation of the app). */}
       <p className="releve-note">
         <a href={cheminFlux(langue)} type="application/atom+xml">

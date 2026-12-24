@@ -79,6 +79,39 @@
   --breakpoint-lg: 62rem;
 }
 
+/* The rhythm (DESIGN.md §3). One line for each size of text, the same on every page, a whole number of pixels. One scale of
+   spaces: 4, 8, 12, 16, 24, 32, 48 and 64 px, and no other; one space for each neighbourhood: two lines of a list, two
+   blocks of a section or of the head of a page, two parts (two columns, a sub-title and what comes before it), two sections
+   (the last one and the footer too). tests/rythme.test.ts reads this file; e2e-site/rythme.spec.ts measures the pages. */
+:root {
+  --ligne-xs: 1rem;
+  --ligne-sm: 1.375rem;
+  --ligne-base: 1.625rem;
+  --ligne-lg: 1.75rem;
+  --ligne-xl: 1.75rem;
+  --ligne-2xl: 1.875rem;
+  --ligne-titre-tel: 2.25rem;
+  --ligne-titre: 3.625rem;
+  --ligne-titre-long: 2.75rem;
+  --ligne-titre-tres-long: 2.25rem;
+  --ligne-chiffre: 1.1;
+  --entre-lignes: 0.5rem;
+  --entre-blocs: 1rem;
+  --entre-parties: 2rem;
+  --entre-sections: 3rem;
+}
+/* A link alone on its line is a target of 44 px: a block of such links takes back, above its first line and under its last
+   one, the margin nobody sees, so that the eye meets the same space there as beside a text. */
+:where(.pagination, .filtres-perimetre, .liste-par-ministere, .texte-sommaire ol, details.releve-note) {
+  margin-block: calc((1lh - 44px) / 2);
+}
+
+@media (min-width: 62rem) {
+  :root {
+    --entre-sections: 4rem;
+  }
+}
+
 @layer base {
   html {
     color-scheme: light;
@@ -100,7 +133,8 @@
     margin: 0;
     font-family: var(--font-texte);
     font-size: var(--text-base);
-    line-height: 1.55;
+    line-height: var(--ligne-base);
+    line-height: var(--ligne-base);
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     font-kerning: normal;
@@ -123,6 +157,7 @@
   /* A label (of a field, of a filter, of the search) is small text, whatever the page (DESIGN.md §3). */
   label {
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
   }
 
   /* Code, wherever it is written, has one size (DESIGN.md §3): a fixed rem, never the em of the text around it. */
@@ -131,6 +166,7 @@
   pre,
   samp {
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
   }
 
   /* Tailwind's preflight sets « text-decoration: inherit » on links: the underline is written here, so that a link of
@@ -248,6 +284,7 @@
     flex-direction: column;
     gap: 0.25rem;
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     color: var(--color-discret);
   }
 
@@ -263,6 +300,7 @@
     border-top: 3px solid var(--color-encre);
     color: var(--color-encre);
     font-size: var(--text-base);
+    line-height: var(--ligne-base);
   }
 
   /* The breadcrumb (D.7): small, discreet, its separators drawn by the style. */
@@ -274,6 +312,7 @@
     padding: 0;
     list-style: none;
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     color: var(--color-discret);
   }
 
@@ -285,7 +324,7 @@
   .navigation {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 1.25rem;
+    gap: 0 1.5rem;
   }
 
   /* The footer's list: a menu is a list (RGAA 9.3), its list and items take no box, so the links stay the items of the row. */
@@ -319,7 +358,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 1.25rem;
+    gap: 0 1.5rem;
     inline-size: 100%;
     margin: 0;
     padding: 0;
@@ -390,7 +429,7 @@
      would have had). It covers the page and moves nothing; a label never runs onto a second line. */
   .navigation-barre .famille-liens {
     position: absolute;
-    top: calc(100% + 6px);
+    top: calc(100% + 0.5rem);
     z-index: 20;
     display: flex;
     flex-direction: column;
@@ -433,7 +472,7 @@
     justify-content: center;
     gap: 0.5rem;
     min-block-size: 42px;
-    padding-inline: 0.875rem;
+    padding-inline: 0.75rem;
     line-height: 1;
     text-decoration: none;
   }
@@ -534,7 +573,7 @@
     gap: 0.5rem;
     min-block-size: 44px;
     min-inline-size: 44px;
-    padding: 0 0.875rem;
+    padding: 0 0.75rem;
     border: 1px solid var(--color-controle);
     border-radius: var(--radius-touche);
     background-color: var(--color-touche);
@@ -603,7 +642,7 @@
   .entete-recherche-panneau {
     position: absolute;
     z-index: 25;
-    top: calc(100% + 6px);
+    top: calc(100% + 0.5rem);
     inset-inline-end: var(--marge-bord);
     inline-size: min(32rem, calc(100% - 2 * var(--marge)));
     max-block-size: min(34rem, calc(100dvh - 7rem));
@@ -639,7 +678,7 @@
     justify-items: center;
     min-block-size: 48px;
     min-inline-size: 48px;
-    padding-inline: 0.625rem;
+    padding-inline: 0.5rem;
   }
 
   .touche-loupe {
@@ -667,7 +706,7 @@
      families, every page a key of 48 px, so that the whole site is read on one screen. */
   .navigation-compacte > .plein {
     position: fixed;
-    inset: var(--haut-entete, 3.8125rem) 0 0 0;
+    inset: var(--haut-entete, 3.5625rem) 0 0 0;
     z-index: 20;
     flex-direction: column;
     flex-wrap: nowrap;
@@ -710,6 +749,7 @@
   .plein-recherche .recherche input {
     min-block-size: 56px;
     font-size: var(--text-lg);
+    line-height: var(--ligne-lg);
   }
 
   .plein-recherche .recherche-etat {
@@ -736,7 +776,7 @@
     flex-direction: column;
     flex-wrap: nowrap;
     align-items: stretch;
-    gap: 1.25rem;
+    gap: 1rem;
   }
 
   .plein .famille {
@@ -748,9 +788,10 @@
     display: flex;
     align-items: baseline;
     gap: 0.75rem;
-    margin: 0 0 0.625rem;
+    margin: 0 0 0.5rem;
     font-family: var(--font-titre);
     font-size: var(--text-2xl);
+    line-height: var(--ligne-2xl);
     font-weight: 500;
     letter-spacing: 0;
     text-transform: none;
@@ -763,6 +804,7 @@
     min-inline-size: 1.5rem;
     font-family: var(--font-texte);
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     font-weight: 600;
     letter-spacing: 0.12em;
     color: var(--color-discret);
@@ -785,14 +827,14 @@
     inline-size: 100%;
     justify-content: center;
     min-block-size: 52px;
-    padding-block: 0.375rem;
-    line-height: 1.25;
+    padding-block: 0.25rem;
     text-align: center;
   }
 
   .famille-nom {
     margin: 0;
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -811,16 +853,16 @@
       display: flex;
     }
 
-    /* The keys' target is 48 px (F.1): the header keeps the height it had (61 px with its line), so that the first screen of
-       the smallest phone still holds the globe, its legend and « How to read it ». */
+    /* The keys' target is 48 px: the header is 57 px high with its line, so that the first screen of the smallest phone
+       holds the globe, its legend and « How to read it ». */
     .entete {
-      --haut-entete: 3.8125rem;
+      --haut-entete: 3.5625rem;
       gap: 0 0.75rem;
-      padding-block: 0.375rem;
+      padding-block: 0.25rem;
     }
 
     .outils-telephone {
-      gap: 0.375rem;
+      gap: 0.5rem;
     }
 
     html:has(.navigation-compacte[open]) {
@@ -846,6 +888,7 @@
     .menu-ouvrir svg,
     .menu-fermer svg {
       font-size: var(--text-base);
+      line-height: var(--ligne-base);
     }
   }
 
@@ -881,7 +924,7 @@
   .pied-marque {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: 0.5rem;
     font-family: var(--font-titre);
     font-weight: 600;
     letter-spacing: 0.22em;
@@ -910,6 +953,7 @@
   .marque-fil {
     margin: 0;
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     font-weight: 600;
   }
 
@@ -920,14 +964,14 @@
     /* From the top, on every page, whatever its length: the date, the breadcrumb and the title sit at the same height
        on all of them, and a short page does not move when one of its sections opens. */
     justify-content: flex-start;
-    gap: 1.25rem;
+    gap: var(--entre-blocs);
     width: 100%;
     /* One column of content, centred on the page, for every family of pages: below 62 rem a page of text reads in 42 rem
        (its two margins come on top); from 62 rem, on a computer, every page takes 72 rem, the width of the lists and the
        maps (the rule just after). Nothing sits at the side of it, no contents list included. */
     max-width: calc(42rem + 2 * var(--marge));
     margin: 0 auto;
-    padding: 4rem var(--marge);
+    padding: 4rem var(--marge) var(--entre-sections);
     box-sizing: border-box;
   }
 
@@ -936,6 +980,7 @@
     margin: 0;
     font-family: var(--font-texte);
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -946,8 +991,8 @@
     margin: 0;
     font-family: var(--font-titre);
     font-size: var(--text-titre-tel);
+    line-height: var(--ligne-titre-tel);
     font-weight: 600;
-    line-height: 1.12;
     letter-spacing: -0.012em;
   }
 
@@ -968,44 +1013,51 @@
 
   .titre-page.titre-long {
     font-size: var(--text-xl);
+    line-height: var(--ligne-xl);
   }
 
   .titre-page.titre-tres-long {
     font-size: var(--text-lg);
+    line-height: var(--ligne-lg);
   }
 
   .titre-page.titre-immense {
     font-size: var(--text-base);
+    line-height: var(--ligne-base);
     letter-spacing: 0;
   }
 
   @media (min-width: 62rem) {
     .titre-page {
       font-size: var(--text-titre);
+      line-height: var(--ligne-titre);
     }
 
     .titre-page.titre-long {
       font-size: var(--text-titre-long);
+      line-height: var(--ligne-titre-long);
     }
 
     .titre-page.titre-tres-long {
       font-size: var(--text-titre-tres-long);
+      line-height: var(--ligne-titre-tres-long);
     }
 
     .titre-page.titre-immense {
       font-size: var(--text-2xl);
+      line-height: var(--ligne-2xl);
     }
   }
 
   .chapo {
     margin: 0;
     font-size: var(--text-lg);
-    line-height: 1.5;
+    line-height: var(--ligne-lg);
   }
 
   .note {
     margin: 0;
-    padding-top: 1.25rem;
+    padding-top: 1rem;
     border-top: 1px solid var(--color-trait);
     color: var(--color-discret);
   }
@@ -1026,6 +1078,7 @@
     border-top: 1px solid var(--color-trait-fort);
     box-shadow: inset 0 1px 0 var(--color-gravure);
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     color: var(--color-discret);
   }
 
@@ -1072,7 +1125,7 @@
   .pied-liens {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.375rem 1.25rem;
+    gap: 0.5rem 1.5rem;
     margin-bottom: 0.75rem;
   }
 
@@ -1080,6 +1133,7 @@
   .bulletin-tete {
     margin: 0;
     font-size: var(--text-lg);
+    line-height: var(--ligne-lg);
     font-variant-numeric: tabular-nums;
   }
 
@@ -1088,16 +1142,26 @@
     padding-top: 0.75rem;
     border-top: 3px solid var(--color-encre);
     font-size: var(--text-lg);
+    line-height: var(--ligne-lg);
   }
 
   .releve {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--entre-blocs);
   }
 
   .releve:has(> h2) {
-    margin-top: 3.25rem;
+    margin-top: calc(var(--entre-sections) - var(--entre-blocs));
+  }
+
+  /* A sub-title goes with what follows it: two parts apart from what comes before, two lines from what it names. */
+  .releve > h3 {
+    margin-block: calc(var(--entre-parties) - var(--entre-blocs)) calc(var(--entre-lignes) - var(--entre-blocs));
+  }
+
+  .releve > h2 + h3 {
+    margin-top: 0;
   }
 
   /* The title of a section, on every page, in both languages: a short rule of ink above a
@@ -1105,14 +1169,14 @@
   .releve h2,
   .texte-section h2,
   .texte-sources h2 {
-    margin: 0 0 0.875rem;
+    margin: 0;
     padding: 0;
     border: 0;
     box-shadow: none;
     font-family: var(--font-titre);
     font-size: var(--text-2xl);
+    line-height: var(--ligne-2xl);
     font-weight: 600;
-    line-height: 1.2;
   }
 
   /* The rule is a border, not a fill: forced colours keep it, and so does the paper. */
@@ -1127,16 +1191,19 @@
     border-block-start: 2px solid var(--color-encre);
   }
 
+  /* The first row of the values, of a table or of a list has a space above its words, for its tint under the pointer: the
+     block takes it back, so that its first line sits as far from what comes before as a paragraph does. */
   .releve dl {
-    margin: 0;
+    margin: -0.75rem 0 0;
   }
 
+  /* A name and its value: the value always at the right edge, on the first line of the name. */
   .releve-ligne {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(50%, 1fr) minmax(0, auto);
+    align-items: baseline;
     gap: 0.25rem 1rem;
-    padding: 0.625rem 0;
+    padding: 0.75rem 0;
     border-bottom: 1px solid var(--color-trait);
   }
 
@@ -1153,6 +1220,7 @@
   .releve-note {
     margin: 0;
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     color: var(--color-discret);
   }
 
@@ -1160,6 +1228,7 @@
   .citer p {
     margin: 0;
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     color: var(--color-discret);
   }
 
@@ -1178,7 +1247,7 @@
   .outils-tableau {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--entre-blocs);
   }
 
   .tris {
@@ -1187,6 +1256,7 @@
     align-items: center;
     gap: 0.5rem;
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     color: var(--color-discret);
   }
 
@@ -1195,11 +1265,12 @@
   .legende-preuve {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
+    gap: 0.25rem 1.5rem;
     margin: 0;
     padding: 0;
     list-style: none;
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     color: var(--color-discret);
   }
 
@@ -1207,7 +1278,7 @@
     display: inline-block;
     inline-size: 0.625rem;
     block-size: 0.625rem;
-    margin-inline-end: 0.4rem;
+    margin-inline-end: 0.5rem;
     vertical-align: -0.05em;
     border: 1.5px solid var(--color-encre);
     box-sizing: border-box;
@@ -1230,14 +1301,15 @@
     width: 100%;
     border-collapse: collapse;
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
   }
 
   .releve-table th,
   .releve-table td {
-    padding: 0.625rem 0.5rem 0.625rem 0;
+    padding: 0.75rem 0.5rem 0.75rem 0;
     border-bottom: 1px solid var(--color-trait);
     text-align: left;
-    vertical-align: top;
+    vertical-align: baseline;
     font-variant-numeric: tabular-nums;
   }
 
@@ -1278,13 +1350,19 @@
   }
 
   .releve-table thead th {
+    padding-top: 0;
     border-bottom-color: var(--color-trait-fort);
-    box-shadow: 0 1px 0 var(--color-gravure);
+  }
+
+  /* The engraved line under the headings is the top edge of the first row, drawn as its background: as a shadow of each
+     heading's box it also showed the box's sides, pale upright lines, wherever a column ends between two pixels. */
+  .releve-table tbody:first-of-type tr:first-child > * {
+    background-image: linear-gradient(var(--color-gravure) 1px, transparent 1px);
   }
 
   /* A row answers the pointer with a quiet tint; with a fine pointer the light of the pointer lies on it (below). */
   .releve-table tbody tr:hover > * {
-    background: var(--color-survol);
+    background-color: var(--color-survol);
   }
 
   .releve-table tbody th {
@@ -1296,7 +1374,7 @@
   .reglettes {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 1.5rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -1309,13 +1387,14 @@
   .reglette-chiffres {
     color: var(--color-discret);
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
   }
 
   .reglette-echelle {
     display: block;
     width: 100%;
     height: 1.25rem;
-    margin-top: 0.375rem;
+    margin-top: 0.5rem;
     overflow: visible;
   }
 
@@ -1345,12 +1424,12 @@
   .radiographie {
     display: flex;
     flex-direction: column;
-    gap: 2.5rem;
+    gap: var(--entre-parties);
   }
 
   /* Its own gap is 2.5 rem: a titled section there keeps 2 rem of margin, so that two sections stay 4.5 rem apart, as on every page. */
   .radiographie .releve:has(> h2) {
-    margin-top: 2rem;
+    margin-top: calc(var(--entre-sections) - var(--entre-parties));
   }
 
   .radiographie-modes {
@@ -1371,7 +1450,7 @@
 
   .radiographie-colonnes {
     display: grid;
-    gap: 2.5rem;
+    gap: var(--entre-parties);
   }
 
   .radiographie-colonnes > * {
@@ -1379,7 +1458,7 @@
   }
 
   .radiographie-colonnes h2 {
-    margin: 0 0 0.75rem;
+    margin: 0 0 0.5rem;
   }
 
   .couches {
@@ -1404,7 +1483,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    padding: 1rem 1.125rem;
+    padding: 1rem;
     scroll-margin-top: 1rem;
   }
 
@@ -1428,6 +1507,7 @@
     margin: 0;
     font-family: var(--font-titre);
     font-size: var(--text-lg);
+    line-height: var(--ligne-lg);
     font-weight: 600;
   }
 
@@ -1443,6 +1523,7 @@
     border-radius: 50%;
     color: var(--color-discret);
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
@@ -1457,7 +1538,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    padding-left: 2.25rem;
+    padding-left: calc(1.5rem + 0.75rem);
   }
 
   /* The sentences of a layer are in the text font; only its raw values (host names, addresses, prefixes: class « valeur »)
@@ -1465,7 +1546,7 @@
   .couche-valeur {
     font-family: var(--font-texte);
     font-size: var(--text-base);
-    line-height: 1.5;
+    line-height: var(--ligne-base);
     font-variant-numeric: tabular-nums;
   }
 
@@ -1474,10 +1555,11 @@
   .niveau-couche {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.5rem;
     margin-inline-start: auto;
     font-family: var(--font-texte);
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     font-weight: 400;
     color: var(--color-discret);
     white-space: nowrap;
@@ -1521,11 +1603,12 @@
   .ligne-role {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 0.4em;
+    gap: 0 0.5rem;
   }
 
   .couche-meta {
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     color: var(--color-discret);
   }
 
@@ -1538,7 +1621,7 @@
   .chaine li {
     display: flex;
     flex-direction: column;
-    gap: 0.125rem;
+    gap: 0.25rem;
     padding: 0.5rem 0 0.5rem 1rem;
     border-left: 1px solid var(--color-trait-fort);
   }
@@ -1546,6 +1629,7 @@
   .chaine a {
     color: var(--color-discret);
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
   }
 
   .chaine li[data-lue] {
@@ -1558,6 +1642,17 @@
   }
 
   /* The chain, « le fil »: a thread with a node per step, like the globe's. */
+  .chaine-b {
+    margin-block: -0.5rem;
+  }
+
+  /* The step being read has a ground: it starts under the title of the chain, never against it. */
+  @media (min-width: 62rem) {
+    .chaine-b {
+      margin-block-start: 0;
+    }
+  }
+
   .chaine-b li {
     position: relative;
     display: grid;
@@ -1618,6 +1713,10 @@
     list-style: none;
   }
 
+  .liste-societes {
+    margin-top: -0.75rem;
+  }
+
   .liste-societes li {
     display: flex;
     flex-direction: column;
@@ -1633,6 +1732,7 @@
 
   .liste-societes a {
     font-size: var(--text-base);
+    line-height: var(--ligne-base);
     font-weight: 600;
   }
 
@@ -1640,11 +1740,12 @@
     margin: 0;
     color: var(--color-discret);
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
   }
 
   /* The lists' proposed forms: A the table, B the groups, C the index. Alphabetical, never a ranking. */
   .liste-releve {
-    margin-top: 1rem;
+    margin-top: 0;
     font-variant-numeric: tabular-nums;
   }
 
@@ -1657,10 +1758,18 @@
     font-weight: 600;
   }
 
+  /* Links of the same rank: side by side, each on its own line when there is no room. */
+  .rangee-liens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+
   .liste-controle {
     display: block;
     color: var(--color-discret);
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
   }
 
   /* At the phone, each row is a small grid: the name, then the seat below it, the count on the right. The headers stay
@@ -1686,14 +1795,17 @@
     }
 
     .releve-table.liste-releve thead th {
-      box-shadow: none;
       white-space: normal;
     }
 
-    .liste-releve tbody th a {
-      display: inline-block;
-      padding-block: max(0px, calc((44px - 1lh) / 2));
+    .releve-table.liste-releve tbody tr:first-child > * {
+      background-image: none;
     }
+
+    .liste-releve thead tr {
+      padding-top: 0;
+    }
+
 
     .liste-releve th:not(.nombre),
     .liste-releve td:not(.nombre) {
@@ -1728,23 +1840,37 @@
       padding-block: max(0px, calc((44px - 1lh) / 2));
     }
 
+    /* A name on two lines keeps the figures of its row level with its first line: a block's baseline is its first line's,
+       an inline block's its last. */
+    .releve-table tbody th a {
+      display: block;
+      inline-size: fit-content;
+    }
+
+    /* The target goes over the space around its line, and pushes nothing: the rows are as on a computer. */
+    .chaine-b a,
+    .liste-societes a,
+    .releve-table tbody th a {
+      margin-block: min(0px, calc((1lh - 44px) / 2));
+    }
+
     .pied-liens {
-      gap: 0 1.25rem;
+      gap: 0 1.5rem;
     }
   }
 
   /* The text pages (part E): a reading column, its sources and the day of its revision at the end. */
   .texte-section {
-    margin-top: 2rem;
+    margin-top: 0;
   }
 
   .texte-section:has(> h2) {
-    margin-top: 3.25rem;
+    margin-top: calc(var(--entre-sections) - var(--entre-blocs));
   }
 
   /* The contents of a long text page (F.9): a short numbered list under the chapo, in the reading column. */
   .texte-sommaire {
-    margin-top: 1.5rem;
+    margin-top: 1rem;
     padding-block: 0.75rem;
     border-block: 1px solid var(--color-filet);
   }
@@ -1752,27 +1878,28 @@
   .texte-sommaire h2 {
     margin: 0 0 0.5rem;
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-discret);
   }
 
   .texte-sommaire ol {
-    margin: 0;
-    padding-left: 1.5rem;
+    padding-left: 2rem;
     list-style: decimal;
   }
 
   .texte-sommaire li {
     max-width: 68ch;
-    padding-block: 0.125rem;
     font-size: var(--text-base);
+    line-height: var(--ligne-base);
   }
 
+  /* A block, so that the number stays beside its first line. */
   .texte-sommaire a {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 44px;
+    display: block;
+    inline-size: fit-content;
+    padding-block: calc((44px - 1lh) / 2);
   }
 
   .texte-section p,
@@ -1784,21 +1911,19 @@
   .texte-section li {
     max-width: 68ch;
     font-size: var(--text-base);
-    line-height: 1.6;
+    line-height: var(--ligne-base);
   }
 
   /* Running text is justified, its words cut at the end of a line in the language of the page (DESIGN.md §6): the
-     paragraphs of the text pages (the answers, the glossary and the method included), the lead of each page (« .chapo »)
-     and the home's definition and approach. Never a title, a list, a table, a key, a label, a note, a caption, a figure, an
-     address or a name. A value, an address or a name that must stay whole is never cut (« .nb », « .valeur »). Only from
+     paragraphs of the text pages (the answers, the glossary and the method included) and the lead of each page (« .chapo »).
+     Never the home's text, whose column beside the globe is too narrow, nor a title, a list, a table, a key, a label, a note,
+     a caption, a figure, an address or a name. A value, an address or a name that must stay whole is never cut (« .nb », « .valeur »). Only from
      40 rem: on a phone the lines are too short, and justifying them leaves wide gaps between words (measured in Firefox,
      which cuts words: from 640 px one line in twenty has a gap twice the usual one; at 360 and 390 px, one in five), so
      there the text stays left-aligned. */
   @media (min-width: 40rem) {
     .texte-section p,
-    .chapo,
-    .atlas-definition,
-    .demarche > p {
+    .chapo {
       text-align: justify;
       text-justify: inter-word;
       hyphens: auto;
@@ -1818,19 +1943,34 @@
   }
 
   /* The reset leaves paragraphs and lists without space or bullets: a reading text needs both. */
-  .texte-section > * + * {
-    margin-top: 0.875rem;
+  .texte-section > * + *,
+  .texte-sources > * + * {
+    margin-top: var(--entre-blocs);
+  }
+
+  /* A list goes on with the sentence that announces it: they are as close as two of its lines. */
+  .texte-section > p + :is(ul, ol),
+  .texte-section > h3 + * {
+    margin-top: var(--entre-lignes);
+  }
+
+  .texte-section > * + h3 {
+    margin-top: var(--entre-parties);
+  }
+
+  .texte-section > h2 + h3 {
+    margin-top: var(--entre-blocs);
   }
 
   .texte-section ul,
   .texte-sources ul {
-    padding-left: 1.25rem;
+    padding-left: 1.5rem;
     list-style: disc;
   }
 
   .texte-section li + li,
   .texte-sources li + li {
-    margin-top: 0.375rem;
+    margin-top: var(--entre-lignes);
   }
 
   /* The list of the frequently asked questions: each link is a target of 44 px at least (DESIGN.md § 10), its text kept. */
@@ -1841,10 +1981,11 @@
   }
 
   .texte-sources {
-    margin-top: 3rem;
+    margin-top: calc(var(--entre-sections) - var(--entre-blocs));
     padding-top: 1rem;
     border-top: 1px solid var(--color-trait);
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
   }
 
   /* A computer, from 62 rem: every page takes the 72 rem of the lists and the
@@ -1857,19 +1998,13 @@
       max-width: 72rem;
     }
 
-    .contenu:not(.contenu-large) .chapo,
-    .contenu:not(.contenu-large) .texte-section p,
-    .contenu:not(.contenu-large) .texte-section li {
-      line-height: 1.65;
-    }
-
     .contenu:not(.contenu-large) .texte-section li {
       max-width: none;
     }
 
     .contenu:not(.contenu-large) .texte-sommaire ol {
       columns: 3;
-      column-gap: 3rem;
+      column-gap: var(--entre-parties);
     }
 
     .contenu:not(.contenu-large) .texte-sommaire li {
@@ -1890,7 +2025,7 @@
   }
 
   .texte-sources:has(> h2) {
-    margin-top: 3.25rem;
+    margin-top: calc(var(--entre-sections) - var(--entre-blocs));
     padding-top: 0;
     border-top: 0;
   }
@@ -1900,9 +2035,11 @@
   }
 
   .liste-domaines {
+    margin-block: -0.25rem;
     columns: 16rem auto;
     column-gap: 2rem;
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
   }
 
   .liste-domaines li {
@@ -1910,11 +2047,18 @@
     break-inside: avoid;
   }
 
+  /* A name longer than its column wraps, after a hyphen first, rather than run out of the page. */
+  .liste-domaines .nb {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   /* The Atlas (D.2, DESIGN.md §8): the question in spaced capitals, the headline figure, its neighbours, the globe. */
   .question {
     margin: 0;
     font-family: var(--font-texte);
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -1931,8 +2075,8 @@
     margin: 0;
     font-family: var(--font-titre);
     font-size: var(--text-chiffre);
+    line-height: var(--ligne-chiffre);
     font-weight: 600;
-    line-height: 1.05;
     letter-spacing: -0.012em;
     font-variant-numeric: tabular-nums;
   }
@@ -1941,7 +2085,7 @@
     margin: 0;
     max-width: 42rem;
     font-size: var(--text-lg);
-    line-height: 1.55;
+    line-height: var(--ligne-lg);
   }
 
   .atlas-voisins,
@@ -1961,7 +2105,7 @@
     border-top: 1px solid var(--color-trait-fort);
     box-shadow: 0 -1px 0 var(--color-gravure);
     font-size: var(--text-base);
-    line-height: 1.5;
+    line-height: var(--ligne-base);
     color: var(--color-discret);
   }
 
@@ -1969,7 +2113,7 @@
   .atlas-texte {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: var(--entre-blocs);
   }
 
   .atlas-globe {
@@ -1982,7 +2126,7 @@
     .atlas-haut {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 2.5rem;
+      gap: var(--entre-parties);
       align-items: center;
       /* The two rows hold their content and the pair is centred against the globe: no void between the figures and the search. */
       align-content: center;
@@ -2013,11 +2157,11 @@
      nothing is cut: the page scrolls. */
   @media (max-width: 61.99rem) {
     .contenu {
-      padding-top: 1.25rem;
+      padding-top: 1rem;
     }
 
     .atlas-haut {
-      gap: 0.625rem;
+      gap: 0.5rem;
     }
 
     .atlas-texte,
@@ -2036,7 +2180,7 @@
     .atlas-haut .atlas-definition {
       order: 3;
       font-size: var(--text-base);
-      line-height: 1.45;
+      line-height: var(--ligne-base);
     }
 
     .atlas-haut .atlas-globe-bloc {
@@ -2057,7 +2201,7 @@
 
     .atlas-globe-bloc .releve-note {
       font-size: var(--text-sm);
-      line-height: 1.4;
+      line-height: var(--ligne-sm);
     }
   }
 
@@ -2094,6 +2238,7 @@
 
   .recherche label {
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     color: var(--color-discret);
   }
 
@@ -2110,23 +2255,74 @@
     text-overflow: ellipsis;
   }
 
-  /* The two lists of « Comparer deux ministères », like the search's field: 44 px, the controls' border. */
+  /* The two lists of « Comparer deux ministères », each under its label, side by side where there is room. */
+  .comparer p {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--entre-lignes);
+    margin: 0;
+  }
+
+  .comparer label {
+    font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
+    color: var(--color-discret);
+  }
+
+  @media (min-width: 62rem) {
+    .releve.comparer {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--entre-parties);
+    }
+
+    .comparer-choix,
+    .comparer select {
+      inline-size: 100%;
+    }
+  }
+
+  /* Like the search's field: 44 px, the controls' border. */
   .comparer select {
+    appearance: none;
     min-height: 44px;
     max-width: 100%;
-    padding: 0 0.75rem;
+    padding: 0 2rem 0 0.75rem;
     border: 1px solid var(--color-controle);
     border-radius: var(--radius-touche);
     background: var(--color-champ);
     box-shadow: inset 0 1px 2px var(--color-ombre);
     color: var(--color-encre);
     font: inherit;
+    text-overflow: ellipsis;
+  }
+
+  /* The site's own chevron, drawn like the one of « How to read this map », at the same distance from the edge. */
+  .comparer-choix {
+    position: relative;
+    display: inline-block;
+    max-inline-size: 100%;
+  }
+
+  .comparer-choix::after {
+    content: "";
+    position: absolute;
+    inset-block-start: calc(50% - 0.375rem);
+    inset-inline-end: 0.75rem;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    pointer-events: none;
   }
 
   .recherche-etat {
     margin: 0;
-    min-height: 1.25rem;
+    min-height: var(--ligne-sm);
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     color: var(--color-discret);
   }
 
@@ -2148,6 +2344,7 @@
 
   .recherche-resultats span {
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     color: var(--color-discret);
   }
 
@@ -2155,18 +2352,15 @@
      attached to its button and above it: it leaves the flow, so that nothing else moves (the button keeps its size). */
   .atlas-lire {
     position: relative;
+    margin-block: calc(var(--entre-lignes) + (1lh - 44px) / 2) calc((1lh - 44px) / 2);
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     color: var(--color-discret);
   }
 
-  /* A company's whole statement of control, folded under its plain sentence: a target of 44 px (DESIGN.md §10). */
-  details.releve-note > summary {
-    min-height: 44px;
-    align-content: center;
-    cursor: pointer;
-  }
-
-  .atlas-lire summary {
+  /* What opens in place, « How to read this globe » and a company's whole statement of control: a target of 44 px
+     (DESIGN.md §10), and one sign, a plus that becomes a minus (DESIGN.md § 5). */
+  :is(.atlas-lire, details.releve-note) > summary {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -2175,12 +2369,11 @@
     list-style: none;
   }
 
-  .atlas-lire summary::-webkit-details-marker {
+  :is(.atlas-lire, details.releve-note) > summary::-webkit-details-marker {
     display: none;
   }
 
-  /* The sign of what opens in place: a plus that becomes a minus (DESIGN.md § 5). */
-  .atlas-lire summary::after {
+  :is(.atlas-lire, details.releve-note) > summary::after {
     content: "";
     width: 0.75rem;
     height: 0.75rem;
@@ -2189,7 +2382,7 @@
       linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
   }
 
-  .atlas-lire[open] summary::after {
+  :is(.atlas-lire, details.releve-note)[open] > summary::after {
     background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
   }
 
@@ -2213,7 +2406,7 @@
   .demarche {
     display: flex;
     flex-direction: column;
-    gap: 0.125rem;
+    gap: var(--entre-blocs);
   }
 
   /* Two keys side by side (the stakes, the method): a plate each, the name in the title face and a drawn arrow; under the
@@ -2222,7 +2415,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
-    margin: 0.625rem 0 0;
+    margin: 0;
   }
 
   .contenu a.demarche-lien:not(.bouton):not(.etiquette-pays) {
@@ -2231,15 +2424,15 @@
     justify-content: space-between;
     gap: 0.5rem;
     min-height: 3.5rem;
-    padding: 0.5rem 0.875rem;
+    padding: 0.5rem 0.75rem;
     border: 1px solid var(--color-trait);
     border-radius: var(--radius-plaque);
     background-color: var(--color-plaque);
     box-shadow: inset 0 1px 0 var(--color-reflet);
     font-family: var(--font-titre);
     font-size: var(--text-lg);
+    line-height: var(--ligne-lg);
     font-weight: 600;
-    line-height: 1.25;
     /* One line from 360 px; at 320 px the name may take two rather than leave its key (measured: 131 px wide). */
     text-wrap: balance;
     text-decoration: none;
@@ -2263,14 +2456,14 @@
   .entree-nom {
     font-family: var(--font-titre);
     font-size: var(--text-lg);
+    line-height: var(--ligne-lg);
     font-weight: 600;
-    line-height: 1.25;
   }
 
   .entree-phrase {
     grid-column: 1;
     font-size: var(--text-base);
-    line-height: 1.45;
+    line-height: var(--ligne-base);
     color: var(--color-discret);
   }
 
@@ -2314,8 +2507,9 @@
   }
 
   .contenu .entrees-grille a.entree:not(.bouton):not(.etiquette-pays) {
+    block-size: 100%;
     min-height: 5rem;
-    padding: 0.75rem 1.125rem;
+    padding: 0.75rem 1rem;
     border: 1px solid var(--color-trait);
     border-radius: var(--radius-plaque);
     background-color: var(--color-plaque);
@@ -2355,11 +2549,17 @@
     color: var(--color-discret);
   }
 
+  /* A seat on two lines hangs under its own words, never under its swatch (0.75 rem and its space of 0.5 rem). */
+  .serveurs-table td:not(.nombre) {
+    padding-inline-start: 1.25rem;
+    text-indent: -1.25rem;
+  }
+
   .serveurs-puce {
     display: inline-block;
     inline-size: 0.75rem;
     block-size: 0.75rem;
-    margin-inline-end: 0.4rem;
+    margin-inline-end: 0.5rem;
     vertical-align: -0.05em;
   }
 
@@ -2386,14 +2586,19 @@
   .groupe-ministere {
     display: flex;
     flex-direction: column;
-    gap: 0.375rem;
-    padding: 0.75rem 0;
+    gap: 0.25rem;
+    padding: 0 0 1rem;
     border-bottom: 1px solid var(--color-trait);
+  }
+
+  .groupe-ministere .liste-domaines {
+    margin-top: 0;
   }
 
   .groupe-ministere h3 {
     margin: 0;
     font-size: var(--text-lg);
+    line-height: var(--ligne-lg);
     font-weight: 600;
   }
 
@@ -2418,9 +2623,9 @@
   .filtres-perimetre ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
+    gap: 0.5rem 1.5rem;
     align-items: center;
-    margin: 0.5rem 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
@@ -2432,15 +2637,18 @@
     min-height: 44px;
   }
 
+  /* The view that is shown: its rule is close to its words, never at the foot of the target. */
   .filtres-perimetre [aria-current] {
     font-weight: 600;
-    border-bottom: 2px solid var(--color-encre);
+    text-decoration: underline;
+    text-decoration-color: var(--color-encre);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.4em;
   }
 
   /* The ministries of a company's « État » perimeter domains (F.5): one line each, its name a 44 px target, its count
      with its unit beside it. */
   .liste-par-ministere {
-    margin: 0.5rem 0 0;
     padding: 0;
     list-style: none;
   }
@@ -2448,25 +2656,58 @@
   .liste-par-ministere li {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
     gap: 0 1rem;
+    padding-block: calc((44px - 1lh) / 2);
   }
 
+  /* The target goes over the row's own space: a name on two lines keeps the same space around. */
   .liste-par-ministere a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
+    display: inline-block;
+    margin-block: calc((1lh - 44px) / 2);
+    padding-block: calc((44px - 1lh) / 2);
+  }
+
+  /* On a phone the counts stand in a column of their own, flush right, level with the first line of the name. */
+  @media (max-width: 40rem) {
+    .liste-par-ministere li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .liste-par-ministere a {
+      display: block;
+      justify-self: start;
+    }
   }
 
   .filtre-liste {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
-    margin-block: 0.75rem;
-    max-width: 24rem;
+    gap: var(--entre-lignes);
+  }
+
+  .filtre-liste label {
+    font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
+    color: var(--color-discret);
+  }
+
+  /* While something is typed, the count takes the place of the hint: nothing moves under the field. */
+  .filtre-aide {
+    display: grid;
+  }
+
+  .filtre-aide > * {
+    grid-area: 1 / 1;
+  }
+
+  .filtre-aide > [data-tu] {
+    visibility: hidden;
   }
 
   .filtre-liste input {
+    max-width: 24rem;
     min-height: 44px;
     padding-inline: 0.75rem;
     border: 1px solid var(--color-controle);
@@ -2476,18 +2717,24 @@
     font: inherit;
   }
 
+  @media (max-width: 40rem) {
+    .filtre-liste input {
+      max-width: none;
+    }
+  }
+
   .filtre-liste p {
     margin: 0;
   }
 
   .commande {
-    margin: 0;
     padding: 0.75rem;
     overflow-x: auto;
     background: var(--color-surface);
     border: 1px solid var(--color-trait);
     border-radius: var(--radius-trait);
     font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     white-space: pre;
   }
 
@@ -2562,8 +2809,8 @@
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
-  /* Room for the buttons, under the square: zoomed in, the globe fills the square and must not run under them. */
-  margin-bottom: 3.25rem;
+  /* Room for the buttons, under the square (4 px, their 44 px, 8 px): zoomed in, the globe never runs under them. */
+  margin-bottom: 3.5rem;
   isolation: isolate;
   /* A double click zooms the globe: it never selects the words of a plate. */
   -webkit-user-select: none;
@@ -2775,7 +3022,7 @@
   padding: 0.125rem 0.4rem;
   font-family: var(--font-texte);
   font-size: var(--text-xs);
-  line-height: 1.3;
+  line-height: var(--ligne-xs);
   white-space: nowrap;
   color: var(--color-encre);
   text-decoration: none;
@@ -2830,7 +3077,7 @@ a.etiquette-pays:focus-visible {
   max-width: 16rem;
   padding: 0.25rem 0.5rem;
   font-size: var(--text-sm);
-  line-height: 1.35;
+  line-height: var(--ligne-sm);
   color: var(--color-encre);
   background: var(--color-surface);
   border: 1px solid var(--color-trait-fort);
@@ -2870,6 +3117,7 @@ a.etiquette-pays:focus-visible {
   margin: 0;
   text-align: center;
   font-size: var(--text-sm);
+  line-height: var(--ligne-sm);
   color: var(--color-discret);
 }
 /* The globe's zoom signs are keys like the others (the size of `.bouton`, that comes after); only the map draws them larger. */
@@ -2892,10 +3140,10 @@ a.etiquette-pays:focus-visible {
 }
 @media (max-width: 24rem) {
   .scene-outils {
-    gap: 0.375rem;
+    gap: 0.25rem;
   }
   .scene-outils .bouton {
-    padding-inline: 0.625rem;
+    padding-inline: 0.5rem;
   }
 }
 .bouton {
@@ -2904,11 +3152,12 @@ a.etiquette-pays:focus-visible {
   justify-content: center;
   min-height: 44px;
   min-width: 44px;
-  padding: 0 0.875rem;
+  padding: 0 0.75rem;
   border: 1px solid var(--color-controle);
   color: var(--color-encre);
   font-family: var(--font-texte);
   font-size: var(--text-sm);
+  line-height: var(--ligne-sm);
   cursor: pointer;
 }
 /* A key (DESIGN.md §4): a step lighter than the page, a lit edge, a hairline of shade under it. With a fine pointer it leans
@@ -2925,10 +3174,11 @@ a.etiquette-pays:focus-visible {
 .bouton:hover {
   border-color: var(--color-accent);
 }
+/* What is chosen is in ink: the accent only says « outside the European Union ». */
 .bouton[aria-pressed="true"] {
-  background: var(--color-accent);
-  color: var(--color-sur-accent);
-  border-color: var(--color-accent);
+  background: var(--color-encre);
+  color: var(--color-fond);
+  border-color: var(--color-encre);
 }
 /* The mode of the Radiographie that is shown: the charter's reversed chip, under the pointer too. */
 .radiographie-modes a[aria-current="page"],
@@ -2951,6 +3201,7 @@ a.etiquette-pays:focus-visible {
 .honnetete {
   margin: 0;
   font-size: var(--text-sm);
+  line-height: var(--ligne-sm);
   color: var(--color-discret);
 }
 
@@ -3013,16 +3264,18 @@ a.etiquette-pays:focus-visible {
 .legende-mesure {
   margin: 0;
   font-size: var(--text-sm);
+  line-height: var(--ligne-sm);
   font-weight: 600;
 }
 .legende-classes {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
+  gap: 0.5rem 1.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
   font-size: var(--text-sm);
+  line-height: var(--ligne-sm);
 }
 .legende-classes li {
   display: flex;
@@ -3045,11 +3298,11 @@ a.etiquette-pays:focus-visible {
   flex-direction: column;
   gap: 0.75rem;
   min-width: 0;
-  padding: 0.875rem;
+  padding: 1rem;
 }
 @media (max-width: 40rem) {
   .carte-zone {
-    padding: 0.625rem;
+    padding: 0.5rem;
   }
 }
 /* The header's two parts are the frame's own rows: the legend and « How to read this map » on top, the credit at the very foot
@@ -3063,18 +3316,18 @@ a.etiquette-pays:focus-visible {
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.25rem 1.5rem;
+  gap: 0.75rem 1.5rem;
 }
 .carte-entete .legende-part {
   flex: 1 1 18rem;
-  gap: 0.375rem;
+  gap: 0.5rem;
   margin: 0;
 }
 .carte-credit {
   order: 9;
   margin: 0;
   font-size: var(--text-xs);
-  line-height: 1.35;
+  line-height: var(--ligne-xs);
   color: var(--color-discret);
 }
 /* The legend, compact (the territories' map): the five classes are one scale, the swatches side by side with
@@ -3084,7 +3337,7 @@ a.etiquette-pays:focus-visible {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.25rem 0;
   font-size: var(--text-xs);
-  line-height: 1.25;
+  line-height: var(--ligne-xs);
 }
 .carte-entete .legende-classes li {
   flex-direction: column;
@@ -3126,6 +3379,7 @@ a.etiquette-pays:focus-visible {
     inset 0 1px 0 var(--color-reflet),
     0 1px 0 var(--color-ombre);
   font-size: var(--text-sm);
+  line-height: var(--ligne-sm);
   cursor: pointer;
   list-style: none;
 }
@@ -3163,8 +3417,9 @@ a.etiquette-pays:focus-visible {
   flex-direction: column;
   gap: 0.5rem;
   margin: 0;
-  padding-left: 1.25rem;
+  padding-left: 1.5rem;
   font-size: var(--text-sm);
+  line-height: var(--ligne-sm);
   color: var(--color-discret);
 }
 .carte-cadre {
@@ -3276,12 +3531,12 @@ a.etiquette-pays:focus-visible {
   left: 0;
   z-index: 2;
   max-width: 20rem;
-  padding: 0.375rem 0.625rem;
+  padding: 0.5rem 0.75rem;
   border-radius: var(--radius-trait);
   background: var(--color-encre);
   color: var(--color-sur-accent);
   font-size: var(--text-sm);
-  line-height: 1.35;
+  line-height: var(--ligne-sm);
   pointer-events: none;
   font-variant-numeric: tabular-nums;
 }
@@ -3295,7 +3550,7 @@ a.etiquette-pays:focus-visible {
   flex-wrap: nowrap;
   justify-content: center;
   gap: 0.5rem;
-  margin-top: 0.625rem;
+  margin-top: 0.5rem;
 }
 .carte-medaillon {
   display: flex;
@@ -3303,9 +3558,9 @@ a.etiquette-pays:focus-visible {
   min-width: 0;
   flex-direction: column;
   align-items: center;
-  gap: 0.125rem;
+  gap: 0.25rem;
   min-height: 44px;
-  padding: 0.375rem 0.25rem 0.25rem;
+  padding: 0.25rem;
   border: 1px solid var(--color-trait);
   border-radius: var(--radius-touche);
   background-color: var(--color-champ);
@@ -3342,7 +3597,7 @@ a.etiquette-pays:focus-visible {
 }
 .carte-medaillon-nom {
   font-size: var(--text-xs);
-  line-height: 1.2;
+  line-height: var(--ligne-xs);
   text-align: center;
   pointer-events: none;
 }
@@ -3362,6 +3617,7 @@ a.etiquette-pays:focus-visible {
 /* Only the two signs, « − » and « + », are drawn larger (as under the globe); « Recentrer » is a word, at the size of a key. */
 .carte-outils .bouton-zoom {
   font-size: var(--text-xl);
+  line-height: var(--ligne-xl);
 }
 .carte-outils .bouton[aria-disabled="true"] {
   border-color: var(--color-trait-fort);
@@ -3385,7 +3641,7 @@ a.etiquette-pays:focus-visible {
     position: relative;
     flex: 0 0 var(--cle);
     justify-content: center;
-    padding: 0.1875rem;
+    padding: 0.25rem;
   }
   /* A key narrower than 44 px keeps a touch area of 44 px by an invisible margin (the gap, 4 px, takes it up to 42 px keys). */
   .carte-medaillon::before {
@@ -3407,14 +3663,15 @@ a.etiquette-pays:focus-visible {
     white-space: nowrap;
   }
   .carte-outils {
-    gap: 0.625rem;
+    gap: 0.75rem;
   }
   .carte-outils .bouton {
     position: relative;
     min-width: 2.125rem;
     min-height: 2.125rem;
-    padding-inline: 0.625rem;
+    padding-inline: 0.5rem;
     font-size: var(--text-base);
+    line-height: var(--ligne-base);
   }
   .carte-outils .bouton::before {
     content: "";
@@ -3424,22 +3681,25 @@ a.etiquette-pays:focus-visible {
 }
 .bouton-petit {
   font-size: var(--text-sm);
+  line-height: var(--ligne-sm);
 }
 .carte-panneau {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--entre-blocs);
   min-width: 0;
 }
 .carte-panneau h3 {
   margin: 0;
   font-family: var(--font-titre);
   font-size: var(--text-lg);
+  line-height: var(--ligne-lg);
   font-weight: 600;
 }
 .carte-panneau h4 {
   margin: 0;
   font-size: var(--text-base);
+  line-height: var(--ligne-base);
   font-weight: 600;
 }
 .carte-invite {
@@ -3461,7 +3721,9 @@ a.etiquette-pays:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   gap: 0 0.5rem;
+  margin-block: calc((1lh - 44px) / 2);
   font-size: var(--text-sm);
+  line-height: var(--ligne-sm);
 }
 .carte-fil-lien {
   min-height: 44px;
@@ -3476,6 +3738,12 @@ a.etiquette-pays:focus-visible {
 }
 .carte-fil > .carte-fil-lien:first-child {
   margin-inline-start: -0.25rem;
+}
+/* The place reached is as tall as the links before it: a trail on two lines keeps the same space under it. */
+.carte-fil > span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .carte-fil-lien[aria-current] {
   font-weight: 600;
@@ -3495,7 +3763,8 @@ a.etiquette-pays:focus-visible {
 .carte-ligne {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
+  align-content: center;
+  align-items: baseline;
   gap: 0.75rem;
   width: 100%;
   min-height: 44px;
@@ -3507,6 +3776,9 @@ a.etiquette-pays:focus-visible {
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+.carte-ligne > :first-child {
+  align-self: center;
 }
 .carte-ligne[aria-current="true"] {
   background: var(--color-surface-2);
@@ -3522,6 +3794,7 @@ a.etiquette-pays:focus-visible {
   padding: 0.75rem 0 0.25rem;
   border-bottom: 1px solid var(--color-trait);
   font-size: var(--text-sm);
+  line-height: var(--ligne-sm);
   font-weight: 600;
   color: var(--color-discret);
 }
@@ -3534,6 +3807,7 @@ a.etiquette-pays:focus-visible {
 }
 .carte-ligne-chiffre {
   font-size: var(--text-sm);
+  line-height: var(--ligne-sm);
   color: var(--color-discret);
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -3545,7 +3819,7 @@ a.etiquette-pays:focus-visible {
 }
 .carte-communes li {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
   padding: 0;
@@ -3553,6 +3827,7 @@ a.etiquette-pays:focus-visible {
 }
 .carte-communes li span {
   font-size: var(--text-sm);
+  line-height: var(--ligne-sm);
   color: var(--color-discret);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -3568,13 +3843,13 @@ a.etiquette-pays:focus-visible {
   min-height: 44px;
 }
 .carte-liens {
-  margin: 0.25rem 0 0;
+  margin: 0.5rem 0 0;
 }
 .repartition {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
-  padding: 1rem 1.125rem;
+  gap: 0.5rem;
+  padding: 1rem;
 }
 .repartition-barre {
   display: flex;
@@ -3608,6 +3883,7 @@ a.etiquette-pays:focus-visible {
   padding: 0;
   list-style: none;
   font-size: var(--text-sm);
+  line-height: var(--ligne-sm);
 }
 .repartition-liste li {
   display: flex;
@@ -3647,18 +3923,19 @@ a.etiquette-pays:focus-visible {
 .hist-d .hist-bloc {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: 0.25rem;
 }
 .hist-d .hist-nombre {
   font-family: var(--font-titre);
   font-size: var(--text-chiffre);
+  line-height: var(--ligne-chiffre);
   font-weight: 600;
-  line-height: 1.05;
   font-variant-numeric: tabular-nums;
   color: var(--color-accent);
 }
 .hist-d .hist-date {
   font-size: var(--text-sm);
+  line-height: var(--ligne-sm);
   color: var(--color-discret);
 }
 .hist-d-bouts {
@@ -3666,7 +3943,6 @@ a.etiquette-pays:focus-visible {
   justify-content: space-between;
   align-items: flex-end;
   gap: 1rem;
-  padding-top: 0.5rem;
 }
 .hist-d-bouts .hist-bloc:last-child:not(:first-child) {
   align-items: flex-end;
@@ -3680,6 +3956,7 @@ a.etiquette-pays:focus-visible {
   column-gap: 0.5rem;
   padding-top: 0.75rem;
   font-size: var(--text-sm);
+  line-height: var(--ligne-sm);
   color: var(--color-discret);
   font-variant-numeric: tabular-nums;
 }
@@ -3743,16 +4020,19 @@ a.etiquette-pays:focus-visible {
   opacity: 0.36;
   border-radius: 50%;
   background: radial-gradient(closest-side, var(--color-lueur), color-mix(in srgb, var(--color-lueur) 29%, transparent) 55%, transparent);
-  transform: translate3d(26vw, 20vh, 0);
   pointer-events: none;
   will-change: transform;
 }
+/* No light before the pointer has moved: at rest it was a pale halo that nothing explained. */
+.geste-lueur:not([data-vue]) {
+  visibility: hidden;
+}
 @media (hover: hover) and (pointer: fine) {
   .releve-table tbody tr:hover {
-    background: var(--color-survol);
+    background-color: var(--color-survol);
   }
   .releve-table tbody tr:hover > * {
-    background: transparent;
+    background-color: transparent;
   }
   .liste-societes li:hover,
   .liste-par-ministere li:hover {
@@ -3790,6 +4070,9 @@ a.etiquette-pays:focus-visible {
   .carte-panneau {
     contain: size;
     overflow-y: auto;
+    /* The panel scrolls: its first line keeps its whole target inside, and its words start level with the map's frame. */
+    margin-block-start: calc((var(--ligne-sm) - 44px) / 2);
+    padding-block-start: calc((44px - var(--ligne-sm)) / 2);
     /* Room between the end of the figures (the « % ») and the scrollbar, in Edge and in Firefox (at least 12 px, 18/12/2026).
        The bar sits outside the client area, so these 16 px are all gap. */
     padding-inline-end: 1rem;

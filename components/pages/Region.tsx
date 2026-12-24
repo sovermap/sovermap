@@ -27,6 +27,7 @@ import { lienRadiographie } from "@/lib/liens";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageStatique } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
+import { Texte } from "@/components/texte/Texte";
 
 // A région (D.2; address: spec EX-26): its map with its départements, its council's sites, and its départements in the
 // order of their names, each with its number of domains. The build prepares the right address of each région only
@@ -80,7 +81,9 @@ export async function PageRegion({ langue, params }: PropsPageStatique<"cle">) {
       <TitrePage mesure={t.titrePage(region.nom)}>{t.titrePage(region.nom)}</TitrePage>
       {phrases.length === 0 ? null : (
         <>
-          <p className="chapo">{phrases.join(" ")}</p>
+          <p className="chapo">
+            <Texte texte={phrases.join(" ")} />
+          </p>
           <p className="releve-note">{d.reponses.siegeRetenu}</p>
         </>
       )}
@@ -131,7 +134,7 @@ export async function PageRegion({ langue, params }: PropsPageStatique<"cle">) {
                 <th scope="row">
                   <Lien href={chemin(langue, adresseDepartement(x.code, x.nom))}>{x.nom}</Lien>
                 </th>
-                <td className="nombre valeur">{nombre(x.domaines)}</td>
+                <td className="nombre">{nombre(x.domaines)}</td>
                 {parts === null ? null : <CellulePart r={parts.departements.get(x.code)} langue={langue} />}
               </tr>
             ))}

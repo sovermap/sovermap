@@ -37,4 +37,13 @@ describe("the guards of the Quality page", () => {
     expect(g.find((x) => x.cle === "echecs")).toMatchObject({ valeur: null, texte: null, tenu: null });
     expect(g.find((x) => x.cle === "fraicheur")?.tenu).toBe(true);
   });
+
+  it("says the age in hours and minutes, so that an age just past the limit never reads like the limit", () => {
+    const age = (ageHeures: number, langue: "fr" | "en" = "fr") =>
+      gardeFous(etat({}), { derniereCollecte: "2026-11-21T00:00:00.000Z", ageHeures, enRetard: ageHeures > 36 }, langue)
+        .find((x) => x.cle === "fraicheur")
+        ?.texte?.replace(/\s/g, " ");
+    expect([age(3.5), age(36), age(36.001), age(0)]).toEqual(["3 h 30", "36 h", "36 h 01", "0 h"]);
+    expect(age(3.5, "en")).toBe("3 h 30 min");
+  });
 });

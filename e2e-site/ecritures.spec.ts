@@ -18,8 +18,8 @@ const CONTROLES: Record<string, Controle[]> = {
     { quoi: "le chiffre-titre", selecteur: ".chiffre-titre", famille: "titre", taille: "52px", graisse: "600" },
     {
       quoi: "un nombre du tableau des pays",
-      selecteur: ".releve-table td.valeur",
-      famille: "mono",
+      selecteur: ".releve-table td.nombre",
+      famille: "texte",
       taille: "14px",
       graisse: "400",
     },
@@ -63,12 +63,12 @@ const CONTROLES: Record<string, Controle[]> = {
   "/radiographie/service.example": [
     {
       quoi: "une valeur brute",
-      selecteur: "main .valeur:not(.couche-numero)",
+      selecteur: "main .valeur",
       famille: "mono",
       taille: "16px",
       graisse: "400",
     },
-    { quoi: "le numéro d’une couche", selecteur: ".couche-numero", famille: "mono", taille: "14px", graisse: "600" },
+    { quoi: "le numéro d’une couche", selecteur: ".couche-numero", famille: "texte", taille: "14px", graisse: "600" },
   ],
   "/qualite": [{ quoi: "le titre", selecteur: "main h1", famille: "titre", taille: "52px", graisse: "600" }],
   "/societes": [

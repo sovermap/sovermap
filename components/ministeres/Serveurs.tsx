@@ -77,8 +77,8 @@ export function Serveurs({
                 <i className={`serveurs-puce serveurs-${TEINTE[r.categorie]}`} aria-hidden="true" />
                 {libelleLigne(r.categorie, mots)}
               </td>
-              <td className="nombre valeur">{f.nombre(r.sites)}</td>
-              <td className="nombre valeur">{part(r.sites)}</td>
+              <td className="nombre">{f.nombre(r.sites)}</td>
+              <td className="nombre">{part(r.sites)}</td>
             </tr>
           ))}
           {reste.exploitants === 0 ? null : (
@@ -87,8 +87,8 @@ export function Serveurs({
                 {t.autres(reste.exploitants)}
               </th>
               <td />
-              <td className="nombre valeur">{f.nombre(reste.sites)}</td>
-              <td className="nombre valeur">{part(reste.sites)}</td>
+              <td className="nombre">{f.nombre(reste.sites)}</td>
+              <td className="nombre">{part(reste.sites)}</td>
             </tr>
           )}
         </tbody>

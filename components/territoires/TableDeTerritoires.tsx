@@ -41,7 +41,7 @@ export function TableDeTerritoires({
         {lignes.map(([code, nom, domaines]) => (
           <tr key={code ?? nom}>
             <th scope="row">{code === null ? nom : <Lien href={chemin(langue, adresse(code, nom))}>{nom}</Lien>}</th>
-            <td className="nombre valeur">{nombre(domaines)}</td>
+            <td className="nombre">{nombre(domaines)}</td>
           </tr>
         ))}
       </tbody>

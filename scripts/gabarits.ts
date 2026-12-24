@@ -9,7 +9,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { COMMUNS } from "../components/pli/communs";
 import type { Forme } from "../components/pli/forme";
-import { tableDe } from "./lib/gabarits";
+import { formeDeLaLigne, tableDe } from "./lib/gabarits";
 
 const PAGES = path.join(".next", "server", "app");
 const TABLE = path.join("components", "pli", "communs.json");
@@ -23,14 +23,11 @@ function fichiers(dossier: string): string[] {
   });
 }
 
-/** The folded content of a page: what Deplier.tsx is given, at the end of a line (a long text may come before it). */
-const PLIEE = /:\["\$","\$L[0-9a-f]+",null,(\{"g":\[.*\})\]$/;
-
 function* formes(): Generator<Forme> {
   for (const fichier of fichiers(PAGES)) {
     for (const ligne of readFileSync(fichier, "utf8").split("\n")) {
-      const pliee = PLIEE.exec(ligne)?.[1];
-      if (pliee !== undefined) yield JSON.parse(pliee) as Forme;
+      const forme = formeDeLaLigne(ligne);
+      if (forme !== undefined) yield forme;
     }
   }
 }

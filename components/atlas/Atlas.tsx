@@ -141,7 +141,7 @@ export async function Atlas({ langue }: { langue: Langue }) {
                       </Lien>
                     )}
                   </th>
-                  <td className="nombre valeur">{nombre(f.sites)}</td>
+                  <td className="nombre">{nombre(f.sites)}</td>
                   <td className={f.horsUE ? "hors-ue" : undefined}>{f.horsUE ? t.horsUE : t.dansUE}</td>
                 </tr>
               );

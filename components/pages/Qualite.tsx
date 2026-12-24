@@ -6,6 +6,7 @@ import { HistoriqueBarres } from "@/components/historique/Barres";
 import { EnTete, Sources } from "@/components/qualite/Commun";
 import { Details } from "@/components/qualite/Details";
 import { Reglettes } from "@/components/qualite/Reglettes";
+import { Texte } from "@/components/texte/Texte";
 import { fraicheurDe } from "@/lib/donnees/fraicheur";
 import { effetsDesPreuves, lireRejeu, lireSerie, reglesDeLEtat, serieAvecRejeu } from "@/lib/donnees/historique";
 import { indisponible } from "@/lib/donnees/indisponible";
@@ -57,7 +58,11 @@ export async function PageQualite({ langue }: PropsPage) {
         miettes={[{ nom: dictionnaire(langue).coque.navigation.qualite, chemin: chemin(langue, "/qualite") }]}
       />
       <TitrePage>{t.titre}</TitrePage>
-      {q === null ? null : <p className="chapo">{phrasesDeLaQualite(q, langue).join(" ")}</p>}
+      {q === null ? null : (
+        <p className="chapo">
+          <Texte texte={phrasesDeLaQualite(q, langue).join(" ")} />
+        </p>
+      )}
       {q === null || f === null ? (
         <p className="note">{t.nonPublie}</p>
       ) : (

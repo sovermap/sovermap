@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
 import { Lien } from "@/components/texte/Lien";
+import { Texte } from "@/components/texte/Texte";
 import { Valeur } from "@/components/texte/Valeur";
 import { niveauMin, type Raison } from "@/pipeline/types";
 import { Chaine, type Etape } from "./Chaine";
@@ -120,7 +121,7 @@ function Couche(props: {
   return (
     <li className="couche" id={`couche-${props.numero}`}>
       <h3 className="couche-titre">
-        <span className="couche-numero valeur">{props.numero}</span>
+        <span className="couche-numero">{props.numero}</span>
         <span>{props.titre}</span>
         {/* The level at a glance, at the end of the title; its words are read in the line « Niveau » under the layer. */}
         {props.niveau === null ? null : (
@@ -175,7 +176,11 @@ function Societes({ liste, m }: { liste: readonly SocieteVue[]; m: Mots }) {
       {liste.map((s) => {
         const societe = t.societe(nomAffiche(s.nom, langue), pays(s.pays));
         const mere = paysMereQuiClasse(s);
-        return <li key={s.cle}>{mere === null ? societe : t.societeSousMere(societe, mere, pays(mere))}</li>;
+        return (
+          <li key={s.cle}>
+            <Texte texte={mere === null ? societe : t.societeSousMere(societe, mere, pays(mere))} />
+          </li>
+        );
       })}
     </ul>
   );
@@ -441,7 +446,8 @@ export function VueRadiographie({
                 <ul className="couche-liste">
                   {[...new Map(web.reseaux.map((x) => [x.as, x])).values()].map((x) => (
                     <li key={x.as}>
-                      <span className="valeur">{t.as(x.as, x.titulaire)}</span>
+                      <span className="valeur">{t.as(x.as)}</span>
+                      {x.titulaire === null ? null : `\u00a0· ${x.titulaire}`}
                       {expert && x.pays !== null ? (
                         <p className="releve-note">{t.reseau.enregistre(pays(x.pays))}</p>
                       ) : null}
@@ -471,7 +477,7 @@ export function VueRadiographie({
                           <span>{t.exploitant.sansSociete}</span>
                         ) : (
                           <LienSociete langue={langue} cle={e.societe.cle}>
-                            {t.societe(nomAffiche(e.societe.nom, langue), pays(e.societe.pays))}
+                            <Texte texte={t.societe(nomAffiche(e.societe.nom, langue), pays(e.societe.pays))} />
                           </LienSociete>
                         )}
                       </p>
@@ -519,13 +525,15 @@ export function VueRadiographie({
                         </LienSociete>
                       ) : mere.page && mere.nom !== null ? (
                         <LienSociete langue={langue} cle={mere.cle}>
-                          {t.societe(nomAffiche(mere.nom, langue), pays(mere.pays))}
+                          <Texte texte={t.societe(nomAffiche(mere.nom, langue), pays(mere.pays))} />
                         </LienSociete>
                       ) : (
-                        t.societe(
-                          mere.nom === null ? t.mere.nomNonPublie : nomAffiche(mere.nom, langue),
-                          pays(mere.pays),
-                        )
+                        <Texte
+                          texte={t.societe(
+                            mere.nom === null ? t.mere.nomNonPublie : nomAffiche(mere.nom, langue),
+                            pays(mere.pays),
+                          )}
+                        />
                       )}
                       {mere === null ? null : <p className="releve-note">{t.champ(t.niveau, niveau(jusquALaMere))}</p>}
                       {expert && so.maillons.length > 0 ? (
@@ -557,12 +565,17 @@ export function VueRadiographie({
                         {/* The retained seat (the farther of the company's and its parent's), then both seats
                           when they differ, or the parent left undetermined. */}
                         {so.categorie === "non déterminé" ? (
-                          t.pays.societeSeule(pays(so.pays), so.mereCherchee === null ? null : date(so.mereCherchee))
+                          <Texte
+                            texte={t.pays.societeSeule(
+                              pays(so.pays),
+                              so.mereCherchee === null ? null : date(so.mereCherchee),
+                            )}
+                          />
                         ) : so.paysRetenu === null ? (
-                          t.pays.valeur(pays(so.pays), categorie(so.categorie))
+                          <Texte texte={t.pays.valeur(pays(so.pays), categorie(so.categorie))} />
                         ) : (
                           <LienPays langue={langue} code={so.paysRetenu}>
-                            {t.pays.valeur(pays(so.paysRetenu), categorie(so.categorie))}
+                            <Texte texte={t.pays.valeur(pays(so.paysRetenu), categorie(so.categorie))} />
                           </LienPays>
                         )}
                         {mere === null ? (
@@ -570,7 +583,9 @@ export function VueRadiographie({
                             <p className="releve-note">{t.pays.sansMere}</p>
                           )
                         ) : mere !== "sommet" && mere.pays !== null && mere.pays !== so.pays ? (
-                          <p className="releve-note">{t.pays.deuxSieges(pays(so.pays), pays(mere.pays))}</p>
+                          <p className="releve-note">
+                            <Texte texte={t.pays.deuxSieges(pays(so.pays), pays(mere.pays))} />
+                          </p>
                         ) : null}
                       </li>
                     ))}

@@ -44,6 +44,7 @@ import { lienRadiographie } from "@/lib/liens";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageStatique } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
+import { Texte } from "@/components/texte/Texte";
 
 /**
  * What a company's page says of itself in its <head>: `valeurs` are its view of the list and its page (REGLES_SOCIETE).
@@ -194,7 +195,9 @@ export async function rendreSociete({
         {nom}
       </TitrePage>
       {horsUE ? <p className="marque-fil hors-ue">{d.coque.filExploitantHorsUE}</p> : null}
-      <p className="chapo">{phrasesDeLaSociete(cle, index, servis, langue).join(" ")}</p>
+      <p className="chapo">
+        <Texte texte={phrasesDeLaSociete(cle, index, servis, langue).join(" ")} />
+      </p>
       {preparee ? <DernierMouvement duGroupe={(x) => x === cle} seul langue={langue} /> : null}
       <section className="releve" aria-labelledby="titre-chaine">
         <h2 id="titre-chaine">{t.chaine}</h2>

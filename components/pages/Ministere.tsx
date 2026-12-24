@@ -25,6 +25,7 @@ import { lienRadiographie } from "@/lib/liens";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
+import { Texte } from "@/components/texte/Texte";
 
 // A ministry's page (D.2, R8): its domains, how many fall in each category of seat, and the domains grouped by the
 // company that serves them, each leading to its Radiographie (in English, to the French one beyond the « État »
@@ -84,7 +85,9 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
       {langue === "en" && traductionMinistere(m.nom) !== null ? (
         <p className="releve-note">{t.traduction(traductionMinistere(m.nom) ?? "")}</p>
       ) : null}
-      <p className="chapo">{phrasesDesSites(domaines, groupes, langue).join(" ")}</p>
+      <p className="chapo">
+        <Texte texte={phrasesDesSites(domaines, groupes, langue).join(" ")} />
+      </p>
       <p className="releve-note">{d.reponses.siegeRetenu}</p>
       <DernierChangement duGroupe={(x) => siens.has(x)} societes={societes} langue={langue} />
       <p className="releve-note">

@@ -26,10 +26,15 @@ export function Reglettes({ q, f, langue }: { q: Qualite; f: Fraicheur; langue: 
             <li key={gf.cle} className="reglette">
               <p className="reglette-libelle">{gf.libelle}</p>
               <p className="reglette-chiffres">
-                <span className="valeur">{gf.texte ?? qualite.nonPublie}</span> ·{" "}
-                {g.limite(gf.texteLimite)} · {verdict}
+                {gf.texte ?? qualite.nonPublie} · {g.limite(gf.texteLimite)} · {verdict}
               </p>
-              <svg className="reglette-echelle" viewBox={`0 0 ${LARGEUR} 20`} aria-hidden="true" focusable="false">
+              <svg
+                className="reglette-echelle"
+                viewBox={`0 0 ${LARGEUR} 20`}
+                preserveAspectRatio="xMinYMid meet"
+                aria-hidden="true"
+                focusable="false"
+              >
                 <line className="reglette-base" x1="0" y1="10" x2={LARGEUR} y2="10" vectorEffect="non-scaling-stroke" />
                 <line
                   className="reglette-limite"

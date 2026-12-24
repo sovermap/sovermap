@@ -177,7 +177,7 @@ export const en = {
       echecs: "Failures not confirmed by the control resolver",
       pannes: "Domains with a confirmed outage",
       fraicheur: "Age of the last collection",
-      heures: (h: string) => `${h}${NBSP}h`,
+      heures: (h: string, min: string) => (min === "00" ? `${h}${NBSP}h` : `${h}${NBSP}h${NBSP}${min}${NBSP}min`),
       limite: (s: string) => `limit: ${s}`,
       tenu: "within the limit",
       depasse: "beyond the limit",
@@ -225,8 +225,7 @@ export const en = {
       return `${societe} (parent company${dans === null ? `: ${paysMere}` : ` ${dans}`})`;
     },
     /** An AS: “AS34177”, and its holder when the day's index publishes it. */
-    as: (numero: number, titulaire: string | null) =>
-      titulaire === null ? `AS${numero}` : `AS${numero} · ${titulaire}`,
+    as: (numero: number) => `AS${numero}`,
     liste: (valeurs: readonly string[]) => valeurs.join(", "),
     /** A list whose items hold commas. */
     listeLongue: (valeurs: readonly string[]) => valeurs.join("; "),

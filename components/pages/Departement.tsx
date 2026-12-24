@@ -25,6 +25,7 @@ import { dansLeTerritoire } from "@/lib/i18n/lieux";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageStatique } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
+import { Texte } from "@/components/texte/Texte";
 
 // A département (D.2; address: spec EX-26): where it lies in its région, its council's sites, then its communes and
 // its groups of communes in the order of their names, each with its sites. The build prepares the right address of each
@@ -94,7 +95,9 @@ export async function PageDepartement({ langue, params }: PropsPageStatique<"cle
       <TitrePage mesure={t.titrePage(nom)}>{t.titrePage(nom)}</TitrePage>
       {phrases.length === 0 ? null : (
         <>
-          <p className="chapo">{phrases.join(" ")}</p>
+          <p className="chapo">
+            <Texte texte={phrases.join(" ")} />
+          </p>
           <p className="releve-note">{d.reponses.siegeRetenu}</p>
         </>
       )}
