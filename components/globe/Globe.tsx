@@ -138,13 +138,27 @@ const Poster = memo(function Poster({ fils, origine, poster, pose, distance }: {
 let minuterieClic = 0;
 /** How long a click waits for a second one (ms): a double click, usually quicker than 300 ms, zooms and never opens a page. */
 const DELAI_DOUBLE_CLIC = 350;
-/** If the plates are not placed within this time (ms), the 3D begins all the same. */
+/** If the page is not on the screen, its plates placed, within this time (ms), the 3D begins all the same. */
 const DELAI_POSE_MAX = 4000;
 /** How long nothing has been drawn when a move is over (s): between two images of a move there is much less. */
 const FIN_DU_GESTE = 0.1;
 /** How long the globe waits for a graphics card that the browser took back (s), before the static scene takes its place. */
 const SANS_CARTE_MAX = 3;
 const attendre = (ms: number) => new Promise<void>((fin) => setTimeout(fin, ms));
+
+/**
+ * Settled once the first image of the visit is on the screen. The graphics card prepares it until then, and a canvas asked
+ * for sooner holds the page while it does (0.1 s on a first visit, measured on a computer).
+ */
+const premiereImage = () =>
+  new Promise<void>((fin) => {
+    if (!PerformanceObserver.supportedEntryTypes.includes("paint")) return fin();
+    new PerformanceObserver((vues, guet) => {
+      if (vues.getEntriesByName("first-contentful-paint").length === 0) return;
+      guet.disconnect();
+      fin();
+    }).observe({ type: "paint", buffered: true });
+  });
 
 /** What the page remembers of a plate: its measured size (a plate is measured once). */
 const tailles = new WeakMap<HTMLElement, { l: number; h: number }>();
@@ -338,8 +352,9 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       // Checked when it is read: a missing or malformed file shows the static scene, never a broken globe.
       const lue = reponse.ok ? lireCarte(await reponse.json()) : null;
       if (lue === null) throw new Error("carte.json");
-      // The 3D is built once the page is whole, its plates placed (a safety delay if they never are), and its main thread free.
-      await Promise.race([posee, attendre(DELAI_POSE_MAX)]);
+      // The 3D is built once the page is whole and on the screen, its plates placed (a safety delay if they never are), and its
+      // main thread free.
+      await Promise.race([Promise.all([posee, premiereImage()]), attendre(DELAI_POSE_MAX)]);
       await new Promise<void>((fin) => {
         if ("requestIdleCallback" in window) window.requestIdleCallback(() => fin(), { timeout: 1200 });
         else setTimeout(fin, 120);

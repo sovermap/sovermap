@@ -1245,9 +1245,19 @@ test.describe("le globe arrive d'un coup", () => {
     expect(plaques.filter((p) => p.opacite !== 1)).toEqual([]);
   });
 
-  test("la 3D démarre d'elle-même, sans geste, sans attente voulue", async ({ page }) => {
+  test("la 3D démarre d'elle-même, sans geste, une fois la première image à l'écran", async ({ page }) => {
+    await page.addInitScript(() => {
+      const natif = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...reste: unknown[]) {
+        if (type === "webgl2")
+          Object.assign(window, { __vues: performance.getEntriesByName("first-contentful-paint").length });
+        return (natif as (...a: unknown[]) => unknown).call(this, type, ...reste);
+      } as typeof natif;
+    });
     await page.goto("/");
     await attendreScene(page, "pret");
+    // The graphics card prepares the page until then: a canvas asked for sooner holds the page while it does.
+    expect(await page.evaluate(() => (window as unknown as { __vues?: number }).__vues), "la toile demandée").toBe(1);
   });
 
   test("pendant l'attente, le poster et ses plaques sont là : posées, vues, au bon endroit, tabulables", async ({
