@@ -124,11 +124,8 @@ for (const largeur of [1366, 1920, 2560]) {
 async function mesurerBarres(page: Page) {
   return page.evaluate(() => {
     const vue = document.documentElement.getBoundingClientRect().width;
-    const boite = (s: string, cote: "left" | "right", dernier = false) => {
-      const tous = document.querySelectorAll(s);
-      const e = dernier ? tous[tous.length - 1] : tous[0];
-      return e === undefined ? NaN : e.getBoundingClientRect()[cote];
-    };
+    const boite = (s: string, cote: "left" | "right") =>
+      document.querySelector(s)?.getBoundingClientRect()[cote] ?? NaN;
     /** The texts of a bar that run on more than one line. */
     const coupes = (racine: string) => {
       const trouves: string[] = [];
@@ -147,7 +144,8 @@ async function mesurerBarres(page: Page) {
     return {
       vue,
       barreG: boite(".entete .logo", "left"),
-      barreD: boite(".entete .navigation-barre .langue", "right", true),
+      // The key of the two languages itself: the last half of it ends inside its border.
+      barreD: boite(".entete .navigation-barre .langues", "right"),
       piedG: boite(".pied .pied-marque", "left"),
       piedD: boite(".pied > :last-child", "right"),
       hauteurBarre: document.querySelector(".entete")!.getBoundingClientRect().height,
