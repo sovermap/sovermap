@@ -1,59 +1,35 @@
-// The globe: camera that frames the threads, rotation with inertia, zoom (wheel, pinch, buttons),
-// centring, picking (the threads and the points first, then the land). The direction dresses it (matter, lines, threads)
-// through `habiller`. Proposal A of the globe.
-import { Group, Mesh, PerspectiveCamera, Raycaster, Scene as Scene3, SphereGeometry, Vector2, Vector3, WebGLRenderer, type Material } from "three";
-import { adoucir, respirer, type Options, type Scene } from "./commun";
-import { indexPays, surSphere, versLatLon } from "./geo";
-import { arc, cachePar, DISTANCE_MIN, distanceDeRepos, FOV, garderEnVue, poseDeRepos, projeter, RAD, tangente, zoomPourFil, type Pose } from "./vue";
+// The globe: camera that frames the threads, rotation with inertia, zoom (wheel, pinch, buttons), centring, picking (the
+// threads and the points first, then the land). What it shows is drawn by dessin.ts. Proposal A of the globe.
+import { adoucir, type Options, type Scene } from "./commun";
+import { creerDessin } from "./dessin";
+import { indexPays, lignesDe, surSphere } from "./geo";
+import {
+  arc,
+  cachePar,
+  DISTANCE_MIN,
+  distanceDeRepos,
+  FOV,
+  garderEnVue,
+  poseDeRepos,
+  projeter,
+  RAD,
+  viser,
+  zoomPourFil,
+  type Pose,
+} from "./vue";
 
+/** The momentum of a turn, one image later; under a thousandth of a degree nobody sees it any more, and it is over. */
+const ralentir = (v: number) => (Math.abs(v) < 0.001 ? 0 : v * 0.92);
 
-/** What the dressing may ask: how much a point of the globe faces the camera now (1 in front, below 0 behind). */
-export type Regard = { face(local: Vector3): number; /** The zoom now (1: the whole globe). */ zoom: number };
-export type Habit = {
-  globe: Material;
-  animer?: (t: number, dt: number, regard: Regard) => void;
-  /** The globe's diameter on screen, in CSS pixels, and the pixel ratio: fine details follow the size of the globe. */
-  redimensionner?: (diametre: number, dpr: number) => void;
-  /** Lights the thread of a country (null: none). */
-  eclat?: (code: string | null) => void;
-  /** How much of the threads is drawn, the least drawn one (1: all whole). */
-  avancementFils?: () => number;
-  /** Shows or hides the lines (coasts, borders, graticule, France, threads): the poster's stand in until a movement. */
-  traits?: (visibles: boolean) => void;
-  liberer?: () => void;
-};
-
-export async function creerGlobe(o: Options, habiller: (groupe: Group, scene: Scene3) => Promise<Habit>): Promise<Scene> {
-  const rendu = new WebGLRenderer({ canvas: o.canvas, antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: false });
-  // A step that fails after the context was made gives it back before the error goes on (the static scene then stays).
-  try {
-    return await construire(o, habiller, rendu);
-  } catch (erreur) {
-    rendu.dispose();
-    rendu.forceContextLoss();
-    throw erreur;
-  }
-}
-
-async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) => Promise<Habit>, rendu: WebGLRenderer): Promise<Scene> {
-  rendu.setClearColor(0x000000, 0);
-  await respirer();
-  const scene = new Scene3();
-  const camera = new PerspectiveCamera(FOV, 1, 0.1, 50);
+/** The scene, built in steps (the main thread is given back between two of them): settled when it is ready to be drawn. */
+export async function creerGlobe(o: Options): Promise<Scene> {
+  const dessin = await creerDessin(o.canvas, o);
   const distanceRepos = distanceDeRepos(o.origine, o.fils);
   const zoomMax = distanceRepos / DISTANCE_MIN;
-  const groupe = new Group();
-  scene.add(groupe);
-  const habit = await habiller(groupe, scene);
-  await respirer();
-  const sphere = new Mesh(new SphereGeometry(1, 160, 120), habit.globe);
-  sphere.renderOrder = -1;
-  groupe.add(sphere);
-  await respirer();
-
-  const trouverPays = indexPays(o.monde);
-  const rayon = new Raycaster();
-  const ndc = new Vector2();
+  // Read when the land is first asked for: the start does not wait for it.
+  let index: ReturnType<typeof indexPays> | null = null;
+  const trouverPays = (p: Pose) =>
+    (index ??= indexPays({ pays: o.carte.pays.map(([c, anneaux]) => ({ c, p: lignesDe(anneaux) })) }))(p.lat, p.lon);
   const repos: Pose = poseDeRepos(o.origine);
   let lat = o.reprise?.lat ?? repos.lat;
   let lon = o.reprise?.lon ?? repos.lon;
@@ -76,22 +52,6 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
   let aspect = 1;
 
   const distance = () => distanceRepos / zoom;
-  const orienter = () => {
-    groupe.rotation.set(lat * RAD, -lon * RAD, 0);
-    camera.position.set(0, 0, distance());
-  };
-  orienter();
-
-  const monde = new Vector3();
-  const versCamera = new Vector3();
-  const regard: Regard = {
-    zoom: 1,
-    face(local) {
-      monde.copy(local).applyMatrix4(groupe.matrixWorld);
-      versCamera.copy(camera.position).sub(monde).normalize();
-      return monde.normalize().dot(versCamera);
-    },
-  };
   // The points a click may choose (France and the countries of arrival) and the samples of each thread, for the picking.
   const cibles = [o.origine, ...o.fils].map((f) => ({ code: f.code, p: surSphere(f.lat, f.lon, 1) }));
   const echantillons = o.fils.map((f) => ({ code: f.code, points: arc(o.origine, f, 40, 1.006) }));
@@ -99,12 +59,12 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
   // At the resting view the poster's own lines stay over the live sphere, so that nothing changes when the 3D
   // starts; the live lines take over at the first movement, or at once on a kept view.
   let bouge = o.reprise !== null;
-  habit.traits?.(bouge);
+  dessin.montrerTraits(bouge);
   if (bouge) o.surMouvement?.();
   const marquerMouvement = () => {
     if (bouge) return;
     bouge = true;
-    habit.traits?.(true);
+    dessin.montrerTraits(true);
     o.surMouvement?.();
   };
   /** The picking: the nearest point or thread within a few pixels (more for a finger), otherwise the country under the pointer. */
@@ -143,19 +103,14 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
       }
     }
     if (meilleur) return meilleur;
-    ndc.set(nx, ny);
-    rayon.setFromCamera(ndc, camera);
-    const touche = rayon.intersectObject(sphere, false)[0];
-    if (!touche) return null;
-    const local = groupe.worldToLocal(touche.point.clone());
-    const p = versLatLon(local.x, local.y, local.z);
-    const code = trouverPays(p.lat, p.lon);
+    const p = viser(nx, ny, pose(), d, aspect);
+    const code = p && trouverPays(p);
     return code !== null && cibles.some((c) => c.code === code) ? code : null;
   }
 
   return {
     zoomMax,
-    dessiner(t, dt) {
+    dessiner(t, dt, encore) {
       maintenant = t;
       if (cible) {
         const k = o.reduit ? 1 : adoucir((t - cible.t0) / 1.2);
@@ -176,31 +131,27 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
         if (!tenu) {
           lon += vLon;
           lat = Math.max(-60, Math.min(70, lat + vLat));
-          vLon *= 0.92;
-          vLat *= 0.92;
+          vLon = ralentir(vLon);
+          vLat = ralentir(vLat);
         }
       }
       // Zoomed in, France stays in the round window: never a screen of empty ocean (vue.ts).
       ({ lat, lon } = garderEnVue({ lat, lon }, o.origine, distance(), zoom));
-      orienter();
-      groupe.updateMatrixWorld(true);
       // A quarter of a pixel or so: from there the live lines are drawn, the poster's can no longer follow.
       if (Math.abs(lat - repos.lat) > 0.05 || Math.abs(lon - repos.lon) > 0.05 || Math.abs(zoom - 1) > 0.001) marquerMouvement();
-      regard.zoom = zoom;
-      habit.animer?.(t, dt, regard);
-      rendu.render(scene, camera);
+      return dessin.peindre({ lat, lon, distance: distance(), zoom }, dt, encore);
     },
     taille(w, h, dpr) {
       largeur = w;
       hauteur = h;
       aspect = w / h;
-      rendu.setPixelRatio(dpr);
-      rendu.setSize(w, h, false);
-      camera.aspect = aspect;
-      // Keep the whole globe and its threads in view on narrow screens.
-      camera.fov = 2 * Math.atan(tangente(aspect)) / RAD;
-      camera.updateProjectionMatrix();
-      habit.redimensionner?.(Math.min(w, h) * (1 / Math.sqrt(distanceRepos * distanceRepos - 1) / Math.tan((FOV / 2) * RAD)), dpr);
+      // The sphere's diameter in the window, at rest.
+      dessin.taille(
+        w,
+        h,
+        dpr,
+        Math.min(w, h) * (1 / Math.sqrt(distanceRepos * distanceRepos - 1) / Math.tan((FOV / 2) * RAD)),
+      );
     },
     glisser(dx, dy) {
       auRepos = false;
@@ -220,7 +171,7 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
     survoler(code) {
       // A lit thread is a live one.
       if (code !== null) marquerMouvement();
-      habit.eclat?.(code);
+      dessin.eclairer(code);
     },
     centrer(code) {
       const f = code === o.origine.code ? o.origine : o.fils.find((x) => x.code === code);
@@ -248,12 +199,8 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
       zoomCible = Math.min(zoomMax, Math.max(1, zoomCible * facteur));
       // Zooming in brings the spot under the pointer a little nearer to the centre of the view.
       if (nx !== undefined && ny !== undefined && zoomCible > avant && !cible) {
-        ndc.set(nx, ny);
-        rayon.setFromCamera(ndc, camera);
-        const touche = rayon.intersectObject(sphere, false)[0];
-        if (touche) {
-          const l = groupe.worldToLocal(touche.point.clone());
-          const p = versLatLon(l.x, l.y, l.z);
+        const p = viser(nx, ny, pose(), distance(), aspect);
+        if (p) {
           let dLon = p.lon - lon;
           if (dLon > 180) dLon -= 360;
           if (dLon < -180) dLon += 360;
@@ -265,7 +212,7 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
     },
     etat: () => ({ lat, lon, zoom: zoomCible, distance: distance(), aspect }),
     enRepos: () => auRepos && !cible,
-    avancementFils: () => habit.avancementFils?.() ?? 1,
+    prete: dessin.pret,
     instantane(largeurMax) {
       // The next image, drawn at once: its pixels are taken in the same task (the buffer is not kept between frames).
       const c = o.canvas;
@@ -273,9 +220,10 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
       // The zoom's range: 1 shows the whole globe and its highest thread, the most is a camera DISTANCE_MIN radii from its centre.
       try {
         // The kept image has its lines, even before any movement.
-        if (!bouge) habit.traits?.(true);
-        rendu.render(scene, camera);
-        if (!bouge) habit.traits?.(false);
+        dessin.montrerTraits(true);
+        const dessinee = dessin.peindre({ lat, lon, distance: distance(), zoom }, 0, true);
+        dessin.montrerTraits(bouge);
+        if (!dessinee) return null;
         const k = Math.min(1, largeurMax / c.width);
         const copie = document.createElement("canvas");
         copie.width = Math.max(1, Math.round(c.width * k));
@@ -289,18 +237,6 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
         return null;
       }
     },
-    async preparer() {
-      await rendu.compileAsync(scene, camera);
-    },
-    liberer() {
-      habit.liberer?.();
-      scene.traverse((objet) => {
-        const m = objet as Partial<Mesh>;
-        m.geometry?.dispose();
-        const materiaux = m.material ? (Array.isArray(m.material) ? m.material : [m.material]) : [];
-        for (const materiau of materiaux) materiau.dispose();
-      });
-      rendu.dispose();
-    },
+    liberer: dessin.liberer,
   };
 }

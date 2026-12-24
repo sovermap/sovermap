@@ -1,9 +1,9 @@
-// The light of the poster, painted pixel by pixel with the formulas of the live scene's shaders (eclairage.ts, scene.ts)
+// The light of the poster, painted pixel by pixel with the formulas of the live scene's shaders (eclairage.ts, dessin.ts)
 // on a canvas under the poster's lines, before the first paint: the 3D then takes its place without a tint changing.
 // The sea, the land and the halo are smooth: computed on a small grid, then drawn at the screen's size,
 // clipped to the sphere's edge and to the land's outline. No allocation in the loop: it runs before the page is shown.
 import { JETONS } from "../../lib/design/tokens";
-import { BORD_CLAIR, HALO, LUMIERE } from "./eclairage";
+import { BORD_CLAIR, couleurHalo, enLineaire, HALO, lisser, LUMIERE } from "./eclairage";
 import { tangente } from "./vue";
 
 /** The grid the light is computed on. */
@@ -22,20 +22,6 @@ function table(): Uint8ClampedArray {
   return t;
 }
 
-const lineaire = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-const octets = (hex: string): [number, number, number] => {
-  const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-};
-const enLineaire = (hex: string): [number, number, number] => {
-  const [r, g, b] = octets(hex);
-  return [lineaire(r / 255), lineaire(g / 255), lineaire(b / 255)];
-};
-const lisser = (a: number, b: number, x: number) => {
-  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
-
 export type Lumieres = { halo: Uint8ClampedArray; mer: Uint8ClampedArray; sol: Uint8ClampedArray };
 
 /**
@@ -49,9 +35,7 @@ export function peindreGrilles(distance: number, n = GRILLE): Lumieres {
   const terre = enLineaire(j.scene.terre);
   const limbe = enLineaire(j.scene.limbe);
   const reflet = enLineaire(j.scene.cote);
-  const teinte = octets(j.scene.halo ?? j.scene.limbe);
-  const force = j.clair ? HALO.force.clair : HALO.force.sombre;
-  const bordClair = j.clair ? BORD_CLAIR.clair : BORD_CLAIR.sombre;
+  const teinte = couleurHalo(j);
   const [lx, ly, lz] = LUMIERE;
   const demiL = Math.hypot(lx, ly, lz + 1);
   const hx = lx / demiL;
@@ -85,7 +69,7 @@ export function peindreGrilles(distance: number, n = GRILLE): Lumieres {
         halo[o] = teinte[0];
         halo[o + 1] = teinte[1];
         halo[o + 2] = teinte[2];
-        halo[o + 3] = Math.round(Math.max(0, Math.min(1, i2 * force * cote)) * 255);
+        halo[o + 3] = Math.round(Math.max(0, Math.min(1, i2 * HALO.force * cote)) * 255);
       }
       // The sphere: the near meeting of the ray, or the edge in the same direction.
       const ds = d * d - a * (d * d - 1);
@@ -106,7 +90,7 @@ export function peindreGrilles(distance: number, n = GRILLE): Lumieres {
       const eclaire = lisser(-0.35, 0.9, x * lx + y * ly + z * lz);
       const ombre = 1 - m.ombre + m.ombre * eclaire;
       const eclat = m.brillance * Math.max(0, x * hx + y * hy + z * hz) ** m.exposant * 0.35;
-      const bord = (1 - Math.max(0, z)) ** 3 * bordClair * (0.45 + 0.55 * eclaire);
+      const bord = (1 - Math.max(0, z)) ** 3 * BORD_CLAIR * (0.45 + 0.55 * eclaire);
       for (let c = 0; c < 3; c += 1) {
         const k = c as 0 | 1 | 2;
         const plus = reflet[k] * eclat + limbe[k] * bord;
@@ -129,7 +113,7 @@ export function peindreGrilles(distance: number, n = GRILLE): Lumieres {
 export function peindreLumiere(conteneur: HTMLElement, distance: number): void {
   const toile = conteneur.querySelector<HTMLCanvasElement>("canvas.poster-lumiere");
   const terre = conteneur.querySelector(".poster-terre")?.getAttribute("d");
-  const cote = Math.min(COTE_MAX, Math.round(conteneur.clientWidth * (window.devicePixelRatio || 1)));
+  const cote = Math.min(COTE_MAX, Math.round(conteneur.clientWidth * (devicePixelRatio || 1)));
   if (!toile || !terre || cote < 1) return;
   const ctx = toile.getContext("2d");
   const petite = document.createElement("canvas");

@@ -6,7 +6,7 @@ import { indexPays, surSphere, type Fil, type Monde } from "../components/globe/
 import { distanceDeRepos, poseDeRepos, projeter } from "../components/globe/vue";
 import { arcDuLimbe, sensDeLAnneau, terreDuPoster, tracerAnneaux } from "../lib/donnees/poster-globe";
 
-const monde = JSON.parse(readFileSync("public/globe/monde.json", "utf8")) as Monde;
+const monde = JSON.parse(readFileSync("lib/carte/monde.json", "utf8")) as Monde;
 const FRANCE: Fil = { code: "FR", nom: "France", lat: 46.7, lon: 2.55, sites: 1345, horsUE: false };
 const FILS: Fil[] = [
   { code: "US", nom: "US", lat: 39.5, lon: -98.5, sites: 408, horsUE: true },

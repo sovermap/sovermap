@@ -1,26 +1,48 @@
-// Geography of the scene: no three.js here, only numbers. Natural Earth data (public domain).
+// Geography of the scene, as numbers. Natural Earth data (public domain).
 
-export type PaysMonde = { c: string; n: string; lx: number; ly: number; p: number[][] };
-export type Monde = { pays: PaysMonde[]; cotes: number[][]; frontieres: number[][] };
+/** The countries (code, rings), the coasts and the borders: lines of [longitude, latitude, …], in degrees. */
+export type Monde = { pays: { c: string; p: number[][] }[]; cotes: number[][]; frontieres: number[][] };
+/**
+ * The map as the browser takes it (public/globe/carte.json, written by scripts/contours.ts): its lines as paths, in tenths
+ * of a degree, the north up: « M », the first point, « l », then each point as a step from the one before.
+ */
+export type CarteEcrite = {
+  source: string;
+  pays: [code: string, anneaux: string][];
+  cotes: string;
+  frontieres: string;
+};
 
-const estLigne = (v: unknown): v is number[] => Array.isArray(v) && v.every((n) => typeof n === "number" && Number.isFinite(n));
-const estLignes = (v: unknown): v is number[][] => Array.isArray(v) && v.every(estLigne);
-/** The map file (public/globe/monde.json) checked at the boundary, before any use. */
-export function estMonde(v: unknown): v is Monde {
-  if (typeof v !== "object" || v === null) return false;
-  const m = v as Record<string, unknown>;
-  const pays = m["pays"];
-  return (
-    estLignes(m["cotes"]) &&
-    estLignes(m["frontieres"]) &&
-    Array.isArray(pays) &&
-    pays.every((p: unknown) => {
-      if (typeof p !== "object" || p === null) return false;
-      const q = p as Record<string, unknown>;
-      return typeof q["c"] === "string" && typeof q["n"] === "string" && typeof q["lx"] === "number" && typeof q["ly"] === "number" && estLignes(q["p"]);
-    })
-  );
+/** The map file checked at the boundary, before any use: null when it is not a map. */
+export function lireCarte(v: unknown): CarteEcrite | null {
+  if (typeof v !== "object" || v === null) return null;
+  const { source, pays, cotes, frontieres } = v as Partial<Record<keyof CarteEcrite, unknown>>;
+  const chemin = (texte: unknown): texte is string =>
+    typeof texte === "string" && /^(?:M-?\d+[ -]\d+l[-\d ]+z?)*$/.test(texte);
+  const unPays = (p: unknown): p is [string, string] =>
+    Array.isArray(p) && p.length === 2 && typeof p[0] === "string" && chemin(p[1]);
+  if (typeof source !== "string" || !chemin(cotes) || !chemin(frontieres)) return null;
+  if (!Array.isArray(pays) || !pays.every(unPays)) return null;
+  return { source, pays, cotes, frontieres };
 }
+
+/** The lines of a path of the map, in degrees: [longitude, latitude, …]. */
+export function lignesDe(chemin: string): number[][] {
+  return chemin
+    .split("M")
+    .slice(1)
+    .map((ligne) => {
+      const points: number[] = [];
+      let [x, y] = [0, 0];
+      for (const pas of ligne.matchAll(/(-?\d+)[ l]?(-?\d+)/g)) {
+        x += Number(pas[1]);
+        y += Number(pas[2]);
+        points.push(x / 10, y / 10);
+      }
+      return points;
+    });
+}
+
 /**
  * A thread from France to the country of the headquarters of the ultimate parents, thicker with more sites. `horsUE`
  * says whether that country is outside the European Union: only those threads take the accent.
@@ -43,7 +65,7 @@ export function versLatLon(x: number, y: number, z: number): { lat: number; lon:
 
 type Boite = { code: string; minX: number; maxX: number; minY: number; maxY: number; anneaux: number[][] };
 /** Point-in-polygon search over the countries, with bounding boxes. */
-export function indexPays(monde: Monde): (lat: number, lon: number) => string | null {
+export function indexPays(monde: Pick<Monde, "pays">): (lat: number, lon: number) => string | null {
   const boites: Boite[] = [];
   for (const p of monde.pays) {
     for (const anneau of p.p) {

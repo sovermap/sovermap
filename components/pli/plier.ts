@@ -1,6 +1,7 @@
 import { Fragment, isValidElement, type ReactNode } from "react";
 import { COMMUNS } from "./communs";
 import type { Attributs, Forme, Gabarit, Noeud } from "./forme";
+import { policesDuTexte } from "./polices";
 import { type Entree, REGISTRE } from "./registre";
 
 const LETTRES = new Map<unknown, readonly [string, Entree]>(
@@ -82,6 +83,18 @@ const parcourir = (lus: readonly Lu[], f: (e: Element) => void) => {
   }
 };
 
+/** The fonts that the words of a page need beyond the usual ones, those of its titles apart. */
+function policesDe(lus: readonly Lu[], titre = false): readonly string[] {
+  return lus.flatMap((x) => {
+    if (typeof x === "string") return policesDuTexte(x, titre);
+    if (typeof x === "number") return [];
+    return [
+      ...policesDuTexte(JSON.stringify(x.valeurs ?? ""), false),
+      ...policesDe(x.enfants, titre || /^h[1-3]$/.test(x.balise)),
+    ];
+  });
+}
+
 /**
  * Folds a page's content. An element takes the common gabarit that says the most of it; when another of its attributes
  * comes back on the same tag in this page, it takes a gabarit of the page's own. An attribute that is said once (an
@@ -120,5 +133,6 @@ export async function plier(contenu: ReactNode): Promise<Forme> {
     return [rang, ...reste, ...(x.valeurs ?? x.enfants.map(ecrire))];
   };
   const n = lus.map(ecrire);
-  return { g: gabarits, n, ...(pieces.length === 0 ? {} : { t: pieces }) };
+  const p = [...new Set(policesDe(lus))];
+  return { g: gabarits, n, ...(pieces.length === 0 ? {} : { t: pieces }), ...(p.length === 0 ? {} : { p }) };
 }

@@ -128,7 +128,7 @@ describe("the production door", () => {
 
   it("closes every other address", () => {
     for (const chemin of [
-      "/globe/monde.json",
+      "/globe/carte.json",
       "/site/www.impots.gouv.fr",
       "/ministeres",
       "/api/etat",

@@ -1,6 +1,6 @@
 // The globe's static first image (the poster), drawn by the server from the resting view with the very geometry and the
 // very light of the live scene (components/globe/vue.ts, eclairage.ts): the countries, coasts, borders and dotted
-// graticule of the map (public/globe/monde.json, Natural Earth) as SVG paths in a 1000 × 1000 square, and the light of
+// graticule of the map (lib/carte/monde.json, Natural Earth) as SVG paths in a 1000 × 1000 square, and the light of
 // the sphere and of its halo as radial gradients. It is what a visitor sees at once; the 3D takes its place unchanged.
 import "server-only";
 import { couleurHalo, HALO, LUMIERE, opaciteHalo, peintreSphere, type V } from "@/components/globe/eclairage";
@@ -8,7 +8,7 @@ import { graticule, surSphere } from "@/components/globe/geo";
 import type { Degrade, PosterGlobe } from "@/components/globe/poster";
 import { cachePar, projeter, tangente, type Pose } from "@/components/globe/vue";
 import { JETONS } from "@/lib/design/tokens";
-import monde from "@/public/globe/monde.json";
+import monde from "@/lib/carte/monde.json";
 
 const COTE = 1000;
 /** Points closer than this (in the 1000-unit square) to the last kept one are dropped: the poster needs no finer line. */
@@ -69,7 +69,7 @@ export function lignesDuPoster(lignes: readonly (readonly number[])[], pose: Pos
   return morceaux.join("");
 }
 
-/** The dots of the graticule, the same places as in the live scene (scene.ts), as zero-length strokes. */
+/** The dots of the graticule, the same places as in the live scene (dessin.ts), as zero-length strokes. */
 export function pointsDuQuadrillage(pose: Pose, distance: number): string {
   let sortie = "";
   let x = 0;

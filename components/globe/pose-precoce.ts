@@ -36,8 +36,8 @@ export function lireFils(texte: string | undefined): { origine: Fil; fils: Fil[]
  * the globe shows then, so nothing is placed here (the page shows when the component has done it).
  */
 function vueGardee(): boolean {
-  if (window.location.hash.startsWith("#e=")) return true;
-  const etat: unknown = window.history.state;
+  if (location.hash.startsWith("#e=")) return true;
+  const etat: unknown = history.state;
   const gardee = typeof etat === "object" && etat !== null ? (etat as { etat?: unknown }).etat : undefined;
   return typeof gardee === "object" && gardee !== null && "globe" in gardee;
 }

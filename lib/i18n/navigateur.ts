@@ -27,7 +27,7 @@ export const NAVIGATEUR_FR = {
     signeZoomMoins: "−",
     separateurPlaque: `${NBSP}· `,
     aideClavier: `Flèches${NBSP}: tourner. Plus et moins${NBSP}: zoomer. Début${NBSP}: recentrer. Tabulation, puis Entrée${NBSP}: ouvrir la page d’un pays.`,
-    repli: `Image fixe${NBSP}: la 3D n’est pas affichée (économie de données, appareil modeste ou navigateur trop ancien).`,
+    repli: `Image fixe${NBSP}: la 3D n’est pas affichée ici.`,
   },
   atlas: {
     auMoins: (pourcent: string) => `Au moins ${pourcent}`,
@@ -108,7 +108,7 @@ export const NAVIGATEUR_EN = {
     signeZoomMoins: "−",
     separateurPlaque: " · ",
     aideClavier: "Arrow keys: rotate. Plus and minus: zoom. Home: recentre. Tab, then Enter: open a country’s page.",
-    repli: "Still image: the 3D view is not shown (data saver, modest device or older browser).",
+    repli: "Still image: the 3D view is not shown here.",
   },
   atlas: {
     auMoins: (pourcent: string) => `At least ${pourcent}`,

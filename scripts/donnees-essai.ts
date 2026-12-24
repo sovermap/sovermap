@@ -153,7 +153,7 @@ const fichiers = new Map<string, string>([
       [64496, { description: "EXEMPLE-HEBERGEUR", paysEnregistrement: "FR", titulaire: "Hébergeur Exemple SAS" }],
       [64500, { description: "EXEMPLE-CDN", paysEnregistrement: "US", titulaire: "CDN Exemple, Inc." }],
       [64501, { description: "EXEMPLE-RELAIS", paysEnregistrement: "US", titulaire: "Relais Exemple, Inc." }],
-      [64502, { description: "EXEMPLE-BOUCLIER", paysEnregistrement: "IL", titulaire: "Bouclier Exemple Ltd" }],
+      [64502, { description: "EXEMPLE-BOUCLIER", paysEnregistrement: "IL", titulaire: "Štít Exemple Ltd" }],
     ]),
     societes: new Map([
       [
@@ -197,11 +197,12 @@ const fichiers = new Map<string, string>([
       ],
       [
         // A real key, for it took the place of an older one: the old address must lead to it (lib/donnees/societes-remplacees.ts).
+        // Its name holds a letter of the second half of the fonts (components/design/PageEntiere.tsx).
         "imperva-inc",
         {
           maillons: [],
           controle: null,
-          nom: "Bouclier Exemple Ltd",
+          nom: "Štít Exemple Ltd",
           pays: "IL",
           mere: null,
           paysMere: null,

@@ -70,7 +70,7 @@ export const FICHIERS_GARDES: Readonly<Record<string, string>> = {
   "/icon.svg": "public, max-age=604800",
   "/icon-96.png": "public, max-age=604800",
   "/apple-touch-icon.png": "public, max-age=604800",
-  "/globe/monde.json": "public, max-age=86400, stale-while-revalidate=604800",
+  "/globe/carte.json": "public, max-age=86400, stale-while-revalidate=604800",
   "/partage/:image*": "public, max-age=86400, stale-while-revalidate=604800",
 };
 

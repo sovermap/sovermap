@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { codeLance } from "./appareil";
 import { PAGES } from "./pages";
 
 // A page reached by a click is the page that the server serves: the same title, the same tags in its head, the same
@@ -51,6 +52,16 @@ const lire = (page: Page) =>
     };
   });
 
+/** The page once its code has run, and the home's globe is drawn (components/globe/Globe.tsx), which a browser without a
+ * graphics card does later. */
+async function installee(page: Page): Promise<void> {
+  await codeLance(page);
+  const globe = page.locator(".scene");
+  if ((await globe.count()) === 0) return;
+  await expect(globe).toHaveAttribute("data-etat", "pret", { timeout: 30_000 });
+  await expect(globe).toHaveAttribute("data-dessin", "oui");
+}
+
 for (const [langue, adresses, depart] of [
   ["fr", PAGES.map(([a]) => a), "/a-propos"],
   ["en", PAGES.map(([a]) => enAnglais(a)), "/en/a-propos"],
@@ -60,6 +71,7 @@ for (const [langue, adresses, depart] of [
     const origine = adresse === depart ? `${langue === "en" ? "/en" : ""}/methode` : depart;
     test(`un clic mène à la page que le serveur écrit : ${adresse}`, async ({ page }) => {
       await page.goto(adresse, { waitUntil: "networkidle" });
+      await installee(page);
       const servie = await lire(page);
 
       await page.goto(origine, { waitUntil: "networkidle" });
@@ -73,6 +85,7 @@ for (const [langue, adresses, depart] of [
       await page.evaluate(() => document.querySelector("#lien-d-essai")?.remove());
       await page.waitForLoadState("networkidle");
       await expect(page).toHaveTitle(servie.titre);
+      await installee(page);
       const atteinte = await lire(page);
 
       expect(await page.evaluate(() => (window as unknown as { __marque?: number }).__marque), "sans recharger").toBe(

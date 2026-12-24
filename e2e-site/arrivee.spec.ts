@@ -81,7 +81,7 @@ async function ecarts(page: Page, images: string[], avant: Awaited<ReturnType<ty
       const lire = async (d: string) => {
         const octets = Uint8Array.from(atob(d), (c) => c.charCodeAt(0));
         const bm = await createImageBitmap(new Blob([octets], { type: "image/png" }));
-        const c = new OffscreenCanvas(bm.width, bm.height);
+        const c = Object.assign(document.createElement("canvas"), { width: bm.width, height: bm.height });
         const g = c.getContext("2d")!;
         g.drawImage(bm, 0, 0);
         const k = bm.width / innerWidth;
@@ -135,14 +135,32 @@ async function ecarts(page: Page, images: string[], avant: Awaited<ReturnType<ty
   );
 }
 
-/** Every frame that shows the new page (no longer the start, nor its bare background) is already the last one. */
-function toutEntiere(
-  mesures: { vide: boolean; depart: number; fin: number; zone: string }[],
-  quoi: string,
-  images: string[],
-  info: TestInfo,
-) {
-  const nouvelles = mesures.findIndex((m) => m.depart > 0.02 && !m.vide);
+type Film = { images: string[]; mesures: Awaited<ReturnType<typeof ecarts>> };
+
+/** The first frame that shows the new page: no longer the start, nor its bare background. */
+const premiereNeuve = ({ mesures }: Film) => mesures.findIndex((m) => m.depart > 0.02 && !m.vide);
+
+/**
+ * A film that shows the new page. While two frames are still on their way, Chromium drops the next one, and a page that does
+ * not move is drawn once: on a busy machine its only frame may be missing. Such a film says nothing, and the scene is played
+ * again, three times at most. A film that shows the new page is judged, whatever it shows, and a page that stayed empty
+ * is a fault at once.
+ */
+async function film(page: Page, prise: () => Promise<Film>): Promise<Film> {
+  let f = await prise();
+  for (let i = 1; i < 3 && premiereNeuve(f) < 0; i += 1) {
+    const [aLaFin] = await ecarts(page, [(await page.screenshot()).toString("base64")]);
+    expect(aLaFin?.vide, "la page est restée vide").toBe(false);
+    test.setTimeout(90_000);
+    f = await prise();
+  }
+  return f;
+}
+
+/** Every frame that shows the new page is already the last one. */
+function toutEntiere(f: Film, quoi: string, info: TestInfo) {
+  const { images, mesures } = f;
+  const nouvelles = premiereNeuve(f);
   expect(nouvelles, `${quoi} : la nouvelle page est filmée`).toBeGreaterThan(0);
   const morceaux = mesures.slice(nouvelles).map((m) => Math.round(m.fin * 10_000) / 100);
   const zone = mesures[nouvelles]?.zone ?? "";
@@ -157,9 +175,9 @@ function toutEntiere(
   ).toBeLessThanOrEqual(0.1);
 }
 
-for (const [depuis, vers] of TRAJETS) {
-  test(`arrivée : de ${depuis} à ${vers}, la page arrive d'un seul coup`, async ({ page, browserName }, info) => {
-    test.skip(browserName !== "chromium", "le film image par image vient du protocole de Chromium");
+/** The film of a click on the link of a page that leads to another. */
+const filmDUnClic = (page: Page, depuis: string, vers: string) =>
+  film(page, async () => {
     await page.goto(depuis);
     await page.evaluate(() => document.fonts.ready);
     // The map of the territories offers the page of a région once the région is chosen (a click on its shape).
@@ -183,30 +201,82 @@ for (const [depuis, vers] of TRAJETS) {
       await lien.click();
       await page.waitForURL(`**${vers}`);
     });
-    toutEntiere(await ecarts(page, images, avant), `${depuis} → ${vers} (${info.project.name})`, images, info);
+    return { images, mesures: await ecarts(page, images, avant) };
+  });
+
+/** The new page comes whole, straight after the one before: no empty frame between the two. */
+function sansTrou(f: Film, quoi: string, info: TestInfo) {
+  toutEntiere(f, quoi, info);
+  expect(
+    f.mesures.findIndex((m) => m.vide),
+    "une image vide entre les deux pages",
+  ).toBe(-1);
+}
+
+for (const [depuis, vers] of TRAJETS) {
+  test(`arrivée : de ${depuis} à ${vers}, la page arrive d'un seul coup`, async ({ page, browserName }, info) => {
+    test.skip(browserName !== "chromium", "le film image par image vient du protocole de Chromium");
+    sansTrou(await filmDUnClic(page, depuis, vers), `${depuis} → ${vers} (${info.project.name})`, info);
     expect(await page.evaluate(() => document.getAnimations().length), "animations").toBe(0);
   });
 }
 
 test("arrivée : le retour à l'accueil arrive d'un seul coup", async ({ page, browserName }, info) => {
   test.skip(browserName !== "chromium", "le film image par image vient du protocole de Chromium");
-  await page.goto("/");
-  await page.locator(".atlas-haut .scene[data-pose='oui']").waitFor();
-  await page.locator('a[href="/pays/etats-unis"]').last().click();
-  await page.waitForURL("**/pays/etats-unis");
-  await page.waitForTimeout(500);
-  const images = await filmer(page, async () => {
-    await page.goBack();
-    await page.waitForURL((u) => u.pathname === "/");
+  const f = await film(page, async () => {
+    await page.goto("/");
+    await page.locator(".atlas-haut .scene[data-pose='oui']").waitFor();
+    await page.locator('a[href="/pays/etats-unis"]').last().click();
+    await page.waitForURL("**/pays/etats-unis");
+    await page.waitForTimeout(500);
+    const images = await filmer(page, async () => {
+      await page.goBack();
+      await page.waitForURL((u) => u.pathname === "/");
+    });
+    return { images, mesures: await ecarts(page, images) };
   });
-  toutEntiere(await ecarts(page, images), `retour à / (${info.project.name})`, images, info);
+  toutEntiere(f, `retour à / (${info.project.name})`, info);
 });
+
+const filmDUnChargement = (page: Page, chemin: string) =>
+  film(page, async () => {
+    await page.goto("about:blank");
+    const images = await filmer(page, () => page.goto(chemin));
+    return { images, mesures: await ecarts(page, images) };
+  });
 
 for (const chemin of CHARGEMENTS) {
   test(`arrivée : ${chemin} chargée directement s'affiche d'un seul coup`, async ({ page, browserName }, info) => {
     test.skip(browserName !== "chromium", "le film image par image vient du protocole de Chromium");
-    await page.goto("about:blank");
-    const images = await filmer(page, () => page.goto(chemin));
-    toutEntiere(await ecarts(page, images), `${chemin} (${info.project.name})`, images, info);
+    toutEntiere(await filmDUnChargement(page, chemin), `${chemin} (${info.project.name})`, info);
+  });
+}
+
+// A name holds « Š », of the second half of the fonts: a file more, that a browser asks for by itself only once the page is
+// laid out, and until then it draws no word of that font (components/pli/polices.tsx). However late the file comes, the
+// page comes whole: at its first load, and after a click, where the page before stays on the screen.
+const NOMS_RARES: readonly (readonly [depuis: string | null, vers: string])[] = [
+  [null, "/societes"],
+  [null, "/en/societes"],
+  [null, "/societes/imperva-inc"],
+  ["/", "/societes"],
+  ["/societes", "/societes/imperva-inc"],
+];
+for (const [depuis, vers] of NOMS_RARES) {
+  test(`arrivée : ${depuis === null ? vers : `de ${depuis} à ${vers}`}, avec la police d'un nom en retard`, async ({
+    page,
+    browserName,
+  }, info) => {
+    test.skip(browserName !== "chromium", "le film image par image vient du protocole de Chromium");
+    let demandes = 0;
+    await page.route(/latin_ext/, async (route) => {
+      demandes += 1;
+      await new Promise((r) => setTimeout(r, 400));
+      await route.continue();
+    });
+    const quoi = `${depuis ?? "chargement"} → ${vers} (${info.project.name})`;
+    if (depuis === null) toutEntiere(await filmDUnChargement(page, vers), quoi, info);
+    else sansTrou(await filmDUnClic(page, depuis, vers), quoi, info);
+    expect(demandes, "la police du nom est demandée").toBeGreaterThan(0);
   });
 }

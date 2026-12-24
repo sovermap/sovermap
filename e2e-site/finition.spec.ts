@@ -2,16 +2,18 @@ import { expect, type Page, test } from "@playwright/test";
 import { attendrePlaques } from "./plaques";
 import { telephone } from "./appareil";
 
-// The finish of the site (« Brume geste », DESIGN.md §4, §7, §8): the home's first screen holds whole at the four
-// sizes of the charter, in both languages; no page shows « Chargement », a fade or an animation at rest; no request leaves the
+// The finish of the site (« Brume geste », DESIGN.md §4, §7, §8): the home's first screen holds whole at the
+// sizes of the charter and at two common ones, in both languages; no page shows « Chargement », a fade or an animation at rest; no request leaves the
 // site; the globe has a glow and no ring; the pointer's light is off for a visitor who asked for less motion or for forced
 // colours and is never driven by a touch; the buttons of the globe keep their words on a phone of 360 px; nothing scrolls
 // sideways from 360 to 1920 px. On the made-up published state of scripts/donnees-essai.ts, door and indexing open.
 
 const TAILLES = [
   { nom: "ordinateur portable", largeur: 1366, hauteur: 768 },
+  { nom: "écran de 2560 px à 150 %", largeur: 1707, hauteur: 800 },
   { nom: "ordinateur", largeur: 1920, hauteur: 1080 },
   { nom: "Pixel 7", largeur: 412, hauteur: 915 },
+  { nom: "téléphone de 432 px", largeur: 432, hauteur: 800 },
   { nom: "petit téléphone", largeur: 360, hauteur: 732 },
 ] as const;
 

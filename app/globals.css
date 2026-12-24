@@ -2845,10 +2845,7 @@ a.etiquette-pays:focus-visible {
 .scene-bulle[data-hors="oui"] {
   border-color: var(--color-accent);
 }
-/* The buttons sit just under the square of the globe, never over it. */
-.scene[data-etat="repli"] {
-  margin-bottom: 0;
-}
+/* The buttons sit just under the square of the globe, never over it; in the static scene its sentence takes their place. */
 /* Their own layer from the first paint: their letters are drawn the same way before and after the 3D is on the page. */
 .scene-outils {
   will-change: transform;
@@ -2865,6 +2862,16 @@ a.etiquette-pays:focus-visible {
 .scene-outils .bouton {
   pointer-events: auto;
 }
+/* The sentence of the static scene, two lines at most in the room of the buttons. */
+.scene-aide {
+  position: absolute;
+  inset-inline: 0.25rem;
+  top: calc(100% + 0.25rem);
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--color-discret);
+}
 /* The globe's zoom signs are keys like the others (the size of `.bouton`, that comes after); only the map draws them larger. */
 .bouton-zoom {
   line-height: 1;
@@ -2872,7 +2879,8 @@ a.etiquette-pays:focus-visible {
 /* On a phone the globe can be narrower than the column (it keeps the height of the first screen): the buttons stay as wide
    as the column, centred under it, and never shrink under their words. */
 @media (max-width: 61.99rem) {
-  .scene-outils {
+  .scene-outils,
+  .scene-aide {
     left: 50%;
     right: auto;
     inline-size: calc(100vw - 2 * var(--marge));
@@ -2939,12 +2947,6 @@ a.etiquette-pays:focus-visible {
 .bouton:not([aria-pressed="true"]):active,
 .radiographie-modes a:not([aria-current="page"]):active {
   background-color: color-mix(in srgb, var(--color-accent) 14%, var(--color-touche));
-}
-/* The help under the globe, never over a label. */
-.scene-aide {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--color-discret);
 }
 .honnetete {
   margin: 0;

@@ -118,6 +118,16 @@ describe("a folded page", () => {
     expect(suiteDe(forme.n[0])).toEqual(["fr", "a.example", "b.example"]);
   });
 
+  it("says which second halves of the fonts its words need: none for French and English, the title's for a title", async () => {
+    const usuel = e("p", null, "L’Haÿ-les-Roses, Œuvre, ça, île, « 11,4 % » – naïve");
+    expect(await plier(usuel)).not.toHaveProperty("p");
+    expect((await plier(e("ul", null, e("li", null, "České Radiokomunikace a.s.")))).p).toEqual(["400 1em texte"]);
+    expect((await plier([usuel, e("h1", { key: 1 }, e("span", null, "České Radiokomunikace a.s."))])).p).toEqual([
+      "400 1em texte",
+      "600 1em titre",
+    ]);
+  });
+
   it("refuses what it cannot say rather than dropping it", async () => {
     await expect(plier({ un: "objet" } as unknown as ReactNode)).rejects.toThrow(/Pli/);
   });

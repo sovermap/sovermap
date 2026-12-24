@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import robots from "../app/robots";
 import {
@@ -154,7 +155,8 @@ function refuseeParLeQuota(asn: string, chemin: string, agent: string): boolean 
   return GROUPES_ROBOTS_GOURMANDS.some((groupe) => (groupe.conditions as readonly ConditionQuota[]).every(vraie));
 }
 
-describe("the training robots (lib/robots-ia.ts)", () => {
+// One of these tests reads every file of the code: a time limit for a busy machine.
+describe("the training robots (lib/robots-ia.ts)", { timeout: 60_000 }, () => {
   it("names each robot once, by the token its company publishes", () => {
     const jetons = ROBOTS_ENTRAINEMENT.map((r) => r.jeton.toLowerCase());
     expect(new Set(jetons).size).toBe(jetons.length);
@@ -311,7 +313,7 @@ describe("the training robots (lib/robots-ia.ts)", () => {
     expect(REGLE_PARE_FEU_ENTRAINEMENT.description).toContain("quota");
   });
 
-  it("refuses every method but GET and HEAD, which the site never needs (the simulated attack of 30/11/2026)", () => {
+  it("refuses every method but GET and HEAD, which the site never needs (the simulated attack of 30/11/2026)", async () => {
     const refusee = (methode: string) => refuseeParLesGroupes(GROUPES_METHODES, "", {}, methode);
     expect(refusee("GET")).toBe(false);
     expect(refusee("HEAD")).toBe(false);
@@ -340,10 +342,13 @@ describe("the training robots (lib/robots-ia.ts)", () => {
       /["']use server["']/,
       /\b(?:method|formMethod)\s*=\s*\{?\s*["'`]post["'`]/i,
     ];
-    for (const fichier of sources) {
-      const texte = readFileSync(fichier, "utf8");
-      for (const motif of ecriture) expect(motif.test(texte), `${fichier} : ${motif}`).toBe(false);
-    }
+    const trouvees = await Promise.all(
+      sources.map(async (fichier) => {
+        const texte = await readFile(fichier, "utf8");
+        return ecriture.filter((motif) => motif.test(texte)).map((motif) => `${fichier} : ${motif}`);
+      }),
+    );
+    expect(trouvees.flat()).toEqual([]);
     expect(sources.filter((f) => /^(src\/)?pages\//.test(f))).toEqual([]);
     // No report address either: no browser sends a report to the site (a POST).
     const enTetes = readFileSync("lib/security/headers.ts", "utf8");

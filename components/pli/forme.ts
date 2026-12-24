@@ -23,4 +23,6 @@ export type Forme = {
   readonly n: readonly Noeud[];
   /** The pieces left to React: the components that run in the browser. */
   readonly t?: readonly ReactNode[];
+  /** The fonts that its words need beyond those that every page waits for (polices.tsx). */
+  readonly p?: readonly string[];
 };

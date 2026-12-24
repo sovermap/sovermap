@@ -15,6 +15,9 @@ const autres = (process.env["PW_NAVIGATEURS"] ?? "").split(",").map((x) => x.tri
 // The writing (ecritures*.spec.ts) is checked in Firefox too, always: it is where a font that comes late showed first. In the
 // CI it is the runner’s own Firefox, whose path PW_FIREFOX gives (moz-firefox looks for a snap on Linux).
 const firefoxDuRunner = process.env["PW_FIREFOX"];
+// Firefox keeps a page left whole in memory and shows it again without loading it, which its driver takes for a load that
+// never ends: that memory is off, as it already is in the other two browsers under test.
+const SANS_PAGE_GARDEE = { firefoxUserPrefs: { "browser.sessionhistory.max_total_viewers": 0 } };
 // The references of the pictures of the pages, made from main in the same CI run, never kept in the repository.
 const REFERENCES = process.env["PW_REFERENCES"];
 
@@ -65,12 +68,16 @@ export default defineConfig({
     },
     ...(autres.includes("firefox")
       ? [
-          { name: "firefox", use: { ...devices["Desktop Firefox"], channel: "moz-firefox" } },
+          {
+            name: "firefox",
+            use: { ...devices["Desktop Firefox"], channel: "moz-firefox", launchOptions: SANS_PAGE_GARDEE },
+          },
           {
             name: "firefox-tel",
             use: {
               ...devices["Desktop Firefox"],
               channel: "moz-firefox",
+              launchOptions: SANS_PAGE_GARDEE,
               viewport: { width: 412, height: 915 },
               hasTouch: true,
             },

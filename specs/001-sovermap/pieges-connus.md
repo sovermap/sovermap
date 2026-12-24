@@ -122,6 +122,8 @@ Chaque piège est noté avec sa date, ce qu'on a vu et la parade. On complète c
 
 ## 3D, styles et polices
 
+Les pièges 25 et 26 valent pour three.js, que le site n’utilise plus depuis le 23/12/2026 (`components/globe/dessin.ts`).
+
 25. **three.js dessine en deux passes un matériau transparent visible des deux côtés** (`transparent: true` et `side: DoubleSide`), et il redemande la mise à jour de ce matériau à chaque passe, donc à chaque image : `getParameters` et `getProgramCacheKey` arrivent en tête du profil.
     - Vu au troisième tour : un dixième du fil principal au téléphone (processeur × 4), pour cinq anneaux plats.
     - Parade : `forceSinglePass: true` quand une seule passe suffit (anneau, disque plat), ou `side: FrontSide`.

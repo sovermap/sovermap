@@ -2,7 +2,9 @@
 // the first control of every kind keeps its box, and every style that could move, lift or resize it, at rest, hovered,
 // focused and pressed. Colours, borders and underlines may change.
 import { expect, type ElementHandle, type Page, test } from "@playwright/test";
-import { telephone } from "./appareil";
+import { ECRAN_A_150, telephone } from "./appareil";
+
+test.use(ECRAN_A_150);
 
 const PAGES = [
   "/",
@@ -80,7 +82,6 @@ for (const chemin of PAGES) {
     test.slow(accueil);
     // The globe's own animations are no answer to the pointer: they are held back for the measure.
     if (accueil) await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto(chemin);
     await page.evaluate(() => document.fonts.ready);
     if (accueil) {

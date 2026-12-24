@@ -1,5 +1,5 @@
-// The camera of the globe, as numbers: no three.js here, so that the server draws the static first image of the scene
-// (the poster) and the browser draws the live one with the very same geometry. Proposal A of the globe.
+// The camera of the globe, as numbers: the server draws the static first image of the scene (the poster) and the browser
+// draws the live one with the very same geometry. Proposal A of the globe.
 import { surSphere, versLatLon, type Fil } from "./geo";
 
 export const RAD = Math.PI / 180;
@@ -163,6 +163,30 @@ export function projeter(p: V3, pose: Pose, distance: number, aspect = 1): { x: 
   const face = (x1 * vx + y2 * vy + z2 * vz) / (longueur * lv);
   const t = tangente(aspect);
   return { x: (x1 / (profondeur * t * aspect) + 1) / 2, y: (1 - y2 / (profondeur * t)) / 2, z: z2, face, profondeur };
+}
+
+/** The turn of the globe that brings `pose` in front of the camera, column by column, as a shader takes it: that of `projeter`. */
+export function matrice(pose: Pose): number[] {
+  const b = -pose.lon * RAD;
+  const a = pose.lat * RAD;
+  const [ca, sa, cb, sb] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b)];
+  return [cb, sb * sa, -sb * ca, 0, ca, sa, sb, -cb * sa, cb * ca];
+}
+
+/** The place of the globe under a point of the window (-1 to 1, y up), or null beside the globe: the way back of `projeter`. */
+export function viser(nx: number, ny: number, pose: Pose, distance: number, aspect = 1): Pose | null {
+  const t = tangente(aspect);
+  const dx = nx * t * aspect;
+  const dy = ny * t;
+  // The ray leaves the camera (0, 0, distance) along (dx, dy, -1): where it first meets the sphere of radius 1.
+  const a = dx * dx + dy * dy + 1;
+  const reste = distance * distance - a * (distance * distance - 1);
+  if (reste < 0) return null;
+  const s = (distance - Math.sqrt(reste)) / a;
+  const [x, y, z] = [dx * s, dy * s, distance - s];
+  const m = matrice(pose);
+  const retour = (i: number) => (m[i] ?? 0) * x + (m[i + 1] ?? 0) * y + (m[i + 2] ?? 0) * z;
+  return versLatLon(retour(0), retour(3), retour(6));
 }
 
 /** A point is hidden by the sphere when the segment from the camera to it crosses the unit sphere. */

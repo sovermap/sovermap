@@ -3,9 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { aPrecharger } from "@/lib/prechargement";
+import { preparerLaPage } from "./preparer";
 
-// The pages prepared at build are loaded ahead at the intent of a link (lib/prechargement.ts): a long list loads nothing
-// while it scrolls. One listener per intent, on the whole document.
+// The pages prepared at build are loaded ahead at the intent of a link (lib/prechargement.ts): a mouse that comes over it,
+// or the keyboard's focus. A long list loads nothing while it scrolls. A finger loads nothing ahead: between the moment it
+// touches and the click there is no time for it, and the click would ask for the same page again (three requests for one).
+// One listener per intent, on the whole document.
 export function Prechargement() {
   const router = useRouter();
 
@@ -17,33 +20,23 @@ export function Prechargement() {
       const chemin = aPrecharger(lien.href, location.href);
       if (chemin === null || demandes.has(chemin)) return;
       demandes.add(chemin);
+      preparerLaPage(chemin);
       router.prefetch(chemin);
     };
-    // A mouse that moves over a link (never a page that scrolls under a still one), the keyboard's focus, and a finger
-    // that stays on a link a moment: a finger that starts a scroll cancels it first.
-    let attente = 0;
+    // A mouse that moves over a link, never a page that scrolls under a still one; the focus that the keyboard gives, never
+    // the one that a click or a finger leaves on the link it follows.
     const surSouris = (e: PointerEvent) => {
       if (e.pointerType === "mouse") charger(e.target);
     };
-    const surFocus = (e: Event) => charger(e.target);
-    const surDoigt = (e: Event) => {
-      window.clearTimeout(attente);
-      const cible = e.target;
-      attente = window.setTimeout(() => charger(cible), 100);
+    const surFocus = (e: FocusEvent) => {
+      if (e.target instanceof Element && e.target.matches(":focus-visible")) charger(e.target);
     };
-    const annuler = () => window.clearTimeout(attente);
     const options = { passive: true, capture: true };
-    const ecoutes: readonly (readonly [string, (e: never) => void])[] = [
-      ["pointermove", surSouris],
-      ["focusin", surFocus],
-      ["touchstart", surDoigt],
-      ["touchmove", annuler],
-      ["pointercancel", annuler],
-    ];
-    for (const [type, ecoute] of ecoutes) document.addEventListener(type, ecoute as EventListener, options);
+    document.addEventListener("pointermove", surSouris, options);
+    document.addEventListener("focusin", surFocus, options);
     return () => {
-      annuler();
-      for (const [type, ecoute] of ecoutes) document.removeEventListener(type, ecoute as EventListener, options);
+      document.removeEventListener("pointermove", surSouris, options);
+      document.removeEventListener("focusin", surFocus, options);
     };
   }, [router]);
 

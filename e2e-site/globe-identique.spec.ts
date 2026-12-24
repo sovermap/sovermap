@@ -3,6 +3,7 @@
 // 3D then takes the sphere's place and keeps those lines until the globe moves. Measured on the sphere's disc, in the
 // home page of each language, at the two desktop sizes and on the phone.
 import { expect, test, type Page } from "@playwright/test";
+import { ECRAN_A_150, TELEPHONE_DE_432 } from "./appareil";
 
 const telephone = (projet: string) => projet === "pixel-7";
 
@@ -17,7 +18,7 @@ async function ecart(page: Page, a: Buffer, b: Buffer, part: number): Promise<Ec
         const bm = await createImageBitmap(
           new Blob([Uint8Array.from(atob(d), (c) => c.charCodeAt(0))], { type: "image/png" }),
         );
-        const k = new OffscreenCanvas(bm.width, bm.height);
+        const k = Object.assign(document.createElement("canvas"), { width: bm.width, height: bm.height });
         const g = k.getContext("2d")!;
         g.drawImage(bm, 0, 0);
         return g.getImageData(0, 0, bm.width, bm.height);
@@ -58,7 +59,7 @@ function essayer(langue: string, adresse: string, taille: Taille) {
     });
     let lacher = () => {};
     const tenue = new Promise<void>((fin) => (lacher = fin));
-    await page.route("**/globe/monde.json", async (route) => {
+    await page.route("**/globe/carte.json", async (route) => {
       await tenue;
       await route.continue();
     });
@@ -89,7 +90,7 @@ function essayer(langue: string, adresse: string, taille: Taille) {
     // Once the globe has moved and come back, the live lines have taken over: the gap the eye could see is measured too.
     await scene.focus();
     await page.keyboard.press("ArrowLeft");
-    await expect(scene).toHaveAttribute("data-mouvement", "oui");
+    await expect(scene).toHaveAttribute("data-mouvement", "oui", { timeout: 20_000 });
     await page.keyboard.press("Home");
     await page.waitForTimeout(2500);
     const relais = await page.screenshot({ clip });
@@ -116,8 +117,13 @@ for (const [langue, adresse] of [
     essayer(langue, adresse, taille);
 }
 
-// A common Windows laptop: the screen at 150 %.
+// The two screens whose pixels do not fall on the page's own.
 test.describe("écran à 150 %", () => {
-  test.use({ deviceScaleFactor: 1.5 });
-  essayer("fr", "/", { nom: "1707 à 150 %", largeur: 1707, hauteur: 799 });
+  test.use(ECRAN_A_150);
+  const { width: largeur, height: hauteur } = ECRAN_A_150.viewport;
+  essayer("fr", "/", { nom: "1707 à 150 %", largeur, hauteur });
+});
+test.describe("téléphone de 432 px", () => {
+  test.use(TELEPHONE_DE_432);
+  essayer("fr", "/", { nom: "téléphone de 432 px", largeur: 0, hauteur: 0 });
 });

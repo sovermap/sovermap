@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { adresseDuClic } from "@/lib/clic";
+import { preparerLaPage } from "./preparer";
 
 // The clicks on the site's links (components/texte/Lien.tsx), heard once for the whole document: a page of the site opens
 // inside the app (lib/clic.ts says which), so that the menu, the fonts and the code stay in place. A click that a
@@ -43,6 +44,7 @@ export function Clics() {
       });
       if (adresse === null) return;
       e.preventDefault();
+      preparerLaPage(adresse);
       router.push(adresse, { scroll: !lien.hasAttribute("data-sans-defiler") });
     };
     document.addEventListener("click", cliquer);

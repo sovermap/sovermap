@@ -7,6 +7,7 @@ import { en } from "../lib/i18n/en";
 import { fr } from "../lib/i18n/fr";
 import { attendrePlaques } from "./plaques";
 import { telephone } from "./appareil";
+import { lirePng, pixelsDifferents } from "./png";
 
 // The globe of the Atlas (proposal A), door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts, in both languages, on a computer and a Pixel 7: the static first image and the plates are on
@@ -90,10 +91,10 @@ async function immobiliser(page: Page, recentrer: string) {
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
 }
 
-/** The view stands still, a flight over. */
-async function attendreImmobile(page: Page) {
+/** The view stands still, a flight over: tried again every 400 ms (a browser without a graphics card draws slowly). */
+async function attendreImmobile(page: Page, essais = 30) {
   let avant = "";
-  for (let i = 0; i < 30; i += 1) {
+  for (let i = 0; i < essais; i += 1) {
     const v = JSON.stringify(await lireVue(page));
     if (v === avant) return;
     avant = v;
@@ -399,6 +400,181 @@ test("globe : en tournant, jamais deux plaques l'une sur l'autre, jamais une pla
   expect([...vus]).toEqual([]);
 });
 
+// The map is the heaviest thing the home page asks for: the page's own small script asks for it as soon as the page is
+// loaded, and the scene takes that answer; reached by a link, the scene asks for it itself (components/globe/carte.ts).
+for (const [comment, ouvrir] of [
+  ["ouverte par son adresse", (page: Page) => page.goto("/").then(() => undefined)],
+  [
+    "atteinte par un lien",
+    async (page: Page) => {
+      await page.goto("/methode");
+      await page.locator('header a[href="/"]').first().click();
+      await page.waitForURL((u) => u.pathname === "/");
+    },
+  ],
+] as const) {
+  test(`globe : la page ${comment}, sa carte n'est demandée qu'une fois`, async ({ page }) => {
+    const demandees: string[] = [];
+    page.on("request", (r) => {
+      const { pathname } = new URL(r.url());
+      if (pathname.startsWith("/globe/")) demandees.push(pathname);
+    });
+    await ouvrir(page);
+    await expect(page.locator(".scene")).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
+    expect(demandees).toEqual(["/globe/carte.json"]);
+  });
+}
+
+test("globe : la carte graphique reprise par le navigateur puis rendue, la même image revient sans un geste", async ({
+  page,
+}) => {
+  test.slow();
+  await page.addInitScript(() => {
+    // A fixed quality: two pictures are compared, not the frame rate.
+    window.__sovermapQualiteFixe = true;
+  });
+  await page.goto("/");
+  await expect(page.locator(".scene")).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
+  test.skip(
+    (await page.locator(".scene").getAttribute("data-etat")) === "repli",
+    "WebGL absent dans cet environnement : pas de carte graphique à reprendre (échec de l'environnement, pas du site)",
+  );
+  // On a view that is not the still image's, its lines drawn by the 3D.
+  await page.locator(".scene").focus();
+  for (let i = 0; i < 4; i += 1) await page.keyboard.press("ArrowRight");
+  await attendreImmobile(page, 100);
+  await expect(page.locator(".scene")).toHaveAttribute("data-mouvement", "oui");
+  const toile = page.locator(".scene-toile");
+  const photo = async () => lirePng(await toile.screenshot());
+  const avant = await photo();
+  const vide = await page.evaluate(async () => {
+    const canvas = document.querySelector<HTMLCanvasElement>(".scene-toile");
+    const carte = canvas?.getContext("webgl2")?.getExtension("WEBGL_lose_context");
+    if (!canvas || !carte) return null;
+    const evenement = (nom: string) =>
+      new Promise<void>((fin) => canvas.addEventListener(nom, () => fin(), { once: true }));
+    const perdue = evenement("webglcontextlost");
+    carte.loseContext();
+    await perdue;
+    const rendue = evenement("webglcontextrestored");
+    // The browser gives it back once the event of the loss is over.
+    setTimeout(() => carte.restoreContext(), 50);
+    await rendue;
+    return true;
+  });
+  expect(vide, "l'extension WEBGL_lose_context").toBe(true);
+  await expect
+    .poll(async () => pixelsDifferents(avant, await photo(), 8), { timeout: 15_000 })
+    .toBeLessThan(avant.pixels.length / 4 / 1000);
+});
+
+test("globe : au repos rien n'est dessiné, ni à l'arrivée, ni après un geste, ni au plus près", async ({ page }) => {
+  test.slow();
+  await page.addInitScript(() => {
+    const w = window as unknown as { __dessins: number };
+    w.__dessins = 0;
+    if (!("WebGL2RenderingContext" in window)) return;
+    const prototype = WebGL2RenderingContext.prototype;
+    const dessiner = prototype.drawElements;
+    prototype.drawElements = function (...mots) {
+      w.__dessins += 1;
+      dessiner.apply(this, mots);
+    };
+  });
+  await page.goto("/");
+  await expect(page.locator(".scene")).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
+  test.skip(
+    (await page.locator(".scene").getAttribute("data-etat")) === "repli",
+    "WebGL absent dans cet environnement : pas de 3D à regarder (échec de l'environnement, pas du site)",
+  );
+  const dessins = () => page.evaluate(() => (window as unknown as { __dessins: number }).__dessins);
+  /** The last movement ends within a few seconds, and a whole second then goes by without a single drawing. */
+  const seTaire = (quand: string) =>
+    expect
+      .poll(
+        async () => {
+          const avant = await dessins();
+          await page.waitForTimeout(1000);
+          return (await dessins()) - avant;
+        },
+        { message: `dessins en une seconde, ${quand}`, timeout: 30_000 },
+      )
+      .toBe(0);
+  await seTaire("à l'arrivée");
+  await page.locator(".scene").focus();
+  const arrivee = await dessins();
+  for (let i = 0; i < 3; i += 1) await page.keyboard.press("ArrowRight");
+  await expect.poll(dessins, { message: "un geste se dessine" }).toBeGreaterThan(arrivee);
+  await seTaire("après un geste");
+  // At the nearest, turned as far from France as the view allows.
+  for (let i = 0; i < 6; i += 1) await page.keyboard.press("+");
+  for (let i = 0; i < 6; i += 1) await page.keyboard.press("ArrowRight");
+  await seTaire("au plus près");
+});
+
+test("globe : une carte graphique reprise et jamais rendue laisse la place à l'image fixe, et rien ne bouge autour", async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto("/");
+  await expect(page.locator(".scene")).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
+  test.skip(
+    (await page.locator(".scene").getAttribute("data-etat")) === "repli",
+    "WebGL absent dans cet environnement : pas de carte graphique à reprendre (échec de l'environnement, pas du site)",
+  );
+  const avant = await reperes(page);
+  await page.evaluate(() =>
+    document
+      .querySelector<HTMLCanvasElement>(".scene-toile")
+      ?.getContext("webgl2")
+      ?.getExtension("WEBGL_lose_context")
+      ?.loseContext(),
+  );
+  await attendreScene(page, "repli");
+  await expect(page.locator(".scene-toile")).toHaveCount(0);
+  await expect(page.locator(".scene")).not.toHaveAttribute("data-dessin", "oui");
+  await expect(page.locator(".scene a.etiquette-pays[data-visible='oui']").first()).toBeVisible();
+  expect(await reperes(page)).toEqual(avant);
+});
+
+test("globe : quand sa carte n'arrive pas, la phrase de l'image fixe prend la place des boutons, sans rien déplacer", async ({
+  page,
+}) => {
+  let couper = () => {};
+  const retenue = new Promise<void>((fin) => (couper = fin));
+  await page.route("**/globe/carte.json", async (route) => {
+    await retenue;
+    await route.abort();
+  });
+  await page.goto("/");
+  await expect(page.locator(".scene")).toHaveAttribute("data-pose", "oui");
+  await expect(page.locator(".scene-outils")).toBeVisible();
+  const avant = await reperes(page);
+  couper();
+  await attendreScene(page, "repli");
+  await expect(page.locator(".scene-outils")).toHaveCount(0);
+  expect(await reperes(page)).toEqual(avant);
+  // The sentence stands in the room the buttons had, over nothing that follows.
+  const phrase = await page.locator(".scene-aide").boundingBox();
+  const scene = await page.locator(".scene").boundingBox();
+  const bas = (scene?.y ?? 0) + (scene?.height ?? 0);
+  expect(phrase?.y).toBeGreaterThanOrEqual(bas);
+  expect((phrase?.y ?? 0) + (phrase?.height ?? 0)).toBeLessThanOrEqual(bas + 52);
+});
+
+/** Where the blocks of the page stand: the globe's square, then everything that follows it. */
+const reperes = (page: Page) =>
+  page.evaluate(() =>
+    [
+      ...document.querySelectorAll(
+        "header, h1, .scene, .atlas-globe ~ *, .atlas-globe > :not(.scene), main section, footer",
+      ),
+    ].map((e) => {
+      const r = e.getBoundingClientRect();
+      return [e.tagName, ...[r.x, r.y + scrollY, r.width, r.height].map(Math.round)].join(" ");
+    }),
+  );
+
 /** The plates that are seen, by country, where each stands in the scene's box. */
 type Releve = Record<string, { x: number; y: number }>;
 
@@ -440,7 +616,7 @@ for (const taille of [
     // The map is held back: the plates are noted on the still image, before the first image of the 3D.
     let lacher = () => {};
     const tenue = new Promise<void>((fin) => (lacher = fin));
-    await page.route("**/globe/monde.json", async (route) => {
+    await page.route("**/globe/carte.json", async (route) => {
       await tenue;
       await route.continue();
     });
@@ -561,7 +737,7 @@ test("globe zoomé : la plaque du pays survolé cède à la bulle, aucune ne rec
   await attendreScene(page, "pret");
   await immobiliser(page, fr.globe.recentrer);
   // The wheel zooms toward the pointer: put it on France, where the plates crowd.
-  const monde = JSON.parse(readFileSync("public/globe/monde.json", "utf8")) as {
+  const monde = JSON.parse(readFileSync("lib/carte/monde.json", "utf8")) as {
     pays: { c: string; lx: number; ly: number }[];
   };
   const france = monde.pays.find((p) => p.c === "FR");
@@ -602,7 +778,7 @@ test("globe : un clic sur un pays de la sphère ouvre sa page, un double clic zo
   const { href } = await premierPays(page);
   const code = (await page.locator(`a.etiquette-pays[href="${href}"]`).getAttribute("data-code")) ?? "";
   // Where the country's point is on the screen, from the view (the same geometry as the scene's).
-  const monde = JSON.parse(readFileSync("public/globe/monde.json", "utf8")) as {
+  const monde = JSON.parse(readFileSync("lib/carte/monde.json", "utf8")) as {
     pays: { c: string; lx: number; ly: number }[];
   };
   const pays = monde.pays.find((p) => p.c === code);
@@ -754,7 +930,7 @@ test("globe : la scène fixe suit sa boîte, même quand elle n'est pas carrée,
   });
   await page.setViewportSize({ width: 1500, height: 520 });
   // The map of the globe never arrives: the 3D fails after it has begun, the static scene takes over.
-  await page.route("**/globe/monde.json", (route) => route.abort());
+  await page.route("**/globe/carte.json", (route) => route.abort());
   await page.goto("/");
   await attendreScene(page, "repli");
   const plaquesDansLaBoite = async () => {
@@ -844,7 +1020,7 @@ test.describe("a plate that nothing can bring back takes no focus", () => {
     page,
   }) => {
     // The map of the globe takes its time: the scene stays « attente » (the poster, its plates placed on it as soon as the fonts are there).
-    await page.route("**/globe/monde.json", async (route) => {
+    await page.route("**/globe/carte.json", async (route) => {
       await new Promise((fin) => setTimeout(fin, 3000));
       await route.continue();
     });
@@ -932,7 +1108,7 @@ test.describe("a plate that nothing can bring back takes no focus", () => {
       expect(precoce.length).toBeGreaterThanOrEqual(2);
       // Second load: the small script is taken out of the page, so the component places the plates once React has hydrated.
       const autre = await page.context().newPage();
-      await autre.route("**/globe/monde.json", () => new Promise(() => {}));
+      await autre.route("**/globe/carte.json", () => new Promise(() => {}));
       await autre.route(
         (url) => url.pathname === "/",
         async (route) => {
@@ -987,7 +1163,6 @@ test.describe("le globe arrive d'un coup", () => {
   type Arrivee = {
     visible: { pose: string | null; plaques: number[]; animations: number } | null;
     dessin: {
-      fils: number;
       plaques: number[];
       poster: number;
       toile: number;
@@ -1018,7 +1193,6 @@ test.describe("le globe arrive d'un coup", () => {
         if (scene.dataset.dessin !== "oui") return;
         o.disconnect();
         window.__arrivee.dessin = {
-          fils: window.__sovermap3d.avancementFils(),
           plaques: opacites(),
           poster: op(".scene-poster"),
           lumiere: op(".poster-lumiere"),
@@ -1043,9 +1217,8 @@ test.describe("le globe arrive d'un coup", () => {
     expect(vu.visible?.plaques.length).toBeGreaterThanOrEqual(2);
     expect(vu.visible?.plaques.filter((o) => o !== 1)).toEqual([]);
     expect(vu.visible?.animations).toBe(0);
-    // The first image of the 3D: its threads whole, the plates unchanged, the sphere and its light taken over by the
-    // canvas at once; the poster's lines stay until the globe moves.
-    expect(vu.dessin?.fils).toBe(1);
+    // The first image of the 3D: the plates unchanged, the sphere and its light taken over by the canvas at once; the
+    // poster's lines and threads stay until the globe moves.
     expect(vu.dessin?.plaques.filter((o) => o !== 1)).toEqual([]);
     expect(vu.dessin?.poster).toBe(1);
     expect(vu.dessin?.lumiere).toBe(0);
@@ -1061,7 +1234,7 @@ test.describe("le globe arrive d'un coup", () => {
     page,
   }) => {
     // The map never arrives: the poster stays.
-    await page.route("**/globe/monde.json", () => new Promise(() => {}));
+    await page.route("**/globe/carte.json", () => new Promise(() => {}));
     await page.goto("/");
     await expect(page.locator(".scene")).toHaveAttribute("data-pose", "oui");
     for (const selecteur of [".poster-quadrillage", ".poster-traits path >> nth=1", ".poster-traits path >> nth=2"])
@@ -1072,9 +1245,19 @@ test.describe("le globe arrive d'un coup", () => {
     expect(plaques.filter((p) => p.opacite !== 1)).toEqual([]);
   });
 
-  test("la 3D démarre d'elle-même, sans geste, sans attente voulue", async ({ page }) => {
+  test("la 3D démarre d'elle-même, sans geste, une fois la première image à l'écran", async ({ page }) => {
+    await page.addInitScript(() => {
+      const natif = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...reste: unknown[]) {
+        if (type === "webgl2")
+          Object.assign(window, { __vues: performance.getEntriesByName("first-contentful-paint").length });
+        return (natif as (...a: unknown[]) => unknown).call(this, type, ...reste);
+      } as typeof natif;
+    });
     await page.goto("/");
     await attendreScene(page, "pret");
+    // The graphics card prepares the page until then: a canvas asked for sooner holds the page while it does.
+    expect(await page.evaluate(() => (window as unknown as { __vues?: number }).__vues), "la toile demandée").toBe(1);
   });
 
   test("pendant l'attente, le poster et ses plaques sont là : posées, vues, au bon endroit, tabulables", async ({
@@ -1083,7 +1266,7 @@ test.describe("le globe arrive d'un coup", () => {
   }) => {
     test.skip(browserName === "webkit", "Safari ne met pas les liens dans l'ordre de Tab");
     // The map never arrives: the scene stays « attente » whatever the keyboard does.
-    await page.route("**/globe/monde.json", () => new Promise(() => {}));
+    await page.route("**/globe/carte.json", () => new Promise(() => {}));
     await page.goto("/");
     await page.waitForTimeout(2000);
     await expect(page.locator(".scene")).toHaveAttribute("data-etat", "attente");
@@ -1142,7 +1325,7 @@ test.describe("le globe arrive d'un coup", () => {
     // The map is held back until the plates of the poster are measured, then let go: the 3D takes them over.
     let lacher = () => {};
     const tenue = new Promise<void>((fin) => (lacher = fin));
-    await page.route("**/globe/monde.json", async (route) => {
+    await page.route("**/globe/carte.json", async (route) => {
       await tenue;
       await route.continue();
     });
