@@ -772,7 +772,7 @@ export const en = {
             : ""
       }`,
     recalcules: (jours: string | null, quand: string) =>
-      `Sovermap has recomputed ${jours === null ? quand : `${jours} days, ${quand},`} with today’s method and tables. It started from the data published at the time.`,
+      `Sovermap has recomputed ${jours === null ? quand : `${jours} days, ${quand},`} with today’s method and tables. It started from the data published at the time. The figure for ${jours === null ? "that day" : "those days"} may therefore differ from the one the home page showed then.`,
     effetDesPreuves: (date: string | null, avant: string, apres: string, sites: string, monte: boolean) =>
       `${date === null ? "That day" : `On ${date}`}, the home page’s figure ${monte ? "rose" : "fell"} from ${avant} to ${apres}, mainly because ${sites} ${
         monte ? "more" : "fewer"

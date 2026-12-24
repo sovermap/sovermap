@@ -411,7 +411,7 @@ export const pourquoi: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "L’article 31 de la loi n° 2024-449 du 21 mai 2024 protège des données d’une sensibilité particulière. L’administration de l’État, ses opérateurs et certains groupements doivent veiller à ce que le service de cloud les protège contre tout accès par des autorités publiques d’États tiers. Seule exception : l’accès que permet le droit de l’Union ou d’un État membre (rapport n° 3054 de l’Assemblée nationale, 8 juillet 2026). Il ne vise pas les collectivités territoriales. Une proposition de loi l’étendrait notamment aux régions, aux départements et aux communes de plus de 30 000 habitants (rapport n° 2522 de l’Assemblée nationale, 25 février 2026).",
+            "L’article 31 de la loi n° 2024-449 du 21 mai 2024 protège des données d’une sensibilité particulière. L’administration de l’État, ses opérateurs et certains groupements doivent veiller à ce que le service de cloud les protège contre tout accès par des autorités publiques d’États tiers. Seule exception : l’accès que permet le droit de l’Union ou d’un État membre (rapport n° 3054 de l’Assemblée nationale, 8 juillet 2026). Cet article ne vise pas les collectivités territoriales. Une proposition de loi l’étendrait notamment aux régions, aux départements et aux communes de plus de 30 000 habitants (rapport n° 2522 de l’Assemblée nationale, 25 février 2026).",
           ],
         },
         {

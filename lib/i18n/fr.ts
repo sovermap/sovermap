@@ -820,7 +820,7 @@ export const fr = {
       }`,
     /** The days recomputed with the rules of today (K.2): the only one, or how many and « du 11 au 23 décembre 2026 ». */
     recalcules: (jours: string | null, quand: string) =>
-      `Sovermap a recalculé ${jours === null ? `le ${quand}` : `${jours}${NBSP}jours, ${quand},`} avec la méthode et les tables d’aujourd’hui. Il est parti des données publiées à l’époque.`,
+      `Sovermap a recalculé ${jours === null ? `le ${quand}` : `${jours}${NBSP}jours, ${quand},`} avec la méthode et les tables d’aujourd’hui. Il est parti des données publiées à l’époque. Le chiffre de ${jours === null ? "ce jour" : "ces jours"} peut donc différer de celui que l’accueil affichait alors.`,
     /**
      * A day when the proofs moved the figure of the home page: from how much to how much, and how many sites more or fewer
      * they confirm (those that came in, less those that left). « Surtout »: they make half of the move at least. No date
