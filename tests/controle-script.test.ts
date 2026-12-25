@@ -10,6 +10,7 @@ import { pathToFileURL } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import { PAGES_CLES, PLANS } from "../scripts/controle/pages-cles";
 import { moisArchive, WORKFLOWS_PLANIFIES } from "../scripts/controle/regles.mjs";
+import { MINISTERES_CONNUS } from "@/lib/donnees/ministeres-connus";
 import { POIDS_MAX } from "../scripts/poids-deploiement";
 
 const DOSSIER = mkdtempSync(path.join(tmpdir(), "controle-script-"));
@@ -119,6 +120,9 @@ globalThis.fetch = async (adresse, init = {}) => {
   if (methode === "GET" && chemin === "repos/exemple/depot/contents/etat.json" && scenario.etat) {
     return reponse(200, { content: Buffer.from(JSON.stringify(scenario.etat)).toString("base64") });
   }
+  if (methode === "GET" && chemin === "repos/exemple/depot/contents/index/ministeres.json") {
+    return reponse(200, { content: Buffer.from(JSON.stringify(scenario.ministeres ?? {})).toString("base64") });
+  }
   if (methode === "GET" && chemin === "repos/exemple/depot/actions/caches") {
     if (scenario.cachesIllisibles) return reponse(500, { message: "Server Error" });
     return reponse(200, { total_count: (scenario.caches ?? []).length, actions_caches: scenario.caches ?? [] });
@@ -169,10 +173,13 @@ type Appel = {
 let n = 0;
 
 /** Runs the script in a mode against a scenario: its exit code, its calls, and what it wrote for the e-mail. */
+/** The directory as the table knows it: nothing new, nothing gone. */
+const ANNUAIRE = Object.fromEntries([...MINISTERES_CONNUS].map(([id, [nom]]) => [id, { nom, domaines: [] }]));
+
 function lancer(mode: string, scenario: Record<string, unknown>, env: Record<string, string> = {}) {
   n += 1;
   const fichier = (nom: string) => path.join(DOSSIER, `${n}-${nom}`);
-  writeFileSync(fichier("scenario.json"), JSON.stringify(scenario));
+  writeFileSync(fichier("scenario.json"), JSON.stringify({ ministeres: ANNUAIRE, ...scenario }));
   writeFileSync(fichier("appels.jsonl"), "");
   writeFileSync(fichier("sortie.txt"), "");
   const r = spawnSync(
@@ -913,6 +920,23 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(creee?.corps?.["title"]).toBe("Contrôle mensuel : points ouverts");
     expect(String(creee?.corps?.["body"])).toContain("1 workflow(s) dont la dernière exécution est en échec (« CI »)");
     expect(r.sortie).toContain("alerte=false");
+    // A ministry with a new name, one that is gone, in the published data: a point each, never an e-mail.
+    const { "0c78ef90-614a-4fcb-b7af-449f6c66f6b6": transports, ...sansTransports } = ANNUAIRE;
+    expect(transports?.nom).toBe("Ministère des Transports");
+    const renomme = lancer("mensuel", {
+      ...base,
+      ministeres: {
+        ...sansTransports,
+        "da1d6275-6710-485d-a249-282cac69dfe7": { nom: "Ministère de la Culture et du Patrimoine", domaines: [] },
+      },
+    });
+    expect(renomme.code, renomme.erreurs).toBe(0);
+    const dit = String(
+      renomme.appels.find((a) => a.methode === "POST" && a.chemin.endsWith("/issues"))?.corps?.["body"],
+    );
+    expect(dit).toContain("nouveaux ou renommés : « Ministère de la Culture et du Patrimoine »");
+    expect(dit).toContain("ne sont plus dans l'annuaire : « Ministère des Transports »");
+    expect(renomme.sortie).toContain("alerte=false");
     // Nothing left: the issue closes.
     const calme = lancer("mensuel", {
       ...base,

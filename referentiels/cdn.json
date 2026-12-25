@@ -1,7 +1,7 @@
 {
-  "version": "0.3",
-  "date": "2026-12-23",
-  "statut": "Neuf relais : Cloudflare, Fastly, Akamai, Imperva, Radware, F5, Orange CDN, bunny.net et Gcore. Un relais est un réseau de diffusion ou un pare-feu en ligne, placé devant le vrai serveur d'un site. Chaque suffixe est lu dans une page officielle du relais, chaque réseau dans un registre. Les listes d'adresses que Cloudflare, Fastly, F5 et Imperva publient sont relues par la collecte. Version 0.3 (23/12/2026, méthode 0.7) : la société de chaque relais a ses propres sources, et son niveau.",
+  "version": "0.4",
+  "date": "2026-12-24",
+  "statut": "Dix relais : Cloudflare, Fastly, Akamai, Imperva, Radware, F5, Orange CDN, bunny.net, Gcore et OGO Security. Un relais est un réseau de diffusion ou un pare-feu en ligne, placé devant le vrai serveur d'un site. Chaque suffixe est lu dans une page officielle du relais, chaque réseau dans un registre. Les listes d'adresses que Cloudflare, Fastly, F5 et Imperva publient sont relues par la collecte. Version 0.3 (23/12/2026, méthode 0.7) : la société de chaque relais a ses propres sources, et son niveau. Version 0.4 (24/12/2026) : OGO Security entre, reconnu par l'alias que sa documentation donne à ses clients.",
   "regle": "confirmé : suffixe CNAME documenté par le fournisseur, ou adresse dans sa liste officielle de plages ; probable : AS réservé au seul CDN, confirmé au registre ; sinon, pas de CDN. Société du relais : celle que les documents du fournisseur nomment ; deux producteurs indépendants : confirmé ; un seul : probable.",
   "fournisseurs": [
     {
@@ -367,6 +367,29 @@
           "suffixe": ".gcdn.co",
           "source": "https://docs.gcore.com/cdn/getting-started/integrate-cdn-with-cms/integrate-cdn-resource-with-cloudflare",
           "lu_le": "2026-12-23"
+        }
+      ],
+      "as": [],
+      "listes_plages": []
+    },
+    {
+      "id": "ogo",
+      "nom": "OGO Security",
+      "societe": "ogo-security",
+      "sources_societe": [
+        {
+          "titre": "OGO Security, mentions légales : le site est édité par OGO Security SAS, RCS Paris 837 907 336, siège 249B rue des Pyrénées",
+          "url": "https://www.ogosecurity.com/mention-legales/",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Un pare-feu en ligne. Ses serveurs sont chez d'autres : les adresses vues sont surtout celles d'OVH. C'est l'alias du site qui fait la preuve.",
+      "suffixes": [
+        {
+          "suffixe": ".ogosecurity.com",
+          "source": "https://help.ogosecurity.com/help/dns-switch",
+          "lu_le": "2026-12-24"
         }
       ],
       "as": [],

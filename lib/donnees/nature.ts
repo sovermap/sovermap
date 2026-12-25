@@ -10,7 +10,14 @@ export type Nature =
   | "securiteSociale"
   | "constitutionnelle"
   | "syndicatMixte"
+  | "syndicatIntercommunal"
   | "intercommunalite"
+  | "commune"
+  | "departement"
+  | "collectivite"
+  | "regie"
+  | "groupementSante"
+  | "retraite"
   | "association"
   | "fondation"
   | "entrepriseEtat"
@@ -28,7 +35,17 @@ const DEBUTS: readonly (readonly [string, Nature])[] = [
   ["organisme du régime général de la sécurité sociale", "securiteSociale"],
   ["autorité constitutionnelle", "constitutionnelle"],
   ["syndicat mixte", "syndicatMixte"],
+  ["syndicat intercommunal", "syndicatIntercommunal"],
   ["communauté urbaine", "intercommunalite"],
+  ["communauté de communes", "intercommunalite"],
+  ["métropole", "intercommunalite"],
+  ["commune", "commune"],
+  ["département", "departement"],
+  // The local authorities that are neither a commune nor a department: Paris, Martinique.
+  ["collectivité territoriale (", "collectivite"],
+  ["régie d'une collectivité locale", "regie"],
+  ["groupement de coopération sanitaire", "groupementSante"],
+  ["fédération d'institutions de retraite complémentaire", "retraite"],
   ["association", "association"],
   // Never « fondation » alone: « fondation : la Fondation X détient la majorité » is a company that a foundation owns.
   ["fondation privée", "fondation"],

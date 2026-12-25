@@ -48,7 +48,14 @@ const NATURES_FRANCAISES: ReadonlySet<Nature> = new Set<Nature>([
   "securiteSociale",
   "constitutionnelle",
   "syndicatMixte",
+  "syndicatIntercommunal",
   "intercommunalite",
+  "commune",
+  "departement",
+  "collectivite",
+  "regie",
+  "groupementSante",
+  "retraite",
 ]);
 /** The parent of a company, when it is known by its name and has its own headquarters in the same country. */
 const mereDuMemePays = (s: Pick<SocieteVue, "pays" | "mere">): string | null =>

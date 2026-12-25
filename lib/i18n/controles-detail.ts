@@ -26,13 +26,13 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "listed company (Nasdaq) that no company, state or person holds or controls, alone or with others, according to its 2025 annual report; largest shareholder at 9.73%",
   ],
   dinum: [
-    "administration centrale de l'État, rattachée au Premier ministre",
-    "central administration of the French state, attached to the Prime Minister",
+    "administration centrale de l'État, rattachée au Premier ministre ; par décret du 27/11/2026, l'Autorité de référence de l'IA et du numérique de l'État lui succède le 01/01/2027",
+    "central administration of the French state, attached to the Prime Minister; by a decree of 27 November 2026, the reference authority for the state's AI and digital services (Autorité de référence de l'IA et du numérique de l'État) succeeds it on 1 January 2027",
   ],
   mae: ["administration centrale de l'État", "central administration of the French state"],
   "ovh-groupe": [
-    "société cotée, contrôlée par une famille (membres et sociétés de détention) : 81,33 % du capital et des droits de vote d'après l'avis de l'AMF 225C2113 du 12/12/2025",
-    "listed company, controlled by a family (members and holding companies): 81.33% of the capital and of the voting rights according to AMF notice 225C2113 of 12 December 2025",
+    "société cotée, contrôlée par une famille (membres et sociétés de détention) : plus des trois quarts du capital et des droits de vote (81,33 % déclarés, avis de l'AMF 225C2113 du 12/12/2025)",
+    "listed company, controlled by a family (members and holding companies): more than three quarters of the capital and of the voting rights (81.33% declared, AMF notice 225C2113 of 12 December 2025)",
   ],
   renater: ["groupement d'intérêt public, opérateur de l'État", "public consortium (GIP) working for the French state"],
   // Added on 11/12/2026.
@@ -63,8 +63,8 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "individuals (a family), according to Cegedim’s 2025 universal registration document",
   ],
   worldline: [
-    "société cotée ; au 30/06/2026, aucun actionnaire n'a plus de 10,7 % des droits de vote (Bpifrance), et aucun pacte ni action de concert n'est mentionné (rapport financier semestriel 2026)",
-    "listed company; at 30 June 2026, no shareholder holds more than 10.7% of the voting rights (Bpifrance), and no shareholders’ agreement or concerted action is mentioned (2026 half-year financial report)",
+    "société cotée ; au 30/06/2026, aucun actionnaire n'a la majorité : le premier du tableau de la société, Bpifrance, a 10,7 % des droits de vote, et aucun pacte ni action de concert n'est mentionné (rapport financier semestriel 2026)",
+    "listed company; at 30 June 2026, no shareholder holds a majority: the first in the company’s own table, Bpifrance, has 10.7% of the voting rights, and no shareholders’ agreement or concerted action is mentioned (2026 half-year financial report)",
   ],
   "france-travail": ["établissement public de l'État", "public body of the French state"],
   antemeta: [
@@ -451,6 +451,129 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "deux sociétés à parts égales, K2H et OTT (50 % chacune)",
     "two companies in equal shares, K2H and OTT (50% each)",
   ],
+  "departement-des-bouches-du-rhone": ["département (catégorie juridique 7220)", "department (legal category 7220)"],
+  "federation-agirc-arrco": [
+    "fédération d'institutions de retraite complémentaire (catégorie juridique 8130)",
+    "federation of supplementary pension institutions (legal category 8130)",
+  ],
+  ird: ["établissement public national (catégorie juridique 7389)", "national public body (legal category 7389)"],
+  "ville-de-paris": [
+    "collectivité territoriale (catégorie juridique 7229)",
+    "territorial authority (legal category 7229)",
+  ],
+  "regie-du-reseau-cable-du-haut-sundgau": [
+    "régie d'une collectivité locale (catégorie juridique 4150)",
+    "service run by a local authority (legal category 4150)",
+  ],
+  grenode: [
+    "association déclarée (catégorie juridique 9220) ; ses membres ne sont pas des actionnaires",
+    "registered association (legal category 9220); its members are not shareholders",
+  ],
+  "sib-gip": [
+    "groupement d'intérêt public (catégorie juridique 7410)",
+    "public consortium (GIP) (legal category 7410)",
+  ],
+  "collectivite-territoriale-de-martinique": [
+    "collectivité territoriale (catégorie juridique 7229)",
+    "territorial authority (legal category 7229)",
+  ],
+  "departement-de-la-manche": ["département (catégorie juridique 7220)", "department (legal category 7220)"],
+  "criann-gip": [
+    "groupement d'intérêt public (catégorie juridique 7410)",
+    "public consortium (GIP) (legal category 7410)",
+  ],
+  "ap-hm": [
+    "établissement public de santé (catégorie juridique 7364)",
+    "public health institution (legal category 7364)",
+  ],
+  "commune-d-echirolles": ["commune (catégorie juridique 7210)", "commune (legal category 7210)"],
+  "pro-btp": [
+    "association déclarée (catégorie juridique 9220) ; ses membres ne sont pas des actionnaires",
+    "registered association (legal category 9220); its members are not shareholders",
+  ],
+  "assemblee-nationale": [
+    "autorité constitutionnelle (catégorie juridique 7111)",
+    "constitutional body (legal category 7111)",
+  ],
+  "association-viviers-fibre": [
+    "association déclarée (catégorie juridique 9220) ; ses membres ne sont pas des actionnaires",
+    "registered association (legal category 9220); its members are not shareholders",
+  ],
+  "cc-du-pays-de-bitche": [
+    "communauté de communes, établissement public de coopération intercommunale (catégorie juridique 7346)",
+    "community of communes, a public body for cooperation between municipalities (legal category 7346)",
+  ],
+  onf: [
+    "établissement public national à caractère industriel et commercial (catégorie juridique 4110)",
+    "national public body of an industrial and commercial nature (legal category 4110)",
+  ],
+  sitpi: [
+    "syndicat intercommunal, organisme public local (catégorie juridique 7345)",
+    "joint body of communes, a local public body (legal category 7345)",
+  ],
+  "grenoble-alpes-metropole": [
+    "métropole, établissement public de coopération intercommunale (catégorie juridique 7344)",
+    "metropolitan authority, a public body for cooperation between municipalities (legal category 7344)",
+  ],
+  "gcs-e-sante-bretagne": [
+    "groupement de coopération sanitaire (catégorie juridique 9900)",
+    "consortium of health institutions (legal category 9900)",
+  ],
+  webu: ["ses salariés (société coopérative de production)", "its employees (a workers’ cooperative)"],
+  "opt-nouvelle-caledonie": [
+    "établissement public à caractère industriel et commercial (EPIC) de la Nouvelle-Calédonie, collectivité de la République française",
+    "public body of an industrial and commercial nature (EPIC) of New Caledonia, a collectivity of the French Republic",
+  ],
+  cern: [
+    "organisation internationale intergouvernementale : ses États membres ont une voix chacun au Conseil",
+    "intergovernmental international organisation: its member states have one vote each in the Council",
+  ],
+  "hp-inc": ["aucun parent qui la consolide, selon GLEIF", "no parent that consolidates it, according to GLEIF"],
+  "meta-platforms-inc": [
+    "une personne physique, par la majorité des droits de vote (10-K, exercice 2025)",
+    "one individual, through the majority of the voting rights (10-K, fiscal year 2025)",
+  ],
+  "njj-holding": [
+    "une personne physique, dont elle est la société d'investissement, d'après Monaco Telecom",
+    "one individual, whose investment company it is, according to Monaco Telecom",
+  ],
+  "post-luxembourg": [
+    "établissement public luxembourgeois, créé par la loi du 10/08/1992",
+    "public body of Luxembourg, set up by the law of 10 August 1992",
+  ],
+  "norlys-amba": ["ses adhérents (coopérative danoise)", "its members (a Danish cooperative)"],
+  evolix: ["personnes physiques (deux associés)", "individuals (two shareholders)"],
+  "artefact-sarl": ["personnes physiques (deux associés)", "individuals (two shareholders)"],
+  wistee: ["personnes physiques (deux associés)", "individuals (two shareholders)"],
+  "b2-network": ["personnes physiques (deux associés)", "individuals (two shareholders)"],
+  kyxar: ["personnes physiques (trois associés)", "individuals (three shareholders)"],
+  cmrp: ["personnes physiques (deux associés)", "individuals (two shareholders)"],
+  privianet: ["personnes physiques (deux associés)", "individuals (two shareholders)"],
+  ameos: ["personnes physiques (deux associés à parts égales)", "individuals (two shareholders with equal shares)"],
+  "ecommerce-informatique-services": ["personnes physiques (deux associés)", "individuals (two shareholders)"],
+  promatec: ["une personne physique, seule associée", "one individual, sole shareholder"],
+  "telco-developpement": ["une personne physique, seule associée", "one individual, sole shareholder"],
+  "sarl-lyon-429954514": ["personnes physiques (deux associés)", "individuals (two shareholders)"],
+  fordhill: ["une personne physique, seule associée", "one individual, sole shareholder"],
+  "zoreole-group": ["personnes physiques (deux associés)", "individuals (two shareholders)"],
+  "wan-again": ["personnes physiques (trois associés)", "individuals (three shareholders)"],
+  teicee: ["personnes physiques (trois associés)", "individuals (three shareholders)"],
+  "planet-service": ["une personne physique, qui a la majorité", "one individual, who holds the majority"],
+  "ppi-group": ["une personne physique, seule associée", "one individual, sole shareholder"],
+  "it-investissement": ["personnes physiques (deux associés)", "individuals (two shareholders)"],
+  ssf: ["personnes physiques (deux associés à parts égales)", "individuals (two shareholders with equal shares)"],
+  "sarl-saint-laurent-blangy-347984080": [
+    "plusieurs associés, dont trois sociétés à 26, 25 et 25 % : aucun n'a la majorité",
+    "several shareholders, three of them companies with 26, 25 and 25%: none holds a majority",
+  ],
+  "pexys-group": ["personnes physiques (deux associés)", "individuals (two shareholders)"],
+  eywa: ["une personne physique, seule associée", "one individual, sole shareholder"],
+  "bdev-groupe-numains": ["une personne physique, qui a la majorité", "one individual, who holds the majority"],
+  "netensia-investissements": [
+    "personnes physiques (deux associés à parts égales)",
+    "individuals (two shareholders with equal shares)",
+  ],
+  hanah: ["une personne physique, seule associée", "one individual, sole shareholder"],
 };
 
 /**

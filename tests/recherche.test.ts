@@ -66,7 +66,7 @@ describe("the search", () => {
     // The referential's own words (referentiels/societes.json, « controle »).
     expect(
       [
-        "administration centrale de l'État, rattachée au Premier ministre",
+        "administration centrale de l'État, rattachée au Premier ministre ; par décret du 27/11/2026, l'Autorité de référence de l'IA et du numérique de l'État lui succède le 01/01/2027",
         "groupement d'intérêt public, opérateur de l'État",
         "établissement public de santé",
         "Établissement public national",

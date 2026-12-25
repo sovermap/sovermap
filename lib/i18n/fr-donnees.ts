@@ -111,6 +111,9 @@ export const donneesOuvertes = {
     /** Card 67: documents of the AMF, spread by the DILA; their facts serve the companies' referential (never read by the collection). */
     amf: (periode: string) =>
       `Source${NBSP}: Autorité des marchés financiers (AMF), informations réglementées et avis, diffusés en données ouvertes par la DILA (jeu «${NBSP}INFO-FINANCIERE${NBSP}» de data.gouv.fr), documents ${periode}, Licence Ouverte${NBSP}: faits relevés pour le référentiel des sociétés.`,
+    /** Cards 71 to 73 and 99: the decisions and the filed accounts, each quoted beside the fact it gives. */
+    decisions: (periode: string) =>
+      `Décisions de l’Autorité de la concurrence, de l’Arcep et de la CNIL, et comptes publiés au Journal officiel par la DILA (Licence Ouverte), lecture ${periode}${NBSP}: faits relevés pour le référentiel des sociétés, chacun avec son document.`,
     /** Card 50: the local directory the territories come from, with the date of its state. */
     annuaire: (date: string, copie: string | null) =>
       `Source${NBSP}: Service-Public.gouv.fr / DILA, Annuaire de l’administration, base de données locales, fichier all_latest.tar.bz2 (https://lecomarquage.service-public.gouv.fr/donnees_locales_v4/all_latest.tar.bz2) dans son état du ${date}, repris dans la copie retraitée par la DINUM (Hugging Face, AgentPublic/local-administrations-directory${copie === null ? "" : `, copie du ${copie}`}), Licence Ouverte${NBSP}2.0.`,

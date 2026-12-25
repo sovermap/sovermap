@@ -1,8 +1,11 @@
 // Tests of the sources' attributions: the real dates of the files a made-up state was made from, the period of
 // files or readings of several days, and nothing for a source whose date or name the state does not give. No network.
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { attributionsDe } from "@/lib/donnees/attributions";
 import type { EtatPublie } from "@/lib/donnees/lecture";
+import { fr } from "@/lib/i18n/fr";
+import { CARTE_CADRE } from "@/lib/i18n/navigateur-territoires";
 
 const etat = (brut: Record<string, unknown>): EtatPublie => ({
   date: "2026-11-22",
@@ -137,5 +140,50 @@ describe("the sources' attributions", () => {
     // The American States' files are in the public domain: named by courtesy, never among the required ones.
     expect(fr.courtoisie.join("\n")).toMatch(/États-Unis \(domaine public\)\s: .*Colorado, .*Texas\./);
     expect(fr.exigees.join("\n")).not.toContain("Texas");
+  });
+});
+
+/** The licences and conditions that ask for a credit, as the registry's summary table words them. */
+const CREDIT_EXIGE =
+  /Licence Ouverte|etalab-2\.0|CC BY|attribution|paternité|à citer|à mentionner|source mentionnée|source citée|source, date/i;
+
+/** Where the site credits each retained source whose licence asks for it: the sources' attributions, unless said otherwise. */
+const CREDITS: Readonly<Record<number, RegExp>> = {
+  1: /DINUM, liste des noms de domaine des organismes publics, version du/,
+  2: /DINUM \/ Etalab, liste des noms de domaine des organismes publics, copie archivée/,
+  4: /Référentiel de l’organisation administrative de l’État/,
+  5: /Sites internet, mise à jour du/,
+  8: /Principaux établissements d’enseignement supérieur/,
+  32: /base Sirene/,
+  44: /Code de rédaction interinstitutionnel/,
+  46: /décisions d’adéquation de la Commission/,
+  50: /Annuaire de l’administration, base de données locales/,
+  52: /Code officiel géographique/,
+  55: /Observatoire de la qualité des démarches en ligne/,
+  67: /Autorité des marchés financiers \(AMF\)/,
+  71: /Autorité de la concurrence, de l’Arcep et de la CNIL/,
+  72: /de l’Arcep/,
+  73: /de la CNIL/,
+  97: /Australian Securities and Investments Commission/,
+  98: /Agence nationale des impôts/,
+  99: /comptes publiés au Journal officiel par la DILA/,
+};
+/** Credited where they are shown: the Radiographie (40), the map of the territories and the licences (53). */
+const AILLEURS: Readonly<Record<number, string>> = { 40: fr.radiographie.secnumcloud.source, 53: CARTE_CADRE.fr.fond };
+
+describe("a source of the registry whose licence asks for a credit", () => {
+  it("has its credit on the site, or its reason not to, as soon as it is retained", () => {
+    const lignes = readFileSync("docs/sources.md", "utf8").split("\n");
+    const debut = lignes.findIndex((l) => l.startsWith("| # | Source |"));
+    const fin = lignes.findIndex((l, i) => i > debut && !l.startsWith("|"));
+    const exigees = lignes.slice(debut + 2, fin).flatMap((l) => {
+      const c = l.split("|").map((x) => x.trim());
+      return /^\*{0,2}Retenue/.test(c.at(-2) ?? "") && CREDIT_EXIGE.test(c[4] ?? "") ? [Number(c[1])] : [];
+    });
+    const texte = attributionsDe(complet, { edition: 15, periode: "octobre 2026" }).exigees.join("\n");
+    expect(exigees.filter((n) => !(CREDITS[n]?.test(texte) || n in AILLEURS))).toEqual([]);
+    expect(exigees.length).toBeGreaterThan(15);
+    expect(AILLEURS[40]).toContain("ANSSI");
+    expect(AILLEURS[53]).toContain("IGN, ADMIN EXPRESS");
   });
 });

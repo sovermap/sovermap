@@ -208,14 +208,21 @@ const SANS_AGE: Readonly<Record<string, string>> = {
   AS13223: "le Statut du Conseil de l'Europe, toujours en vigueur",
   AS766: "le décret royal qui donne ses statuts à Red.es, toujours en vigueur",
   "societe-civile-tressin-927791624": "des statuts, toujours en vigueur",
+  "bdev-groupe-numains": "ses derniers statuts déposés, toujours en vigueur",
   "ip-max": "l'année de sa création, dite par une page sans date",
   AS25091: "l'année de sa création, dite par une page sans date",
   "oderland-webbhotell-ab": "l'année de sa création, dite par une page sans date",
 };
 
-/** The latest date a title gives (a year alone: its last day), without the days it was read or seen online. */
+/**
+ * The latest date a title gives (a year alone: its last day), without the days it was read, filed or seen online; the day
+ * of its filing when it gives no other.
+ */
 function dateDuTitre(titre: string): string | null {
-  const t = titre.replace(/(?:en ligne|lue?s?) le \d{2}\/\d{2}\/\d{4}/g, "");
+  const sansLecture = titre.replace(/(?:en ligne|lue?s?) le \d{2}\/\d{2}\/\d{4}/g, "");
+  return derniereDate(sansLecture.replace(/déposée?s? le \d{2}\/\d{2}\/\d{4}/g, "")) ?? derniereDate(sansLecture);
+}
+function derniereDate(t: string): string | null {
   const jours = [...t.matchAll(/(\d{2})\/(\d{2})\/(\d{4})/g)].map((m) => `${m[3]}-${m[2]}-${m[1]}`);
   const annees = [...t.matchAll(/(?<![\d/.-])((?:19|20)\d{2})(?![\d/])/g)].map((m) => `${m[1]}-12-31`);
   return [...jours, ...annees].sort().at(-1) ?? null;
@@ -228,6 +235,9 @@ describe("the age of a second source", () => {
     expect(dateDuTitre("Une société, 10-K de l'exercice 2025 (couverture)")).toBe("2025-12-31");
     expect(dateDuTitre("« © 2007–2026 Une société », en ligne le 23/12/2026")).toBe("2026-12-31");
     expect(dateDuTitre("Une page (en ligne le 23/12/2026), n° 2005/023926/07")).toBeNull();
+    // A deed filed late keeps the day it was signed.
+    expect(dateDuTitre("INPI : statuts au 23/12/2024 (déposés le 02/04/2025, page 1)")).toBe("2024-12-23");
+    expect(dateDuTitre("INPI : statuts (déposés le 15/02/2019, article 7)")).toBe("2019-02-15");
   });
 
   it("never lets a document of more than two years make an identity, a network or a relay « confirmé »", () => {
@@ -256,13 +266,16 @@ describe("the company behind each relay", () => {
       "orange-cdn": ["orange", "confirmé"],
       bunny: ["bunnyway", "confirmé"],
       gcore: ["g-core-labs-sa", "confirmé"],
+      // It has no network of its own that a registry would name: its own pages stand alone.
+      ogo: ["ogo-security", "probable"],
     });
   });
 
-  it("rests on a source outside the group that names it for this very network, and on its own documents", () => {
+  it("rests on its own documents and, to be « confirmé », on a source outside the group that names it for this very network", () => {
     for (const f of relais) {
       const p = new Set((f.sources_societe ?? []).map((s) => s.producteur));
       expect(p.has(ELLE_MEME), f.id).toBe(true);
+      if (niveauSources(f.sources_societe ?? []) !== "confirmé") continue;
       expect(
         [...p].some((x) => ["ripe", "iptoasn", "torix", "namex", "bix"].includes(x)),
         f.id,

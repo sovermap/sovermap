@@ -9,6 +9,7 @@ import type { IndexSocietes, SocieteIndex } from "@/lib/donnees/radiographie";
 import { type SitesServis, sitesServis, sitesServisDe, SITES_LUS } from "@/lib/donnees/sites-servis";
 import type { DomaineTerritoire } from "@/lib/donnees/territoires";
 import type { EnregistrementNom } from "@/pipeline/publication";
+import { texteSeul } from "@/scripts/lib/audit-pages";
 
 const societe = (nom: string, pays: string, categorie: SocieteIndex["categorie"]): SocieteIndex => ({
   nom,
@@ -40,10 +41,7 @@ const tableau = (domaines: readonly DomaineTerritoire[], servis: SitesServis | n
   renderToStaticMarkup(createElement(Domaines, { domaines, titre: "t", langue, etat: new Set<string>(), servis }));
 const lignes = (html: string) =>
   [...html.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map((m) =>
-    (m[1] ?? "")
-      .replaceAll("</p><p", "</p> | <p")
-      .replaceAll(/<[^>]+>/g, "")
-      .replaceAll("\u00a0", " "),
+    texteSeul((m[1] ?? "").replaceAll("</p><p", "</p> | <p")).replaceAll("\u00a0", " "),
   );
 
 describe("who serves the few sites of a territory", () => {

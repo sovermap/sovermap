@@ -112,6 +112,8 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
     ue: `Codes and names of the countries: Publications Office of the European Union, EU Vocabularies (table “Countries and territories”) and Interinstitutional Style Guide (annex A6).`,
     amf: (periode: string) =>
       `Source: Autorité des marchés financiers (AMF), regulated information and notices, published as open data by the DILA (dataset “INFO-FINANCIERE” on data.gouv.fr), documents ${periode}, Licence Ouverte (the French Open Licence): facts noted for the companies’ reference table.`,
+    decisions: (periode: string) =>
+      `Decisions of the Autorité de la concurrence, of the Arcep and of the CNIL, and accounts published in the Journal officiel by the DILA (Licence Ouverte), read ${periode}: facts noted for the companies’ reference table, each with its document.`,
     annuaire: (date: string, copie: string | null) =>
       `Source: Service-Public.gouv.fr / DILA, Annuaire de l’administration, local database, file all_latest.tar.bz2 (https://lecomarquage.service-public.gouv.fr/donnees_locales_v4/all_latest.tar.bz2) as of ${date}, taken from the copy processed by the DINUM (Hugging Face, AgentPublic/local-administrations-directory${copie === null ? "" : `, copy of ${copie}`}), Licence Ouverte${NBSP}2.0.`,
     cog: `Source: Insee, Code officiel géographique as of 1 January 2026 (communes, départements, regions), Licence Ouverte.`,

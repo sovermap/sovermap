@@ -13,6 +13,7 @@ import { indisponible } from "@/lib/donnees/indisponible";
 import { joursPrepares } from "@/lib/donnees/journal";
 import { lecteur } from "@/lib/donnees/lecture";
 import { listeMinisteres } from "@/lib/donnees/ministere-lecture";
+import { anciennesAdresses, type Ministere } from "@/lib/donnees/ministeres";
 import { SLUGS_PAYS } from "@/lib/donnees/pays";
 import { lireIndexSocietes } from "@/lib/donnees/radiographie";
 import { REMPLACEES } from "./societes-remplacees";
@@ -26,11 +27,17 @@ import type { Langue } from "@/lib/i18n/langue";
 import { sitePublic } from "@/lib/site";
 import { estPreparee } from "@/lib/vues";
 
-export async function parametresMinisteres(): Promise<{ slug: string }[]> {
+async function ministeresDuJour(): Promise<Ministere[]> {
   if (!sitePublic()) return [];
   const liste = await listeMinisteres();
   if (liste === "indisponible") indisponible();
-  return (liste ?? []).map((m) => ({ slug: m.slug }));
+  return liste ?? [];
+}
+
+/** Every ministry of the day's list, and the old address of one whose name changed: its page leads to it. */
+export async function parametresMinisteres(): Promise<{ slug: string }[]> {
+  const liste = await ministeresDuJour();
+  return [...liste.map((m) => m.slug), ...anciennesAdresses(liste).keys()].map((slug) => ({ slug }));
 }
 
 // Every country of the referential, with or without a domain: a country that serves none still has its page, never
@@ -48,13 +55,14 @@ export async function parametresJournal(): Promise<{ date: string }[]> {
 
 // « Comparer deux ministères »: one page for the form with a ministry chosen, and one for each pair of the
 // day's list, each pair once, its two addresses in alphabetical order (lib/comparer-adresse.ts). For the 24 ministries of
-// the day, 24 and 276 pages in each language, and nothing computed when one is asked.
+// the day, 24 and 276 pages in each language, and nothing computed when one is asked. The old address of a renamed ministry has
+// no page here, on purpose: these pages are kept out of the search engines, and 47 more for each name would weigh for nobody.
 export async function parametresComparerA(): Promise<{ a: string }[]> {
-  return (await parametresMinisteres()).map(({ slug }) => ({ a: slug }));
+  return (await ministeresDuJour()).map((m) => ({ a: m.slug }));
 }
 
 export async function parametresComparerPaires(): Promise<{ a: string; b: string }[]> {
-  return toutesLesPaires((await parametresMinisteres()).map(({ slug }) => slug)).map(([a, b]) => ({ a, b }));
+  return toutesLesPaires((await ministeresDuJour()).map((m) => m.slug)).map(([a, b]) => ({ a, b }));
 }
 
 /** A published file of the day, for the build: null when it is not published (yet); one that cannot be read stops the build. */

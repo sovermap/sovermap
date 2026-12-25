@@ -1,6 +1,7 @@
 // Tests of the ministries' pages' data: made-up index, documentation names (RFC 2606), no network.
 import { describe, expect, it } from "vitest";
 import {
+  anciennesAdresses,
   estUnMinistere,
   groupesDe,
   LIGNES,
@@ -14,7 +15,9 @@ import {
   type DomaineServi,
   type Groupe,
 } from "@/lib/donnees/ministeres";
+import { ecartsDesMinisteres, MINISTERES_CONNUS, MINISTERES_REMPLACES } from "@/lib/donnees/ministeres-connus";
 import { lireIndexSocietes } from "@/lib/donnees/radiographie";
+import { traductionMinistere } from "@/lib/i18n/ministeres-en";
 
 const ID = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
 
@@ -197,5 +200,80 @@ describe("the ministries' pages", () => {
       expect(r.montres).toHaveLength(10);
       expect(r.reste).toEqual({ exploitants: 2, sites: 10 + 3 });
     });
+  });
+});
+
+describe("a ministry whose name changes", () => {
+  const CULTURE = "da1d6275-6710-485d-a249-282cac69dfe7";
+  const jour = (noms: Record<string, string>) =>
+    lireMinisteres(Object.fromEntries(Object.entries(noms).map(([id, nom]) => [id, { nom, domaines: [] }]))) ?? [];
+
+  it("keeps its old address, which leads to the new one, unless another ministry holds it", () => {
+    expect([...anciennesAdresses(jour({ [CULTURE]: "Ministère de la Culture et du Patrimoine" }))]).toEqual([
+      ["ministere-de-la-culture", "ministere-de-la-culture-et-du-patrimoine"],
+    ]);
+    expect(anciennesAdresses(jour({ [CULTURE]: "Ministère de la Culture" })).size).toBe(0);
+    expect(
+      anciennesAdresses(
+        jour({ [CULTURE]: "Ministère de la Culture et du Patrimoine", [ID(1)]: "Ministère de la Culture" }),
+      ).size,
+    ).toBe(0);
+    // A new ministry leaves no address.
+    expect(anciennesAdresses(jour({ [ID(1)]: "Ministère de la Mer" })).size).toBe(0);
+  });
+
+  it("leads to the one that replaced it, once the table says which", () => {
+    const remplaces = new Map([[CULTURE, ID(1)]]);
+    const liste = jour({ [ID(1)]: "Ministère de la Culture et du Tourisme" });
+    expect([...anciennesAdresses(liste, remplaces)]).toEqual([
+      ["ministere-de-la-culture", "ministere-de-la-culture-et-du-tourisme"],
+    ]);
+    expect(anciennesAdresses(liste).size).toBe(0);
+    expect(anciennesAdresses(liste, new Map([[CULTURE, null]])).size).toBe(0);
+    // Every replacement written names a ministry of the table.
+    for (const [ancien, nouveau] of MINISTERES_REMPLACES) {
+      expect(MINISTERES_CONNUS.has(ancien), ancien).toBe(true);
+      expect(nouveau === null || MINISTERES_CONNUS.has(nouveau), ancien).toBe(true);
+    }
+  });
+
+  const tous = (changes: Record<string, { nom: unknown } | null>) =>
+    Object.fromEntries(
+      [...new Set([...MINISTERES_CONNUS.keys(), ...Object.keys(changes)])].flatMap((id) => {
+        const v = id in changes ? changes[id] : { nom: MINISTERES_CONNUS.get(id)?.[0] };
+        return v == null ? [] : [[id, v]];
+      }),
+    );
+  const RIEN = { nouveaux: [], disparus: [], sansNom: [] };
+
+  it("is said by the monthly check, like a new one, and never a name it knows, whatever its apostrophe", () => {
+    expect(ecartsDesMinisteres(tous({}))).toEqual(RIEN);
+    expect(
+      ecartsDesMinisteres(tous({ "fa33b07a-3f71-46d4-b682-569c9faf211e": { nom: "Ministère de l’Intérieur" } })),
+    ).toEqual(RIEN);
+    expect(
+      ecartsDesMinisteres(
+        tous({
+          [CULTURE]: { nom: "Ministère de la Culture et du Patrimoine" },
+          [ID(1)]: { nom: "Ministère de la Mer" },
+          [ID(2)]: { nom: "@quelqu-un <b>" },
+        }),
+      ),
+    ).toEqual({
+      ...RIEN,
+      nouveaux: ["Ministère de la Culture et du Patrimoine", "Ministère de la Mer", `nom illisible (${ID(2)})`],
+    });
+    expect(ecartsDesMinisteres(["pas l'index"])).toBeNull();
+  });
+
+  it("is said too when it is gone, or listed without a name", () => {
+    expect(ecartsDesMinisteres(tous({ [CULTURE]: null }))).toEqual({ ...RIEN, disparus: ["Ministère de la Culture"] });
+    expect(ecartsDesMinisteres(tous({ [CULTURE]: null }), new Map([[CULTURE, null]]))).toEqual(RIEN);
+    expect(ecartsDesMinisteres({})?.disparus).toHaveLength(MINISTERES_CONNUS.size);
+    expect(ecartsDesMinisteres(tous({ [CULTURE]: { nom: null } }))).toEqual({ ...RIEN, sansNom: [CULTURE] });
+  });
+
+  it("has its English words as soon as its name is written in the table", () => {
+    for (const [nom] of MINISTERES_CONNUS.values()) expect(traductionMinistere(nom), nom).not.toBeNull();
   });
 });

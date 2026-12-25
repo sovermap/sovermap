@@ -1,14 +1,7 @@
 # Changements d’écriture voulus, lus par la CI : un chemin de page par ligne, la raison au-dessus.
 # Ce fichier ne garde que les pages de la PR en cours, mesurées contre main (Edge, 1280 et 360 px) : il se réécrit à chaque PR
 # qui l’édite ; des pages restées sur la liste sans avoir changé ne seraient plus comparées pour rien.
-# 25/12/2026 : des phrases plus simples, les deux dates du réseau, une longue commande qui va à la ligne au téléphone.
-/
-/en
+# 25/12/2026 : les sources ajoutées aux tables ont leur mention sur la page Données ; une phrase plus juste sur les traductions.
 /donnees
 /en/donnees
 /en/ministeres
-/en/societes
-/radiographie/service.example
-/en/radiographie/service.example
-/qualite
-/en/qualite

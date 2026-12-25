@@ -2,6 +2,7 @@
 // each ministry's page, its domains grouped by the company that serves their web name. From the day's index
 // (index/ministeres.json, checked here) and each domain's records. Pure.
 import { typographie } from "@/lib/typographie";
+import { MINISTERES_CONNUS, MINISTERES_REMPLACES } from "./ministeres-connus";
 import type { Categorie, IndexSocietes } from "./radiographie";
 
 export type Ministere = { id: string; nom: string; slug: string; domaines: string[] };
@@ -82,6 +83,25 @@ export function lireMinisteres(valeur: unknown): Ministere[] | null {
   }
   const ordre = new Intl.Collator("fr", { sensitivity: "base", numeric: true });
   return liste.sort((a, b) => ordre.compare(a.nom, b.nom));
+}
+
+/**
+ * The addresses that lead to a ministry of the day's list: those it had under an earlier name, and those of a ministry it
+ * replaced; never one that a page of the day holds.
+ */
+export function anciennesAdresses(
+  liste: readonly Ministere[],
+  remplaces: ReadonlyMap<string, string | null> = MINISTERES_REMPLACES,
+): Map<string, string> {
+  const prises = new Set(liste.map((m) => m.slug));
+  const parId = new Map(liste.map((m) => [m.id, m.slug]));
+  const adresses = new Map<string, string>();
+  for (const [id, noms] of MINISTERES_CONNUS) {
+    const vers = parId.get(id) ?? parId.get(remplaces.get(id) ?? "");
+    if (vers === undefined) continue;
+    for (const slug of noms.map(slugMinistere)) if (!prises.has(slug)) adresses.set(slug, vers);
+  }
+  return adresses;
 }
 
 /** A domain as a ministry's page shows it: the company that serves its web name, the category of that company's seat. */
