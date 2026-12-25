@@ -796,9 +796,9 @@ export const fr = {
    */
   accueil: {
     demarche: {
-      mesure: `Chaque jour, Sovermap relève qui héberge ou diffuse chaque site de l’État${NBSP}: c’est l’exploitant, la société ou l’organisme qui tient le réseau. Il donne aussi sa maison mère, et le pays des deux sièges.`,
+      mesure: `Chaque jour, Sovermap relève qui héberge ou diffuse chaque site de l’État${NBSP}: c’est l’exploitant, la société ou l’organisme qui tient le réseau.`,
       comment:
-        "Il interroge le DNS, l’annuaire d’Internet, sans jamais se connecter aux sites. Des sources publiques relient ensuite chaque exploitant à sa maison mère.",
+        "Il interroge le DNS, l’annuaire d’Internet, sans jamais se connecter aux sites. Des sources publiques donnent la maison mère de l’exploitant et le pays des deux sièges.",
       enjeu: "Le pays du siège d’une société peut décider du droit qui s’applique aux données qu’elle détient.",
       lienEnjeux: NOMS_COURTS.fr["/pourquoi-ca-compte"],
       lienMethode: NOMS_COURTS.fr["/methode"],

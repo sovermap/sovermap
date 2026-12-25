@@ -751,9 +751,9 @@ export const en = {
   accueil: {
     demarche: {
       mesure:
-        "Every day, Sovermap records who hosts or delivers each French government website: this is the operator, the company or public body that runs the network. It also gives its parent company, and the country of both headquarters.",
+        "Every day, Sovermap records who hosts or delivers each French government website: this is the operator, the company or public body that runs the network.",
       comment:
-        "It queries the DNS, the internet’s directory, and never connects to the websites. Public sources then link each operator to its parent company.",
+        "It queries the DNS, the internet’s directory, and never connects to the websites. Public sources give the operator’s parent company and the country of both headquarters.",
       enjeu: "The country where a company is headquartered can decide which law applies to the data it holds.",
       lienEnjeux: NOMS_COURTS.en["/pourquoi-ca-compte"],
       lienMethode: NOMS_COURTS.en["/methode"],
