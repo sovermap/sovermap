@@ -15,7 +15,7 @@ import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
 
-// The journal (D.2, R10): every published day, the latest first, with its number of confirmed changes, or why it has
+// The journal: every published day, the latest first, with its number of confirmed changes, or why it has
 // none (the first day; a day of new rules). Behind a closed door, no data is read: « not found ».
 export async function PageJournal({ langue }: PropsPage) {
   // Behind a closed door, never rendered (« not found »); behind an open door, prepared at build from the day's

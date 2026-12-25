@@ -33,6 +33,7 @@ import {
   RotationRefusee,
   SEUIL_OCTETS,
 } from "../scripts/entretien/rotation-donnees.mjs";
+import { MOTS_HORS_FICHIER, MOTS_HORS_MESSAGE } from "./mots-hors-messages";
 
 const racine = mkdtempSync(path.join(tmpdir(), "rotation-ci-"));
 afterAll(() => rmSync(racine, { recursive: true, force: true }));
@@ -612,7 +613,7 @@ describe("the issues", () => {
     expect(titre).toBe("Rotation de la branche donnees (2026-12-19)");
     expect(corps).toContain("donnees-archive-2026-12-19");
     expect(corps).toContain("Commits archivés : 40");
-    expect(corps).not.toMatch(/session|propriétaire|écris|applique/i);
+    expect(corps).not.toMatch(MOTS_HORS_MESSAGE);
   });
 
   it("an issue of failure masks a credential and keeps the branch's state in plain words", () => {
@@ -623,7 +624,7 @@ describe("the issues", () => {
     expect(corps).not.toContain(JETON);
     expect(corps).toContain("(a) paquet fait");
     expect(corps).toMatch(/inchangée/);
-    expect(corps).not.toMatch(/session|propriétaire|écris|applique/i);
+    expect(corps).not.toMatch(MOTS_HORS_MESSAGE);
   });
 });
 
@@ -1172,7 +1173,7 @@ describe("the workflow Rotation", () => {
     expect(s).toContain(
       '(.user.login == \\"github-actions[bot]\\" or .user.login == \\"sovermap[bot]\\") and .title == \\"$titre\\"',
     );
-    expect(s).not.toMatch(/session|propriétaire|Claude|assistant/i);
+    expect(s).not.toMatch(MOTS_HORS_MESSAGE);
     const a = tache("alerte");
     expect(a).toContain("needs: [signaler, verifier]");
     expect(a).toContain("if: always() && needs.signaler.outputs.nouvelle != ''");
@@ -1192,7 +1193,7 @@ describe("the workflow Rotation", () => {
     }
   });
 
-  it("the public words of the workflow, its tool and its notes name nobody's session or assistant", () => {
+  it("the workflow, its tools and its notes hold no internal word", () => {
     for (const fichier of [
       ".github/workflows/rotation.yml",
       "scripts/entretien/rotation-ci.mjs",
@@ -1201,9 +1202,7 @@ describe("the workflow Rotation", () => {
       "docs/rotation-donnees.md",
     ]) {
       const texte = readFileSync(fichier, "utf8");
-      expect(texte, fichier).not.toMatch(
-        /propriétaire|\bsession\b|Claude|chantier \d|\bowner\b|une autorisation|\bje (ne )?sais/i,
-      );
+      expect(texte, fichier).not.toMatch(MOTS_HORS_FICHIER);
     }
   });
 

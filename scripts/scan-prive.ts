@@ -1,7 +1,7 @@
 // npm run scan:prive : refuses anything personal in what goes to GitHub.
 // Fails when a tracked file, or a commit absent from origin/main (the lines it adds, its message, its author and
 // committer) holds a personal path, the Windows user name, an e-mail address that is not allowed, a forbidden word or a
-// hash of an archived repository, or is signed by anyone but the robot or one of GitHub's robots. The list lives in the
+// forbidden hash, or is signed by anyone but the robot or one of GitHub's robots. The list lives in the
 // folder `.prive/` at the root of the main working tree (ignored by Git, shared by the worktrees); in the CI, the job
 // « mots-interdits » reads it from its secret. Runs in `npm run check`, in the CI and in the local pre-push hook. It
 // never prints a private value.
@@ -22,7 +22,9 @@ import {
 import {
   type Finding,
   type ScanContext,
+  argsFichiersPoses,
   etatListe,
+  horsDeLaRacine,
   scanCommitMessage,
   scanIdentity,
   scanRenvoisInternes,
@@ -68,6 +70,7 @@ function scanTrackedFiles(ctx: ScanContext): Finding[] {
     .filter((file) => file !== "");
   const findings: Finding[] = [];
   for (const file of files) {
+    if (horsDeLaRacine(file)) findings.push({ where: file, kind: "fichier que la racine du dépôt n'attend pas" });
     if (!existsSync(file)) continue;
     // UTF-16 (Windows PowerShell 5.1) is read too; a binary file is not.
     const texte = texteDe(readFileSync(file));
@@ -78,14 +81,14 @@ function scanTrackedFiles(ctx: ScanContext): Finding[] {
   return findings;
 }
 
-/** No commit of an archived repository in HEAD's history, whatever origin/main says. */
+/** No forbidden commit in HEAD's history, whatever origin/main says. */
 function scanOldHistory(ctx: ScanContext): Finding[] {
   if (ctx.liste === null) return [];
   const liste = ctx.liste;
   const anciens = (tryGit("rev-list", "HEAD") ?? "")
     .split("\n")
     .filter((sha) => sha !== "" && estCommitAncien(sha, liste)).length;
-  return anciens === 0 ? [] : [{ where: "HEAD", kind: `${anciens} commit(s) de l'ancien dépôt dans l'historique` }];
+  return anciens === 0 ? [] : [{ where: "HEAD", kind: `${anciens} commit(s) interdit(s) dans l'historique` }];
 }
 
 function scanUnpublishedCommits(ctx: ScanContext): { findings: Finding[]; count: number } {
@@ -102,6 +105,11 @@ function scanUnpublishedCommits(ctx: ScanContext): { findings: Finding[]; count:
     ).split("\0");
     findings.push(...scanIdentity({ authorName, authorEmail, committerName, committerEmail }, `commit ${short}`));
     findings.push(...scanCommitMessage(message.join("\0"), `commit ${short} (message)`, ctx));
+    for (const fichier of git(...argsFichiersPoses(sha))
+      .split("\0")
+      .filter(horsDeLaRacine))
+      if (fichier !== "")
+        findings.push({ where: `commit ${short} (${fichier})`, kind: "fichier que la racine du dépôt n'attend pas" });
     for (const [fichier, ajoutees] of lignesAjouteesParFichier(git(...argsPatch(sha)))) {
       findings.push(
         ...scanText(ajoutees, `commit ${short} (${fichier}, lignes ajoutées)`, ctx, {

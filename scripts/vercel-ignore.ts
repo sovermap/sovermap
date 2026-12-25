@@ -11,9 +11,6 @@ import { execFileSync } from "node:child_process";
 /** Paths that cannot alter the site as served. */
 export const INERT: readonly RegExp[] = [
   /^docs\//,
-  /^specs\//,
-  /^\.specify\//,
-  /^\.claude\//,
   /^\.github\//,
   /^e2e\//,
   /^tests\//,
@@ -38,9 +35,14 @@ export const PRODUCTION_BRANCH = "main";
 export type Decision = { build: boolean; reason: string };
 
 /** Pure: the decision from the facts Vercel gives. `changed` is null when the diff could not be read. */
-export function decide(facts: { branch: string | null; vercelEnv: string | null; changed: readonly string[] | null }): Decision {
+export function decide(facts: {
+  branch: string | null;
+  vercelEnv: string | null;
+  changed: readonly string[] | null;
+}): Decision {
   const { branch, vercelEnv, changed } = facts;
-  if (vercelEnv === "production" || branch === PRODUCTION_BRANCH) return { build: true, reason: "production: always built" };
+  if (vercelEnv === "production" || branch === PRODUCTION_BRANCH)
+    return { build: true, reason: "production: always built" };
   if (branch === null || branch === "") return { build: true, reason: "no branch name: built, to be safe" };
   if (changed === null) return { build: true, reason: "the changed files could not be read: built, to be safe" };
   if (changed.length === 0) return { build: true, reason: "no changed file listed: built, to be safe" };
@@ -49,7 +51,10 @@ export function decide(facts: { branch: string | null; vercelEnv: string | null;
     const shown = visible.slice(0, 3).join(", ") + (visible.length > 3 ? ", …" : "");
     return { build: true, reason: `${visible.length} file(s) can change the site (${shown})` };
   }
-  return { build: false, reason: `only documents, tests, CI or tooling changed (${changed.length} file(s)): not built` };
+  return {
+    build: false,
+    reason: `only documents, tests, CI or tooling changed (${changed.length} file(s)): not built`,
+  };
 }
 
 /** The files changed since the last built commit of this branch (VERCEL_GIT_PREVIOUS_SHA), null when unknown. */

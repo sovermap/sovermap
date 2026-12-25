@@ -8,7 +8,7 @@ import { Valeur } from "./Valeur";
 /**
  * « Citer cette page »: the page's title, the date of the data it shows and its canonical address, as plain text of the
  * served HTML; then « Partager », the browser's own share sheet when it has one. Nothing is stored in the browser. In the
- * page's language (plan K): its words, its date, its address.
+ * page's language: its words, its date, its address.
  */
 export function Citer({
   titre,

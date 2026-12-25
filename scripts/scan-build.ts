@@ -1,5 +1,5 @@
-// npm run scan:build : after `npm run build`, the output must carry no source map and no secret (cahier §6), and
-// nothing sent to browsers may carry Sovermap data: the server alone reads it (plan § 4), and _next/static/ is
+// npm run scan:build : after `npm run build`, the output must carry no source map and no secret, and
+// nothing sent to browsers may carry Sovermap data: the server alone reads it, and _next/static/ is
 // served even behind the closed door (lib/porte.ts). The CI runs it after a build with the door closed.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";

@@ -1,5 +1,5 @@
 // French dictionary: the one source of every text shown or read aloud by the site, metadata included. No text is
-// written in a component: `npm run lint:design` refuses it (DESIGN.md §9). English (plan K)
+// written in a component: `npm run lint:design` refuses it (DESIGN.md §9). English
 // follows this file key for key: lib/i18n/en.ts (tests/i18n-parite.test.ts). French typography: a non-breaking space
 // before « : ; ! ? » and inside « », compound names never split (DESIGN.md §6). The three sections that the browser
 // also needs (globe, atlas, recherche) live in lib/i18n/navigateur.ts, taken here in their place.
@@ -57,7 +57,7 @@ export const fr = {
     partage: ENTETE_FR.attente,
   },
   /**
-   * The share images of the full site (D.7, proposal A « la question »: public/partage/<type>.png, drawn by
+   * The share images of the full site (« la question »: public/partage/<type>.png, drawn by
    * scripts/design/partage.ts), one per kind of page: its kind, its question, one sentence; and their text alternative.
    */
   partage: {
@@ -83,12 +83,12 @@ export const fr = {
     },
     alt: ENTETE_FR.alt,
   },
-  /** The text pages (part E): their shared words. Each page's own words: lib/i18n/fr-textes.ts. */
+  /** The text pages: their shared words. Each page's own words: lib/i18n/fr-textes.ts. */
   textes: {
     /** On the map of the site, in French: its Radiographies are the ones that the index keeps. */
     autresSites: `Autres sites de l’État${NBSP}:`,
     sources: "Les sources",
-    /** The contents of a long text page (F.9): the title of the list above its sections' titles. */
+    /** The contents of a long text page: the title of the list above its sections' titles. */
     sommaire: "Sommaire",
     revision: (date: string) => `Dernière modification${NBSP}: ${date}.`,
   },
@@ -104,7 +104,7 @@ export const fr = {
     enRetard: "Données en retard",
     retard: `Aucune collecte depuis plus de 36${NBSP}h.`,
   },
-  /** The Quality page (D.2, EX-16): what the day's collection measured and how it was checked. */
+  /** The Quality page: what the day's collection measured and how it was checked. */
   qualite: {
     titre: COQUE_FR.coque.navigation.qualite,
     description:
@@ -169,7 +169,7 @@ export const fr = {
       /** What the status column says of a copy the site holds with its date (the lists and files it is made from). */
       copieEtat: "copie datée",
     },
-    /** The guards of the day's collection and their limits (proposals B and C). */
+    /** The guards of the day's collection and their limits. */
     gardeFous: {
       echecs: "Échecs non confirmés par le résolveur de contrôle",
       pannes: "Domaines en panne confirmée",
@@ -184,7 +184,7 @@ export const fr = {
   },
   /** The first words of the record pages and of the lists: the day's answer (lib/i18n/reponses.ts). */
   reponses: REPONSES_FR,
-  /** The Radiographie of a domain (D.2; spec R2, R3, R5): its layers, from the site to the country of a seat. */
+  /** The Radiographie of a domain: its layers, from the site to the country of a seat. */
   radiographie: {
     titre: (domaine: string) => `${domaine}${NBSP}: qui héberge ce site${NBSP}?`,
     /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show. */
@@ -192,7 +192,7 @@ export const fr = {
     description: (domaine: string) =>
       `Qui héberge ${domaine}${NBSP}? Son réseau, son exploitant, sa maison mère et le pays de leurs sièges. Chaque fait a sa source et sa date.`,
     surtitre: "Radiographie",
-    /** What « hébergé par » means, and what the page does not say (spec EX-25), under its answer. */
+    /** What « hébergé par » means, and what the page does not say, under its answer. */
     limites: `«${NBSP}Hébergé par${NBSP}» ou «${NBSP}diffusé par${NBSP}» veut dire que l’adresse du site mène au réseau de cet exploitant. Cette page ne dit pas où sont les serveurs, ni où sont gardées les données des usagers, ni si le site respecte la loi. Voir `,
     limitesLien: "ce que Sovermap montre, et ce qu’il ne montre pas",
     limitesFin: ".",
@@ -284,7 +284,7 @@ export const fr = {
     serveurs: {
       titre: "Les serveurs de noms",
       valeur: (n: number) => (n === 1 ? "1 serveur de noms" : `${n}${NBSP}serveurs de noms`),
-      /** D.7: a sentence that explains, never a bare « réponses non validées » (the glossary says what DNSSEC is). */
+      /** A sentence that explains, never a bare « réponses non validées » (the glossary says what DNSSEC is). */
       dnssecOui: `DNSSEC${NBSP}: les réponses de la zone ont pu être vérifiées.`,
       dnssecNon: `DNSSEC${NBSP}: aucune signature vérifiable ne garantit que les réponses de la zone n’ont pas été modifiées en route. Sovermap ne juge pas ce point.`,
       dnssecLien: `Qu’est-ce que DNSSEC${NBSP}?`,
@@ -326,7 +326,7 @@ export const fr = {
       desaccord: "deux mesures qui diffèrent",
       "sources-insuffisantes": "sources insuffisantes",
     },
-    /** Why a verdict is « non déterminé » (D.7): one line for each reason, never a guess. */
+    /** Why a verdict is « non déterminé »: one line for each reason, never a guess. */
     raisonTitre: `Pourquoi${NBSP}?`,
     raisons: {
       "mere-non-trouvee":
@@ -346,7 +346,7 @@ export const fr = {
       role: { "hébergé par": "Hébergé par", "diffusé par": "Diffusé par" },
       preuve: "Preuve",
       aucune: "Aucun exploitant trouvé",
-      /** After « Hébergé par »: a network that no company of the table is linked to (D.2, method 0.4): said, never guessed. */
+      /** After « Hébergé par »: a network that no company of the table is linked to: said, never guessed. */
       sansSociete: "un réseau dont l’exploitant n’est pas connu",
       source: "Les tables de la méthode",
     },
@@ -358,7 +358,7 @@ export const fr = {
       /** The same in the chain, where the operator has just been named. */
       aucune: "aucune",
       nomNonPublie: "nom non publié ce jour-là",
-      /** The company is known, its parent was searched for and not found (D.2, method 0.4). */
+      /** The company is known, its parent was searched for and not found. */
       nonTrouvee: (date: string | null) => (date === null ? "non trouvée" : `non trouvée (cherchée le ${date})`),
       /** « OVH SAS a pour maison mère OVH Groupe »; one more company, « …, dont la maison mère est… ». Never « appartient à »: a parent company may control another with less than half of it. */
       chaine: ([premier = "", ...suite]: readonly string[]) =>
@@ -368,7 +368,7 @@ export const fr = {
       titre: "Le pays du siège",
       /** « États-Unis · hors d’Europe »; « France » once, never « France · France ». */
       valeur: (pays: string, categorie: string) => (pays === categorie ? pays : `${pays} · ${categorie}`),
-      /** Both seats, when the company's and its ultimate parent's differ (rule C2-4: the farther one is retained). */
+      /** Both seats, when the company's and its ultimate parent's differ (the farther one is retained). */
       deuxSieges: (paysSociete: string, paysMere: string) =>
         `Siège de l’exploitant${NBSP}: ${paysSociete}. Siège de sa maison mère${NBSP}: ${paysMere}.`,
       sansMere: "Maison mère non trouvée.",
@@ -399,21 +399,21 @@ export const fr = {
     },
     verifier: MORCEAUX_FR.verifier,
   },
-  /** The companies (D.2, R9): who hosts or delivers the measured sites, who owns whom. */
+  /** The companies: who hosts or delivers the measured sites, who owns whom. */
   societes: {
     titre: COQUE_FR.coque.navigation.societes,
     description: `Qui sert les domaines des organismes publics français${NBSP}: la liste des exploitants, avec leur siège, leur maison mère et le nombre de domaines de chacun.`,
     /** The name of the list, under the facts of the page. */
     entete: "La liste des sociétés et organismes",
     domaines: (n: number, texte: string) => (n === 1 ? "1 domaine servi" : `${texte}${NBSP}domaines servis`),
-    /** The views and the search of a long list of domains (F.5). */
+    /** The views and the search of a long list of domains. */
     filtre: {
       titre: "Voir les domaines",
       tout: (n: string) => `Tous (${n})`,
       etat: (n: string) => `Domaines de l’État (${n})`,
       autres: (n: string) => `Autres domaines (${n})`,
     },
-    /** The ministries linked to the « État » perimeter domains of a company's page (F.5): all of them, never a ranking. */
+    /** The ministries linked to the « État » perimeter domains of a company's page: all of them, never a ranking. */
     parMinistere: {
       titre: "Les domaines de l’État, par ministère",
       note: "Dans l’ordre alphabétique, d’après l’annuaire de l’État (le Référentiel de la DILA). Un domaine peut dépendre de plusieurs ministères ou services.",
@@ -452,7 +452,7 @@ export const fr = {
     /** A page of the list past the first: its number in its title (RGAA 8.6), never the first page's title twice. */
     titrePageSuite: (nom: string, p: number, n: number) =>
       `${nom}${NBSP}: les domaines servis, page${NBSP}${p} sur${NBSP}${n}`,
-    /** A view of the list (F.5): its own title, never the whole list's twice. */
+    /** A view of the list: its own title, never the whole list's twice. */
     titrePageVue: (nom: string, vue: "etat" | "autres") =>
       `${nom}${NBSP}: ${vue === "etat" ? "les domaines de l’État servis" : "les autres domaines servis"}`,
     /** The way to the page of the country of its retained headquarters. */
@@ -493,7 +493,7 @@ export const fr = {
     siegePropre: "Siège de l’exploitant",
     siegeMere: "Siège de la maison mère",
   },
-  /** The démarches' page (C.8, D.2): the online démarches of the DINUM's Observatoire, the most used first. */
+  /** The démarches' page: the online démarches of the DINUM's Observatoire, the most used first. */
   demarches: {
     titre: COQUE_FR.coque.navigation.demarches,
     description:
@@ -536,7 +536,7 @@ export const fr = {
     /** The link from the ministries' list. */
     lien: "Voir qui sert les démarches en ligne les plus utilisées",
   },
-  /** The ministries (D.2, R8): the sites the DILA's Référentiel links to each ministry, and who serves them. */
+  /** The ministries: the sites the DILA's Référentiel links to each ministry, and who serves them. */
   ministeres: {
     titre: COQUE_FR.coque.navigation.ministeres,
     description: `Qui héberge les sites de chaque ministère et de chaque service de l’État${NBSP}? Une page pour chacun${NBSP}: ses sites, leurs exploitants et le pays du siège retenu.`,
@@ -544,7 +544,7 @@ export const fr = {
     noteListe:
       "La liste suit l’ordre alphabétique. C’est l’annuaire de l’État (le Référentiel de la DILA) qui rattache les sites aux ministères et aux services. Un site rattaché à plusieurs d’entre eux compte une seule fois dans le total de la page.",
     entete: (n: string) => `${n}${NBSP}ministères et services`,
-    /** On the English page only (F.15): the official names stay in French, each with a short descriptive translation. */
+    /** On the English page only: the official names stay in French, each with a short descriptive translation. */
     traductionNote:
       "Les noms officiels restent en français. Une traduction sous un nom est la nôtre, pas un nom officiel.",
     traduction: (en: string) => `En anglais${NBSP}: ${en} (notre traduction, pas un nom officiel).`,
@@ -577,7 +577,7 @@ export const fr = {
     },
     /**
      * What an entry of the list is when it is no ministry (the SGDSN, the CNCT…): an « administration centrale » of the DILA's
-     * Référentiel with no ministry above it (E.1, on the real data). Its own name follows.
+     * Référentiel with no ministry above it (on the real data). Its own name follows.
      */
     surtitreService: "Administration centrale",
     titrePage: (nom: string) => `${nom}${NBSP}: qui héberge ses sites${NBSP}?`,
@@ -607,7 +607,7 @@ export const fr = {
       moinsDeUn: `<${NBSP}1\u202f%`,
     },
     source: `Source${NBSP}: l’annuaire officiel de l’État (Référentiel de l’organisation administrative de l’État, DILA) dit de quel ministère dépend chaque site${NBSP}; un même site peut dépendre de plusieurs. Le reste vient de la collecte du jour.`,
-    /** « Comparer deux ministères » (R13): facts side by side, never a ranking. */
+    /** « Comparer deux ministères »: facts side by side, never a ranking. */
     comparer: {
       titre: "Comparer deux ministères",
       description: `Deux ministères ou services de l’État côte${NBSP}à${NBSP}côte${NBSP}: le nombre de leurs sites, le pays du siège retenu pour chacun, et les exploitants qui en servent le plus.`,
@@ -630,7 +630,7 @@ export const fr = {
     },
   },
   /**
-   * The territories (D.2, decision C2-2; addresses: spec EX-26): the sites of the local authorities by région,
+   * The territories: the sites of the local authorities by région,
    * département, commune and group of communes. Facts, never a ranking: lists in the order of their names.
    */
   territoires: {
@@ -695,7 +695,7 @@ export const fr = {
       region: (nom: string) => `${nom} (région)`,
       tous: "Tous les territoires",
     },
-    /** A site whose web name did not answer that day: counted apart, never « non déterminé » (D.2). */
+    /** A site whose web name did not answer that day: counted apart, never « non déterminé ». */
     neRepondPas: "ne répond pas ce jour-là",
     /** While the local directory has published no office: why, and when it will come. */
     attenteAnnuaire:
@@ -704,7 +704,7 @@ export const fr = {
     source: `Source${NBSP}: annuaire de l’administration, base de données locales (DILA), et Code officiel géographique (INSEE). Le lien entre un site et son territoire n’a qu’une source${NBSP}: il est «${NBSP}probable${NBSP}».`,
     fond: CARTE_CADRE.fr.fond,
   },
-  /** The journal (D.2, R10): the changes of hosting confirmed by two successive collections, day by day. */
+  /** The journal: the changes of hosting confirmed by two successive collections, day by day. */
   journal: {
     titre: COQUE_FR.coque.navigation.journal,
     description: `Quels sites publics français ont changé d’hébergeur${NBSP}? Les changements jour par jour, chacun vu par deux collectes de suite.`,
@@ -769,7 +769,7 @@ export const fr = {
       lien: "Le journal en flux Atom",
     },
   },
-  /** A country (D.2, R7): the companies whose ultimate parent has its seat there. */
+  /** A country: the companies whose ultimate parent has its seat there. */
   pays: {
     /** What the page is about, at the end of its breadcrumb. */
     surtitre: "Pays du siège",
@@ -791,7 +791,7 @@ export const fr = {
     lieesNote: `Leur siège, ou celui de leur maison mère, est dans ce pays. Mais le siège retenu est l’autre des deux${NBSP}: c’est là que leurs domaines sont comptés.`,
     voirAussi: "Voir aussi",
   },
-  /** The Atlas (D.2): the question, the headline figure and its neighbours, the globe and its table. */
+  /** The Atlas: the question, the headline figure and its neighbours, the globe and its table. */
   atlas: NAVIGATEUR_FR.atlas,
   /**
    * The home page's way in: three sentences that say what is measured, how, and why it matters,
@@ -830,13 +830,13 @@ export const fr = {
       },
     },
   },
-  /** The search (D.2, R4). */
+  /** The search. */
   recherche: NAVIGATEUR_FR.recherche,
-  /** The map of the territories (chantier 4): the texts the browser also needs, in lib/i18n/navigateur-territoires.ts. */
+  /** The map of the territories: the texts the browser also needs, in lib/i18n/navigateur-territoires.ts. */
   carteTerritoires: CARTE_TERRITOIRES_FR,
   /** How to read the territories' map, under it: shown by the server alone, so not in the browser's module. */
   carteLire: CARTE_LIRE_FR,
-  /** The field that narrows the domains of a company's page (F.5). */
+  /** The field that narrows the domains of a company's page. */
   filtreListe: LISTES_FR.filtreListe,
   outilsTableau: LISTES_FR.outilsTableau,
   /**
@@ -869,7 +869,7 @@ export const fr = {
             ? " Ceux d’avant suivent d’autres règles et ne sont pas montrés."
             : ""
       }`,
-    /** The days recomputed with the rules of today (K.2): the only one, or how many and « du 11 au 23 décembre 2026 ». */
+    /** The days recomputed with the rules of today: the only one, or how many and « du 11 au 23 décembre 2026 ». */
     recalcules: (jours: string | null, quand: string) =>
       `Sovermap a recalculé ${jours === null ? `le ${quand}` : `${jours}${NBSP}jours, ${quand},`} avec la méthode et les tables d’aujourd’hui. Il est parti des données publiées à l’époque. Le chiffre de ${jours === null ? "ce jour" : "ces jours"} peut donc différer de celui que l’accueil affichait alors.`,
     /**

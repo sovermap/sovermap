@@ -1,4 +1,4 @@
-// Never a full collection from a personal computer (CLAUDE.md): outside GitHub Actions, 200 names at most.
+// Never a full collection from a personal computer: outside GitHub Actions, 200 names at most.
 export const LIMITE_HORS_ACTIONS = 200;
 
 export function verifierLimite(nombre: number, env: Readonly<Record<string, string | undefined>> = process.env): void {

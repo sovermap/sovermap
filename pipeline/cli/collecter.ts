@@ -1,4 +1,4 @@
-// The daily collection (plan § 4 to § 13):
+// The daily collection:
 //   npx tsx pipeline/cli/collecter.ts --travail <dir> [--veille <dir>] [--donnees <dir>] [--resolveur 127.0.0.1:5300]
 //     [--controle 9.9.9.9] [--temoins 1.1.1.1] [--conteneur <docker name>] [--date AAAA-MM-JJ] [--limite N]
 //     [--noms-par-seconde 25] [--iptoasn <ip2asn-combined-AAAA-MM-JJ.tsv.gz>] [--essai] [--essai-disjoncteur]
@@ -127,7 +127,7 @@ const { values: o } = parseArgs({
   options: {
     travail: { type: "string" },
     veille: { type: "string" },
-    // The second opinion of the pass that followed yesterday's publication (C.2): read with yesterday's observations.
+    // The second opinion of the pass that followed yesterday's publication: read with yesterday's observations.
     "second-avis": { type: "string" },
     donnees: { type: "string" },
     resolveur: { type: "string", default: "127.0.0.1:5300" },
@@ -161,7 +161,7 @@ const { values: o } = parseArgs({
   },
 });
 
-/** The half this job measures (B.8), or null: the whole list, in one job (or the assembly, which measures nothing). */
+/** The half this job measures, or null: the whole list, in one job (or the assembly, which measures nothing). */
 const TRANCHE = ((): Tranche | null => {
   if (o.tranche === undefined) return null;
   if (o.assembler) throw new Error("--tranche et --assembler ne vont pas ensemble");
@@ -170,7 +170,7 @@ const TRANCHE = ((): Tranche | null => {
 })();
 
 /**
- * What the first half keeps for the second half and the assembly (B.8), in its work folder (the run's artifact): the
+ * What the first half keeps for the second half and the assembly, in its work folder (the run's artifact): the
  * day and the start of its measurement, the sources' states (their files beside it, never downloaded twice a day) and
  * the fourth rule's state (asked to Quad9 once a day), so that every job builds the same list.
  */
@@ -280,8 +280,8 @@ function referentiels() {
   const tableAs = json<ReferentielAs>(RACINE, "referentiels/as-societes.json");
   const erreurs = validerReferentiels(cdn, tableAs, societes);
   if (erreurs.length > 0) throw new Error(`référentiels invalides :\n- ${erreurs.join("\n- ")}`);
-  // The démarches of the Observatoire's latest edition (fiche 55, C.8), read and checked at the border
-  // (pipeline/observatoire.ts): their addresses enter the list, and the day's index of the démarches (D.2) is made from
+  // The démarches of the Observatoire's latest edition (fiche 55), read and checked at the border
+  // (pipeline/observatoire.ts): their addresses enter the list, and the day's index of the démarches is made from
   // them (pipeline/publication.ts).
   const observatoire = lireReferentielDemarches(json<unknown>(RACINE, "referentiels/demarches.json"));
   const { edition } = observatoire;
@@ -292,7 +292,7 @@ function referentiels() {
   const regles = {
     listes: copies.map((c) => c.date),
     perimetre: perimetre.map((c) => `${c.source}:${c.date}:${c.empreinte}`),
-    // A new edition, or the same one read again with other addresses, is a change of list (B.7 bis): nothing goes to
+    // A new edition, or the same one read again with other addresses, is a change of list: nothing goes to
     // the journal that day (pipeline/perimetre.ts, cleDemarches).
     demarches: cleDemarches(edition, demarches),
     psl: psl.version,
@@ -364,7 +364,7 @@ function contexteDe(
   const gz = (id: string) => (existsSync(fichier(id)) ? gunzipBorne(readFileSync(fichier(id))).toString("utf8") : "");
   return {
     iptoasn: new TableIpToAsn(existsSync(iptoasn) ? gunzipBorne(readFileSync(iptoasn)).toString("utf8") : ""),
-    // Without the day's RIS files, the network layer cannot be « confirmé » (plan § 13.4).
+    // Without the day's RIS files, the network layer cannot be « confirmé ».
     ris: new TableRis(risDuJour ? [gz("ris-ipv4"), gz("ris-ipv6")] : []),
     cdn: ref.cdn,
     plages:
@@ -392,11 +392,11 @@ type Observations = {
   pannes?: { noms: string[]; zones: string[] };
   /** The day's share of domains with a confirmed breakdown: tomorrow's guard compares with it. */
   tauxPannes?: number;
-  /** The agreements the day's names carried (B.6): tomorrow classifies this day again with them. */
+  /** The agreements the day's names carried: tomorrow classifies this day again with them. */
   reports?: [string, AccordReporte][];
 };
 
-/** The agreements a day carried (B.6), read back from its observations: only what has their form. */
+/** The agreements a day carried, read back from its observations: only what has their form. */
 function lireReports(valeur: unknown): Map<string, AccordReporte> {
   const reports = new Map<string, AccordReporte>();
   if (!Array.isArray(valeur)) return reports;
@@ -419,7 +419,7 @@ function lireObservations(
   const fichier = path.join(dossier, "observations.json.gz");
   if (!existsSync(fichier)) return null;
   const o = JSON.parse(gunzipSync(readFileSync(fichier)).toString("utf8")) as Observations;
-  // The second opinion made for that day (C.2) counts as its control, where the day's own control did not answer.
+  // The second opinion made for that day counts as its control, where the day's own control did not answer.
   const controleNoms = new Map(o.controleNoms);
   if (secondAvis !== null) {
     const ajoutes = fusionnerSecondAvis(controleNoms, secondAvis, o.date);
@@ -540,7 +540,7 @@ function suivreDebit(
 async function principal(): Promise<number> {
   const travail = o.travail;
   if (travail === undefined) throw new Error("option manquante : --travail <dossier>");
-  // The second half and the assembly (B.8) start from what the first half kept: its day, the start of the day's
+  // The second half and the assembly start from what the first half kept: its day, the start of the day's
   // measurement, its sources and the fourth rule's state. The job's own start sets its time limits only.
   const debutJob = debutDeLaTache(o["debut-tache"], new Date());
   const repris = TRANCHE === 2 || o.assembler ? lireJourTranche1(travail) : null;
@@ -686,7 +686,7 @@ async function principal(): Promise<number> {
   }
 
   /**
-   * The measurement of the list, or of one half of it (B.8), with Quad9 and Cloudflare alongside, at their own pace;
+   * The measurement of the list, or of one half of it, with Quad9 and Cloudflare alongside, at their own pace;
    * it gives what the rest of the job, or the next job, needs of it. In a half: its domains only (by a stable hash of
    * their name), their names with them, the control plan drawn among them; the witnesses in the first half only.
    */
@@ -715,7 +715,7 @@ async function principal(): Promise<number> {
     // The witnesses, asked in each half: each half's resolver, on its own machine and network, must find them
     // (methode § 7).
     const nomsTemoins = ref.temoins.temoins.map((t) => t.nom);
-    // The day's turn in the control cycle (B.6): the same domains every 33 days, whatever the run or its tranche.
+    // The day's turn in the control cycle: the same domains every 33 days, whatever the run or its tranche.
     const plan = planDeControle(domainesDeLaTranche, nomsTemoins, date);
     // Only the ICANN section's suffixes (such as gouv.fr) name a server: never the private section's, which are
     // companies' platforms. Only the units of the list name a busy second's zones.
@@ -880,7 +880,7 @@ async function principal(): Promise<number> {
     };
   };
 
-  // One job measures the whole list; a half (B.8) hands its measurement on to the next job and stops there; the
+  // One job measures the whole list; a half hands its measurement on to the next job and stops there; the
   // assembly reads the two halves (or a first half stopped by the emergency stop: the second never ran, and the day,
   // never published, is built from the first for its diagnosis).
   const fichierTranche = (t: Tranche) => path.join(travail, `tranche-${t}.json.gz`);
@@ -934,8 +934,8 @@ async function principal(): Promise<number> {
   // From here on, the tables as the weekly re-reading of the registers leaves them: today and yesterday are classified with
   // the same ones.
   ref = relues(ref, o.donnees, publie?.meta.versions.regles, date);
-  // Yesterday's observations, classified again with today's rules, with their own day and the agreements they carried
-  // (B.6): the hysteresis compares today with them, and the agreements they hold may be carried today by the names not
+  // Yesterday's observations, classified again with today's rules, with their own day and the agreements they carried:
+  // the hysteresis compares today with them, and the agreements they hold may be carried today by the names not
   // controlled today, while what serves them is the same.
   const fichierSecondAvis = o["second-avis"] === undefined ? null : path.join(o["second-avis"], "second-avis.json.gz");
   const secondAvis =
@@ -998,7 +998,7 @@ async function principal(): Promise<number> {
     const c = coucheAdresses(m, null, "hors État", contexte, heure);
     return { etat: m.etat, cdn: c.cdn?.id ?? null, as: [...new Set(c.reseaux.map((r) => r.as))] };
   };
-  // The witnesses, half by half (B.8): each half's resolver ran on its own machine and network,
+  // The witnesses, half by half: each half's resolver ran on its own machine and network,
   // and each must find them, as one job had to; a half that never ran (after an emergency stop) has nothing to check.
   const verdictsParTranche = tranchesDuJour.map((t) => {
     const moitie = tranchesDuJour.length > 1 ? `, moitié ${t.tranche}` : "";
@@ -1030,7 +1030,7 @@ async function principal(): Promise<number> {
     domaines: [...mesures.domaines.values()].filter((z) => z.chemin === "quad9").length,
     noms: [...mesures.noms.values()].filter((m) => m.chemin === "quad9").length,
   };
-  // The guard counts the units (the domains of decision D1): a domain fails when its zone, its mail exchangers' question
+  // The guard counts the units (the domains measured): a domain fails when its zone, its mail exchangers' question
   // or its web name fails. One
   // broken zone that holds hundreds of names of the list does not block the publication by itself.
   const unitesEnEchec = [...jour.domaines.values()].filter(
@@ -1062,7 +1062,7 @@ async function principal(): Promise<number> {
   );
 
   // The rules: the lists and referentials of the repository, and the date of the IPtoASN copy.
-  // A suspended fourth rule changes the rules of the day (B.7 bis): its names coming back are never moves.
+  // A suspended fourth rule changes the rules of the day: its names coming back are never moves.
   // The links the providers' files raised are a rule of the day, like the referentials: a change of them rebases the
   // day. When the day could not read them all (no RIS table of the day, a file missing), the published ones are kept:
   // a degraded day is never a day of new rules (its levels pass the usual hysteresis).
@@ -1103,13 +1103,13 @@ async function principal(): Promise<number> {
     (as) => ref.tableAs.as[String(as)]?.societe,
   );
 
-  // The territories (C.6): each domain's, from the local directory's offices whose websites are among its names
+  // The territories: each domain's, from the local directory's offices whose websites are among its names
   // (territoires/annuaire/, published by annuaire.yml), the official communes of the COG (referentiels/cog/) and their
   // SIREN numbers (among the day's sources, card 51). Not a measured layer: computed again each day from these copies,
   // after the comparison with yesterday, so it never enters the journal or the circuit breaker; a domain without a
   // territory has none.
   const annuaire = o.donnees === undefined ? null : path.join(o.donnees, "territoires", "annuaire", "guichets.jsonl");
-  // The offices' free text passes the control of personal data again (P13), counted with the others in etat.json.
+  // The offices' free text passes the control of personal data again, counted with the others in etat.json.
   const ecartsGuichets: Ecarts = {};
   const publies = lireGuichetsPublies(
     annuaire !== null && existsSync(annuaire) ? readFileSync(annuaire, "utf8") : "",
@@ -1156,7 +1156,7 @@ async function principal(): Promise<number> {
           asVus,
         )
       : new Map();
-  // The free text of the AS kept (P13), counted with the Référentiel's in etat.json.
+  // The free text of the AS kept, counted with the Référentiel's in etat.json.
   const ecartsAs: Ecarts = {};
   const descriptions = new Map<number, string | null>();
   for (const a of asVus) {
@@ -1181,20 +1181,20 @@ async function principal(): Promise<number> {
           ),
           maillons: maillonsDe(cle, ref.societes),
           controle: chaine.mere?.controle ?? null,
-          // The day the parent was searched for without result (« maison mère non trouvée au JJ/MM »; D.2, method 0.4).
+          // The day the parent was searched for without result (« maison mère non trouvée au JJ/MM »).
           mereCherchee: chaine.mere === null ? mereCherchee(cle, ref.societes) : null,
         },
       ] as const;
     }),
   );
-  // The territories' index (D.2): the régions and départements with their official names, then each département's
+  // The territories' index: the régions and départements with their official names, then each département's
   // communes and groups of communes (pipeline/territoires-index.ts).
   const nomsCog = lireNomsCog(cog("regions-2026.csv"), cog("departements-2026.csv"), cog("comer-2026.csv"));
   // Published, with the reference to cite, once the door of the site is open (the variable PORTE), never for a trial;
   // « en préparation » until then (pipeline/citer.ts).
   const publiees = donneesPubliees(process.env, o.essai);
   const figures = chiffres(b.etat, METHODE, date, publiees);
-  // The day of each domain's last change on the site (D.7, the sitemaps' lastmod).
+  // The day of each domain's last change on the site (the sitemaps' lastmod).
   const jours = joursDeChangement(
     b.etat,
     publie?.etat ?? null,
@@ -1210,7 +1210,7 @@ async function principal(): Promise<number> {
       as: new Map(
         [...asVus].map((a) => {
           // A description or a holder's name may name a person (an AS held by an individual): both are published only
-          // for the AS of the companies of referentiels/ (no personal data), after the control (P13).
+          // for the AS of the companies of referentiels/ (no personal data), after the control of personal data.
           const textes = textesAs(
             ref.tableAs.as[String(a)] !== undefined,
             descriptions.get(a) ?? null,
@@ -1276,7 +1276,7 @@ async function principal(): Promise<number> {
     },
   );
   const erreursOuvertes = verifierOuvertes(ouvertes);
-  // The figures' history, published since the index of D.2: a file that is there but cannot be read again would restart
+  // The figures' history, published since the first index: a file that is there but cannot be read again would restart
   // the series without a word; the day is then held (a red guard), never published on a shortened history.
   const historiqueIllisible =
     o.donnees !== undefined &&
@@ -1424,7 +1424,7 @@ async function principal(): Promise<number> {
       tauxEchecPourcent: Math.round(10000 * tauxEchec) / 100,
       enregistrementsReduits: rapportJour.reduits,
       nomsDilaNeutralises: dila?.neutralises ?? 0,
-      // The free text left out because it held an e-mail address, a phone or a person's name (P13), by source.
+      // The free text left out because it held an e-mail address, a phone or a person's name, by source.
       texteLibreEcarte: ajouterEcarts(ajouterEcarts(dila?.ecarts ?? {}, ecartsAs), ecartsGuichets),
       enregistrementsEnErreur: rapportJour.erreurs,
       domainesEnEchec,
@@ -1454,7 +1454,7 @@ async function principal(): Promise<number> {
           ? null
           : {
               questions: debitServeurs.questions,
-              // The two figures of the tolerance (methode B.3): the share of seconds above 10, and the highest count.
+              // The two figures of the tolerance (docs/methode.md § 3): the share of seconds above 10, and the highest count.
               secondes: debitServeurs.secondes,
               secondesAuDela: debitServeurs.secondesAuDela,
               partAuDelaPourcent:
@@ -1468,7 +1468,7 @@ async function principal(): Promise<number> {
             },
       disjoncteur: b.disjoncteur,
     },
-    // The territories' coverage (C.6): the published offices read, and the domains given a territory, by kind. A site
+    // The territories' coverage: the published offices read, and the domains given a territory, by kind. A site
     // shared by a city and its group counts in both kinds, and once in `domaines`.
     territoires: {
       guichets: publies.guichets.length,

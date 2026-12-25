@@ -15,9 +15,6 @@ next-env.d.ts
 .vercel
 
 # Local files, never published
-.claude/settings.local.json
-CLAUDE.local.md
-.claude/worktrees/
 local/
 essais/
 echantillon/

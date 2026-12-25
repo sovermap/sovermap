@@ -72,7 +72,7 @@ export function enTeteDeSociete(
   // engines' index while they follow its links to the radiographies: one page per company is offered to a search
   // (docs/referencement.md; the walk of the real day found the first page's title on each of them).
   // A view of the list (the « État » perimeter's domains, or the others) is never indexed, and the links that lead to it
-  // are not followed (rel="nofollow" in the page): its address leads to the whole list's first page as canonical (F.5),
+  // are not followed (rel="nofollow" in the page): its address leads to the whole list's first page as canonical,
   // and its title says which view it is.
   const filtre = filtreDe(valeurs);
   const p = filtre !== "tout" ? 1 : numeroDePage(servis.domaines, Number(valeurs.page ?? "1"));
@@ -91,9 +91,9 @@ export function enTeteDeSociete(
   };
 }
 
-// A company's page (D.2, R9): its country, who owns whom up to its ultimate parent, who controls the top of its chain,
+// A company's page: its country, who owns whom up to its ultimate parent, who controls the top of its chain,
 // and the registered domains it serves that day (200 a page), each leading to its Radiographie (in English, to the
-// French one beyond the « État » perimeter: plan K). Behind a closed door, no data is read: the page answers « not
+// French one beyond the « État » perimeter). Behind a closed door, no data is read: the page answers « not
 // found ».
 export async function PageSociete({ langue, params }: PropsPageStatique<"cle">) {
   const { cle } = await params;
@@ -144,7 +144,7 @@ export async function rendreSociete({
   const nom = nomAffiche(s.nom, langue);
   // The published statement is the one of the chain's head: a subsidiary's detail names it.
   const tete = s.mere === cle ? undefined : s.maillons.find((m) => m.cle === s.mere)?.nom;
-  // On an English page the statement is said in English when it has been translated (F.3); else it stays the data's French.
+  // On an English page the statement is said in English when it has been translated; else it stays the data's French.
   const detailEn = langue === "en" && s.controle !== null ? controleDetailEn(s.mere ?? cle, s.controle) : null;
   const deLEtat: ReadonlySet<string> = luEtat === "indisponible" ? new Set<string>() : luEtat;
   const deLEtatServis = domaines.filter((x) => deLEtat.has(x));
@@ -153,15 +153,15 @@ export async function rendreSociete({
   const vues = aDesVues(domaines.length, nombreEtat);
   const filtre = filtreDe(valeurs);
   // A view that holds nothing (no « État » domain, or all of them): the address without a view. A 307, never a 308:
-  // tomorrow's list may give that company an « État » domain, and a search engine reads a 308 as final (trap 94).
+  // tomorrow's list may give that company an « État » domain, and a search engine reads a 308 as final.
   if (filtre !== "tout" && !vues) redirect(chemin(langue, adresseSociete(cle, 1)));
   const retenues = filtrerPerimetre(domaines, deLEtat, filtre);
   const demandee = Number(valeurs.page ?? "1");
   const p = pageDe(retenues, demandee);
-  // A page past the end of the day's list: its first page, at its own address (G.9). A 307, not a 308: tomorrow's list
-  // may have that page, and a search engine reads a 308 as final (trap 94).
+  // A page past the end of the day's list: its first page, at its own address. A 307, not a 308: tomorrow's list
+  // may have that page, and a search engine reads a 308 as final.
   if (p.page !== demandee) redirect(chemin(langue, adresseSociete(cle, p.page, filtre)));
-  // The ministries that the « État » perimeter's domains served here are linked to (F.5): read only when there are some.
+  // The ministries that the « État » perimeter's domains served here are linked to: read only when there are some.
   const luMinisteres = nombreEtat > 0 ? await lecteur.fichier("index/ministeres.json") : null;
   const ministeres = luMinisteres?.statut === "ok" ? lireMinisteres(luMinisteres.donnees) : null;
   const parMinisteres = ministeres === null ? null : parMinistere(deLEtatServis, ministeres);
@@ -259,7 +259,7 @@ export async function rendreSociete({
           {t.source.apres}
         </p>
       </section>
-      {/* The ministries of the « État » perimeter's domains served here, before the long list (F.5): all those that the
+      {/* The ministries of the « État » perimeter's domains served here, before the long list: all those that the
           Référentiel links to them, in alphabetical order like the list of the ministries, never a ranking, and the
           domains it links to none, said, so that the block is never read as a whole split. */}
       {parMinisteres === null || parMinisteres.ministeres.length === 0 ? null : (
@@ -292,7 +292,7 @@ export async function rendreSociete({
         <h2 id="titre-domaines">{t.listeDomaines}</h2>
         <p>{t.domaines(retenues.length, nombre(retenues.length))}</p>
         <p className="releve-note">{t.base}</p>
-        {/* The views of a long list (F.5): every domain, those of the « État » perimeter, the others. A view is the page's own
+        {/* The views of a long list: every domain, those of the « État » perimeter, the others. A view is the page's own
             address, to share; choosing one is a move inside the app that keeps the page where it is. */}
         {vues ? (
           <nav className="filtres-perimetre" aria-label={t.filtre.titre}>

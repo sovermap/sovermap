@@ -51,14 +51,18 @@ for (const chemin of PAGES) {
       }
       await (cdp ? doigt("touchEnd") : page.mouse.up());
     }
-    const m = await page.evaluate(() => (window as unknown as { __sovermap3d: { fps: number[]; dpr: number } }).__sovermap3d);
+    const m = await page.evaluate(
+      () => (window as unknown as { __sovermap3d: { fps: number[]; dpr: number } }).__sovermap3d,
+    );
     // The first second includes the start of the scene: left out.
     const valeurs = m.fps.slice(1);
     r[appareil] = { mediane: mediane(valeurs), min: Math.min(...valeurs), densite: m.dpr };
     await ctx.close();
   }
   sortie[chemin] = r;
-  console.log(`${chemin} : ordinateur ${r.ordinateur.mediane} images/s (au plus bas ${r.ordinateur.min}, densité ${r.ordinateur.densite}) ; téléphone ${r.telephone.mediane} (au plus bas ${r.telephone.min}, densité ${r.telephone.densite})`);
+  console.log(
+    `${chemin} : ordinateur ${r.ordinateur.mediane} images/s (au plus bas ${r.ordinateur.min}, densité ${r.ordinateur.densite}) ; téléphone ${r.telephone.mediane} (au plus bas ${r.telephone.min}, densité ${r.telephone.densite})`,
+  );
 }
 await navigateur.close();
 ecrireMesures("fps.json", { gpu, resultats: sortie });

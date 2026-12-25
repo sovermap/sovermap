@@ -1,6 +1,6 @@
 // The formats of numbers, dates and times for the site (DESIGN.md § 6), in each language. In French: a narrow no-break
 // space between thousands, before « % » and before a unit, so that a value is never cut in the middle; a decimal comma;
-// dates as 21/11/2026 in a table and as 21 novembre 2026 in a sentence (the UTC day). In English (plan K): a comma between
+// dates as 21/11/2026 in a table and as 21 novembre 2026 in a sentence (the UTC day). In English: a comma between
 // thousands and a decimal point (1,435; 7.0%), a no-break space before a unit, dates as 21 November 2026, never cut.
 // Times in UTC.
 import type { Langue } from "./langue";

@@ -17,10 +17,15 @@ const source = (hote: string) => ({ titre: hote, url: `https://${hote}/fiche`, l
 const deux = [source("registre.example"), source("societes.example")];
 const REFERENTIELS = {
   "cdn.json": { version: "0.2", fournisseurs: [] },
-  "as-societes.json": { version: "0.4", as: { "64496": { societe: "hebergeur-fr", titulaire_registre: "EXEMPLE-HEBERGEUR", sources: deux } } },
+  "as-societes.json": {
+    version: "0.4",
+    as: { "64496": { societe: "hebergeur-fr", titulaire_registre: "EXEMPLE-HEBERGEUR", sources: deux } },
+  },
   "societes.json": {
     version: "0.6",
-    societes: { "hebergeur-fr": { nom: "Hébergeur Exemple SAS", pays: "FR", mere: null, sources: deux, sources_mere: deux } },
+    societes: {
+      "hebergeur-fr": { nom: "Hébergeur Exemple SAS", pays: "FR", mere: null, sources: deux, sources_mere: deux },
+    },
   },
 };
 const ETIQUETTE = "cdn0.2-as0.4-societes0.6";
@@ -33,7 +38,8 @@ afterAll(() => rmSync(racine, { recursive: true, force: true }));
 beforeAll(() => {
   for (const dossier of [refAujourdhui, path.join(refDuJour, ETIQUETTE)]) {
     mkdirSync(dossier, { recursive: true });
-    for (const [nom, contenu] of Object.entries(REFERENTIELS)) writeFileSync(path.join(dossier, nom), jsonStable(contenu));
+    for (const [nom, contenu] of Object.entries(REFERENTIELS))
+      writeFileSync(path.join(dossier, nom), jsonStable(contenu));
   }
 });
 
@@ -49,7 +55,15 @@ const domaine = {
   noms: 1,
   zone: { etat: "ok", echec: null, ns: [], soa: null, ds: null, caa: null },
   serveursDeNoms: { hotes: [], categorie: "non déterminé", horsUE: null, niveau: "non déterminé" },
-  messagerie: { etat: "aucun", mx: [], hotes: [], categorie: "non déterminé", horsUE: null, niveau: "non déterminé", spf: null },
+  messagerie: {
+    etat: "aucun",
+    mx: [],
+    hotes: [],
+    categorie: "non déterminé",
+    horsUE: null,
+    niveau: "non déterminé",
+    spf: null,
+  },
 };
 /** A name served by the French host, confirmed by the control resolver: the day's referentials give it back exactly. */
 const fiche = {
@@ -64,7 +78,9 @@ const fiche = {
   familleEnEchec: null,
   reseaux: [{ as: 64496, plage: null }],
   cdn: null,
-  exploitants: [{ role: "hébergé par", societe: "hebergeur-fr", preuve: "AS64496", niveau: "confirmé", niveauSociete: "confirmé" }],
+  exploitants: [
+    { role: "hébergé par", societe: "hebergeur-fr", preuve: "AS64496", niveau: "confirmé", niveauSociete: "confirmé" },
+  ],
   categorie: "France",
   horsUE: false,
   niveau: "confirmé",
@@ -109,7 +125,12 @@ function ecrireJour(date: string, o: Option = {}): string {
 
 // Read when a test runs: the referentials are written before the tests, not before the file is loaded.
 const jouer = (...dossiers: string[]) =>
-  recalculerJours(dossiers, { aujourdhui: lireReferentiels(refAujourdhui), duJour: refDuJour, commeLeJour: false, methode: "0.4" });
+  recalculerJours(dossiers, {
+    aujourdhui: lireReferentiels(refAujourdhui),
+    duJour: refDuJour,
+    commeLeJour: false,
+    methode: "0.4",
+  });
 
 describe("recalculerJour : un jour gardé dans la base", () => {
   it("donne le même chiffre, au même détail, que les fichiers du jour (schémas 3 et 4)", () => {
@@ -141,7 +162,12 @@ describe("recalculerJours : un jour complet est rejoué", () => {
     expect(exclus).toEqual([]);
     expect(jours).toHaveLength(1);
     expect(jours[0]).toMatchObject({ date: "2026-12-04", methode: "0.4", reglesChangees: false });
-    expect(jours[0]?.chiffreTitre).toMatchObject({ domaines: 1, horsUEConfirme: 0, auMoinsPourcent: 0, neRepondentPas: 0 });
+    expect(jours[0]?.chiffreTitre).toMatchObject({
+      domaines: 1,
+      horsUEConfirme: 0,
+      auMoinsPourcent: 0,
+      neRepondentPas: 0,
+    });
   });
 });
 
@@ -235,22 +261,30 @@ describe("recalculerJours : tout ce qui manque exclut le jour, avec sa raison, s
     expect(exclus[0]?.pourquoi).toContain("versions des règles");
   });
   it("des versions incomplètes sont des versions absentes", () => {
-    const incompletes = ecrireJour("2026-12-02", { etat: { date: "2026-12-02", schema: 3, versions: { regles: { cdn: "0.2" } } } });
+    const incompletes = ecrireJour("2026-12-02", {
+      etat: { date: "2026-12-02", schema: 3, versions: { regles: { cdn: "0.2" } } },
+    });
     expect(lireEtatJour(incompletes).versions).toBeNull();
     expect(jouer(incompletes).exclus).toHaveLength(1);
   });
   it("un schéma absent est un schéma inconnu : exclu", () => {
-    const { exclus } = jouer(ecrireJour("2026-12-02", { etat: { date: "2026-12-02", versions: { regles: VERSIONS } } }));
+    const { exclus } = jouer(
+      ecrireJour("2026-12-02", { etat: { date: "2026-12-02", versions: { regles: VERSIONS } } }),
+    );
     expect(exclus[0]?.pourquoi).toContain("schéma inconnu");
   });
   it("un etat.json absent ou illisible exclut le jour, daté par son dossier", () => {
     const absent = ecrireJour("2026-12-02", { etat: null });
-    expect(jouer(absent).exclus).toEqual([{ date: path.basename(absent), pourquoi: expect.stringContaining("etat.json absent") }]);
+    expect(jouer(absent).exclus).toEqual([
+      { date: path.basename(absent), pourquoi: expect.stringContaining("etat.json absent") },
+    ]);
     const illisible = ecrireJour("2026-12-02", { etat: "illisible" });
     expect(jouer(illisible).exclus[0]?.pourquoi).toContain("illisible");
   });
   it("des référentiels du jour introuvables excluent le jour", () => {
-    const autres = ecrireJour("2026-12-02", { etat: { date: "2026-12-02", schema: 3, versions: { regles: { ...VERSIONS, societes: "9.9" } } } });
+    const autres = ecrireJour("2026-12-02", {
+      etat: { date: "2026-12-02", schema: 3, versions: { regles: { ...VERSIONS, societes: "9.9" } } },
+    });
     expect(jouer(autres).exclus[0]?.pourquoi).toContain("introuvables");
   });
 });

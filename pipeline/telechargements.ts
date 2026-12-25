@@ -1,6 +1,6 @@
 // The files the collection downloads (docs/sources.md: each one is « retenue » or « retenue en contrôle seulement »),
 // politely (sources.ts: robots.txt first, one second per host, an identified agent), with the last copy as a
-// fallback (plan § 13.4): a source that fails keeps its last copy, said in etat.json with that copy's date; with no
+// fallback: a source that fails keeps its last copy, said in etat.json with that copy's date; with no
 // copy at all, the source is « en échec » and the layers it feeds say so.
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -22,7 +22,7 @@ export type Source = {
   petite?: true;
   /**
    * Throws when the body is not what the source gives (an error page served with status 200, a cut file): the
-   * download then counts as failed, and yesterday's copy serves (plan § 13.4). Nothing malformed reaches the day.
+   * download then counts as failed, and yesterday's copy serves. Nothing malformed reaches the day.
    */
   verifier?: (corps: Buffer) => void;
 };

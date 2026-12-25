@@ -11,9 +11,9 @@ import { siegeDeMesure, siegeDeZone } from "@/lib/i18n/sieges";
 import { lienRadiographie } from "@/lib/liens";
 
 /**
- * The sites of a territory (D.2): each domain, linked to its Radiographie, with the category of its retained seat, in
+ * The sites of a territory: each domain, linked to its Radiographie, with the category of its retained seat, in
  * the order of their names; « aucun » when there is none that day. In English, a domain outside the « État » perimeter
- * leads to its French Radiographie (`etat`: the day's « État » domains; plan K). `servis`: who serves them, when the page
+ * leads to its French Radiographie (`etat`: the day's « État » domains). `servis`: who serves them, when the page
  * has read it (lib/donnees/sites-servis.ts): the operators then stand before the seat, which says its country.
  */
 export function Domaines({

@@ -5,7 +5,7 @@
 //   its date; when a read fails, the last state read well keeps being served (Next keeps a stale entry when its
 //   revalidation fails);
 // - a copy in the function's memory in front of it, so that a page does not read the shared cache for etat.json and the
-//   folders' checksums at every request (the free plan's quotas, plan § 11).
+//   folders' checksums at every request (the free plan's quotas).
 // Every file is checked against its checksum (etat.json gives those of the folders' sommes.json and of the top-level
 // files, a folder's sommes.json those of its fragments): a file that does not match is never kept. A file of the day
 // that cannot be read gives way to its version of the day before, from the caches only, with that day; a file the day's

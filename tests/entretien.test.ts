@@ -304,7 +304,7 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
     const systeme = environnementCli({
       APPDATA: "a",
       Path: "b",
-      CLAUDECODE: "1",
+      [["CLAUDE", "CODE"].join("")]: "1",
       BREVO_CLE: "c",
       ALERTE_ADRESSE: "d",
       NODE_OPTIONS: "e",

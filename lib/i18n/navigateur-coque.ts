@@ -38,7 +38,7 @@ export const COQUE_FR = {
     },
     filAriane: "Fil d’Ariane",
     /**
-     * The language switch (plan K; DESIGN.md §9: « FR · EN », the navigation's last item): each language's code, and its
+     * The language switch (DESIGN.md §9: « FR · EN », the navigation's last item): each language's code, and its
      * name written in that language (the link's title). The same in every language.
      */
     langues: { fr: { code: "FR", nom: "Français" }, en: { code: "EN", nom: "English" } },
@@ -86,7 +86,7 @@ export const COQUE_EN: typeof COQUE_FR = {
     },
     filAriane: "Breadcrumb",
     /**
-     * The language switch (plan K; DESIGN.md §9: “FR · EN”, the navigation's last item): each language's code, and its
+     * The language switch (DESIGN.md §9: “FR · EN”, the navigation's last item): each language's code, and its
      * name written in that language (the link's title). The same in every language.
      */
     langues: { fr: { code: "FR", nom: "Français" }, en: { code: "EN", nom: "English" } },

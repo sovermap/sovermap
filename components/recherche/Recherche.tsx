@@ -8,9 +8,9 @@ import { chemin, type Langue } from "@/lib/i18n/langue";
 import { chercher, type Entree, lireIndexRecherche } from "@/lib/recherche";
 
 /**
- * The search (D.2, R4): its index is loaded whole at the first use (never piecemeal, which would tell what is typed),
+ * The search: its index is loaded whole at the first use (never piecemeal, which would tell what is typed),
  * then searched in the browser (nothing is written while it comes: the results arrive all at once); each result with its category, a company or a public body named « Exploitant », never
- * « Société ». In the page's language (plan K): its index, with the countries' names in that language, and its pages.
+ * « Société ». In the page's language: its index, with the countries' names in that language, and its pages.
  */
 export function Recherche({ langue }: { langue: Langue }) {
   const t = NAVIGATEUR[langue].recherche;
@@ -62,7 +62,7 @@ export function Recherche({ langue }: { langue: Langue }) {
               <Lien
                 href={r.adresse}
                 className={r.type === "d" ? "valeur" : undefined}
-                // A ministry's official name stays in French on an English page (F.15; WCAG 3.1.2).
+                // A ministry's official name stays in French on an English page (WCAG 3.1.2).
                 lang={r.type === "m" ? langueDesDonnees(langue) : undefined}
               >
                 {r.libelle}

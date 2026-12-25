@@ -1,4 +1,4 @@
-// The words of the text pages (part E), page by page: the one source of what they say, with their sources and the day
+// The words of the text pages, page by page: the one source of what they say, with their sources and the day
 // of their last revision. French
 // typography: a non-breaking space before « : ; ! ? » and inside « » (DESIGN.md §6).
 import { CONTACT, CONTACT_SECURITE, HEBERGEUR } from "@/lib/editeur";
@@ -247,7 +247,7 @@ export const corrections: PageDeTexte = soignee({
   revision: REVISION,
 });
 
-/** The glossary: a section of the page of the questions since chantier 5, a page of its own before. */
+/** The glossary: a section of the page of the questions. */
 const SECTION_GLOSSAIRE: Section = {
   titre: "Glossaire",
   ancre: "glossaire",
@@ -693,7 +693,7 @@ export const pourquoi: PageDeTexte = soignee({
   revision: REVISION,
 });
 
-/** The credits: sections of the page of the sources since chantier 5, a page of its own before. */
+/** The credits: sections of the page of the sources. */
 const SECTIONS_CREDITS: readonly Section[] = [
   {
     titre: "Le code",
@@ -1212,7 +1212,7 @@ export const confidentialite: PageDeTexte = soignee({
   ],
   // 30/11/2026: what Vercel's documents say of the logs (its terms let it also use them for its own account, under its
   // privacy policy; none gives a retention period). 01/12/2026: the publisher named on the legal notices; Brevo, read
-  // that day. 03/12/2026: rule 0.7 (the firewall's settings and the plan's budget leave the page).
+  // that day. 03/12/2026: the firewall's settings and the plan's budget leave the page.
   revision: REVISION_LEGALE,
 });
 
@@ -1279,7 +1279,7 @@ export const sources: PageDeTexte = soignee({
  * The legal notices: the publisher and director of the
  * publication, a private individual publishing as a non-professional, named here only (the name comes from the server's
  * environment, lib/editeur-nom.ts, never from the repository); their address and telephone private (LCEN, article 1-1,
- * II), their identity held by the host (C.11, done); the host, the other services, the right of reply. Without a name, the
+ * II), their identity held by the host; the host, the other services, the right of reply. Without a name, the
  * page says « un particulier »: the lists of pages (footer, plan, sitemap) use that version, which names no one.
  */
 export function mentionsLegalesAvec(nom: string | null): PageDeTexte {

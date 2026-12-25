@@ -1,5 +1,5 @@
 // The open data of the day: the day's published state as CSV and JSON files, by domain, by operator, by
-// ministry and by country, with English field names (decision D5) described in French in their Table Schema
+// ministry and by country, with English field names described in French in their Table Schema
 // (datapackage.json), with the licences, the method's version and the files' checksums. They go to the
 // « donnees-courant » release, next to the backup file, never into the history of the « donnees » branch.
 // Nothing here comes from a source kept for control only (RIS, RIPEstat, RDAP, Team Cymru): the records hold none.
@@ -496,7 +496,7 @@ export function fichiersOuverts(
       encoding: "utf-8",
       description,
       description_en: RESSOURCES_EN[nom as keyof typeof RESSOURCES_EN],
-      // The fields are described in French (description) and in English (description_en), F.15.
+      // The fields are described in French (description) and in English (description_en).
       schema: {
         fields: champs.map((c) => ({
           ...c,

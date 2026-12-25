@@ -81,7 +81,7 @@ export const UE = new Set([
   "SE",
 ]);
 /**
- * European countries outside the EU (cahier §4.4: Royaume-Uni, Suisse, Norvège…), with the Crown Dependencies and
+ * European countries outside the EU (Royaume-Uni, Suisse, Norvège…), with the Crown Dependencies and
  * Gibraltar, as referentiels/pays.json classes them.
  */
 export const EUROPE_HORS_UE = new Set([
@@ -119,9 +119,9 @@ export function categorie(pays: string | null): Categorie {
 const ELOIGNEMENT: readonly Categorie[] = ["France", "UE hors France", "Europe hors UE", "hors d'Europe"];
 
 /**
- * The seat that gives a serving company its category and its thread (with rule C2-4): the farther of its own seat and
+ * The seat that gives a serving company its category and its thread: the farther of its own seat and
  * its ultimate parent's; on a tie, the parent's. With its parent unknown (`paysMere` null), the retained seat is not
- * established, so no thread is drawn (a country is counted only for an established seat, PR 19); its category is
+ * established, so no thread is drawn (a country is counted only for an established seat); its category is
  * still « hors d'Europe » for a company outside Europe, whatever that parent, and « non déterminé » for any other.
  */
 export function siegeRetenu(pays: string, paysMere: string | null): { pays: string | null; categorie: Categorie } {
@@ -144,7 +144,7 @@ export type ChaineSociete = {
   mere: { cle: string; nom: string; pays: string; controle?: string } | null;
   categorie: Categorie;
   niveau: Niveau;
-  /** The level of the operating company's own seat (its sources, not its parent's link): what rule C2-4 needs alone. */
+  /** The level of the operating company's own seat (its sources, not its parent's link): what the rule of the retained seat needs alone. */
   niveauSociete: Niveau;
 };
 
@@ -201,7 +201,7 @@ export function mereCherchee(cle: string, societes: ReferentielSocietes): string
 /**
  * The companies above a company, from its direct parent up to its ultimate parent (10 at most), as far as the
  * referential knows them: none at the top of a chain; the known part when a parent is not established. What the pages
- * show as « qui possède qui » (D.2, R9).
+ * show as « qui possède qui ».
  */
 export function maillonsDe(cle: string, societes: ReferentielSocietes): { cle: string; nom: string; pays: string }[] {
   const maillons: { cle: string; nom: string; pays: string }[] = [];

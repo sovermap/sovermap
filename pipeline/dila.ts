@@ -25,14 +25,14 @@ export type ReferentielDila = {
   services: Map<string, ServiceDila>;
   /** The names made plain text for a spreadsheet (nomNeutre), counted in etat.json. */
   neutralises: number;
-  /** The names and acronyms left out because they held a personal datum (P13), counted in etat.json. */
+  /** The names and acronyms left out because they held a personal datum, counted in etat.json. */
   ecarts: Ecarts;
 };
 
 const objet = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const texte = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim().slice(0, 300) : null);
 /**
- * A free text that passes the control of personal data (P13) before it is cut to its 300 characters: a datum that the
+ * A free text that passes the control of personal data before it is cut to its 300 characters: a datum that the
  * cut would split (« nom@exem… ») is seen whole. The control reads 2,000 characters at most, so that no text is long
  * enough to slow it.
  */
@@ -92,7 +92,7 @@ export function lireDila(json: string, fichierBrut: string): ReferentielDila {
     // Identifiers are short codes (UUIDs today): anything else is left out, so no record ever carries a long or odd one
     // (and its name is neither read nor counted).
     if (id === null || !ID_VALIDE.test(id)) continue;
-    // A name or an acronym that holds an e-mail address, a phone or a person's name is never kept (P13): the service
+    // A name or an acronym that holds an e-mail address, a phone or a person's name is never kept: the service
     // is then named by its acronym, or its identifier.
     const nomBrut = texteControle(s.nom, ecarts);
     const sigle = texteControle(s.sigle, ecarts);
@@ -115,7 +115,7 @@ export function lireDila(json: string, fichierBrut: string): ReferentielDila {
       id,
       nom,
       sigle,
-      // A category column keeps its known values only (P13): the one that marks a ministry, the only one read.
+      // A category column keeps its known values only: the one that marks a ministry, the only one read.
       type: texte(s.type_organisme) === TYPE_MINISTERE ? TYPE_MINISTERE : null,
       hotes: [...new Set(hotes)].sort(),
       enfants,

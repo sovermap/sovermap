@@ -9,7 +9,7 @@ import type { PropsPage } from "./proprietes";
 // Production shows only this sober waiting page, without any data, until the launch: behind a
 // closed door, the French home page is the static waiting page and reads nothing, and the English one answers « not
 // found », like every English page (lib/porte.ts). Behind an open door (a local build or a protected preview, then the
-// launch), the Atlas (D.2), in its language.
+// launch), the Atlas, in its language.
 export async function PageAccueil({ langue }: PropsPage) {
   // Behind a closed door, the waiting page, which reads nothing; behind an open one, the Atlas, prepared at build.
   if (sitePublic()) return <Atlas langue={langue} />;

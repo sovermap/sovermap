@@ -45,7 +45,8 @@ function echec(message) {
 }
 
 const mode = process.argv[2];
-if (process.argv.length !== 3 || (mode !== "--statut" && mode !== "--brut")) echec("usage : jeton.mjs --statut | --brut");
+if (process.argv.length !== 3 || (mode !== "--statut" && mode !== "--brut"))
+  echec("usage : jeton.mjs --statut | --brut");
 
 let app;
 try {
@@ -136,6 +137,7 @@ for (const nom of Object.keys(recues).sort()) console.log(`  ${nom}: ${recues[no
 console.log(`manquantes ou d'un autre niveau : ${manquantes.length === 0 ? "aucune" : manquantes.join(", ")}`);
 console.log(`en trop : ${enTrop.length === 0 ? "aucune" : enTrop.join(", ")}`);
 console.log(`jeton : valable jusqu'à ${String(acces.expires_at ?? "?")}`);
-const bon = compte.toLowerCase() === ORGANISATION && selection === "all" && manquantes.length === 0 && enTrop.length === 0;
+const bon =
+  compte.toLowerCase() === ORGANISATION && selection === "all" && manquantes.length === 0 && enTrop.length === 0;
 console.log(`statut : ${bon ? "bon" : "à revoir"}`);
 process.exit(bon ? 0 : 3);

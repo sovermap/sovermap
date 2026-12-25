@@ -300,7 +300,7 @@ const NOM_HOTE = /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[
 
 /**
  * One office of the published copy, checked at the border; null for a line that is not one. Its name and commune pass
- * the control of personal data again (P13): a copy read under older rules is controlled here too, so that the day's
+ * the control of personal data again: a copy read under older rules is controlled here too, so that the day's
  * state never carries what the control now leaves out; the office is then named by its kind and
  * its commune, and the text left out is counted in `ecarts`.
  */

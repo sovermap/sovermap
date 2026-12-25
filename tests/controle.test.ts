@@ -41,6 +41,7 @@ import {
   workflowsEnEchec,
   workflowsFragiles,
 } from "../scripts/controle/regles.mjs";
+import { MOTS_HORS_MESSAGE } from "./mots-hors-messages";
 
 // The rules of the daily and monthly checks: which pull request of Dependabot needs someone and which one is
 // closed, which deadline is near, the month's archive, the domain's expiry, the caches the robot may delete.
@@ -201,7 +202,7 @@ describe("the checks' rules (scripts/controle/regles.mjs)", () => {
     const jeton = fichier.echeances[0];
     expect(jeton?.note).toMatch(/plus aucun déploiement/);
     expect(jeton?.note).toContain("VERCEL_JETON_FIN");
-    expect(JSON.stringify(fichier)).not.toMatch(/propriétaire|session|Claude|chantier/i);
+    expect(JSON.stringify(fichier)).not.toMatch(MOTS_HORS_MESSAGE);
     expect(fichier.echeances.every((e) => !/rien à faire/i.test(e.note ?? ""))).toBe(true);
   });
 

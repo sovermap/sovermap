@@ -45,9 +45,9 @@ function NomCourt({ fichier }: { fichier: FichierOuvert }) {
 /** The open data's words in a language (lib/i18n/fr-donnees.ts, lib/i18n/en-donnees.ts). */
 const motsDe = (langue: Langue) => (langue === "en" ? anglais : francais);
 
-// The open data (F.1): the day's files in the « donnees-courant » release, their licences, the day's dated sources,
+// The open data: the day's files in the « donnees-courant » release, their licences, the day's dated sources,
 // the method's version, the sources' attributions with the real dates of their files, how to check a file; and the
-// Dataset structured data (D.7). Behind a closed door: « not found ».
+// Dataset structured data. Behind a closed door: « not found ».
 export async function PageDonnees({ langue }: PropsPage) {
   if (!sitePublic()) notFound();
   const t = motsDe(langue);

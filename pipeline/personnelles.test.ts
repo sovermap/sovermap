@@ -15,7 +15,7 @@ import {
 const arobase = "@";
 const adresse = ["hostmaster", arobase, "exemple.example"].join("");
 
-describe("the guard against personal data (F.3)", () => {
+describe("the guard against personal data", () => {
   it("finds an e-mail address, a mailto: or a tel: link, and masks what it reports", () => {
     const trouvees = donneesPersonnelles([
       ["domaines/ab/cd.json", `{"caa":[{"propriete":"iodef","valeur":"mailto:${adresse}"}]}`],
@@ -35,7 +35,7 @@ describe("the guard against personal data (F.3)", () => {
     expect(masquer(adresse)).toBe("ho…ple");
   });
 
-  it("finds an address whose domain is accented, or written with a full-width at sign (G.9)", () => {
+  it("finds an address whose domain is accented, or written with a full-width at sign", () => {
     const accentuee = ["prenom.nom", arobase, "mairie-évry.example"].join("");
     const pleineChasse = ["prenom.nom", "＠", "mairie.example"].join("");
     for (const texte of [accentuee, pleineChasse, ["élu", arobase, "exemple.example"].join("")]) {
@@ -55,7 +55,7 @@ describe("the guard against personal data (F.3)", () => {
   });
 });
 
-describe("the free text kept from a source (P13)", () => {
+describe("the free text kept from a source", () => {
   it("finds an e-mail address, a phone and the form of a person's name", () => {
     expect(motifsPersonnels(`Service exemple, écrire à ${adresse}`)).toEqual(["adresse e-mail"]);
     expect(motifsPersonnels("Accueil : 01 23 45 67 89")).toEqual(["téléphone"]);

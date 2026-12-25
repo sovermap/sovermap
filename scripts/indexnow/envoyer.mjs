@@ -69,7 +69,9 @@ for (const [i, lot] of lots(adresses).entries()) {
   // « every address », or a run on the same day): the next evening's run sends the pages changed since its own day
   // before, so a page left by this run is not sent again on its own.
   if (verdict === "plus tard") {
-    console.log("IndexNow : le point d'entrée demande d'attendre ; les lots restants ne partent pas : à relancer plus tard.");
+    console.log(
+      "IndexNow : le point d'entrée demande d'attendre ; les lots restants ne partent pas : à relancer plus tard.",
+    );
     echec = true;
     break;
   }

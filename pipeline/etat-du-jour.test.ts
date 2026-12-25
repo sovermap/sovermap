@@ -219,7 +219,7 @@ describe("the records of a day", () => {
     expect(etat.domaines.get("ministere.example")?.tronque).toBeUndefined();
   });
 
-  it("carries the last agreement of the control resolver while what serves the name is the same, 40 days at most (B.6)", async () => {
+  it("carries the last agreement of the control resolver while what serves the name is the same, 40 days at most", async () => {
     let t = 0;
     const mesures = await collecter(
       new Map([["www.ministere.example", "ministere.example"]]),
@@ -301,7 +301,7 @@ describe("the records of a day", () => {
       }
   });
 
-  it("lets an agreement travel from day to day in the observations, and keeps the records stable (B.6)", async () => {
+  it("lets an agreement travel from day to day in the observations, and keeps the records stable", async () => {
     // Two names: one of the « État », controlled every day; one outside it, controlled on its turn only (days 5 and 38,
     // a cycle of 33 days). Each day classifies yesterday again with its own day and its own carried agreements, as
     // collecter.ts does, and the hysteresis publishes a record once two days agree.
@@ -397,7 +397,7 @@ describe("the records of a day", () => {
     expect(avecAccord).toEqual(Array.from({ length: 41 }, (_, i) => i + 6));
   });
 
-  it("reads a failed control as a missed one, and compares what serves a name on its whole layer (B.6)", () => {
+  it("reads a failed control as a missed one, and compares what serves a name on its whole layer", () => {
     // A name of 22 networks, its last one in another AS, beyond the 20 a record keeps.
     const WEB = "www.ministere.example";
     const mesure: MesureNom = {
@@ -461,7 +461,7 @@ describe("the records of a day", () => {
     expect(accordsDuJour(jour2, controles2, "2026-12-06").get(WEB)?.le).toBe("2026-12-05");
   });
 
-  it("lets the hosts of name servers and mail exchangers carry an agreement, as a web name (chantier 7)", async () => {
+  it("lets the hosts of name servers and mail exchangers carry an agreement, as a web name", async () => {
     let t = 0;
     const mesures = await collecter(
       new Map([["www.ministere.example", "ministere.example"]]),
@@ -525,7 +525,7 @@ describe("the records of a day", () => {
     expect(niveaux(jour3)).toEqual(["confirmé", "probable"]);
   });
 
-  it("keeps the networks behind a CDN by their AS only, and the ranges of the others (B.6)", async () => {
+  it("keeps the networks behind a CDN by their AS only, and the ranges of the others", async () => {
     let t = 0;
     const horloge = { maintenant: () => t, dormir: async (ms: number) => void (t += ms) };
     const derriereCdn = {

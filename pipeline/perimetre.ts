@@ -2,7 +2,7 @@
 // websites of the DILA Référentiel. Each name keeps its provenances and types; its unit is its registrable domain
 // (Public Suffix List; a name on a third-party platform is its own unit); internal and technical names are left out
 // (methode § 3). Each unit gets its web name (« www. » if listed, else the apex) and its perimeter: « État » for
-// .gouv.fr, the DILA's websites, the SIG's sites and the MESR's public institutions (decision D1, a2),
+// .gouv.fr, the DILA's websites, the SIG's sites and the MESR's public institutions,
 // « hors État » otherwise.
 import { createHash } from "node:crypto";
 import type { ReferentielDila } from "./dila";
@@ -51,7 +51,7 @@ export type AdressesDemarches = { date: string; hotes: readonly string[] };
 /**
  * The démarches' part of the day's rules (pipeline/cli/collecter.ts): the edition, its date and a fingerprint of its
  * sorted addresses. A new edition, or the same one read again with other addresses, changes it: that day is a change of
- * list, and nothing goes to the journal (B.7 bis).
+ * list, and nothing goes to the journal.
  */
 export function cleDemarches(edition: number, demarches: AdressesDemarches): string {
   const empreinte = createHash("sha256")
@@ -61,7 +61,7 @@ export function cleDemarches(edition: number, demarches: AdressesDemarches): str
   return `observatoire:${edition}:${demarches.date}:${empreinte}`;
 }
 
-/** The reasons of the « État » perimeter (decision D1, a2). */
+/** The reasons of the « État » perimeter. */
 export type RaisonEtat = "gouv.fr" | "dila" | "sig" | "mesr";
 
 /**
@@ -137,14 +137,14 @@ export function construireListe(
   dila: ReferentielDila | null,
   suffixes: ListeSuffixes,
   plateformes: ReadonlySet<string>,
-  /** The suffix of the State's own domains (decision D1, a1). */
+  /** The suffix of the State's own domains. */
   suffixeEtat = ".gouv.fr",
   /** The rules in force (the fourth one may be suspended). */
   regles: ReglesExclusion = REGLES_EXCLUSION,
   /** The dated copies of the perimeter's open lists. */
   perimetre: readonly CopiePerimetre[] = [],
   /**
-   * The addresses of the démarches of the DINUM's Observatoire (fiche 55, C.8), with their edition's publication date:
+   * The addresses of the démarches of the DINUM's Observatoire (fiche 55), with their edition's publication date:
    * measured, so that each démarche says who serves its address. A change of list when an edition brings new ones,
    * never a move; they add no reason to a unit's perimeter.
    */

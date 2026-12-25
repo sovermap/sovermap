@@ -33,7 +33,7 @@ export function jsonLdFilAriane(tout: readonly Miette[], origine: string, modifi
 }
 
 /**
- * The breadcrumb of a page in `langue` (D.7): the home page of that language first, then the page's own crumbs, at their
+ * The breadcrumb of a page in `langue`: the home page of that language first, then the page's own crumbs, at their
  * addresses, and its structured data. The title says the page's own name just under it: the eye reads there what the page
  * is (`nature`), or its family in the menu, and only a screen reader hears the name. `modifiee` is the day the page last
  * changed, when the data give it.

@@ -9,7 +9,7 @@ import type { Horloge } from "./politesse";
 /** The questions an opening costs the parent's server, as the logs of 04/12/2026 counted them (6 zones: 15 in a second). */
 const PAR_OUVERTURE = 2.5;
 
-describe("the pace set on 04/12/2026 (F.6)", () => {
+describe("the pace set on 04/12/2026", () => {
   it("keeps a registry's server under 10 questions a second: 3 openings a second at 2.5 questions each", () => {
     expect(POLITESSE.parentParSeconde).toBe(3);
     expect(POLITESSE.parentParSeconde * PAR_OUVERTURE).toBeLessThan(10);

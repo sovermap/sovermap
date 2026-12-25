@@ -359,7 +359,7 @@ Les règles de `lint:design` sont dans `scripts/lib/design-rules.ts`.
 ## 13. Budgets de performance et protocole
 
 - **Budgets** : LCP d’au plus 1,8 s (sur le texte), CLS d’au plus 0,02, INP d’au plus 100 ms ; 3D à 60 images par seconde au moins à l’ordinateur, 30 sur un téléphone moyen.
-- **Poids** : chaque famille de pages a son budget compressé, scripts, feuille de style, polices et images, dans `e2e-site/poids.spec.ts`, qui rougit quand il est dépassé. Accueil : 190 ko de scripts, dessin du globe compris ; les autres familles, de 155 à 172 ko ; feuille de style 14,5 ko ; polices 80 ko ; images 0. Un budget ne monte que dans la PR qui le demande, avec sa raison.
+- **Poids** : chaque famille de pages a son budget compressé, scripts, feuille de style, polices et images, dans `e2e-site/poids.spec.ts`, qui rougit quand il est dépassé. Accueil : 190 ko de scripts, dessin du globe compris ; les autres familles, de 155 à 172 ko ; feuille de style 17 ko ; polices 80 ko ; images 0. Un budget ne monte que dans la PR qui le demande, avec sa raison.
 - **Protocole** : profil Pixel 7, « Fast 4G », processeur × 4, cache froid, médiane de 5 passages (`scripts/design/vitesse.ts`). Les images par seconde se mesurent en temps réel, dans Edge sans fenêtre avec l’accélération graphique (`scripts/design/fps.ts`), jamais d’après une vidéo. Deux versions se comparent tour à tour, sur la même machine.
 - **Le globe, à l’arrivée de la 3D** (construction locale de production, vraies données, Edge) : l’écran change de 0,000 sur 255 en moyenne, aux densités 1, 1,5, 2,5 et 3 ; dix pixels au plus changent, au pied des traits. Le globe vivant revenu au repos diffère de l’image fixe de 0,4 à 1,4 sur 255 en moyenne : le bord des traits. Seuils de `e2e-site/globe-identique.spec.ts`, à cinq tailles : 0,2 à l’arrivée, 1,5 au retour.
 - **Le globe, sa vitesse** (même construction, processeur × 4, PC occupé) : en 4G lente, l’image s’affiche en 1,50 s et le globe est prêt en 3,2 à 3,9 s ; en 4G rapide, 0,6 à 0,9 s et 1,8 à 2,7 s. L’accueil reçoit 350 Ko en tout, dont 178 Ko de scripts.
@@ -369,7 +369,7 @@ Les règles de `lint:design` sont dans `scripts/lib/design-rules.ts`.
 
 Avant de fusionner :
 
-1. `npm run check` est vert (lint dont `lint:design`, types, tests).
+1. `npm run verifier` est vert (lint dont `lint:design`, types, tests).
 2. Aucun défilement horizontal de 360 à 1920 px ; Edge, Firefox et WebKit ; axe sans violation sérieuse ni critique ; console sans erreur ; aucune requête vers un autre domaine.
 3. Les contrastes sont mesurés, sur l’image si la couleur passe par la 3D ou une image.
 4. Si l’accueil change, le premier écran est vérifié aux tailles de `e2e-site/finition.spec.ts`, dans les deux langues.
@@ -389,4 +389,4 @@ Les outils sont dans `scripts/design/` :
 | `scripts/design/filmer.ts`, `scripts/design/verifier-film.ts` | Filmer un parcours, seulement quand un mouvement doit se juger ; vérifier le film image par image |
 | `scripts/design/icones.ts`, `scripts/design/partage.ts` | Dessiner les icônes et les images de partage |
 
-Un autre outil du dossier assemble des captures côte à côte, quand l’écart entre deux dessins est fin. Chaque outil donne son mode d’emploi en tête de fichier. Ils mesurent la construction de production locale (port 3101) et écrivent leurs mesures hors du dépôt, dans le dossier temporaire. Sous Git Bash, on les lance avec `MSYS_NO_PATHCONV=1`.
+Chaque outil donne son mode d’emploi en tête de fichier. Ils mesurent la construction de production locale (port 3101) et écrivent leurs mesures hors du dépôt, dans le dossier temporaire. Sous Git Bash, on les lance avec `MSYS_NO_PATHCONV=1`.

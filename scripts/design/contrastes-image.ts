@@ -7,7 +7,24 @@
 import { mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { AIDE_TSX, APPAREILS, ECHELLE, adresse, aLeGlobe, attendreGlobe, clarte, ecrireMesures, fr, frequente, lancerEdge, lireImage, pixels, ratio, versHex, type Rgb } from "./commun";
+import {
+  AIDE_TSX,
+  APPAREILS,
+  ECHELLE,
+  adresse,
+  aLeGlobe,
+  attendreGlobe,
+  clarte,
+  ecrireMesures,
+  fr,
+  frequente,
+  lancerEdge,
+  lireImage,
+  pixels,
+  ratio,
+  versHex,
+  type Rgb,
+} from "./commun";
 
 const [chemin = "/", ...elements] = process.argv.slice(2);
 const k = ECHELLE.ordinateur;
@@ -44,9 +61,18 @@ for (const { nom, selecteur, boite } of boites) {
   const texte = px.reduce<Rgb>((m, p) => (ratio(p, fond) > ratio(m, fond) ? p : m), fond);
   const contraste = ratio(texte, fond);
   if (contraste < 4.5) faibles += 1;
-  resultats[nom] = { fond: versHex(fond), texte: versHex(texte), contraste: Number(contraste.toFixed(2)), clarteFond: Number(clarte(fond).toFixed(3)) };
-  console.log(`${nom.padEnd(14)} texte ${versHex(texte)} sur ${versHex(fond)} (clarté ${fr(clarte(fond), 3)}) : ${fr(contraste)}:1${contraste < 4.5 ? " INSUFFISANT" : ""}`);
+  resultats[nom] = {
+    fond: versHex(fond),
+    texte: versHex(texte),
+    contraste: Number(contraste.toFixed(2)),
+    clarteFond: Number(clarte(fond).toFixed(3)),
+  };
+  console.log(
+    `${nom.padEnd(14)} texte ${versHex(texte)} sur ${versHex(fond)} (clarté ${fr(clarte(fond), 3)}) : ${fr(contraste)}:1${contraste < 4.5 ? " INSUFFISANT" : ""}`,
+  );
 }
 rmSync(dossier, { recursive: true, force: true });
 ecrireMesures("contrastes-image.json", { chemin, resultats });
-console.log(faibles === 0 ? "contrastes sur l'image : tous au moins 4,5:1" : `contrastes sur l'image : ${faibles} sous 4,5:1`);
+console.log(
+  faibles === 0 ? "contrastes sur l'image : tous au moins 4,5:1" : `contrastes sur l'image : ${faibles} sous 4,5:1`,
+);

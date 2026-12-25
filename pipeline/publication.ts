@@ -1,4 +1,4 @@
-// The day's state as published in the « donnees » branch (plan § 10). Records hold only
+// The day's state as published in the « donnees » branch. Records hold only
 // stable values (no time, no TTL, no exact address: the AS and its IPtoASN range), sorted; the details of an AS or a
 // company live once in an index. Records go into fragments of 8 KB at most — the bucket is the first four hex digits
 // of the SHA-256 of the name, so a record never moves — in folders of 256 entries at most. A record changes only when
@@ -14,8 +14,8 @@ import { type Categorie, type Niveau, niveauMin, type Raison } from "./types";
 
 /**
  * 2 since 21/11/2026: a domain's reasons of the « État » perimeter gain « sig » and « mesr ». 3 with method 0.3: each
- * exploitant gains `niveauSociete` (rule C2-4); a record of schema 2 reads again with its `niveau` (aJour, below).
- * B.6 keeps it: the day of a control travels in the day's observations, never in a record. 4: each network of a
+ * exploitant gains `niveauSociete`; a record of schema 2 reads again with its `niveau` (aJour, below).
+ * The second resolver's control changes no schema: the day of a control travels in the day's observations, never in a record. 4: each network of a
  * name's record gains its `niveau`, the level of the network layer (whether RIS agrees with IPtoASN), which a replay
  * of a past day needs and which the verdict hid until then; a record of schema 3 has none.
  */
@@ -30,7 +30,7 @@ export type Exploitant = {
   preuve: string;
   /** The whole chain's level: the address layer, the link to the company, the company and its parents. */
   niveau: Niveau;
-  /** The level of the company's own seat as a proof (rule C2-4): the same, without its parents (schema 3). */
+  /** The level of the company's own seat as a proof: the same, without its parents (schema 3). */
   niveauSociete: Niveau;
 };
 
@@ -54,10 +54,10 @@ export type EnregistrementNom = {
   categorie: Categorie;
   horsUE: boolean | null;
   niveau: Niveau;
-  /** Why the verdict is « non déterminé » (D.2 and D.7, method 0.4); absent when determined, and in older records. */
+  /** Why the verdict is « non déterminé »; absent when determined, and in older records. */
   raison?: Raison;
   /**
-   * The control resolver's agreement: the day's, or the last one carried while what serves the name is the same (B.6;
+   * The control resolver's agreement: the day's, or the last one carried while what serves the name is the same (methode § 5;
    * the day of that control stays in the day's observations, never published: it would change the record at each
    * control).
    */
@@ -129,7 +129,7 @@ export type EnregistrementDomaine = {
     spf: CoucheSpf | null;
   };
   /**
-   * Its territory (C.6), when the local directory's offices whose websites are among its names give one: not a
+   * Its territory, when the local directory's offices whose websites are among its names give one: not a
    * measured layer, computed again each day, never compared from one day to the next (journal, circuit breaker).
    */
   territoire?: Territoire;
@@ -192,7 +192,7 @@ export const domaineAJour = (d: EnregistrementDomaine): EnregistrementDomaine =>
 
 /**
  * The networks of a name's record (schema 4): each AS with its IPtoASN range and the level of the network layer. Behind a CDN,
- * the addresses turn every day: its networks are kept by their AS only, never by a range (B.6), at the weakest level of their
+ * the addresses turn every day: its networks are kept by their AS only, never by a range, at the weakest level of their
  * ranges, which is what the verdict takes when it classifies the same name again.
  */
 export function reseauxPublies(
@@ -255,8 +255,8 @@ export function signatures(d: EnregistrementDomaine, web: EnregistrementNom | un
 }
 
 // A layer that one of the two days did not determine (a failure, no MX, a reduced record, or a category « non
-// déterminé », such as a host measured on one family) is never compared: only what both days determined is. Since rule
-// C2-4, a « non déterminé » category can come with horsUE true (a company outside the EU whose parent is unknown): that
+// déterminé », such as a host measured on one family) is never compared: only what both days determined is. Since method
+// 0.3, a « non déterminé » category can come with horsUE true (a company outside the EU whose parent is unknown): that
 // layer is determined.
 const indetermine = (s: string) => {
   const [premier, horsUE] = s.split("|");
@@ -553,9 +553,9 @@ export function index(
     organismes: ReadonlyMap<string, Organisme>;
     /** The bodies that name each domain as a website. */
     organismesDe: ReadonlyMap<string, readonly string[]>;
-    /** The day of each domain's last change on the site (joursDeChangement), for the sitemaps' lastmod (D.7). */
+    /** The day of each domain's last change on the site (joursDeChangement), for the sitemaps' lastmod. */
     jours?: ReadonlyMap<string, string>;
-    /** The démarches of the Observatoire's edition (C.8), for their page (D.2): index/demarches.json. */
+    /** The démarches of the Observatoire's edition, for their page: index/demarches.json. */
     demarches?: ReferentielDemarches;
     /**
      * The names the day's list set aside, every rule together (ListeReference.ecartes): a démarche's address among them
@@ -615,7 +615,7 @@ export function index(
   for (const [cle, domaines] of parSociete)
     fichiers.set(`index/exploitants/${cle}.json`, `${jsonStable({ exploitant: cle, domaines: trie(domaines) })}\n`);
   // Every registered domain of the day, with 1 for the « État » perimeter and the day of its last change on the site:
-  // what the site's search (D.2) and its sitemaps (D.7) are built from. Sorted, so that a new day changes only the lines
+  // what the site's search and its sitemaps are built from. Sorted, so that a new day changes only the lines
   // that changed.
   fichiers.set(
     "index/domaines.json",
@@ -648,7 +648,7 @@ export function index(
 }
 
 /**
- * index/demarches.json (C.8, D.2): each démarche of the Observatoire's edition, in the order of its identifier, with
+ * index/demarches.json: each démarche of the Observatoire's edition, in the order of its identifier, with
  * what the edition says of it (never its marks) and, when the name of its address was measured that day, what serves
  * it: the state of its web name, its category, outside the EU or not, the level, the companies that serve it (their
  * keys, as index/exploitants.json names them) and its CDN. An address with no record that day: « mesure » null. An
@@ -717,7 +717,7 @@ function part(couches: { horsUE: boolean | null; niveau: Niveau; raison?: Raison
   const confirme = couches.filter((c) => c.horsUE === true && c.niveau === "confirmé").length;
   const probable = couches.filter((c) => c.horsUE === true && c.niveau === "probable").length;
   const indetermines = couches.filter((c) => c.horsUE === null || c.niveau === "non déterminé");
-  // The company is known and its parent was searched without result: counted apart, never ranked (D.2, method 0.4).
+  // The company is known and its parent was searched without result: counted apart, never ranked.
   const mereNonTrouvee = indetermines.filter((c) => c.raison === "mere-non-trouvee").length;
   const nonDetermine = indetermines.length - mereNonTrouvee;
   const pourcent = (x: number) => (n === 0 ? 0 : Math.round((1000 * x) / n) / 10);
@@ -735,7 +735,7 @@ function part(couches: { horsUE: boolean | null; niveau: Niveau; raison?: Raison
 }
 
 /**
- * The figures (decision D1; the name servers' and mail figures stand apart): published, with the reference to cite,
+ * The figures (the name servers' and mail figures stand apart): published, with the reference to cite,
  * once the door of the site is open (`publiees`, pipeline/citer.ts); « en préparation » until then.
  */
 export function chiffres(etat: Etat, methode: string, date: string, publiees: boolean): Record<string, unknown> {
@@ -877,7 +877,7 @@ export function historiqueRelu(brut: unknown): boolean {
 }
 
 /**
- * The figures' history (agregats/historique.json; D.2, the Atlas's time slider): the published history read back and
+ * The figures' history (agregats/historique.json; the page Qualité): the published history read back and
  * checked, the day added (or replaced, when the same day runs again), in date order. When no history was published
  * yet, the day before is taken from the published figures and state, so that two days show from the first run.
  */
@@ -905,7 +905,7 @@ export function historique(
 }
 
 /**
- * The day of each domain's last change on the site (D.7: the sitemaps' lastmod): today when the record published for
+ * The day of each domain's last change on the site (the sitemaps' lastmod): today when the record published for
  * it, or its web name's, differs from yesterday's (a change confirmed by two collections, or new rules), or when the
  * domain is new; otherwise the day yesterday's index gave it. The first day the days are published, yesterday's index
  * has none: an unchanged domain then takes the day of yesterday's published state, the latest its change can be.

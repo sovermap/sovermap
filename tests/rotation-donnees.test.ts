@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchLocal, LecteurDonnees } from "@/lib/donnees/lecture";
 import {
   ArchiveInvalide,
@@ -25,6 +25,9 @@ import {
   type Magasin,
   type OptionsRotation,
 } from "../scripts/entretien/rotation-donnees.mjs";
+
+// Dozens of real Git commands before each test: more than the usual ten seconds on a loaded PC.
+vi.setConfig({ hookTimeout: 120_000 });
 
 const racine = mkdtempSync(path.join(tmpdir(), "rotation-test-"));
 const configGit = path.join(racine, "gitconfig");

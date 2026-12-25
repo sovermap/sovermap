@@ -19,8 +19,8 @@ import type { PropsPageA } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
 import { Texte } from "@/components/texte/Texte";
 
-// A day of the journal (D.2, R10): its confirmed changes by layer, each domain leading to its Radiographie (in English,
-// to the French one beyond the « État » perimeter: plan K). A day the state does not publish: « not found ». Behind a
+// A day of the journal: its confirmed changes by layer, each domain leading to its Radiographie (in English,
+// to the French one beyond the « État » perimeter). A day the state does not publish: « not found ». Behind a
 // closed door, no data is read: « not found ».
 export async function PageJour({ langue, params }: PropsPageA<"date">) {
   const d = dictionnaire(langue);

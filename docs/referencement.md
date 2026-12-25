@@ -224,7 +224,7 @@ Sa copie, sans secret (tirée de `REGLE_PARE_FEU_ENTRAINEMENT`, `lib/robots-ia.t
 ```json
 {
   "name": "Robots d'entrainement et adresses nettoyees",
-  "description": "C3-2 : robots d'entrainement des IA hors radiographies ; I.0 bis : refus des cles que Next.js retire (__proto__, nextInternalLocale, _rsc sans RSC: 1) et des methodes autres que GET et HEAD ; quota : Meta, ElevenLabs, MJ12bot, GoogleOther.",
+  "description": "Robots d'entrainement des IA hors radiographies ; refus des cles que Next.js retire (__proto__, nextInternalLocale, _rsc sans RSC: 1) et des methodes autres que GET et HEAD ; quota : Meta, ElevenLabs, MJ12bot, GoogleOther.",
   "conditionGroup": [
     {
       "conditions": [
@@ -304,7 +304,7 @@ Leurs copies, sans secret (`lib/pare-feu.ts` ; un test les garde égales) :
 ```
 
 ```json
-{"name":"Urgence (b) : seulement la page d'attente","description":"E.7 et I.4 : tout est refuse sauf la page d'attente et ses fichiers ; desactivee hors urgence.","conditionGroup":[{"conditions":[{"type":"path","op":"re","value":"^/$|^/(?:robots\\.txt$|sitemap\\.xml$|icon\\.svg$|icon-96\\.png$|apple-touch-icon\\.png$|partage\\.png$|licenses/[A-Za-z0-9-]+\\.txt$|\\.well-known/security\\.txt$|_next/static/|_next/webpack-hmr$)","neg":true},{"type":"user_agent","op":"re","value":"Googlebot|Google-InspectionTool|Storebot-Google","neg":true}]},{"conditions":[{"type":"path","op":"re","value":"^/$|^/(?:robots\\.txt$|sitemap\\.xml$|icon\\.svg$|icon-96\\.png$|apple-touch-icon\\.png$|partage\\.png$|licenses/[A-Za-z0-9-]+\\.txt$|\\.well-known/security\\.txt$|_next/static/|_next/webpack-hmr$)","neg":true},{"type":"geo_as_number","op":"neq","value":"15169"}]}],"action":{"mitigate":{"action":"deny"}}}
+{"name":"Urgence (b) : seulement la page d'attente","description":"Tout est refuse sauf la page d'attente et ses fichiers ; desactivee hors urgence.","conditionGroup":[{"conditions":[{"type":"path","op":"re","value":"^/$|^/(?:robots\\.txt$|sitemap\\.xml$|icon\\.svg$|icon-96\\.png$|apple-touch-icon\\.png$|partage\\.png$|licenses/[A-Za-z0-9-]+\\.txt$|\\.well-known/security\\.txt$|_next/static/|_next/webpack-hmr$)","neg":true},{"type":"user_agent","op":"re","value":"Googlebot|Google-InspectionTool|Storebot-Google","neg":true}]},{"conditions":[{"type":"path","op":"re","value":"^/$|^/(?:robots\\.txt$|sitemap\\.xml$|icon\\.svg$|icon-96\\.png$|apple-touch-icon\\.png$|partage\\.png$|licenses/[A-Za-z0-9-]+\\.txt$|\\.well-known/security\\.txt$|_next/static/|_next/webpack-hmr$)","neg":true},{"type":"geo_as_number","op":"neq","value":"15169"}]}],"action":{"mitigate":{"action":"deny"}}}
 ```
 
 **`/llms.txt`** (la convention de https://llmstxt.org) : ce qu'est Sovermap, les liens vers la Méthode, les Sources, la page Données, le code, et les fichiers complets du jour : il invite les IA à prendre un fichier plutôt que de lire 41 720 pages. Indexation fermée, une seule phrase ; porte fermée, 404. Indexation ouverte, le fichier donne aussi, avant les fichiers : le chiffre du jour (la date, « au moins X % des N sites de l'État qui répondent », le probable, le non déterminé) et la référence à citer, lus dans les données du jour par les fonctions des pages (`lib/donnees/reponses.ts`), jamais écrits à la main ; puis, après les fichiers, les pages qui répondent (questions et glossaire, citer, accueil, ministères, sociétés, territoires) et un résumé en anglais avec ses entrées. Il est préparé à la construction, comme les plans du site : une fois par publication. Si les données du jour ne se lisent pas, la construction s'arrête, et le fichier de la veille reste servi. Les mentions légales n'y figurent pas (testé : `tests/llms.test.ts`, `e2e-site/site.spec.ts`).
@@ -323,7 +323,7 @@ Leurs copies, sans secret (`lib/pare-feu.ts` ; un test les garde égales) :
 - Les pages anglaises : `hreflang` (fr, en, x-default), plans du site avec leurs alternatives, robots d'entraînement écartés aussi de `/en/radiographie/` (`robots.txt` et pare-feu).
 
 **Ce qui n'est pas fait** :
-- **data.gouv.fr : non, tant que l'éditeur est anonyme.** La plateforme publie les noms et prénoms des membres de chaque organisation (son API publique), et ses modalités d'utilisation demandent nom et prénom au compte. Les données restent ouvertes sur le site et dans les Releases.
+- **data.gouv.fr : non.** La plateforme publie les noms et prénoms des membres de chaque organisation (son API publique), et ses modalités d'utilisation demandent nom et prénom au compte ; le projet ne publie de nom que là où la loi le demande. Les données restent ouvertes sur le site et dans les Releases.
 - Aucune création de liens : le lien peut être partagé par qui le veut (presse, associations, communs numériques), jamais de liens achetés.
 - À refaire de temps en temps : relire les règles anti-spam de Google, et cette page.
 

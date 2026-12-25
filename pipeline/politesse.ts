@@ -1,4 +1,4 @@
-// The polite pace of the collection (plan § 9): names in random order, so that the names of one zone never
+// The polite pace of the collection: names in random order, so that the names of one zone never
 // follow each other; at most 25 names per second; at most 2 simultaneous questions per zone; a failure is asked again
 // at most twice, 10 minutes apart; a failure stays a failure, never « no site ».
 

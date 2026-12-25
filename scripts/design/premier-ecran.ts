@@ -56,13 +56,16 @@ for (const [format, contexte] of FORMATS) {
       const [nom = "", selecteur = ""] = e.split(/=(.*)/s);
       boites[nom] = boite(document.querySelector(selecteur));
     }
-    const etiquettes = [...document.querySelectorAll<HTMLElement>(".etiquette-pays")].filter((e) => getComputedStyle(e).visibility === "visible").map((e) => ({ code: e.closest("li")?.dataset["pays"] ?? "", r: e.getBoundingClientRect() }));
+    const etiquettes = [...document.querySelectorAll<HTMLElement>(".etiquette-pays")]
+      .filter((e) => getComputedStyle(e).visibility === "visible")
+      .map((e) => ({ code: e.closest("li")?.dataset["pays"] ?? "", r: e.getBoundingClientRect() }));
     const chevauchements: string[] = [];
     for (let i = 0; i < etiquettes.length; i += 1)
       for (let j = i + 1; j < etiquettes.length; j += 1) {
         const a = etiquettes[i];
         const b = etiquettes[j];
-        if (a && b && a.r.left < b.r.right && b.r.left < a.r.right && a.r.top < b.r.bottom && b.r.top < a.r.bottom) chevauchements.push(`${a.code}/${b.code}`);
+        if (a && b && a.r.left < b.r.right && b.r.left < a.r.right && a.r.top < b.r.bottom && b.r.top < a.r.bottom)
+          chevauchements.push(`${a.code}/${b.code}`);
       }
     const outils = [...document.querySelectorAll(".scene-outils .bouton")].map((b) => b.getBoundingClientRect());
     return {
@@ -70,7 +73,12 @@ for (const [format, contexte] of FORMATS) {
       defilementHorizontal: document.documentElement.scrollWidth > innerWidth,
       boites,
       scene: boite(document.querySelector(".scene")),
-      recentrer: outils.length ? { haut: Math.round(Math.min(...outils.map((b) => b.top))), bas: Math.round(Math.max(...outils.map((b) => b.bottom))) } : null,
+      recentrer: outils.length
+        ? {
+            haut: Math.round(Math.min(...outils.map((b) => b.top))),
+            bas: Math.round(Math.max(...outils.map((b) => b.bottom))),
+          }
+        : null,
       etiquettes: etiquettes.length,
       chevauchements,
     };
@@ -95,7 +103,14 @@ for (const [format, contexte] of FORMATS) {
   controles["sans défilement horizontal"] = !m.defilementHorizontal;
   const ok = Object.values(controles).every(Boolean);
   if (!ok) echecs += 1;
-  console.log(`${ok ? "ok   " : "ÉCHEC"} ${format} : ${Object.entries(controles).filter(([, v]) => !v).map(([k]) => k).join(", ") || "tout tient"}${globe ? ` ; étiquettes ${m.etiquettes}${m.chevauchements.length ? ` (chevauchent : ${m.chevauchements.join(" ")})` : ""}` : ""}`);
+  console.log(
+    `${ok ? "ok   " : "ÉCHEC"} ${format} : ${
+      Object.entries(controles)
+        .filter(([, v]) => !v)
+        .map(([k]) => k)
+        .join(", ") || "tout tient"
+    }${globe ? ` ; étiquettes ${m.etiquettes}${m.chevauchements.length ? ` (chevauchent : ${m.chevauchements.join(" ")})` : ""}` : ""}`,
+  );
   if (erreurs.length) console.log(`  erreurs de console : ${erreurs.join(" | ")}`);
   resultats.push({ format, ...m, controles, ok, erreurs });
   await ctx.close();

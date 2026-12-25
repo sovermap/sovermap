@@ -5,7 +5,7 @@
 // - a control resolver (Quad9, Cloudflare 1.1.1.1) leaves in a published name its own name and whether it agreed,
 //   nothing else: the published schema refuses any other value there, an address or an AS above all;
 // - the collection never asks RIPEstat, an RDAP server or Team Cymru: none of their addresses is in its code (the
-//   counter-check of C.9, a tool run apart that publishes nothing, is the only file that names Team Cymru).
+//   counter-check, a tool run apart that publishes nothing, is the only file that names Team Cymru).
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -34,7 +34,7 @@ const lister = (dossier: string): string[] =>
     .filter((e) => e.isFile())
     .map((e) => path.join(e.parentPath, e.name));
 
-describe("nothing republished from a source kept for control only (F.3)", () => {
+describe("nothing republished from a source kept for control only", () => {
   it("downloads, of the sources kept for control only, RIS's two tables and nothing else", () => {
     const d = decisions();
     expect(d.size).toBeGreaterThan(40);
@@ -55,7 +55,7 @@ describe("nothing republished from a source kept for control only (F.3)", () => 
   });
 
   it("never asks RIPEstat, an RDAP server or Team Cymru: none of their addresses is in the collection's code", () => {
-    // The counter-check (C.9, docs/contre-verification.md) asks Team Cymru on purpose: a tool run by hand, apart from the
+    // The counter-check (docs/contre-verification.md) asks Team Cymru on purpose: a tool run by hand, apart from the
     // collection, that publishes nothing. It is the only file allowed to name them, and no file of the collection may
     // import it or its module.
     const outil = path.join("pipeline", "cli", "contre-verifier.ts");

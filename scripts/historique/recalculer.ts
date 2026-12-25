@@ -38,7 +38,8 @@ const { values: o, positionals: dossiers } = parseArgs({
   },
 });
 
-if (dossiers.length === 0) throw new Error("usage : tsx scripts/historique/recalculer.ts <jour> … --referentiels <dossier> --du-jour <racine>");
+if (dossiers.length === 0)
+  throw new Error("usage : tsx scripts/historique/recalculer.ts <jour> … --referentiels <dossier> --du-jour <racine>");
 const date = new Date().toISOString().slice(0, 10);
 const marques = marquesLues(o.relecture);
 if (marques === null) throw new Error("--relecture : une marque ne se lit pas");
@@ -52,9 +53,17 @@ const { jours, exclus } = recalculerJours(
   (ligne) => console.log(ligne),
 );
 if (o.sortie !== undefined) {
-  const referentiels = { cdn: aujourdhui.cdn.version, as: aujourdhui.tableAs.version, societes: aujourdhui.societes.version };
-  writeFileSync(o.sortie, `${jsonStable({ methode: o.methode, referentiels, jours, exclus })}
-`, "utf8");
+  const referentiels = {
+    cdn: aujourdhui.cdn.version,
+    as: aujourdhui.tableAs.version,
+    societes: aujourdhui.societes.version,
+  };
+  writeFileSync(
+    o.sortie,
+    `${jsonStable({ methode: o.methode, referentiels, jours, exclus })}
+`,
+    "utf8",
+  );
   console.log(`${jours.length} jour(s) écrit(s), ${exclus.length} exclu(s) : ${o.sortie}`);
 }
 for (const e of exclus) console.log(`exclu ${e.date} : ${e.pourquoi}`);

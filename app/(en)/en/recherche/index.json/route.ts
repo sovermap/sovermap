@@ -1,4 +1,4 @@
-// The search's index (D.2, R4), in English (plan K): the countries' English names, and only the domains that have an
+// The search's index in English: the countries' English names, and only the domains that have an
 // English Radiographie (lib/donnees/index-recherche.ts), prepared at build and served by the CDN. Behind a closed door, the door's
 // rewrite answers « not found » before this route; it checks the door again, and reads nothing.
 import { indexDeRecherche } from "@/lib/donnees/index-recherche";

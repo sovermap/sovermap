@@ -1,4 +1,4 @@
-// The search's index (D.2, R4), in French: prepared at build from the day's data (lib/donnees/index-recherche.ts), served by
+// The search's index in French: prepared at build from the day's data (lib/donnees/index-recherche.ts), served by
 // the CDN. Behind a closed door, the door's rewrite answers « not found » before this route; it checks the
 // door again, and reads nothing.
 import { indexDeRecherche } from "@/lib/donnees/index-recherche";

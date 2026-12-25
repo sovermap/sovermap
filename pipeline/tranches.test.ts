@@ -73,7 +73,7 @@ const debit = (d: Partial<DebitServeurs>): DebitServeurs => ({
   ...d,
 });
 
-describe("the halves of the collection (B.8)", () => {
+describe("the halves of the collection", () => {
   it("puts each domain in one half, always the same, and splits a list about evenly", () => {
     const domaines = Array.from({ length: 10_000 }, (_, i) => `d${i}.exemple.example`);
     const halves = domaines.map(trancheDe);

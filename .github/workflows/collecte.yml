@@ -1,6 +1,6 @@
 name: Collecte
 
-# The daily collection (plan § 4 to § 13): at 03:17 UTC, and again at 09:47 and 15:17 UTC,
+# The daily collection: at 03:17 UTC, and again at 09:47 and 15:17 UTC,
 # which do nothing once the day is published, nor within 150 minutes of a start, and measure again when the earlier
 # start published nothing (three starts a day at most). The measurement runs in three jobs
 # that follow one another:
@@ -195,7 +195,7 @@ jobs:
     # preparation included), and its job keeps 30 minutes past them for the domains still open and the files. A
     # trial's half counts them from the start of its measurement, so that the first half's downloads never eat its
     # first pass; its job keeps room for the preparation, the downloads (a few minutes) and its domains still open (up
-    # to 20 minutes on a hard day, trap 67). A trial is capped: its three jobs end within 100 minutes (it never runs
+    # to 20 minutes on a hard day). A trial is capped: its three jobs end within 100 minutes (it never runs
     # into a day's collection: pipeline/creneau.ts counts on it).
     timeout-minutes: ${{ github.event_name == 'pull_request' && 45 || 180 }}
     # One measurement at a time of each kind, both halves included: a trial never takes the place of a day's waiting
@@ -973,7 +973,7 @@ jobs:
           titre="Collecte bloquée"
           n=$(gh issue list --repo "$REPO" --state open --author app/github-actions --search "\"$titre\" in:title" --json number,title --jq "map(select(.title == \"$titre\")) | .[0].number // empty") || n=""
           # Our issues are locked, and an app cannot comment a locked issue: unlocked for the closing word, locked again,
-          # and checked: a lock that fails twice leaves the issue open to anyone's words; the run ends in red (G.9).
+          # and checked: a lock that fails twice leaves the issue open to anyone's words; the run ends in red.
           verrouiller() {
             for _ in 1 2; do
               gh issue lock "$1" --repo "$REPO" --reason resolved > /dev/null 2>&1 || true
@@ -993,7 +993,7 @@ jobs:
   # reached, at 6 questions a second at most and for 300 minutes at most, never after 18:30 UTC, never for a day that is
   # not today's, and it ends by 13:30 UTC when it starts before 12:30 (the replay of 13:43 reads « a collection is
   # running »), by 23:00 UTC otherwise (the pace and the limits are in pipeline/cli/second-avis.ts). Its answers are kept in the Actions cache, never published; the next day's assembly reads
-  # them as the control of this day, so that the names whose answers agree carry an agreement (B.6) instead of waiting
+  # them as the control of this day, so that the names whose answers agree carry an agreement instead of waiting
   # for the 33-day cycle of Quad9. This job can never block, delay or change a publication: it starts after it
   # (« needs: publier »), its failure is not the run's (« continue-on-error »), and what it leaves undone stays « probable ».
   second-avis:
@@ -1147,8 +1147,8 @@ jobs:
     timeout-minutes: 15
     permissions:
       actions: write # starts this workflow again (workflow_dispatch from « main », with the workflow's own token)
-    # « true » when the collection is no longer started again today: the job « alerter » then says it (the day is lost
-    # but for the next day's collection), not only the clock's e-mail after 36 hours.
+    # « true » when the collection is no longer started again today: the job « alerter » then says it: the day is lost,
+    # and the next one starts by itself.
     outputs:
       abandon: ${{ steps.relance.outputs.abandon }}
     env:
@@ -1266,7 +1266,7 @@ jobs:
           # writes an e-mail only for what a person alone can do: none here, the clock starts the collection again until
           # 18:00 UTC). A new issue is locked: only the robot comments it. An app
           # cannot comment a locked issue: unlocked for the comment, locked again after. The lock is checked: a lock that fails twice leaves the issue open to
-          # anyone's words, which an ::error:: says (the run ends in red anyway, below; G.9).
+          # anyone's words, which an ::error:: says (the run ends in red anyway, below).
           verrouiller() {
             for _ in 1 2; do
               gh issue lock "$1" --repo "$REPO" --reason resolved > /dev/null 2>&1 || true

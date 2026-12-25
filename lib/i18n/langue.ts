@@ -1,5 +1,5 @@
 // The site's two languages: French at the site's own addresses, English at
-// the same addresses after /en, with the same segments (spec.md, EX-26: « /en/radiographie/<domaine> »). Pure, with no
+// the same addresses after /en, with the same segments (« /en/radiographie/<domaine> »). Pure, with no
 // dictionary: the server, the browser, next.config.ts and the tests share it. No « @/ » alias here: next.config.ts
 // imports it (lib/cache.ts).
 import type { fr } from "./fr";

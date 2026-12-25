@@ -1,4 +1,4 @@
-// SPF (couche 10, decision C2-1): who may send mail for a domain. The record is read as RFC 7208 reads it, without
+// SPF (couche 10): who may send mail for a domain. The record is read as RFC 7208 reads it, without
 // any sender: its networks (ip4, ip6), the domains it includes (include, redirect) and the names whose addresses it
 // authorises (a, mx), within the limit of 10 DNS lookups. A mechanism with a macro (%{…}) depends on the sender: it is
 // kept as « non évalué ». Nothing here judges the record (no « weak SPF »): it says who is authorised, not how well.

@@ -33,7 +33,7 @@ import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageStatique } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
 
-// A région (D.2; address: spec EX-26): its map with its départements, its council's sites, and its départements in the
+// A région: its map with its départements, its council's sites, and its départements in the
 // order of their names, each with its number of domains. The build prepares the right address of each région only
 // (generateStaticParams, dynamicParams = false): any other name answers « not found » before this page runs.
 export async function PageRegion({ langue, params }: PropsPageStatique<"cle">) {

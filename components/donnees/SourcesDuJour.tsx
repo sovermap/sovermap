@@ -4,7 +4,7 @@ import { formats } from "@/lib/i18n/format";
 import { donneesOuvertes as francais } from "@/lib/i18n/fr-donnees";
 import type { Langue } from "@/lib/i18n/langue";
 
-/** The day's sources (F.1): each source by its name, with the date of its file and what that date means. */
+/** The day's sources: each source by its name, with the date of its file and what that date means. */
 export function SourcesDuJour({ donnees, langue }: { donnees: DonneesOuvertes; langue: Langue }) {
   const t = langue === "en" ? anglais : francais;
   const { dateDite } = formats(langue);

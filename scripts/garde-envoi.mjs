@@ -5,12 +5,13 @@
 //     « https://github.com/sovermap/… » (another case, a port or SSH would push under a person's account);
 //   - a push to the organization unless the robot's credential helper is set exactly (an empty helper first, so that the
 //     personal account's credential manager never answers, then the robot's script);
-//   - in the WHOLE history that the pushed commit reaches, whatever the remote-tracking references say: a commit of the
-//     archived repository (its hash in the list), an author or committer who is neither the robot nor one of GitHub's
+//   - in the WHOLE history that the pushed commit reaches, whatever the remote-tracking references say: a forbidden
+//     commit (its hash in the list), an author or committer who is neither the robot nor one of GitHub's
 //     robots, and, toward the organization, more than one root;
-//   - in the commits the target remote does not have: a forbidden word or an old hash in a message; in the lines they add
+//   - in the commits the target remote does not have: a forbidden word or a forbidden hash in a message; in the lines they add
 //     (except on « donnees », whose contents are proven when the history is rebuilt and checked by the collection), a
-//     forbidden word, an old hash, a personal path or an e-mail address that is not allowed.
+//     forbidden word, a forbidden hash, a personal path or an e-mail address that is not allowed; and, toward the
+//     organization, a file or a folder that the root of the repository does not expect, whatever branch is checked out.
 // It reads the local list of forbidden words (`.prive/`, at the root of the main working tree), and prints numbers only.
 // No dependency.
 import { execFileSync } from "node:child_process";
@@ -18,12 +19,14 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import {
   adressesNonPermises,
+  argsFichiersPoses,
   argsPatch,
   CHEMIN_PERSONNEL,
   chercher,
   compiler,
   estCommitAncien,
   estDonneePublique,
+  horsDeLaRacine,
   identitePermise,
   lignesAjouteesParFichier,
   lireListe,
@@ -64,12 +67,19 @@ if (process.env["GIT_CONFIG_PARAMETERS"] || process.env["GIT_CONFIG_COUNT"]) {
 // case, a port, a percent-encoding, SSH or one of its aliases) is refused: it could be answered by a person's account.
 const locale =
   /^file:\/\//i.test(adresse) ||
-  (!/^[a-z][a-z0-9+.-]*:\/\//i.test(adresse) && !/^[^\s/\\]+@[^\s:]+:/.test(adresse) && !/^[A-Za-z0-9._-]{2,}:/.test(adresse));
+  (!/^[a-z][a-z0-9+.-]*:\/\//i.test(adresse) &&
+    !/^[^\s/\\]+@[^\s:]+:/.test(adresse) &&
+    !/^[A-Za-z0-9._-]{2,}:/.test(adresse));
 const versOrganisation = adresse.startsWith(ORGANISATION);
-if (!locale && !versOrganisation) refuse("seules l'adresse « https://github.com/sovermap/… », exactement, et un chemin local sont permis");
-if (versOrganisation && /%|\/\.\.?\/|@/.test(adresse.slice(ORGANISATION.length))) refuse("une adresse de l'organisation déguisée");
+if (!locale && !versOrganisation)
+  refuse("seules l'adresse « https://github.com/sovermap/… », exactement, et un chemin local sont permis");
+if (versOrganisation && /%|\/\.\.?\/|@/.test(adresse.slice(ORGANISATION.length)))
+  refuse("une adresse de l'organisation déguisée");
 const commun = essai("rev-parse", "--path-format=absolute", "--git-common-dir")?.trim() ?? "";
-if ((essai("for-each-ref", "refs/replace/") ?? "").trim() !== "" || (commun !== "" && existsSync(path.join(commun, "info", "grafts")))) {
+if (
+  (essai("for-each-ref", "refs/replace/") ?? "").trim() !== "" ||
+  (commun !== "" && existsSync(path.join(commun, "info", "grafts")))
+) {
   refuse("des remplacements d'objets de git (refs/replace, info/grafts) tromperaient ce contrôle");
 }
 if (versOrganisation) {
@@ -88,7 +98,7 @@ const texteListe = `${readFileSync(fichierMots, "utf8")}\n${readFileSync(fichier
 if (!listeLisible(texteListe)) refuse("la liste locale est mal encodée (UTF-8 attendu)");
 const liste = lireListe(texteListe);
 if (liste.mots.length === 0) refuse("la liste locale des mots interdits est vide");
-if (liste.empreintes.length === 0) refuse("la liste locale n'a aucune empreinte de l'ancien dépôt");
+if (liste.empreintes.length === 0) refuse("la liste locale n'a aucune empreinte interdite");
 const compilee = compiler(liste);
 /** @param {{ mots: number[], empreintes: number }} r */
 const touche = (r) => r.mots.length > 0 || r.empreintes > 0;
@@ -105,6 +115,7 @@ let anciens = 0;
 let identites = 0;
 let messages = 0;
 let ajouts = 0;
+let inattendus = 0;
 for (const ligne of lignes) {
   const [refLocale = "", shaLocal = "", refDistante = "", shaDistant = ""] = ligne.trim().split(/\s+/);
   if (/^refs\/heads\/proto\//.test(refLocale) || /^refs\/heads\/proto\//.test(refDistante)) {
@@ -118,12 +129,13 @@ for (const ligne of lignes) {
     const signataire = /^tagger (.*) <([^>]*)>/m.exec(etiquette);
     if (signataire === null || !identitePermise(signataire[1] ?? "", signataire[2] ?? "")) identites += 1;
     const texte = etiquette.slice(etiquette.indexOf("\n\n") + 2);
-    if (touche(chercher(texte, compilee)) || CHEMIN_PERSONNEL.test(texte) || adressesNonPermises(texte).length > 0) messages += 1;
+    if (touche(chercher(texte, compilee)) || CHEMIN_PERSONNEL.test(texte) || adressesNonPermises(texte).length > 0)
+      messages += 1;
   } else if (sorte !== "commit") {
     refuse("un envoi qui ne vise ni un commit ni une étiquette annotée");
   }
   // The whole history the pushed commit reaches: its hashes and identities are cheap to read, and never skipped because
-  // a remote-tracking reference (of an archived repository, or a renamed remote) already knows them.
+  // a remote-tracking reference (of a renamed remote, or another one) already knows them.
   const historique = (essai("log", "--format=%H%x00%P%x00%an%x00%ae%x00%cn%x00%ce", shaLocal) ?? "")
     .split("\n")
     .filter((l) => l !== "");
@@ -148,10 +160,21 @@ for (const ligne of lignes) {
   for (const sha of shas) {
     nouveaux += 1;
     const message = sansSignatureDependabot(git("show", "-s", "--format=%B", sha));
-    if (touche(chercher(message, compilee)) || CHEMIN_PERSONNEL.test(message) || adressesNonPermises(message).length > 0) {
+    if (
+      touche(chercher(message, compilee)) ||
+      CHEMIN_PERSONNEL.test(message) ||
+      adressesNonPermises(message).length > 0
+    ) {
       messages += 1;
     }
     if (donnees) continue;
+    if (
+      versOrganisation &&
+      git(...argsFichiersPoses(sha))
+        .split("\0")
+        .some((f) => f !== "" && horsDeLaRacine(f))
+    )
+      inattendus += 1;
     const fichiers = lignesAjouteesParFichier(git(...argsPatch(sha)));
     const sale = fichiers.some(
       ([f, ajoutees]) =>
@@ -162,14 +185,15 @@ for (const ligne of lignes) {
     if (sale) ajouts += 1;
   }
 }
-const trouves = anciens + identites + messages + ajouts;
+const trouves = anciens + identites + messages + ajouts + inattendus;
 if (trouves > 0) {
   refuse(
-    `${atteints} commit(s) atteints, dont ${nouveaux} nouveau(x) : ${anciens} commit(s) de l'ancien dépôt, ` +
+    `${atteints} commit(s) atteints, dont ${nouveaux} nouveau(x) : ${anciens} commit(s) interdit(s), ` +
       `${identites} identité(s) non permise(s), ${messages} message(s) et ${ajouts} commit(s) avec un mot interdit, ` +
-      "une ancienne empreinte, un chemin personnel ou une adresse non permise",
+      "une ancienne empreinte, un chemin personnel ou une adresse non permise, " +
+      `${inattendus} commit(s) avec un fichier que la racine du dépôt n'attend pas`,
   );
 }
 console.log(
-  `garde-envoi : ${atteints} commit(s) atteints, dont ${nouveaux} nouveau(x) ; ancien dépôt, identités, mots interdits : 0.`,
+  `garde-envoi : ${atteints} commit(s) atteints, dont ${nouveaux} nouveau(x) ; commits interdits, identités, mots interdits : 0.`,
 );

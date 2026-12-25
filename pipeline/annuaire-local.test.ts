@@ -67,7 +67,7 @@ const UTILES: [string, number, number][] = [
   ["siren", 720, 10],
 ];
 
-describe("the local directory, read by ranges (C.6)", () => {
+describe("the local directory, read by ranges", () => {
   it("lists the files of the current copy, by commit", async () => {
     const liste = [
       {
@@ -181,7 +181,7 @@ describe("the local directory, read by ranges (C.6)", () => {
     expect(lieuDe("pas du JSON")).toEqual({ commune: null, codePostal: null });
   });
 
-  it("never keeps an e-mail, a phone or a person's name in an office's name or commune: it is named by its kind (P13)", () => {
+  it("never keeps an e-mail, a phone or a person's name in an office's name or commune: it is named by its kind", () => {
     // The examples are put together at run time, so that scan:prive finds none in the repository.
     const courriel = ["accueil", "mairie.example"].join("@");
     const telephone = ["01", "23", "45", "67", "89"].join(" ");
@@ -227,7 +227,7 @@ describe("the local directory, read by ranges (C.6)", () => {
       modification: "2026-11-12",
     });
     expect(guichetDe({ name: "", types: "mairie" })).toBeNull();
-    // A category column keeps its known values only (P13): an office of another kind is never copied.
+    // A category column keeps its known values only: an office of another kind is never copied.
     expect(guichetDe({ name: "Exemple", types: "Une autre catégorie, écrite par quelqu'un" })).toBeNull();
     for (const type of TYPES_GUICHET) expect(guichetDe({ name: "Exemple", types: type })?.type).toBe(type);
     expect(guichetDe({ name: "Mairie", types: "mairie", siren: "12345", siret: "abc" })).toMatchObject({
@@ -239,7 +239,7 @@ describe("the local directory, read by ranges (C.6)", () => {
   });
 });
 
-describe("the publication of a copy of the local directory (C.6)", () => {
+describe("the publication of a copy of the local directory", () => {
   const fichier = (chemin: string, sha256: string) => ({
     chemin,
     taille: 1000,

@@ -1,6 +1,6 @@
 {
   "version": "2026-11-22",
-  "note": "Domaines de plateformes qui hébergent les sites ou les pages de leurs clients sous leur propre nom (créateurs de sites, blogs, réseaux sociaux, fournisseurs d'hébergement). Un nom de la liste qui en dépend est sa propre unité, et n'entre jamais dans le périmètre « État ». Liste provisoire de la partie B, tirée des noms les plus fréquents des listes officielles hors des domaines publics ; C.5 (22/11/2026) ajoute egnet.net, un fournisseur égyptien sous le domaine duquel le MESR donne le site d'un établissement public (www.ifao.egnet.net).",
+  "note": "Domaines de plateformes qui hébergent les sites ou les pages de leurs clients sous leur propre nom (créateurs de sites, blogs, réseaux sociaux, fournisseurs d'hébergement). Un nom de la liste qui en dépend est sa propre unité, et n'entre jamais dans le périmètre « État ». Liste provisoire, tirée des noms les plus fréquents des listes officielles hors des domaines publics ; egnet.net, ajouté le 22/11/2026, est un fournisseur égyptien sous le domaine duquel le MESR donne le site d'un établissement public (www.ifao.egnet.net).",
   "domaines": [
     "blog4ever.com",
     "canalblog.com",

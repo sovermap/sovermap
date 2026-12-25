@@ -36,7 +36,7 @@ async function communeDe(cle: string) {
   return { commune, departement, region };
 }
 
-// A commune (D.2; address: spec EX-26): the sites of its town hall, each with its operators and its retained seat. An
+// A commune: the sites of its town hall, each with its operators and its retained seat. An
 // address whose name is not the commune's answers with a permanent redirect to the right one.
 export async function PageCommune({ langue, params, searchParams }: PropsPageA<"cle">) {
   const d = dictionnaire(langue);
@@ -58,7 +58,7 @@ export async function PageCommune({ langue, params, searchParams }: PropsPageA<"
         titre: titreOnglet(t.ongletCommune(commune.nom)),
         description: t.descriptionPage(commune.nom),
         adresse,
-        // The pages of communes stay out of the engines' indexes (D.7: tens of thousands of pages of one model).
+        // The pages of communes stay out of the engines' indexes (tens of thousands of pages of one model).
         horsIndex: true,
       }}
       large

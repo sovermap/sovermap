@@ -17,7 +17,7 @@ import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
 
-// The territories (D.2, decision C2-2): the map of France, with the one list of the régions beside it and the overseas
+// The territories: the map of France, with the one list of the régions beside it and the overseas
 // collectivities that it does not draw (in the order of their names: a list, never a ranking), each with its number of
 // domains. Nothing under the map. Behind a closed door, no data is read: « not found ».
 export async function PageTerritoires({ langue }: PropsPage) {
@@ -30,7 +30,7 @@ export async function PageTerritoires({ langue }: PropsPage) {
   if (lu.statut === "absent") notFound();
   const index = lu.statut === "ok" ? lireIndexTerritoires(lu.donnees) : null;
   if (index === null || etat.statut !== "ok") indisponible();
-  // No office of the local directory yet: the page says why, and when it will come, rather than a list of zeros (E.1).
+  // No office of the local directory yet: the page says why, and when it will come, rather than a list of zeros.
   const vide = territoiresVides(index);
   const parts = vide ? null : partsDe(index);
   const ouverture = ouvertureDuTerritoire(

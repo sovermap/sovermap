@@ -1,4 +1,4 @@
-// Tests of the territory of a domain (C.6): made-up communes in a made-up copy of the COG (départements 96 and 99 do
+// Tests of the territory of a domain: made-up communes in a made-up copy of the COG (départements 96 and 99 do
 // not exist).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -45,7 +45,7 @@ const COG = [
   "ARM,99101,99,98,99D,Exemple-sur-Mer 1er Arrondissement,99001",
 ].join("\n");
 
-describe("the territory of a domain (C.6)", () => {
+describe("the territory of a domain", () => {
   const index = indexCommunes(COG);
 
   it("compares commune names without accents, case, ligatures, hyphens or abbreviations", () => {
@@ -168,7 +168,7 @@ describe("the territory of a domain (C.6)", () => {
   });
 });
 
-describe("the territories of the day's domains, in the collection (C.6)", () => {
+describe("the territories of the day's domains, in the collection", () => {
   const index = indexCommunes(COG);
   const ligne = (g: Record<string, unknown>) => JSON.stringify(g);
   const mairie = {
@@ -199,7 +199,7 @@ describe("the territories of the day's domains, in the collection (C.6)", () => 
     expect(guichets.map((g) => g.hotes)).toEqual([["www.mairie-exemple.example"], ["mairie-exemple.example"]]);
   });
 
-  it("controls the published offices' free text again (P13): a copy read under older rules never reaches the day's state", () => {
+  it("controls the published offices' free text again: a copy read under older rules never reaches the day's state", () => {
     const ecarts: Ecarts = {};
     const { guichets, ecartees } = lireGuichetsPublies(
       [

@@ -44,7 +44,7 @@ function jour(
   };
 }
 
-describe("the territories' index (C.6, D.2)", () => {
+describe("the territories' index", () => {
   const etat = jour([
     [
       "mairie-b.example",
@@ -155,7 +155,7 @@ describe("the territories' index (C.6, D.2)", () => {
     ]);
   });
 
-  it("says a domain whose web name did not answer: « repond » false, never counted as a determined category (D.2)", () => {
+  it("says a domain whose web name did not answer: « repond » false, never counted as a determined category", () => {
     const etat = jour([
       [
         "mairie-muette.example",
@@ -209,7 +209,7 @@ describe("the territories' index (C.6, D.2)", () => {
     });
   });
 
-  it("counts the verdict « outside the EU » whatever the category (C2-4), a name absent from the day as not answering, and adds up everywhere", () => {
+  it("counts the verdict « outside the EU » whatever the category, a name absent from the day as not answering, and adds up everywhere", () => {
     const etat = jour([
       [
         "mairie-a.example",
@@ -247,7 +247,7 @@ describe("the territories' index (C.6, D.2)", () => {
       expect(somme).toBe(territoire.domaines);
     }
   });
-  it("carries the reason of an undetermined category, only for a name that answered (D.7)", () => {
+  it("carries the reason of an undetermined category, only for a name that answered", () => {
     const etat = jour([
       [
         "mairie-a.example",

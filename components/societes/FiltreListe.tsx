@@ -11,7 +11,7 @@ const enNavigateur = () => true;
 const surLeServeur = () => false;
 
 /**
- * A field that narrows the domains shown on this page of a long list (F.5): each item that does not contain what is
+ * A field that narrows the domains shown on this page of a long list: each item that does not contain what is
  * typed is hidden, in the browser, nothing is sent anywhere, and a status line says how many are shown (WCAG 4.1.3).
  * Without JavaScript the list is whole, as the server wrote it, and the field stays disabled and says why (it keeps its
  * place: nothing moves when the page wakes up). `liste` is the id of the list; the page gives the field a new `key`

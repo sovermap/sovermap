@@ -143,7 +143,7 @@ describe("the scheduling of a collection", () => {
     );
     expect(r.questions.filter((q) => q === "ns1.hebergeur.example A")).toHaveLength(1);
     expect(resultat.hotes.get("mx.hebergeur.example")?.a).toEqual([{ adresse: "192.0.2.25", ttl: 300 }]);
-    // A second half (B.8) never asks again a host the first one measured and that answered; a failed one, it asks
+    // A second half never asks again a host the first one measured and that answered; a failed one, it asks
     // again (the name servers of a large host serve domains of both halves).
     const ns1 = resultat.hotes.get("ns1.hebergeur.example");
     const mx = resultat.hotes.get("mx.hebergeur.example");
@@ -1416,7 +1416,7 @@ describe("the scheduling of a collection", () => {
     }
   });
 
-  it("starts a second half from the first's counts: the day keeps its pauses, never as many again (B.8)", async () => {
+  it("starts a second half from the first's counts: the day keeps its pauses, never as many again", async () => {
     // The first half took the day's 3 pauses: the second one's first breach stops it, without a pause (each half had
     // its own 3 pauses). Its counts at the end are the day's.
     const { r, lignes } = await collecteEnPanne(domainesP(2_000), () => true, {

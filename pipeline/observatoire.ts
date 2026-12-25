@@ -189,9 +189,9 @@ const JOUR = /^\d{4}-\d{2}-\d{2}$/;
 const ID = /^\d{1,9}$/;
 
 /**
- * referentiels/demarches.json, read and checked at the border (C.8, D.2): each field typed and bounded, names and
+ * referentiels/demarches.json, read and checked at the border: each field typed and bounded, names and
  * domains valid, in the order of the identifiers. Its free texts (a démarche's name, its perimeter, its administration)
- * pass the control of personal data (P13): one found refuses the referential, to be read by hand, never published.
+ * pass the control of personal data: one found refuses the referential, to be read by hand, never published.
  */
 export function lireReferentielDemarches(brut: unknown): ReferentielDemarches {
   const objet = (v: unknown): Record<string, unknown> | null =>

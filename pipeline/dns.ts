@@ -1,5 +1,5 @@
 // DNS observation of one name (docs/methode.md § 4, couches 2 et 3). v0: the client is Node's resolver pointed at a
-// public resolver; the collection of T2 uses a local validating resolver (plan § 9).
+// public resolver; the collection uses a local validating resolver.
 import { Resolver } from "node:dns/promises";
 import { domaineEnregistre, normaliser } from "./noms";
 import type { DnsAnswer, DnsClient, DnsStatus, RecordType } from "./types";

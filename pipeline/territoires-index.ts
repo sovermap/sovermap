@@ -35,18 +35,18 @@ export function lireNomsCog(regionsCsv: string, departementsCsv: string, comerCs
 }
 
 /** A domain as the pages list it: its name, the category of its web name and whether it depends outside the EU. */
-/** `repond`: the web name answered that day; false: « does not answer », counted apart, never « undetermined » (D.2). */
+/** `repond`: the web name answered that day; false: « does not answer », counted apart, never « undetermined ». */
 type DomaineListe = {
   domaine: string;
   categorie: Categorie;
   horsUE: boolean | null;
   repond: boolean;
-  /** Why the category is « non déterminé » (D.7); absent when determined, and for a name that does not answer. */
+  /** Why the category is « non déterminé »; absent when determined, and for a name that does not answer. */
   raison?: Raison;
 };
 
 /**
- * What the domains of a territory are, by the category of their retained seat (the territories' map, chantier 4). The
+ * What the domains of a territory are, by the category of their retained seat (the territories' map). The
  * five counts add up to the territory's number of domains: a domain whose web name did not answer is counted apart
  * (« does not answer », never « not determined », method 0.4), then by the category of its seat. The site reads them; it
  * never counts them. « Outside the EU » is the verdict (true at the confirmed level as at the probable one: the home
@@ -217,7 +217,7 @@ export function indexTerritoires(
           ];
         }),
       ),
-      // A group's page is found by its SIREN (spec EX-26: /groupements/<SIREN>-<nom>): the département of its file.
+      // A group's page is found by its SIREN (/groupements/<SIREN>-<nom>): the département of its file.
       groupements: Object.fromEntries(
         trierCles(departements)
           .flatMap((code) =>

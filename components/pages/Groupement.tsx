@@ -30,7 +30,7 @@ async function groupementDe(cle: string) {
   return { siren, groupement, departement, region };
 }
 
-// A group of communes (D.2; address: spec EX-26, by its SIREN): its sites, each with its operators and its
+// A group of communes (its address is its SIREN): its sites, each with its operators and its
 // retained seat. An address whose name is not the group's answers with a permanent redirect to the right one.
 export async function PageGroupement({ langue, params, searchParams }: PropsPageA<"cle">) {
   const d = dictionnaire(langue);
@@ -52,7 +52,7 @@ export async function PageGroupement({ langue, params, searchParams }: PropsPage
         titre: titreOnglet(t.ongletGroupement(groupement.nom)),
         description: t.descriptionPage(groupement.nom),
         adresse,
-        // As the communes' (D.7): out of the engines' indexes.
+        // As the communes': out of the engines' indexes.
         horsIndex: true,
       }}
       large

@@ -65,7 +65,7 @@ if (!o.essai && memeCopie(fichiers, publiee)) {
   dire("nouvelle", "false");
 } else {
   const guichets: Guichet[] = [];
-  // The free text left out (P13): counted by kind of personal datum, never copied, never printed (the log is public).
+  // The free text left out: counted by kind of personal datum, never copied, never printed (the log is public).
   const ecarts: Ecarts = {};
   const etats: (string | null)[] = [];
   for (const fichier of fichiers) {
@@ -80,8 +80,8 @@ if (!o.essai && memeCopie(fichiers, publiee)) {
   const ecartes = Object.values(ecarts).flatMap((m) => Object.entries(m));
   console.log(
     ecartes.length === 0
-      ? "annuaire : aucun texte libre écarté (P13)."
-      : `annuaire : textes libres écartés (P13 : le guichet est nommé par sa nature et sa commune) : ${ecartes.map(([motif, n]) => `${n} pour ${motif}`).join(", ")}.`,
+      ? "annuaire : aucun texte libre écarté."
+      : `annuaire : textes libres écartés (le guichet est nommé par sa nature et sa commune) : ${ecartes.map(([motif, n]) => `${n} pour ${motif}`).join(", ")}.`,
   );
   const ecart = ecartVolume(guichets.length, publiee);
   if (ecart !== null && (guichets.length === 0 || !o["accepter-ecart"])) {

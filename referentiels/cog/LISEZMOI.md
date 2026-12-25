@@ -1,4 +1,4 @@
-# Code officiel géographique au 01/01/2026 (INSEE) : copie épinglée (C.6)
+# Code officiel géographique au 01/01/2026 (INSEE) : copie épinglée
 
 Les codes et les noms officiels des communes, des départements, des régions et de l'outre-mer, base de tout rattachement territorial (`docs/sources.md`, fiche 52, décision « retenue » : copie annuelle épinglée, mise à jour par PR comme la Public Suffix List). Lus le 21/11/2026 par l'API tabulaire de data.gouv.fr, par pages de 200 lignes (www.insee.fr ferme ses fichiers `*.csv` aux robots), avec le téléchargeur poli du projet.
 

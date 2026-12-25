@@ -224,7 +224,9 @@ describe("the hysteresis, the journal and the circuit breaker", () => {
     ]);
     expect(JSON.parse(journal("2026-11-22", b)).certainsSeulement).toBe(true);
     // Today's table gives the old network to the new company: only its name changed, nothing moved.
-    const memeSocieteNommee = bilan(demenage, demenage, publie, true, true, (as) => (as === 64496 ? "cloud-us" : undefined));
+    const memeSocieteNommee = bilan(demenage, demenage, publie, true, true, (as) =>
+      as === 64496 ? "cloud-us" : undefined,
+    );
     expect(memeSocieteNommee.changements).toEqual([]);
     // New rules and the cache lost: nothing is journalled, the rules' effect would be in it.
     expect(bilan(demenage, null, publie, true, true).changements).toEqual([]);
@@ -366,7 +368,7 @@ describe("the hysteresis, the journal and the circuit breaker", () => {
     expect(JSON.parse(fichiers.get("index/pays.json") ?? "{}")).toEqual({ US: { domaines: 2, domainesEtat: 2 } });
   });
 
-  it("compares a layer whose category is not determined but which depends on a seat outside the EU (rule C2-4)", () => {
+  it("compares a layer whose category is not determined but which depends on a seat outside the EU", () => {
     const hier = etat(10, 0);
     // Yesterday, d0 was served by a British company whose parent is unknown: outside the EU by its own seat, but its
     // farther seat, so its category, is not known (classer gives « non déterminé » with horsUE true).
@@ -460,7 +462,7 @@ describe("the figures", () => {
     expect(avant).not.toHaveProperty("citer");
   });
 
-  it("reads « every host silent » from the layer's reason, not from its list of hosts, which may be cut (D.2)", () => {
+  it("reads « every host silent » from the layer's reason, not from its list of hosts, which may be cut", () => {
     const e = etat(4, 0);
     const hote = (etatHote: "ok" | "echec") =>
       ({
@@ -497,7 +499,7 @@ describe("the figures", () => {
     expect(c.serveursDeNoms).toMatchObject({ domaines: 2, neRepondentPas: 2 });
   });
 
-  it("counts apart the domains whose company is known and whose parent was not found, in every layer (D.2)", () => {
+  it("counts apart the domains whose company is known and whose parent was not found, in every layer", () => {
     const e = etat(4, 0);
     const indetermine = (
       n: EnregistrementNom,
@@ -545,7 +547,7 @@ describe("the figures", () => {
     expect(c.serveursDeNoms).toMatchObject({ nonDetermine: 0, mereNonTrouvee: 1 });
   });
 
-  it("counts apart the domains whose name servers (or mail hosts) all stay silent, out of the denominator (D.2)", () => {
+  it("counts apart the domains whose name servers (or mail hosts) all stay silent, out of the denominator", () => {
     const e = etat(4, 0);
     const hote = (nomHote: string, etatHote: "ok" | "echec") =>
       ({
@@ -713,7 +715,7 @@ describe("the indexes", () => {
   });
 });
 
-describe("the day of each domain's last change (D.7)", () => {
+describe("the day of each domain's last change", () => {
   it("is today for a new or changed domain, otherwise yesterday's, and the day of yesterday's state the first time", () => {
     const hier = etat(4, 1);
     const aujourdhui = etat(5, 1);
@@ -847,7 +849,7 @@ describe("the figures' history", () => {
   });
 });
 
-describe("the index of the démarches (C.8, D.2)", () => {
+describe("the index of the démarches", () => {
   it("gives each démarche what the edition says of it and, when its address was measured, what serves it", () => {
     const e: Etat = {
       noms: new Map([["www.service.example", nom("www.service.example", "service.example", "hebergeur-fr", false)]]),

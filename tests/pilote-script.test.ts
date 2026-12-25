@@ -11,7 +11,17 @@ describe("the pilot's script", () => {
   it("refuses to run outside GitHub's runners", () => {
     const r = spawnSync(
       process.execPath,
-      ["--import", "tsx", "scripts/pilote-ecs.ts", "--donnees", "absent", "--iptoasn", "absent", "--sortie", "absent.json"],
+      [
+        "--import",
+        "tsx",
+        "scripts/pilote-ecs.ts",
+        "--donnees",
+        "absent",
+        "--iptoasn",
+        "absent",
+        "--sortie",
+        "absent.json",
+      ],
       { encoding: "utf8", env: { ...process.env, GITHUB_ACTIONS: "false" }, timeout: 60_000 },
     );
     expect(r.status).not.toBe(0);

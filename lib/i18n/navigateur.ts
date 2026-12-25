@@ -47,7 +47,7 @@ export const NAVIGATEUR_FR = {
     },
     horsUE: "hors UE",
     dansUE: "dans l’UE",
-    /** What the site shows and does not show (spec EX-25), in short; the whole text is the Method's first section. */
+    /** What the site shows and does not show, in short; the whole text is the Method's first section. */
     limites: {
       titre: "Ce que Sovermap montre, et ce qu’il ne montre pas",
       montre: `Pour chaque site de la liste, Sovermap montre qui le sert${NBSP}: son réseau, l’exploitant de ce réseau, sa maison mère et les pays de leurs sièges. Il montre aussi ses serveurs de noms et son courriel. Chaque fait a sa source et, selon le cas, sa date ou son niveau de preuve.`,
@@ -63,7 +63,7 @@ export const NAVIGATEUR_FR = {
     erreur: "La recherche n’a pas pu se charger. Réessayez plus tard.",
     nombre: (n: number) => (n === 0 ? "Aucun résultat" : n === 1 ? "1 résultat" : `${n}${NBSP}résultats`),
     categories: { d: "Domaine", s: "Exploitant", m: "Ministère ou service de l’État", p: "Pays du siège" },
-    /** An operator that is a public body: its nature, never « Exploitant » alone (D.3, correction 1). */
+    /** An operator that is a public body: its nature, never « Exploitant » alone. */
     natures: {
       administration: "Administration de l’État",
       gip: "Groupement d’intérêt public",
@@ -128,7 +128,7 @@ export const NAVIGATEUR_EN = {
     },
     horsUE: "outside the EU",
     dansUE: "in the EU",
-    /** What the site shows and does not show (spec EX-25), in short; the whole text is the Method's first section. */
+    /** What the site shows and does not show, in short; the whole text is the Method's first section. */
     limites: {
       titre: "What Sovermap shows, and what it does not show",
       montre:
@@ -145,7 +145,7 @@ export const NAVIGATEUR_EN = {
     erreur: "The search could not load. Try again later.",
     nombre: (n: number) => (n === 0 ? "No results" : n === 1 ? "1 result" : `${n} results`),
     categories: { d: "Domain", s: "Operator", m: "Ministry or government office", p: "Country of headquarters" },
-    /** An operator that is a public body: its nature, never “Operator” alone (D.3, correction 1). */
+    /** An operator that is a public body: its nature, never “Operator” alone. */
     natures: {
       administration: "Government body",
       gip: "Public consortium (GIP)",

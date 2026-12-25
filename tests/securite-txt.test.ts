@@ -61,7 +61,7 @@ describe("llms.txt", () => {
 describe("the IndexNow key", () => {
   it("is served by its own file, which holds the key and nothing else", () => {
     expect(CLE_INDEXNOW).toMatch(/^[a-z0-9]{32}$/);
-    // Never a word of hexadecimal digits only: scan:prive reads those as possible hashes of an archived repository.
+    // Never a word of hexadecimal digits only: scan:prive reads those as possible forbidden hashes.
     expect(CLE_INDEXNOW).not.toMatch(/^[0-9a-f]+$/);
     expect(readFileSync(`public${CHEMIN_CLE_INDEXNOW}`, "utf8")).toBe(CLE_INDEXNOW);
   });

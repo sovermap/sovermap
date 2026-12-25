@@ -196,7 +196,7 @@ export const TYPE_DEPARTEMENT = "cg (Collectivité locale)";
 export const TYPE_REGION = "cr (Collectivité locale)";
 export const TYPES_GUICHET: readonly string[] = [TYPE_MAIRIE, TYPE_GROUPEMENT, TYPE_DEPARTEMENT, TYPE_REGION];
 
-/** How an office is named when its own name holds a personal datum (P13): by its kind, then its commune. */
+/** How an office is named when its own name holds a personal datum: by its kind, then its commune. */
 const NOM_DU_TYPE: Readonly<Record<string, string>> = {
   [TYPE_MAIRIE]: "Mairie",
   [TYPE_GROUPEMENT]: "Groupement de communes",
@@ -214,7 +214,7 @@ export function nomDeRemplacement(type: string, commune: string | null): string 
 
 /**
  * One office from the values of its row (the useful columns only); null without a name, or of another kind. Its free
- * text (its name, its commune) passes the control of personal data (P13): a name that
+ * text (its name, its commune) passes the control of personal data: a name that
  * holds an e-mail address, a phone or a person's name is never kept, and counted in `ecarts`; the office is then named
  * by its kind and its commune. Each text is controlled whole (2,000 characters at most), then cut (300 for the name,
  * 120 for the commune): a datum cut in two is never published.
@@ -248,7 +248,7 @@ const COMPRESSEURS = {
 
 /**
  * Reads one file of the copy: its footer, then each useful column on its own; returns its offices of the kinds kept,
- * and the number of the others (another kind, or none), never copied. The free text left out (P13) is counted in
+ * and the number of the others (another kind, or none), never copied. The free text left out is counted in
  * `ecarts`.
  */
 export async function lireFichier(
@@ -305,7 +305,7 @@ export async function lireFichier(
 /**
  * The version of the reading's rules (the columns kept, the kinds of office, the control of personal data): a copy read
  * under older rules is read again even when its files did not change, so that a correction reaches « donnees » at once.
- * 2: the offices' free text passes P13 (23/11/2026).
+ * 2: the offices' free text passes the control of personal data (23/11/2026).
  */
 export const VERSION_LECTURE = 2;
 

@@ -6,6 +6,7 @@ import { fr } from "@/lib/i18n/fr";
 import { methode, PAGES_DE_TEXTE, typographie } from "@/lib/i18n/fr-textes";
 import { DEPOT } from "@/lib/llms";
 import { liensDe, type PageDeTexte } from "@/lib/textes";
+import { FABRICATION_D_UN_TEXTE, MOTS_DE_FABRICATION } from "./mots-hors-messages";
 
 /** Every sentence of a page, its sources' included. */
 const textesDe = (p: PageDeTexte): string[] => [
@@ -23,14 +24,14 @@ const textesDe = (p: PageDeTexte): string[] => [
     .flatMap((x) => (typeof x === "string" ? [x] : "lien" in x ? [x.lien] : "citation" in x ? [x.citation] : [])),
 ];
 
-describe("no statement on how a text was written", () => {
-  it("is on no page and in no shared word", () => {
+describe("the words that never go on a page", () => {
+  it("are on no page and in no shared word", () => {
     for (const p of PAGES_DE_TEXTE) {
       for (const texte of textesDe(p)) {
-        expect(texte, p.chemin).not.toMatch(/rédigée? par une (intelligence artificielle|IA)|sans relecture/i);
+        expect(texte, p.chemin).not.toMatch(FABRICATION_D_UN_TEXTE);
       }
     }
-    expect(JSON.stringify([fr.footer, fr.textes])).not.toMatch(/intelligence artificielle|relecture/);
+    expect(JSON.stringify([fr.footer, fr.textes])).not.toMatch(MOTS_DE_FABRICATION);
   });
 });
 

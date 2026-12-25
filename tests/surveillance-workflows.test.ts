@@ -3,6 +3,7 @@
 // any token, and an unchecked production is said.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { PHRASES_HORS_FICHIER } from "./mots-hors-messages";
 
 const lire = (nom: string) => readFileSync(`.github/workflows/${nom}`, "utf8");
 /** The text of one job, from its name to the next job's. */
@@ -74,7 +75,7 @@ describe("who may write an e-mail", () => {
     }
   });
 
-  it("holds no number of a work package in the comments of the clock, the checks and the alert workflows", () => {
+  it("holds no internal reference in the comments of the clock, the checks and the alert workflows", () => {
     const fichiersCodes = [
       ...["alerte", "controle-mensuel", "controle-quotidien", "copies", "deploiement", "fraicheur"].map(
         (f) => `${dossier}/${f}.yml`,
@@ -84,10 +85,10 @@ describe("who may write an e-mail", () => {
       "scripts/controle/controle.mjs",
       "scripts/controle/regles.mjs",
     ];
-    for (const f of fichiersCodes) expect(readFileSync(f, "utf8"), f).not.toMatch(/chantier \d/i);
+    for (const f of fichiersCodes) expect(readFileSync(f, "utf8"), f).not.toMatch(PHRASES_HORS_FICHIER);
   });
 
-  it("holds no phrase for a work session in the clock, the checks and the workflows but the collection's", () => {
+  it("holds no internal phrase in the clock, the checks and the workflows but the collection's", () => {
     const fichiersCodes = [
       ...fichiers.filter((f) => f !== "collecte.yml").map((f) => `${dossier}/${f}`),
       "horloge/worker.mjs",
@@ -96,9 +97,7 @@ describe("who may write an e-mail", () => {
       "scripts/controle/regles.mjs",
     ];
     for (const f of fichiersCodes) {
-      expect(readFileSync(f, "utf8"), f).not.toMatch(
-        /session de travail|dans ta session|regarde l['’]issue|applique l['’]urgence|fais le point des quotas|écris : /i,
-      );
+      expect(readFileSync(f, "utf8"), f).not.toMatch(PHRASES_HORS_FICHIER);
     }
   });
 });

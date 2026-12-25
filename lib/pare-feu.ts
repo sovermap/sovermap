@@ -58,7 +58,7 @@ export const REGLE_DEFI_CHROME = {
 /** (b) Everything refused but the waiting page and its files: past 80 % of a limit of the team, or in a security emergency (docs/urgence.md). */
 export const REGLE_URGENCE_PORTE = {
   name: "Urgence (b) : seulement la page d'attente",
-  description: "E.7 et I.4 : tout est refuse sauf la page d'attente et ses fichiers ; desactivee hors urgence.",
+  description: "Tout est refuse sauf la page d'attente et ses fichiers ; desactivee hors urgence.",
   // Google's robots pass here too, by their agent AND their network: Google drops an indexed address that answers a 403,
   // and an agent is written by the client, while a network that Google runs also carries other clients (a script hosted
   // there). « Not (Google's agent AND Google's network) » is two groups. Known limit: the other engines

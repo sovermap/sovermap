@@ -48,7 +48,7 @@ export type Exploitant = {
   categorie: Categorie;
   preuve: string;
   niveau: Niveau;
-  /** The level of « this company serves the name, and has its seat there », without its parents (rule C2-4). */
+  /** The level of « this company serves the name, and has its seat there », without its parents. */
   niveauSociete: Niveau;
 };
 
@@ -62,7 +62,7 @@ export type CoucheAdresses = {
   categorie: Categorie;
   horsUE: boolean | null;
   niveau: Niveau;
-  /** Why the verdict is « non déterminé »; null when it is determined (D.2, method 0.4). */
+  /** Why the verdict is « non déterminé »; null when it is determined. */
   raison: Raison | null;
   controle: { resolveur: string; accord: boolean } | null;
 };
@@ -225,7 +225,7 @@ export type CoucheHotes = {
    */
   muets: string[];
   categorie: Categorie;
-  /** At least one host depends on a company whose own seat, or whose ultimate parent's, is outside the EU (C2-4); null
+  /** At least one host depends on a company whose own seat, or whose ultimate parent's, is outside the EU; null
    * when undetermined. */
   horsUE: boolean | null;
   niveau: Niveau;
@@ -282,7 +282,7 @@ export function coucheHotes(
   heure: string,
   /**
    * How one host's addresses are read: with its control of the day, by default; the day's state also lets a host carry
-   * an agreement, as a web name does (B.6).
+   * an agreement, as a web name does.
    */
   lire: (hote: string, m: MesureNom) => CoucheAdresses = (hote, m) =>
     coucheAdresses(m, controles.get(hote) ?? null, perimetre, contexte, heure),

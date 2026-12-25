@@ -1,5 +1,5 @@
 // Names of the reference list: internal or technical names (excluded, docs/methode.md § 3), registrable domain and web
-// name (decision D1, b2).
+// name.
 
 /** Second-level suffixes under which names are registered (a short list, enough for the public-sector list). */
 const SUFFIXES_DE_DEUXIEME_NIVEAU = new Set([
@@ -128,7 +128,7 @@ export function raisonExclusion(
   return null;
 }
 
-/** The web name of a domain: `www.` if it is in the list, otherwise the apex (decision D1, b2). */
+/** The web name of a domain: `www.` if it is in the list, otherwise the apex. */
 export function nomWeb(domaine: string, nomsConnus: ReadonlySet<string>): string {
   const d = normaliser(domaine);
   return nomsConnus.has(`www.${d}`) ? `www.${d}` : d;

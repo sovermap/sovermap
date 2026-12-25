@@ -1,7 +1,7 @@
 # Local files, never sent to Vercel by the CLI, which does not read .gitignore. Previews are made from a copy
 # (git archive) anyway.
 .prive/
-CLAUDE.local.md
 local/
 essais/
 echantillon/
+*.local.md

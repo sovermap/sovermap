@@ -42,7 +42,7 @@ function principal() {
   if (!listeLisible(texteListe)) refuse("la liste locale est mal encodée (UTF-8 attendu)");
   const liste = lireListe(texteListe);
   if (liste.mots.length === 0) refuse("la liste locale des mots interdits est vide");
-  if (liste.empreintes.length === 0) refuse("la liste locale n'a aucune empreinte de l'ancien dépôt");
+  if (liste.empreintes.length === 0) refuse("la liste locale n'a aucune empreinte interdite");
   const compilee = compiler(liste);
   const utilisateur = process.platform === "win32" ? userInfo().username.toLowerCase() : "";
 

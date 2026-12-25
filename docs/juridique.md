@@ -195,7 +195,7 @@ Version du 18/11/2026. Toutes les sources ont été lues le **18/11/2026**. Ce q
   - un fait technique daté et sourcé ne porte pas, en lui-même, atteinte à l'honneur ;
   - le risque naît d'une **qualification** : « non conforme », « illégal », « viole la loi SREN ».
 - **Parades** :
-  - ne jamais qualifier juridiquement un site (cahier, § 2) ;
+  - ne jamais qualifier juridiquement un site ;
   - un vocabulaire neutre ;
   - garder les preuves datées, qui prouvent la vérité des faits ;
   - une page Corrections.
@@ -210,7 +210,7 @@ Version du 18/11/2026. Toutes les sources ont été lues le **18/11/2026**. Ce q
 ### 3.3 Marques
 - **Le principe** : le Code de la propriété intellectuelle interdit l'usage d'une marque « dans la vie des affaires » sans autorisation (art. L713-2).
 - **L'exception** : il permet de l'utiliser « pour désigner ou mentionner des produits ou des services comme étant ceux du titulaire de cette marque » (art. L713-6, I, 3°).
-- **Parade** : des noms de sociétés en texte simple, jamais de logo, et rien qui suggère un partenariat (cahier, § 5.3).
+- **Parade** : des noms de sociétés en texte simple, jamais de logo, et rien qui suggère un partenariat.
 
 ### 3.4 Le droit des bases de données
 - **CPI, art. L342-1** : le producteur d'une base peut interdire l'extraction ou la réutilisation d'une partie « qualitativement ou quantitativement substantielle ».

@@ -98,7 +98,7 @@ describe("the Public Suffix List", () => {
   });
 });
 
-describe("the official lists (C.5)", () => {
+describe("the official lists", () => {
   it("reads quoted CSV fields", () => {
     expect([...lignesCsv('a,"b, c","d ""e"""\nf,g,h\n')]).toEqual([
       ["a", "b, c", 'd "e"'],

@@ -83,7 +83,7 @@ describe("the démarches of the Observatoire (referentiels/demarches.json)", () 
     // The whole reference list is built from the real copies: beyond the default 5 s when the whole suite runs at once.
   }, 30_000);
 
-  it("are read at the border: every field checked, and a text that may name a person refused (P13)", () => {
+  it("are read at the border: every field checked, and a text that may name a person refused", () => {
     const lu = lireReferentielDemarches(demarches);
     expect(lu.edition).toBe(demarches.source.edition);
     expect(lu.demarches).toHaveLength(demarches.demarches.length);

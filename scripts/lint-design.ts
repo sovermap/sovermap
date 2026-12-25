@@ -1,4 +1,4 @@
-// npm run lint:design : the design bans of the cahier (§8.3, DESIGN.md §12), checked line by line in the interface
+// npm run lint:design : the design bans (DESIGN.md §12), checked line by line in the interface
 // sources; and no text written in a component (every text comes from the dictionary, lib/i18n/: DESIGN.md §9).
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -26,7 +26,9 @@ for (const file of files) {
   if (!file.startsWith("lib/i18n/")) {
     for (const texte of findHardcodedTexts(file, source)) {
       total += 1;
-      console.error(`${file}:${texte.line}  no-hardcoded-text (DESIGN.md §9 : tout texte vient du dictionnaire, lib/i18n/)`);
+      console.error(
+        `${file}:${texte.line}  no-hardcoded-text (DESIGN.md §9 : tout texte vient du dictionnaire, lib/i18n/)`,
+      );
       console.error(`    ${texte.excerpt}`);
     }
   }

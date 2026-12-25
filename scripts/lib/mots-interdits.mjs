@@ -3,7 +3,7 @@
 // The list itself is never in the repository: on the PC, the folder `.prive/` (ignored by Git); in the CI, the secret
 // PRIVE_MOTS. A result is a number or a place, never a value.
 
-/** A line of 40 hexadecimal characters is a hash of an archived repository. */
+/** A line of 40 hexadecimal characters is a forbidden hash. */
 const EMPREINTE = /^[0-9a-f]{40}$/;
 /** A hexadecimal word of 7 to 40 characters, bounded by anything that is neither a letter nor a digit. */
 const HEXA = /(?<![\p{L}\p{N}])[0-9a-f]{7,40}(?![\p{L}\p{N}])/giu;
@@ -13,7 +13,7 @@ export const LONGUEUR_MIN = 4;
 /**
  * Reads a list: one entry per line; blank lines and « # » comments are skipped; « ~ » first marks a first name, a
  * common word or a word of the published data, searched outside the measured data only; a line of 40 hexadecimal
- * characters is a hash of an archived repository (any case). Entries shorter than 4 characters are dropped.
+ * characters is a forbidden hash (any case). Entries shorter than 4 characters are dropped.
  * @param {string} texte
  * @returns {{ mots: { valeur: string, horsDonnees: boolean }[], empreintes: string[] }}
  */
@@ -66,7 +66,7 @@ export function compiler(liste) {
 }
 
 /**
- * The forbidden words (their numbers in the list, from 1) and an archived repository's hashes found in one text. In
+ * The forbidden words (their numbers in the list, from 1) and the forbidden hashes found in one text. In
  * measured data (`donnees: true`), the words marked « ~ » are not searched; a hash always is (the rule's exception
  * never holds for a hash). Never a value.
  * @param {string} texte
@@ -89,12 +89,13 @@ export function chercher(texte, compilee, options = {}) {
 }
 
 /**
- * Is this commit itself one of an archived repository's (its full hash in the list)? A push that carries one would
+ * Is this commit itself a forbidden one (its full hash in the list)? A push that carries one would
  * carry that history and its identities.
  * @param {string} sha
  * @param {{ prefixes: Set<string> }} compilee
  */
-export const estCommitAncien = (sha, compilee) => /^[0-9a-f]{40}$/i.test(sha) && compilee.prefixes.has(sha.toLowerCase());
+export const estCommitAncien = (sha, compilee) =>
+  /^[0-9a-f]{40}$/i.test(sha) && compilee.prefixes.has(sha.toLowerCase());
 
 /**
  * The one line a commit message may hold with GitHub's support address: Dependabot's sign-off, exactly. Assembled at run time, so that this file itself holds no full address.
@@ -143,7 +144,10 @@ export function adressePermise(adresse) {
  * @returns {string[]}
  */
 export function adressesNonPermises(texte) {
-  return [...String(texte).matchAll(ADRESSE)].map((m) => m[0]).filter((a) => !adressePermise(a)).map((a) => a.split(/[@＠]/)[1] ?? "?");
+  return [...String(texte).matchAll(ADRESSE)]
+    .map((m) => m[0])
+    .filter((a) => !adressePermise(a))
+    .map((a) => a.split(/[@＠]/)[1] ?? "?");
 }
 
 /**
@@ -163,7 +167,10 @@ export function lignesAjouteesParFichier(diff) {
       courant = "";
       dansMorceau = false;
     } else if (!dansMorceau && ligne.startsWith("+++ ")) {
-      const brut = ligne.slice(4).trim().replace(/^"(.*)"$/, "$1");
+      const brut = ligne
+        .slice(4)
+        .trim()
+        .replace(/^"(.*)"$/, "$1");
       courant = brut === "/dev/null" ? "" : brut.replace(/^b\//, "");
     } else if (ligne.startsWith("@@")) {
       dansMorceau = true;
@@ -225,4 +232,79 @@ export function identitePermise(nom, adresse) {
  * tree against its own, or the whole tree for a root commit.
  * @param {string} sha
  */
-export const argsPatch = (sha) => ["diff-tree", "--root", "-p", "-U0", "--no-commit-id", "--no-renames", "--no-color", "--no-ext-diff", sha];
+export const argsPatch = (sha) => [
+  "diff-tree",
+  "--root",
+  "-p",
+  "-U0",
+  "--no-commit-id",
+  "--no-renames",
+  "--no-color",
+  "--no-ext-diff",
+  sha,
+];
+
+/**
+ * What the repository holds at its root, and nothing else: a file or a folder that is not on this list is a local file
+ * added by mistake. A new one enters here first, in the same change.
+ */
+const RACINE_DU_DEPOT = new Set([
+  ".env.example",
+  ".gitattributes",
+  ".github/",
+  ".gitignore",
+  ".nvmrc",
+  ".prettierignore",
+  ".prettierrc.json",
+  ".vercelignore",
+  "CONTRIBUTING.md",
+  "DESIGN.md",
+  "LICENCE-DONNEES.md",
+  "LICENSE",
+  "README.md",
+  "SECURITY.md",
+  "app/",
+  "components/",
+  "docs/",
+  "e2e-site/",
+  "e2e/",
+  "eslint.config.mjs",
+  "horloge/",
+  "lib/",
+  "next.config.ts",
+  "package-lock.json",
+  "package.json",
+  "pipeline/",
+  "playwright.config.ts",
+  "playwright.site.config.ts",
+  "postcss.config.mjs",
+  "public/",
+  "referentiels/",
+  "scripts/",
+  "tests/",
+  "tsconfig.json",
+  "vercel.json",
+  "vitest.config.mts",
+]);
+
+/**
+ * A tracked file (its path from the root, with « / ») that the root of the repository does not expect.
+ * @param {string} fichier
+ */
+export function horsDeLaRacine(fichier) {
+  const barre = fichier.indexOf("/");
+  if (!RACINE_DU_DEPOT.has(barre === -1 ? fichier : fichier.slice(0, barre + 1))) return true;
+  // Deeper down, no hidden file nor folder either, but the address that a standard asks for (RFC 8615).
+  const dessous = barre === -1 ? [] : fichier.slice(barre + 1).split("/");
+  return dessous.some((morceau) => morceau.startsWith(".") && morceau !== ".well-known");
+}
+
+/**
+ * The arguments of git that list the files a commit adds or changes (a merge: those that differ from every parent). A file
+ * added then removed before the push would still be read in the public history: every commit is looked at, not the last one.
+ * @param {string} sha
+ */
+export const argsFichiersPoses = (sha) => [
+  ...["diff-tree", "--no-commit-id", "--root", "-r", "-c", "-z", "--no-renames", "--name-only", "--diff-filter=d"],
+  sha,
+];

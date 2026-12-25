@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
     SOVERMAP_ORIGINE: origineDuSite(),
   },
   poweredByHeader: false,
-  // No source map is ever served in production (cahier §6).
+  // No source map is ever served in production.
   productionBrowserSourceMaps: false,
   reactStrictMode: true,
   // No image goes through the optimizer (the site draws its images in code and serves its few files as they are).

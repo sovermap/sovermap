@@ -56,7 +56,7 @@ export const en = {
     partage: "Sovermap · Who hosts the French state? The site is in preparation.",
   },
   /**
-   * The share images of the full site (D.7, proposal A « la question »: public/partage/<type>.png, drawn by
+   * The share images of the full site (« la question »: public/partage/<type>.png, drawn by
    * scripts/design/partage.ts), one per kind of page: its kind, its question, one sentence; and their text alternative.
    */
   partage: {
@@ -85,12 +85,12 @@ export const en = {
     },
     alt: ENTETE_EN.alt,
   },
-  /** The text pages (part E): their shared words. Each page's own words: lib/i18n/fr-textes.ts. */
+  /** The text pages: their shared words. Each page's own words: lib/i18n/fr-textes.ts. */
   textes: {
     /** On the map of the site, in French: its Radiographies are the ones that the index keeps. */
     autresSites: "Other French government sites:",
     sources: "Sources",
-    /** The contents of a long text page (F.9): the title of the list above its sections' titles. */
+    /** The contents of a long text page: the title of the list above its sections' titles. */
     sommaire: "Contents",
     revision: (date: string) => `Last updated: ${date}.`,
   },
@@ -106,7 +106,7 @@ export const en = {
     enRetard: "Data overdue",
     retard: "No collection for more than 36 hours.",
   },
-  /** The Quality page (D.2, EX-16): what the day's collection measured and how it was checked. */
+  /** The Quality page: what the day's collection measured and how it was checked. */
   qualite: {
     titre: COQUE_EN.coque.navigation.qualite,
     description:
@@ -169,7 +169,7 @@ export const en = {
       /** What the status column says of a copy the site holds with its date (the lists and files it is made from). */
       copieEtat: "dated copy",
     },
-    /** The guards of the day's collection and their limits (proposals B and C). */
+    /** The guards of the day's collection and their limits. */
     gardeFous: {
       echecs: "Failures not confirmed by the control resolver",
       pannes: "Domains with a confirmed outage",
@@ -182,7 +182,7 @@ export const en = {
       colonnes: { controle: "Check", valeur: "Value", limite: "Limit", resultat: "Result" },
     },
   },
-  /** The Radiographie of a domain (D.2; spec R2, R3, R5): its layers, from the site to the country of a seat. */
+  /** The Radiographie of a domain: its layers, from the site to the country of a seat. */
   reponses: REPONSES_EN,
   radiographie: {
     titre: (domaine: string) => `${domaine}: who hosts this site?`,
@@ -191,7 +191,7 @@ export const en = {
     description: (domaine: string) =>
       `Who hosts ${domaine}? Its network, its operator, the parent company and where they are headquartered. Each fact has its source.`,
     surtitre: "Hosting profile",
-    /** What “hosted by” means, and what the page does not say (spec EX-25), under its answer. */
+    /** What “hosted by” means, and what the page does not say, under its answer. */
     limites:
       "“Hosted by” or “delivered by” means that the site’s address leads to this operator’s network. This page does not say where the servers are, where users’ data is kept, or whether the site complies with the law. See ",
     limitesLien: "what Sovermap shows, and what it does not show",
@@ -276,7 +276,7 @@ export const en = {
     serveurs: {
       titre: "Name servers",
       valeur: (n: number) => (n === 1 ? "1 name server" : `${n} name servers`),
-      /** D.7: a sentence that explains, never a bare “answers not validated” (the glossary says what DNSSEC is). */
+      /** A sentence that explains, never a bare “answers not validated” (the glossary says what DNSSEC is). */
       dnssecOui: "DNSSEC: the zone’s answers could be verified.",
       dnssecNon:
         "DNSSEC: no verifiable signature guarantees that the zone’s answers were not altered on the way. Sovermap does not judge this point.",
@@ -316,7 +316,7 @@ export const en = {
       desaccord: "two measurements differ",
       "sources-insuffisantes": "too few sources",
     },
-    /** Why a verdict is “undetermined” (D.7): one line for each reason, never a guess. */
+    /** Why a verdict is “undetermined”: one line for each reason, never a guess. */
     raisonTitre: "Why?",
     raisons: {
       "mere-non-trouvee":
@@ -336,7 +336,7 @@ export const en = {
       role: { "hébergé par": "Hosted by", "diffusé par": "Delivered by" },
       preuve: "Evidence",
       aucune: "No operator found",
-      /** After “Hosted by”: a network that no company of the table is linked to (D.2, method 0.4): said, never guessed. */
+      /** After “Hosted by”: a network that no company of the table is linked to: said, never guessed. */
       sansSociete: "a network whose operator is not known",
       source: "The method’s tables",
     },
@@ -348,7 +348,7 @@ export const en = {
       /** The same in the chain, where the operator has just been named. */
       aucune: "none",
       nomNonPublie: "name not published that day",
-      /** The company is known, its parent was searched for and not found (D.2, method 0.4). */
+      /** The company is known, its parent was searched for and not found. */
       nonTrouvee: (date: string | null) => (date === null ? "not found" : `not found (searched on ${date})`),
       /** “The parent company of OVH SAS is OVH Groupe”; one more company, “…, whose parent company is…”. */
       chaine: ([premier = "", ...suite]: readonly string[]) =>
@@ -358,7 +358,7 @@ export const en = {
       titre: "Country of headquarters",
       /** “United States · outside Europe”; “France” once, never “France · France”. */
       valeur: (pays: string, categorie: string) => (pays === categorie ? pays : `${pays} · ${categorie}`),
-      /** Both seats, when the company's and its ultimate parent's differ (rule C2-4: the farther one is retained). */
+      /** Both seats, when the company's and its ultimate parent's differ (the farther one is retained). */
       deuxSieges: (paysSociete: string, paysMere: string) =>
         `Operator’s headquarters: ${paysSociete}. Parent company’s headquarters: ${paysMere}.`,
       sansMere: "Parent company not found.",
@@ -389,21 +389,21 @@ export const en = {
     },
     verifier: MORCEAUX_EN.verifier,
   },
-  /** The companies (D.2, R9): who hosts or delivers the measured sites, who owns whom. */
+  /** The companies: who hosts or delivers the measured sites, who owns whom. */
   societes: {
     titre: COQUE_EN.coque.navigation.societes,
     description:
       "Who serves the domains of French public bodies: the list of operators, with their headquarters, their parent company and the number of domains of each.",
     entete: "The list of companies and public bodies",
     domaines: (n: number, texte: string) => (n === 1 ? "1 domain served" : `${texte} domains served`),
-    /** The views and the search of a long list of domains (F.5). */
+    /** The views and the search of a long list of domains. */
     filtre: {
       titre: "View the domains",
       tout: (n: string) => `All (${n})`,
       etat: (n: string) => `French government domains (${n})`,
       autres: (n: string) => `Other domains (${n})`,
     },
-    /** The ministries linked to the French government domains of a company's page (F.5): all of them, never a ranking. */
+    /** The ministries linked to the French government domains of a company's page: all of them, never a ranking. */
     parMinistere: {
       titre: "French government domains, by ministry",
       note: "In alphabetical order, from the state’s directory (DILA’s Référentiel). A domain can belong to several ministries or offices.",
@@ -435,7 +435,7 @@ export const en = {
       [`${nom}: parent company, headquarters and domains served`, `${nom}: parent company and domains served`] as const,
     /** A page of the list past the first: its number in its title (RGAA 8.6), never the first page's title twice. */
     titrePageSuite: (nom: string, p: number, n: number) => `${nom}: domains served, page${NBSP}${p} of${NBSP}${n}`,
-    /** A view of the list (F.5): its own title, never the whole list's twice. */
+    /** A view of the list: its own title, never the whole list's twice. */
     titrePageVue: (nom: string, vue: "etat" | "autres") =>
       `${nom}: ${vue === "etat" ? "French government domains served" : "other domains served"}`,
     versPays: (ou: string) => `The operators whose reference headquarters is ${ou}`,
@@ -473,7 +473,7 @@ export const en = {
     siegePropre: "Operator’s headquarters",
     siegeMere: "Parent’s headquarters",
   },
-  /** The démarches' page (C.8, D.2): the online démarches of the DINUM's Observatoire, the most used first. */
+  /** The démarches' page: the online démarches of the DINUM's Observatoire, the most used first. */
   demarches: {
     titre: COQUE_EN.coque.navigation.demarches,
     description:
@@ -513,7 +513,7 @@ export const en = {
     /** The link from the ministries' list. */
     lien: "See who serves the most used online services",
   },
-  /** The ministries (D.2, R8): the sites the DILA's Référentiel links to each ministry, and who serves them. */
+  /** The ministries: the sites the DILA's Référentiel links to each ministry, and who serves them. */
   ministeres: {
     titre: COQUE_EN.coque.navigation.ministeres,
     description:
@@ -521,7 +521,7 @@ export const en = {
     noteListe:
       "The list is alphabetical. The state’s directory, DILA’s Référentiel, shows which sites belong to which ministry or office. A site linked to several of them counts only once in the page’s total.",
     entete: (n: string) => `${n} ministries and government offices`,
-    /** On the English page only (F.15): the official names stay in French, each with a short descriptive translation. */
+    /** On the English page only: the official names stay in French, each with a short descriptive translation. */
     traductionNote: "Official names stay in French. A translation under a name is ours, not an official name.",
     traduction: (en: string) => `In English: ${en} (our translation, not an official name).`,
     domaines: (n: number, texte: string) => (n === 1 ? "1 site" : `${texte} sites`),
@@ -558,7 +558,7 @@ export const en = {
     },
     /**
      * Above an entry of the list that is no ministry (the SGDSN, the CNCT…): an « administration centrale » of the DILA's
-     * Référentiel with no ministry above it (E.1, on the real data). Its own name follows.
+     * Référentiel with no ministry above it (on the real data). Its own name follows.
      */
     surtitreService: "Central administration",
     titrePage: (nom: string) => `${nom}: who hosts its sites?`,
@@ -583,7 +583,7 @@ export const en = {
     },
     source:
       "Source: the state’s official directory (Référentiel de l’organisation administrative de l’État, DILA) says which ministry each site belongs to; one site can belong to several. The rest comes from the day’s collection.",
-    /** “Compare two ministries” (R13): facts side by side, never a ranking. */
+    /** “Compare two ministries”: facts side by side, never a ranking. */
     comparer: {
       titre: "Compare two ministries",
       description:
@@ -606,7 +606,7 @@ export const en = {
     },
   },
   /**
-   * The territories (D.2, decision C2-2; addresses: spec EX-26): the sites of the local authorities by région,
+   * The territories: the sites of the local authorities by région,
    * département, commune and group of communes. Facts, never a ranking: lists in the order of their names.
    */
   territoires: {
@@ -662,7 +662,7 @@ export const en = {
       region: (nom: string) => `${nom} (region)`,
       tous: "All territories",
     },
-    /** A site whose web name did not answer that day: counted apart, never « undetermined » (D.2). */
+    /** A site whose web name did not answer that day: counted apart, never « undetermined ». */
     neRepondPas: "did not answer that day",
     /** While the local directory has published no office: why, and when it will come. */
     attenteAnnuaire:
@@ -672,7 +672,7 @@ export const en = {
       "Source: administration directory, local database (DILA), and Code officiel géographique (INSEE). The link between a site and its territory has a single source: it is “probable”.",
     fond: CARTE_CADRE.en.fond,
   },
-  /** The journal (D.2, R10): the changes of hosting confirmed by two successive collections, day by day. */
+  /** The journal: the changes of hosting confirmed by two successive collections, day by day. */
   journal: {
     titre: COQUE_EN.coque.navigation.journal,
     description:
@@ -727,7 +727,7 @@ export const en = {
       lien: "The change log as an Atom feed",
     },
   },
-  /** A country (D.2, R7): the companies whose ultimate parent has its seat there. */
+  /** A country: the companies whose ultimate parent has its seat there. */
   pays: {
     surtitre: "Country of headquarters",
     titrePage: (nom: string) => `${nom}: who serves French public websites?`,
@@ -744,7 +744,7 @@ export const en = {
       "Their headquarters, or their parent company’s, is in this country. But the reference headquarters is the other one: that is where their domains are counted.",
     voirAussi: "See also",
   },
-  /** The Atlas (D.2): the question, the headline figure and its neighbours, the globe and its table. */
+  /** The Atlas: the question, the headline figure and its neighbours, the globe and its table. */
   atlas: NAVIGATEUR_EN.atlas,
   /**
    * The home page's way in: three sentences that say what is measured, how, and why it matters,
@@ -782,12 +782,12 @@ export const en = {
       },
     },
   },
-  /** The search (D.2, R4). */
+  /** The search. */
   recherche: NAVIGATEUR_EN.recherche,
-  /** The map of the territories, in its proposals. */
+  /** The map of the territories. */
   carteTerritoires: CARTE_TERRITOIRES_EN,
   carteLire: CARTE_LIRE_EN,
-  /** The field that narrows the domains of a company's page (F.5). */
+  /** The field that narrows the domains of a company's page. */
   filtreListe: LISTES_EN.filtreListe,
   outilsTableau: LISTES_EN.outilsTableau,
   /**

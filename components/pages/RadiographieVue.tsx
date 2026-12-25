@@ -14,7 +14,7 @@ export async function PageRadiographieVue({ langue, params, searchParams }: Prop
   const brut = (await params).domaine;
   const domaine = domaineDe(brut);
   if (domaine === null) notFound();
-  // One address per domain and view (G.9): the domain in lower case, then « mode=expert ». Any other, and this page's own
+  // One address per domain and view: the domain in lower case, then « mode=expert ». Any other, and this page's own
   // address without the key, answers a 308 to the clean address of the page before any read (the simple view, prepared
   // at build, when there is no key): each would be a new entry of the CDN.
   const { adresse, propre, valeurs } = adressePropre(

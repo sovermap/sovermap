@@ -1,4 +1,4 @@
-// The DNS measurement of a whole collection (plan § 5 and § 9). Every name of the list is asked in
+// The DNS measurement of a whole collection. Every name of the list is asked in
 // random order, 25 names per second at most; the first name of a registrable domain « opens » it — NS, SOA, CAA,
 // MX and TXT, then the addresses of its name servers and mail exchangers (once per host for the whole collection) and
 // its SPF record expanded — and at most 8 domains open per second, so that the servers of a top-level domain (.fr)
@@ -29,7 +29,7 @@ export type OptionsCollecte = {
    * Questions per second to one name server (a host named in a zone's NS records), counted over every zone it serves:
    * a question of a delegated zone takes the same instant at each of its zone's name servers, so that no server, shared
    * by hundreds of domains or not, gets more of our questions than this in a second, whichever one the resolver picks.
-   * A zone whose servers are not known keeps a pace of its own. 4 since 04/12/2026 (5 before; F.6): a server kept
+   * A zone whose servers are not known keeps a pace of its own. 4 since 04/12/2026 (5 before): a server kept
    * saturated at 5 questions of ours a second, each costing it up to 1.6 (AMPLIFICATION_PERMISE), is asked 8 a second on
    * average, and the chance of a second above 10 is then near one in five (a Poisson count of mean 8); at 4, 6.4 on
    * average: one in sixteen (the chance falls to a third; below 5 on average it is one in seventy).
@@ -105,12 +105,12 @@ export type OptionsCollecte = {
    */
   finUtile?: { a: number; parSeconde: number };
   /**
-   * The emergency stop's counts already taken that day (B.8: the second half starts from the first's, so that the day
+   * The emergency stop's counts already taken that day (the second half starts from the first's, so that the day
    * has `pausesMax` pauses and `depassements` breaches in a row, as one job had).
    */
   urgenceDuJour?: UrgenceDuJour;
   /**
-   * The name servers and mail exchangers the first half already measured that day (B.8): one that answered is never
+   * The name servers and mail exchangers the first half already measured that day: one that answered is never
    * asked again (a host serves domains of both halves), one that failed is asked again.
    */
   hotesConnus?: ReadonlyMap<string, MesureNom>;
@@ -287,7 +287,7 @@ const CRENEAUX_MAX = 5;
  * only, as before this cap; a decision by registry, from the counts the job's log now gives, may come later.
  */
 export const PARENT_EN_VOL = 8;
-// (Kept at 8 on 04/12/2026, F.6: with a mean hold of about 2.8 s a place (the answer of the child zone's servers, and the
+// (Kept at 8 on 04/12/2026: with a mean hold of about 2.8 s a place (the answer of the child zone's servers, and the
 // tail of the zones that never answer), 8 places give the 2.9 openings a second the published days reached, 2.4 for the
 // « fr » alone; 4 would have halved the first pass's speed. The openings' pace, not the places, spaces their questions.)
 /**

@@ -361,7 +361,7 @@ writeFileSync(
 );
 const cheminCymru = serveurCymru === null ? "par le résolveur de l'ordinateur" : `par ${viaCymru} (${serveurCymru})`;
 const lignes = [
-  `# Contre-vérification de l'état du ${etat.date} (C.9)`,
+  `# Contre-vérification de l'état du ${etat.date}`,
   "",
   `État : commit ${etat.commit} de la branche « donnees ».`,
   `Tirage : graine ${graine} (le jour de l'état), ${STRATES.map((s) => `${s.nombre} « ${s.strate} »`).join(", ")}.`,

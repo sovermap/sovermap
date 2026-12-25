@@ -213,7 +213,7 @@ describe("sociétés et pays", () => {
     expect(chaine.categorie).toBe("non déterminé");
     expect(chaine.niveau).toBe("non déterminé");
   });
-  it("gives the day a parent was searched for without result, along the chain; refuses a date that is not one (D.2)", () => {
+  it("gives the day a parent was searched for without result, along the chain; refuses a date that is not one", () => {
     const datee: ReferentielSocietes = {
       version: "test",
       producteurs,
@@ -291,7 +291,7 @@ describe("sociétés et pays", () => {
       ),
     ).toEqual([]);
   });
-  it("refuses a link without a dated source; an unknown parent needs none (C.10)", () => {
+  it("refuses a link without a dated source; an unknown parent needs none", () => {
     const source = {
       titre: "Registre",
       url: "https://registre.example/",
@@ -447,7 +447,7 @@ describe("observation et classement", () => {
     expect(classer(o, null, "État", contexte).niveau).toBe("probable");
   });
 
-  it("counts a site outside the EU when the company that serves it is, though its parent is not (rule C2-4)", async () => {
+  it("counts a site outside the EU when the company that serves it is, though its parent is not", async () => {
     // The Imperva case: a security relay whose own seat is in the United States, owned by a French group.
     const avecRelais = (
       sourcesRelais: typeof deux,
@@ -511,7 +511,7 @@ describe("observation et classement", () => {
     expect([sansMere.categorie, sansMere.horsUE, sansMere.niveau]).toEqual(["hors d'Europe", true, "confirmé"]);
   });
 
-  it("applies rule C2-4 to a company found by its AS, with the level of the AS row", async () => {
+  it("applies the rule of the retained seat to a company found by its AS, with the level of the AS row", async () => {
     // A network whose AS belongs to an American subsidiary of a French group; IPtoASN and RIS agree on it.
     const avecFiliale = (sourcesAs: typeof deux): Contexte => ({
       ...contexte,
@@ -552,7 +552,7 @@ describe("observation et classement", () => {
     expect([c1.horsUE, c1.niveau]).toEqual([true, "probable"]);
   });
 
-  it("keeps the weakest proof of a company reached by two addresses, whatever their order (rule C2-4)", async () => {
+  it("keeps the weakest proof of a company reached by two addresses, whatever their order", async () => {
     // Two networks of one American subsidiary: AS64503 with two sources, AS64504 with one. Its link to its parent
     // has one source, so both addresses give the whole chain the same « probable »: only the company's own proof
     // differs, and it must not depend on which address comes first.
@@ -624,7 +624,7 @@ describe("observation et classement", () => {
     cdn: { ...cdn, fournisseurs: [...cdn.fournisseurs, ...fournisseurs] },
   });
 
-  it("proves a parent's seat with the whole chain's level, never with the company's own (rule C2-4)", async () => {
+  it("proves a parent's seat with the whole chain's level, never with the company's own", async () => {
     // A German subsidiary of an American group, its link to the group with one source: « probable », not « confirmé ».
     const o = { ...(await observer("www.ministere.example", resolveur, fixe)), aaaa: [] };
     const c = classer(
@@ -819,7 +819,7 @@ describe("observation et classement", () => {
     expect([titre.horsUEConfirme + titre.horsUEProbable, titre.mereNonTrouvee, titre.nonDetermine]).toEqual([1, 0, 0]);
   });
 
-  it("says why a verdict is undetermined, and counts a known company whose parent was not found apart (D.2, D.7)", async () => {
+  it("says why a verdict is undetermined, and counts a known company whose parent was not found apart", async () => {
     const base = await observer("www.ministere.example", resolveur, fixe);
     const ctx: Contexte = {
       ...contexte,

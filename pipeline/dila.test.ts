@@ -87,7 +87,7 @@ describe("the DILA Référentiel", () => {
     expect(JSON.stringify([...lireDila(json, "f").services.values()])).not.toMatch(/Personne|contact@|01 00/);
   });
 
-  it("never keeps a name or an acronym that holds a person's name or a phone, and counts it (P13)", () => {
+  it("never keeps a name or an acronym that holds a person's name or a phone, and counts it", () => {
     const json = JSON.stringify({
       service: [
         service("s1", "Secrétariat de Mme Exemple", ["https://s1.example"], [], { sigle: "SME" }),
@@ -120,7 +120,7 @@ describe("the DILA Référentiel", () => {
     expect(ref.ecarts).toEqual({ dila: { téléphone: 1 } });
   });
 
-  it("keeps of the type column its one known value, the ministry's; any other is never copied (P13)", () => {
+  it("keeps of the type column its one known value, the ministry's; any other is never copied", () => {
     const json = JSON.stringify({
       service: [
         service("m", "Ministère de l’Exemple", ["https://m.example"], ["d"]),

@@ -3,7 +3,7 @@
 // from GitHub Actions: it stays visible even if every scheduled task is switched off.
 import type { Qualite } from "./qualite";
 
-/** Past this age, the data are late (plan § 6). */
+/** Past this age, the data are late. */
 export const RETARD_HEURES = 36;
 
 export type Fraicheur = {

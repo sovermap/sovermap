@@ -44,7 +44,7 @@ function* objets(contenu: string, gardes: ReadonlySet<string>): Generator<Map<st
     const attribut = ligne.slice(0, deux).trim().toLowerCase();
     // Every field but these is dropped at once: no e-mail, no address, no phone, no person ever kept.
     if (!gardes.has(attribut) || courant.has(attribut)) continue;
-    // 2,000 characters at most: a name is controlled whole before its cut to 200 (P13, personnelles.ts, textesAs);
+    // 2,000 characters at most: a name is controlled whole before its cut to 200 (personnelles.ts, textesAs);
     // the other fields are cut to 200 by their reader.
     courant.set(
       attribut,

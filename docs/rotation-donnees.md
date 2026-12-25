@@ -21,6 +21,7 @@ Retirer des fichiers ne fait pas maigrir un dépôt Git : seule une branche ré�
 - Le dernier état de `donnees` compte environ 83 400 fichiers, 146 Mo avant compression, **27 Mo une fois empaqueté** (mesuré, § 8).
 - Chaque jour, 13 000 à 17 000 fichiers changent (`domaines` : environ 11 900 sur 31 000 ; `noms` : environ 4 700 sur 52 000). C'est la donnée elle-même.
 - Le rythme : **5,7 Mo par jour** en moyenne depuis le 01/12, **8,3 Mo par jour** sur les huit derniers jours (de 0 à 14 Mo selon le jour). Le 10/12, on estimait 3 à 5,5 : le rythme a monté.
+- **Relu le 25/12/2026** : 186 Mo. Un jour ordinaire ajoute maintenant 0,6 à 3,1 Mo, un jour de tables nouvelles 4 à 8 Mo. À 2 ou 3 Mo par jour, la première rotation vient au printemps 2027, et non en janvier comme dans le tableau ci-dessous.
 
 | Rythme | 400 Mo (rotation) | 500 Mo (règle du projet) | 800 Mo | 1 Go | 5 Go |
 |---|---|---|---|---|---|
@@ -78,7 +79,7 @@ Vérifié sur la copie, dans le code et dans les pages (`pipeline/citer.ts`, la 
 | **Empreintes** : les sommes SHA-256 d'`etat.json`, et les attestations des fichiers ouverts (elles disent le workflow et le commit de `main`, pas celui de `donnees`). | Aucun : l'arbre du jour est identique, octet pour octet. 938 sommes relues juste sur la copie après rotation. | Rien à faire. |
 | **Archives du mois** (`donnees-AAAA-MM`, citées par `referenceArchive`) et `donnees-courant` | Les fichiers joints ne bougent pas. Mais leur étiquette (`donnees-2026-11`, `donnees-courant`) pointait dans l'ancien historique. | Le script la déplace sur la racine (la règle des étiquettes ne défend que la suppression). La page de la Release montre alors ce commit ; les fichiers joints disent le mois. Non évitable : l'étiquette ne montre plus l'état du 30/11 ; le fichier joint le garde. |
 | **Les fichiers cités par adresse de commit** | Le site n'en cite aucun (lu dans le code et les pages). Un tiers qui aurait lié un commit de `donnees` garde un lien qui risque de ne plus marcher quand GitHub aura nettoyé. | Le paquet contient les mêmes commits aux mêmes empreintes : on peut les retrouver et les vérifier. Non évitable pour le lien lui-même. |
-| **Le site, lecture des fiches** : il lit `raw.githubusercontent.com/.../<tête de donnees à la construction>/…` (`lib/donnees/lecture.ts`). La tête change. | Les pages préparées à la construction ne changent pas. Les fiches rendues à la demande d'un déploiement d'avant liraient l'ancienne tête : GitHub dit que les anciens commits restent atteignables par leur empreinte, mais ne le dit pas pour `raw.githubusercontent.com`. | **Un déploiement tout de suite après** (`deploiement.yml` le voit : la tête servie n'est plus celle de `donnees`) ; il compte pour un des 30 du jour. Ne jamais remettre un déploiement d'avant la rotation : en refaire un. |
+| **Le site, lecture des fiches** : il lit `raw.githubusercontent.com/.../<tête de donnees à la construction>/…` (`lib/donnees/lecture.ts`). La tête change. | Les pages préparées à la construction ne changent pas. Les fiches rendues à la demande d'un déploiement d'avant liraient l'ancienne tête : GitHub dit que les anciens commits restent atteignables par leur empreinte, mais ne le dit pas pour `raw.githubusercontent.com`. | **Un déploiement tout de suite après** (`deploiement.yml` le voit : la tête servie n'est plus celle de `donnees`) ; il compte pour un des 15 du jour. Ne jamais remettre un déploiement d'avant la rotation : en refaire un. |
 | **Le contrôle de fraîcheur, `etat.json`** | Aucun : il est dans l'arbre. | Rien à faire. |
 | **La suite « Le chiffre dans le temps »** (page Qualité) | Aucun : `agregats/historique.json` (tous les jours déjà publiés) et `journal/` sont dans l'arbre de repart. | Rien à faire. |
 | **`rejeu/historique-rejoue.json` et la base du rejeu (`rejeu/base/`)** | Aucun : dans l'arbre de repart. | Rien à faire. |
@@ -149,6 +150,8 @@ Fait comme les autres : actions de GitHub épinglées par empreinte, `permission
 ## 12. Tailles attendues, rotation après rotation
 
 La branche repart de 27 Mo (le dernier état, empaqueté) ; tout le dépôt, une fois nettoyé, pèse alors environ 35 Mo (mesuré, § 8) ; le seuil est 400 Mo. L'arbre de repart grossit lentement avec le nombre de domaines : pas avec les jours.
+
+Ce tableau est au rythme du 19/12/2026. Au rythme d'un jour ordinaire, relu le 25/12 (§ 1), les dates viennent plus tard.
 
 | Moment | Dépôt (API), estimé | Au rythme de 8,3 Mo par jour | Au rythme de 5,7 Mo par jour |
 |---|---|---|---|

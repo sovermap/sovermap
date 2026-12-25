@@ -5,7 +5,7 @@
 /* Brume geste: the direction of the site (DESIGN.md §3), Brume douce finished by hand and lit by the pointer: the one
    source of the design tokens. Tailwind's defaults are reset: only these exist, and all of them are written in the page's
    style sheet (« static »), those that a component alone names included (the flags). Their mirror in JavaScript, for the 3D:
-   lib/design/tokens.ts. Contrasts measured on the image (journal-design.md): text 10.98:1, secondary text 5.40:1,
+   lib/design/tokens.ts. Contrasts measured on the image (DESIGN.md §3): text 10.98:1, secondary text 5.40:1,
    accent 5.90:1. */
 @theme static {
   --*: initial;
@@ -305,7 +305,7 @@
   }
 
   /* The date of the last collection on every page of the full site; past 36 hours, « données en retard » in words
-     under a thick rule, never in red (DESIGN.md §1, plan § 6). */
+     under a thick rule, never in red (DESIGN.md §1). */
   .fraicheur {
     display: flex;
     flex-direction: column;
@@ -330,7 +330,7 @@
     line-height: var(--ligne-base);
   }
 
-  /* The breadcrumb (D.7): small, discreet, its separators drawn by the style. */
+  /* The breadcrumb: small, discreet, its separators drawn by the style. */
   .fil-ariane ol {
     display: flex;
     flex-wrap: wrap;
@@ -478,7 +478,7 @@
     white-space: nowrap;
   }
 
-  /* The language switch (plan K; DESIGN.md §9): each language is its flag and its code,
+  /* The language switch (DESIGN.md §9): each language is its flag and its code,
      and the two are one key of two halves, at every width: the language of the page is the reversed half (ink), the
      other is a link to the same page in that language. Flag and code are centred on one line. */
   .langues,
@@ -1342,7 +1342,7 @@
     }
   }
 
-  /* The links to the text pages (part E), behind an open door: a wrapping row, never a horizontal scroll. */
+  /* The links to the text pages, behind an open door: a wrapping row, never a horizontal scroll. */
   .pied-liens {
     display: flex;
     flex-wrap: wrap;
@@ -2414,7 +2414,7 @@
     }
   }
 
-  /* The companies (D.2): a list of entries on fine rules; a company's domains in columns at the computer. */
+  /* The companies: a list of entries on fine rules; a company's domains in columns at the computer. */
   .liste-societes,
   .liste-domaines {
     margin: 0;
@@ -2454,7 +2454,7 @@
     gap: 0.5rem 1.5rem;
   }
 
-  /* A touch target is 44 px at least (.claude/rules/ui.md): the links of the foot, of a chain, of a list and of a layer, on
+  /* A touch target is 44 px at least (DESIGN.md § 10): the links of the foot, of a chain, of a list and of a layer, on
      a phone and with a coarse pointer. */
   @media (pointer: coarse), (max-width: 48rem) {
     .pied-liens a,
@@ -2509,7 +2509,7 @@
     }
   }
 
-  /* The text pages (part E): a reading column, its sources and the day of its revision at the end. */
+  /* The text pages: a reading column, its sources and the day of its revision at the end. */
   .texte-section {
     margin-top: 0;
   }
@@ -2518,7 +2518,7 @@
     margin-top: calc(var(--entre-sections) - var(--entre-blocs));
   }
 
-  /* The contents of a long text page (F.9): a numbered list under the lead, in the column, between two engraved rules. */
+  /* The contents of a long text page: a numbered list under the lead, in the column, between two engraved rules. */
   .texte-sommaire {
     padding-block: 0.75rem;
   }
@@ -2785,7 +2785,7 @@
     }
   }
 
-  /* The Atlas (D.2, DESIGN.md §8): the question in spaced capitals, the headline figure, its neighbours, the globe. */
+  /* The Atlas (DESIGN.md §8): the question in spaced capitals, the headline figure, its neighbours, the globe. */
   .question {
     margin: 0;
     font-family: var(--font-texte);
@@ -3008,7 +3008,7 @@
     }
   }
 
-  /* The search (D.2): a field, its state said aloud, its results with their categories. */
+  /* The search: a field, its state said aloud, its results with their categories. */
   .recherche {
     display: flex;
     flex-direction: column;
@@ -3475,7 +3475,7 @@
     align-items: center;
   }
 
-  /* The views and the search of a long list of domains (F.5): the same rhythm as the pagination, 44 px targets. */
+  /* The views and the search of a long list of domains: the same rhythm as the pagination, 44 px targets. */
   .filtres-perimetre ul {
     display: flex;
     flex-wrap: wrap;
@@ -4797,7 +4797,7 @@
     display: none;
   }
 }
-/* No light on a touch screen (E.3). */
+/* No light on a touch screen. */
 @media (hover: none), (pointer: coarse) {
   .geste-lueur {
     display: none;

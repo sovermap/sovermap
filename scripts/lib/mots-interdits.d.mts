@@ -23,3 +23,5 @@ export declare function texteDe(octets: Uint8Array): string | null;
 export declare const IDENTITES_PERMISES: Map<string, string>;
 export declare function identitePermise(nom: string, adresse: string): boolean;
 export declare const argsPatch: (sha: string) => string[];
+export declare function horsDeLaRacine(fichier: string): boolean;
+export declare const argsFichiersPoses: (sha: string) => string[];

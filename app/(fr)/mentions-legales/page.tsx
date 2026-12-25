@@ -1,4 +1,4 @@
-// /mentions-legales, in French: a text page (part E), its words in lib/i18n/fr-textes.ts, shown by components/pages/Texte.tsx.
+// /mentions-legales, in French: a text page, its words in lib/i18n/fr-textes.ts, shown by components/pages/Texte.tsx.
 // The publisher and director of the publication is named here only, from the server's environment (lib/editeur-nom.ts).
 // Its <head> never names the publisher (tests/entete.test.ts), and keeps the page out of the indexes: « noindex, follow »
 // (lib/textes.ts, horsIndex).

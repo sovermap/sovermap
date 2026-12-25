@@ -83,8 +83,8 @@ L'offre Hobby garde 10 Go de déploiements pour tout le compte (https://vercel.c
 |---|---|---|
 | GitHub : taille du dépôt (branche `donnees` comprise), cache des Actions | par le jeton des Actions, dans le contrôle quotidien (`scripts/controle/controle.mjs`, `tailleDuDepot()` et `cacheDesActions()`) | chaque jour, 19:53 UTC |
 | Vercel : le poids du déploiement en production | dans le journal de sa construction, par l'API de Vercel et le jeton de déploiement (`scripts/deploiement/poids.mjs`), puis comparé au budget (`scripts/controle/controle.mjs`, `poidsDuDeploiement()`) | après chaque mise en production |
-| Vercel : toutes les lignes de la page Usage du compte | **à la main, dans Edge** : aucun jeton ne la lit sur l'offre Hobby (la facturation et l'observabilité répondent 404 par l'API, et la CLI `vercel billing usage` répond « données de facturation indisponibles », vérifiés le 12/12/2026) | une fois par semaine tant que le compte est au-dessus de la moitié de son quota de temps de calcul, et à chaque relevé des quotas ; le contrôle mensuel le rappelle ; la page se relève aussi à chaque alerte et après chaque pic |
-| Brevo : plan, crédits, envois sur 30 jours | par la clé déjà en place sur le PC, en lecture seule (`scripts/entretien/quotas.mjs`) | à chaque relevé des quotas |
+| Vercel : toutes les lignes de la page Usage du compte | **à la main, dans Edge** : aucun jeton ne la lit sur l'offre Hobby (la facturation et l'observabilité répondent 404 par l'API, et la CLI `vercel billing usage` répond « données de facturation indisponibles », vérifiés le 12/12/2026) | à chaque relevé des quotas, à chaque alerte et après chaque pic ; aucun contrôle ne le rappelle |
+| Brevo : plan, crédits, envois sur 30 jours | par une clé d'API, en lecture seule (`scripts/entretien/quotas.mjs`) | à chaque relevé des quotas |
 | Cloudflare : le Worker de l'horloge | tableau de bord de la zone et du Worker seulement, dans Edge, en lecture seule | à chaque relevé des quotas |
 | Résolveurs et sources de la collecte | l'état du jour (`etat.json` : questions par résolveur, débit maximal par serveur, échecs) | chaque collecte ; la page Qualité l'affiche |
 

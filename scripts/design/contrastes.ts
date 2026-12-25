@@ -72,7 +72,13 @@ const parts = [0, 1, 2, 3].map((i) => {
 const echelle = [...parts, depuisHex(jeton("accent"))];
 echelle.forEach((c, i) => {
   const texte = jeton(i < 3 ? "encre" : "sur-accent");
-  paires.push([`échelle, classe ${i} ${versHex(c)} / ${i < 3 ? "encre" : "sur-accent"}`, texte, versHex(c), "texte", 4.5]);
+  paires.push([
+    `échelle, classe ${i} ${versHex(c)} / ${i < 3 ? "encre" : "sur-accent"}`,
+    texte,
+    versHex(c),
+    "texte",
+    4.5,
+  ]);
 });
 const lignes = [`fond ${jeton("fond")} · mer ${mer} · terre ${sol} · Union européenne ${union}`];
 const resultats: Record<string, number> = {};
@@ -96,7 +102,9 @@ for (const [nom, a, b] of [
 // colour, never carried by it alone: DESIGN.md § 5).
 echelle.forEach((c, i) => {
   const voisine = i > 0 ? ` ; contre la classe ${i - 1} ${fr(ratio(c, echelle[i - 1] ?? c))}:1` : "";
-  lignes.push(`   échelle, classe ${i} contre le fond ${fr(ratio(c, depuisHex(jeton("fond"))))}:1${voisine} (information, sans seuil)`);
+  lignes.push(
+    `   échelle, classe ${i} contre le fond ${fr(ratio(c, depuisHex(jeton("fond"))))}:1${voisine} (information, sans seuil)`,
+  );
 });
 ecrireMesures("contrastes.json", { resultats, echecs });
 console.log(lignes.join("\n"));

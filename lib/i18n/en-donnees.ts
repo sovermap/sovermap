@@ -1,4 +1,4 @@
-// The open data's words in English (F.1): lib/i18n/fr-donnees.ts, key for key and in the same order. Apart from the
+// The open data's words in English: lib/i18n/fr-donnees.ts, key for key and in the same order. Apart from the
 // dictionary: these words name the day's files, a sign of data (« donnees-courant ») that the browser's files never
 // carry while the door is closed (scan:build). Only the server reads this module. English typography: no space before
 // « : ; ! ? »; a non-breaking space keeps a licence or a standard with its version (Licence Ouverte 2.0, CC BY 4.0).
@@ -8,14 +8,14 @@ import { COQUE_EN } from "./navigateur-coque";
 
 const NBSP = " ";
 
-/** The open data's page (F.1): the day's files, their licences, the dated sources, how to check a file. */
+/** The open data's page: the day's files, their licences, the dated sources, how to check a file. */
 export const donneesOuvertes: typeof Francais.donneesOuvertes = {
   titre: COQUE_EN.coque.navigation.donnees,
   description:
     "Sovermap’s data is free to reuse: the day’s data in CSV and JSON, with the schema, the licences and the checksums.",
   chapo: "Sovermap’s data is free to reuse, except for a few organisation names listed further down.",
   fichiers: "The day’s files",
-  /** While the data is not published by the project's organization (chantier 3): no link, no account's name. */
+  /** While the data is not published by the project's organization: no link, no account's name. */
   sansLiens: "The download links are not available at the moment.",
   fichiersDate: (date: string) => `The data published on ${date}, replaced every day.`,
   /** The reference to cite the day's files: etat.json's own, word for word, in French (pipeline/citer.ts). */

@@ -37,7 +37,10 @@ export function OutilsTableau({ corps, tris, langue }: { corps: string; tris: re
   );
   function filtrer(valeur: string) {
     const elements = lignesDe(corps);
-    const gardes = visibles(elements.map((e) => e.textContent ?? ""), valeur);
+    const gardes = visibles(
+      elements.map((e) => e.textContent ?? ""),
+      valeur,
+    );
     elements.forEach((e, i) => {
       e.hidden = gardes[i] === false;
     });

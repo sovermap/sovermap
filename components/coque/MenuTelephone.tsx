@@ -171,7 +171,7 @@ export function MenuTelephone({
   };
 
   // A page chosen in the menu takes the place of the entry the menu added: « back » then leads to the page before it. The
-  // menu stays until that page is there: closed at once, it would show the old page again for a moment (E.2). The language
+  // menu stays until that page is there: closed at once, it would show the old page again for a moment. The language
   // switch loads another document, in that same place; its link carries the view of the page (lib/etat-page.ts).
   const suivre = (e: MouseEvent) => {
     const lien = (e.target as Element).closest("a");

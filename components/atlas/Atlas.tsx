@@ -105,10 +105,10 @@ function AutresPays({ pays, liens, langue }: { pays: readonly Fil[]; liens: Reco
 }
 
 /**
- * The Atlas (D.2), behind an open door only: the question, the headline figure « at least X % » with the probable and
+ * The Atlas, behind an open door only: the question, the headline figure « at least X % » with the probable and
  * undetermined shares beside it, its perimeter, date and definition; the figures of .gouv.fr, of the name servers and of
- * the mail; the globe with the day's threads; the countries in a table, the globe's text alternative. In its language
- * (plan K): the countries' names, the figures' formats, the links.
+ * the mail; the globe with the day's threads; the countries in a table, the globe's text alternative. In its
+ * language: the countries' names, the figures' formats, the links.
  */
 export async function Atlas({ langue }: { langue: Langue }) {
   const d = dictionnaire(langue);
@@ -137,7 +137,7 @@ export async function Atlas({ langue }: { langue: Langue }) {
     <Coque langue={langue} entete={{ adresse: "/" }} large>
       <div className="atlas-haut">
         <h1 className="question">{d.site.titreAccueil}</h1>
-        {/* The site's structured data (D.7): its name and its home page, a script that is never executed. */}
+        {/* The site's structured data: its name and its home page, a script that is never executed. */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSite(origineDuSite(), langue) }} />
         <ChiffreTitre c={chiffres} langue={langue} />
         <Globe fils={fils} origine={origine} liens={liens} affiche={image} noms={ecrireNoms(noms)} langue={langue} />

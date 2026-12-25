@@ -146,11 +146,16 @@ export async function decider({ contexte, jeton, maintenant, forcer = false }) {
     return {
       faire: false,
       tailleKo,
-      raison: "une collecte, un rejeu, la mise à jour de l'annuaire, la relecture des sources ou une archive tourne ou attend",
+      raison:
+        "une collecte, un rejeu, la mise à jour de l'annuaire, la relecture des sources ou une archive tourne ou attend",
     };
   }
   if (!creneauEssaiLibre(maintenant, 0)) {
-    return { faire: false, tailleKo, raison: "l'heure d'une collecte (00:00, 03:17, 09:47 ou 15:17 UTC) est trop proche" };
+    return {
+      faire: false,
+      tailleKo,
+      raison: "l'heure d'une collecte (00:00, 03:17, 09:47 ou 15:17 UTC) est trop proche",
+    };
   }
   if (!forcer) {
     const derniere = await derniereRotation(contexte, jeton);

@@ -45,11 +45,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { APPAREILS, adresse, attendreGlobe, lancerEdge, type Appareil } from "./commun";
-import { CURSEUR } from "./curseur";
 import { HORLOGE } from "./horloge";
 
 type Valeur = number | Record<Appareil, number>;
-type Cible = { role: Parameters<Page["getByRole"]>[0]; nom: string } | { libelle: string } | { css: string; texte?: string };
+type Cible =
+  { role: Parameters<Page["getByRole"]>[0]; nom: string } | { libelle: string } | { css: string; texte?: string };
 type Etape = {
   appareil?: Appareil;
   aller?: string;
@@ -84,30 +84,77 @@ type Etape = {
   vider?: boolean;
 };
 // The kind of a step is its first key in this list: "images" also sets the length of a drag, so the pauses come last.
-const GENRES = ["aller", "globe", "attendre", "glisser", "toucher", "survoler", "molette", "pincer", "doubleclic", "retour", "defiler", "amener", "haut", "adresse", "taper", "pause", "images"] as const;
+const GENRES = [
+  "aller",
+  "globe",
+  "attendre",
+  "glisser",
+  "toucher",
+  "survoler",
+  "molette",
+  "pincer",
+  "doubleclic",
+  "retour",
+  "defiler",
+  "amener",
+  "haut",
+  "adresse",
+  "taper",
+  "pause",
+  "images",
+] as const;
 
 const [fichierParcours = "", appareilDemande = "ordinateur", sortie = "film.mp4"] = process.argv.slice(2);
 const etroit = appareilDemande === "telephone-360";
-if (!etroit && appareilDemande !== "ordinateur" && appareilDemande !== "telephone") throw new Error("appareil : ordinateur, telephone ou telephone-360");
+if (!etroit && appareilDemande !== "ordinateur" && appareilDemande !== "telephone")
+  throw new Error("appareil : ordinateur, telephone ou telephone-360");
 const appareil: Appareil = etroit ? "telephone" : (appareilDemande as Appareil);
 const tel = appareil === "telephone";
 const parcours = JSON.parse(readFileSync(fichierParcours, "utf8")) as { etapes: Etape[] };
 const IMAGE = 1000 / 30;
 
 const navigateur = await lancerEdge();
-const ctx = await navigateur.newContext(etroit ? { ...APPAREILS.telephone, viewport: { width: 360, height: 740 } } : APPAREILS[appareil]);
+const ctx = await navigateur.newContext(
+  etroit ? { ...APPAREILS.telephone, viewport: { width: 360, height: 740 } } : APPAREILS[appareil],
+);
 await ctx.addInitScript({ content: HORLOGE });
-// The hand: drawn in the films of the variants (the hover and the gesture must be seen); never in the checks of the site.
-if (process.env["PROFIL_FILM"] === "proposition") await ctx.addInitScript({ content: CURSEUR });
 const page = await ctx.newPage();
 const cdp = await ctx.newCDPSession(page);
 
 const encodeur = spawn(
   "ffmpeg",
-  ["-hide_banner", "-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", "30", "-c:v", "mjpeg", "-i", "-", "-vf", "crop=trunc(iw/2)*2:trunc(ih/2)*2:0:0,scale=out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-r", "30", "-movflags", "+faststart", sortie],
+  [
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-y",
+    "-f",
+    "image2pipe",
+    "-framerate",
+    "30",
+    "-c:v",
+    "mjpeg",
+    "-i",
+    "-",
+    "-vf",
+    "crop=trunc(iw/2)*2:trunc(ih/2)*2:0:0,scale=out_range=tv,format=yuv420p",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "slow",
+    "-crf",
+    "18",
+    "-r",
+    "30",
+    "-movflags",
+    "+faststart",
+    sortie,
+  ],
   { stdio: ["pipe", "inherit", "inherit"] },
 );
-const encode = new Promise<void>((fin, echec) => encodeur.on("close", (code) => (code === 0 ? fin() : echec(new Error(`ffmpeg ${code}`)))));
+const encode = new Promise<void>((fin, echec) =>
+  encodeur.on("close", (code) => (code === 0 ? fin() : echec(new Error(`ffmpeg ${code}`)))),
+);
 
 let images = 0;
 let taille = "";
@@ -116,7 +163,10 @@ const segments: { nom: string; debut: number; fin: number; constante: boolean }[
 async function image() {
   for (let essai = 0; essai < 20; essai += 1) {
     try {
-      await page.evaluate((ms) => (window as unknown as { __avancer: (ms: number) => Promise<void> }).__avancer(ms), IMAGE);
+      await page.evaluate(
+        (ms) => (window as unknown as { __avancer: (ms: number) => Promise<void> }).__avancer(ms),
+        IMAGE,
+      );
       break;
     } catch {
       // A navigation is under way: the new page is not ready yet.
@@ -124,7 +174,14 @@ async function image() {
     }
   }
   // The caret is hidden: it blinks in real time, not on the virtual clock.
-  const tampon = await page.screenshot({ type: "jpeg", quality: 92, scale: "device", caret: "hide", animations: "allow", timeout: 60000 });
+  const tampon = await page.screenshot({
+    type: "jpeg",
+    quality: 92,
+    scale: "device",
+    caret: "hide",
+    animations: "allow",
+    timeout: 60000,
+  });
   if (!taille) {
     for (let i = 2; i < tampon.length - 9; i += 1)
       if (tampon[i] === 0xff && (tampon[i + 1] === 0xc0 || tampon[i + 1] === 0xc2)) {
@@ -150,11 +207,16 @@ async function mouvement(nom: string, n: number, pas: (i: number) => Promise<unk
 /** Scrolls by `total` pixels at a constant speed, never past either end of the page (a still image inside a movement
  * would count as repeated); a shorter way keeps the same speed. */
 async function defiler(nom: string, total: number, duree: number) {
-  const { reste, haut } = await page.evaluate(() => ({ reste: document.documentElement.scrollHeight - window.innerHeight - window.scrollY, haut: window.scrollY }));
+  const { reste, haut } = await page.evaluate(() => ({
+    reste: document.documentElement.scrollHeight - window.innerHeight - window.scrollY,
+    haut: window.scrollY,
+  }));
   const distance = total > 0 ? Math.min(total, reste - 2) : Math.max(total, -(haut - 2));
   if (Math.abs(distance) < 4) return;
   const n = Math.max(1, Math.round(duree * 30 * (distance / total)));
-  await mouvement(nom, n, () => page.evaluate((y) => window.scrollBy({ top: y, behavior: "instant" as ScrollBehavior }), distance / n));
+  await mouvement(nom, n, () =>
+    page.evaluate((y) => window.scrollBy({ top: y, behavior: "instant" as ScrollBehavior }), distance / n),
+  );
 }
 const choisir = (v: Valeur): number => (typeof v === "number" ? v : v[appareil]);
 function localiser(c: Cible): Locator {
@@ -170,7 +232,7 @@ async function pointDe(l: Locator, fraction: [Valeur, Valeur], n: number): Promi
 }
 let souris: [number, number] = [-1, -1];
 /** The mouse glides to a point in a dozen images (never a jump: the hand is seen coming), without counting as a movement. */
-async function glisserSouris(x: number, y: number, pas = 12) {
+async function glisserSouris(x: number, y: number, pas: number) {
   const [x0, y0] = souris[0] < 0 ? [x - 160, y - 90] : souris;
   for (let i = 1; i <= pas; i += 1) {
     const t = i / pas;
@@ -180,12 +242,7 @@ async function glisserSouris(x: number, y: number, pas = 12) {
   }
   souris = [x, y];
 }
-const toucher = async (l: Locator) => {
-  if (tel) return l.tap();
-  const b = await l.boundingBox();
-  if (b && process.env["PROFIL_FILM"] === "proposition") await glisserSouris(b.x + b.width / 2, b.y + b.height / 2);
-  return l.click();
-};
+const toucher = (l: Locator) => (tel ? l.tap() : l.click());
 function exiger<T>(v: T | undefined, n: number): T {
   if (v === undefined) throw new Error(`étape ${n + 1} incomplète`);
   return v;
@@ -194,7 +251,10 @@ function exiger<T>(v: T | undefined, n: number): T {
 async function bouger(envoyer: () => Promise<unknown>) {
   const avant = await page.evaluate(() => (window as unknown as { __mouvements: number }).__mouvements);
   await envoyer();
-  await page.waitForFunction((n0) => (window as unknown as { __mouvements: number }).__mouvements > n0, avant, { polling: 5, timeout: 10000 });
+  await page.waitForFunction((n0) => (window as unknown as { __mouvements: number }).__mouvements > n0, avant, {
+    polling: 5,
+    timeout: 10000,
+  });
 }
 
 for (const [n, e] of parcours.etapes.entries()) {
@@ -210,7 +270,10 @@ for (const [n, e] of parcours.etapes.entries()) {
       while (Date.now() < fin) {
         const pret = await page
           .evaluate(async (ms) => {
-            const w = window as unknown as { __sovermap3d?: { pret: boolean }; __avancer?: (ms: number) => Promise<void> };
+            const w = window as unknown as {
+              __sovermap3d?: { pret: boolean };
+              __avancer?: (ms: number) => Promise<void>;
+            };
             if (w.__sovermap3d?.pret === true) return true;
             await w.__avancer?.(ms);
             return false;
@@ -230,7 +293,13 @@ for (const [n, e] of parcours.etapes.entries()) {
       const total = e.images ?? Math.round(choisir(e.pause ?? 0) * 30);
       const debut = images;
       await plusieurs(total);
-      if (typeof e.mouvement === "string") segments.push({ nom: e.mouvement, debut: debut + Math.round((e.depuis ?? 0) * 30), fin: images - 1, constante: e.constante ?? false });
+      if (typeof e.mouvement === "string")
+        segments.push({
+          nom: e.mouvement,
+          debut: debut + Math.round((e.depuis ?? 0) * 30),
+          fin: images - 1,
+          constante: e.constante ?? false,
+        });
       break;
     }
     case "glisser": {
@@ -244,11 +313,21 @@ for (const [n, e] of parcours.etapes.entries()) {
       const nom = e.nom ?? "glisser";
       if (tel) {
         await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x0, y: y0 }] });
-        await mouvement(nom, pas, (i) => bouger(() => cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x0 + dx * (i + 1), y: y0 }] })), true);
+        await mouvement(
+          nom,
+          pas,
+          (i) =>
+            bouger(() =>
+              cdp.send("Input.dispatchTouchEvent", {
+                type: "touchMove",
+                touchPoints: [{ x: x0 + dx * (i + 1), y: y0 }],
+              }),
+            ),
+          true,
+        );
         await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
       } else {
-        if (process.env["PROFIL_FILM"] === "proposition") await glisserSouris(x0, y0, 10);
-        else await page.mouse.move(x0, y0);
+        await page.mouse.move(x0, y0);
         await page.mouse.down();
         await mouvement(nom, pas, (i) => bouger(() => page.mouse.move(x0 + dx * (i + 1), y0)), true);
         await page.mouse.up();
@@ -268,25 +347,26 @@ for (const [n, e] of parcours.etapes.entries()) {
       if (tel) {
         await page.touchscreen.tap(x, y);
         await plusieurs(8);
-      } else {
-        if (process.env["PROFIL_FILM"] === "proposition") await glisserSouris(x, y);
-        await page.mouse.click(x, y);
-      }
+      } else await page.mouse.click(x, y);
       break;
     }
     case "survoler": {
       const cible = localiser(exiger(e.survoler, n));
       const [x0, y0] = await pointDe(cible, e.depart ?? [0.5, 0.5], n);
       if (e.vers === undefined) {
-        if (process.env["PROFIL_FILM"] === "proposition") await glisserSouris(x0, y0);
-        else await bouger(() => page.mouse.move(x0, y0));
+        await bouger(() => page.mouse.move(x0, y0));
         await plusieurs(e.images ?? 12);
         break;
       }
       await glisserSouris(x0, y0, 10);
       const [x1, y1] = await pointDe(cible, e.vers, n);
       const pas = e.images ?? 20;
-      await mouvement(e.nom ?? "survol", pas, (i) => bouger(() => page.mouse.move(x0 + ((x1 - x0) * (i + 1)) / pas, y0 + ((y1 - y0) * (i + 1)) / pas)), e.constante ?? true);
+      await mouvement(
+        e.nom ?? "survol",
+        pas,
+        (i) => bouger(() => page.mouse.move(x0 + ((x1 - x0) * (i + 1)) / pas, y0 + ((y1 - y0) * (i + 1)) / pas)),
+        e.constante ?? true,
+      );
       // A pointer over a still page changes almost nothing but the hand itself: "mouvement": false keeps the images, drops the check.
       if (e.mouvement === false) segments.pop();
       souris = [x1, y1];
@@ -315,7 +395,18 @@ for (const [n, e] of parcours.etapes.entries()) {
         { x: cx + r, y: cy },
       ];
       await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: doigts(de) });
-      await mouvement(e.nom ?? "pincement", pas, (i) => bouger(() => cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: doigts(de + ((jusqua - de) * (i + 1)) / pas) })), true);
+      await mouvement(
+        e.nom ?? "pincement",
+        pas,
+        (i) =>
+          bouger(() =>
+            cdp.send("Input.dispatchTouchEvent", {
+              type: "touchMove",
+              touchPoints: doigts(de + ((jusqua - de) * (i + 1)) / pas),
+            }),
+          ),
+        true,
+      );
       await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
       break;
     }
@@ -367,5 +458,10 @@ for (const [n, e] of parcours.etapes.entries()) {
 encodeur.stdin.end();
 await encode;
 await navigateur.close();
-writeFileSync(`${sortie}.segments.json`, JSON.stringify({ parcours: path.basename(fichierParcours), appareil, images, taille, segments }, null, 2));
-console.log(`${appareil} : ${images} images (${(images / 30).toFixed(1).replace(".", ",")} s à 30 images/s) ; taille ${taille} ; ${segments.length} mouvement(s) ; ${sortie}`);
+writeFileSync(
+  `${sortie}.segments.json`,
+  JSON.stringify({ parcours: path.basename(fichierParcours), appareil, images, taille, segments }, null, 2),
+);
+console.log(
+  `${appareil} : ${images} images (${(images / 30).toFixed(1).replace(".", ",")} s à 30 images/s) ; taille ${taille} ; ${segments.length} mouvement(s) ; ${sortie}`,
+);

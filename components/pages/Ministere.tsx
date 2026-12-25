@@ -31,10 +31,10 @@ import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
 
-// A ministry's page (D.2, R8): its domains, how many fall in each category of seat, and the domains grouped by the
+// A ministry's page: its domains, how many fall in each category of seat, and the domains grouped by the
 // company that serves them, each leading to its Radiographie (in English, to the French one beyond the « État »
-// perimeter: plan K). First version: each domain's records are read (cached); a per-ministry index will lighten it
-// (D.4). Behind a closed door, no data is read: « not found ».
+// perimeter). First version: each domain's records are read (cached); a per-ministry index will lighten it
+// Behind a closed door, no data is read: « not found ».
 export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
   const d = dictionnaire(langue);
   const t = d.ministeres;
@@ -92,7 +92,7 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
             {m.nom}
           </TitrePage>
         }
-        // A short descriptive translation, never an official name (F.15).
+        // A short descriptive translation, never an official name.
         precision={
           langue === "en" && traductionMinistere(m.nom) !== null ? (
             <p className="releve-note">{t.traduction(traductionMinistere(m.nom) ?? "")}</p>

@@ -144,7 +144,7 @@ const JOUR = {
   ],
 };
 
-describe("the open data of the day (F.1)", () => {
+describe("the open data of the day", () => {
   it("writes a CSV field by RFC 4180", () => {
     expect([null, "a", "a,b", 'a"b', "a\nb", true, false, 3].map(champCsv)).toEqual([
       "",
@@ -296,7 +296,7 @@ describe("the open data of the day (F.1)", () => {
 
   it("counts a domain under its operators' retained seats: an American subsidiary of a French group, the US", () => {
     // The farther of a company's seat and its parent's gives its category and its country; a company whose
-    // parent is unknown has none (PR 19's rule: a country only for an established seat).
+    // parent is unknown has none (a country only for an established seat).
     const filiale: Societe = {
       nom: "Filiale Exemple, Inc.",
       pays: "US",
@@ -405,7 +405,7 @@ describe("the open data of the day (F.1)", () => {
     }
   });
 
-  it("describes every field in French and in English, and gives the reason of an undetermined web name (F.15, D.7)", () => {
+  it("describes every field in French and in English, and gives the reason of an undetermined web name", () => {
     const fichiers = fichiersOuverts(etat, refs, JOUR);
     const paquet = JSON.parse(fichiers.get("datapackage.json") ?? "{}") as {
       title_en: string;

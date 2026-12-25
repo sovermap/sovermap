@@ -18,7 +18,10 @@ const jour = (date: string, auMoins: number, methode = "0.4", reglesChangees = f
 
 describe("lireSerie", () => {
   it("garde tous les jours d'une histoire recalculée, et dit que d'autres ont été écartés", () => {
-    const s = lireSerie({ jours: [jour("2026-12-02", 10.7), jour("2026-12-04", 10.5)], exclus: [{ date: "2026-12-01" }] });
+    const s = lireSerie({
+      jours: [jour("2026-12-02", 10.7), jour("2026-12-04", 10.5)],
+      exclus: [{ date: "2026-12-01" }],
+    });
     expect(s.jours.map((j) => j.date)).toEqual(["2026-12-02", "2026-12-04"]);
     expect(s.ecartes).toBe(true);
   });
@@ -46,7 +49,12 @@ describe("lireSerie", () => {
   });
   it("repart du dernier jour de règles nouvelles : les jours d'avant n'ont pas été mesurés pareil", () => {
     const s = lireSerie({
-      jours: [jour("2026-11-27", 10.4, "0.3.2", true), jour("2026-11-28", 10.4, "0.3.2"), jour("2026-12-01", 9.9, "0.3.3", true), jour("2026-12-02", 10.7, "0.3.3")],
+      jours: [
+        jour("2026-11-27", 10.4, "0.3.2", true),
+        jour("2026-11-28", 10.4, "0.3.2"),
+        jour("2026-12-01", 9.9, "0.3.3", true),
+        jour("2026-12-02", 10.7, "0.3.3"),
+      ],
     });
     expect(s.jours.map((j) => j.date)).toEqual(["2026-12-01", "2026-12-02"]);
     expect(s.ecartes).toBe(true);
@@ -82,7 +90,12 @@ describe("lireSerie", () => {
     expect(s.jours.map((j) => j.date)).toEqual(["2026-12-05", "2026-12-06"]);
     expect(s.ecartes).toBe(true);
     // And ninety days later, still from that first day.
-    const longue = [...surlendemain, ...Array.from({ length: 88 }, (_, i) => jour(new Date(Date.UTC(2026, 11, 7 + i)).toISOString().slice(0, 10), 10.3, "0.4.1"))];
+    const longue = [
+      ...surlendemain,
+      ...Array.from({ length: 88 }, (_, i) =>
+        jour(new Date(Date.UTC(2026, 11, 7 + i)).toISOString().slice(0, 10), 10.3, "0.4.1"),
+      ),
+    ];
     expect(lireSerie({ jours: longue }).jours).toHaveLength(90);
   });
   it("un fichier absent ou mal formé donne une série vide", () => {
@@ -94,7 +107,9 @@ describe("lireSerie", () => {
 
 describe("lireHistorique : la frontière", () => {
   it("rejette une date qui n'est pas un jour du calendrier, sans perdre les autres jours", () => {
-    const l = lireHistorique({ jours: [jour("2026-12-02", 10.7), jour("2026-13-45", 1), jour("2026-02-30", 2), jour("2026-12-04", 10.5)] });
+    const l = lireHistorique({
+      jours: [jour("2026-12-02", 10.7), jour("2026-13-45", 1), jour("2026-02-30", 2), jour("2026-12-04", 10.5)],
+    });
     expect(l.map((j) => j.date)).toEqual(["2026-12-02", "2026-12-04"]);
     // The series is not lost, and no distance between days is NaN.
     const s = lireSerie({ jours: [jour("2026-12-02", 10.7), jour("2026-13-45", 1), jour("2026-12-04", 10.5)] });

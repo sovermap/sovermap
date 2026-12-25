@@ -20,7 +20,9 @@ const aMesurer = liste.filter((entree) => {
   return raison === null;
 });
 if (ecartes.size > 0) {
-  console.log(`Noms écartés, ni mesurés ni affichés : ${[...ecartes].map(([raison, n]) => `${n} (${raison})`).join(", ")}.`);
+  console.log(
+    `Noms écartés, ni mesurés ni affichés : ${[...ecartes].map(([raison, n]) => `${n} (${raison})`).join(", ")}.`,
+  );
 }
 const clientPrincipal = new NodeDnsClient(principal);
 const clientControle = new NodeDnsClient(controle);
