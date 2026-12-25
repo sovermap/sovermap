@@ -50,4 +50,4 @@ Une mise en production par jour, celle qui suit la collecte : une fusion dans `m
 
 ## Le pare-feu, quand la règle change
 
-La règle se publie juste avant la fusion qui l'attend , hors de 19:20 à 23:00 UTC : `pare-feu.ts liste` (aucun autre changement ne doit attendre dans le brouillon), `regle` (ou `defi`, ou `urgence`), `apercu`, puis `publie <empreinte>`. La preuve : `probe:prod` et le contrôle dans Edge (`REFUS_DU_PARE_FEU`, `lib/robots-ia.ts`). Jamais une règle de l'équipe ni d'un projet Vercel autre que `sovermap`.
+La règle se publie juste avant la fusion qui l'attend, hors de 19:20 à 23:00 UTC : `pare-feu.ts liste` (aucun autre changement ne doit attendre dans le brouillon), `regle` (ou `defi`, ou `urgence`), `apercu`, puis `publie <empreinte>`. La preuve : `probe:prod` et le contrôle dans Edge (`REFUS_DU_PARE_FEU`, `lib/robots-ia.ts`). Jamais une règle de l'équipe ni d'un projet Vercel autre que `sovermap`.

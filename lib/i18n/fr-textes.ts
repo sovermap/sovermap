@@ -9,9 +9,9 @@ import { REPONSES_FR } from "./reponses";
 
 const NBSP = " ";
 /** The day the pages were last rewritten, in one of their two languages: the site maps give it, so it is a true one. */
-const REVISION = "2026-12-24";
+const REVISION = "2026-12-25";
 /** The privacy and legal pages: a day of their own, for their words move less often. */
-const REVISION_LEGALE = "2026-12-24";
+const REVISION_LEGALE = "2026-12-25";
 
 /**
  * French typography for a text written with plain spaces: a non-breaking space before « : ; ! ? », inside « », and
@@ -346,7 +346,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Cette section a pris fin le 12 juin 2026, une loi ayant reporté l’échéance du 30 avril. Les ordres et les autorisations alors en vigueur restent pourtant valables jusqu’à leur terme, au plus un an après leur délivrance. Les fournisseurs qui s’y conforment gardent leurs protections juridiques (loi publique 119-87 du 30 avril 2026, et Congressional Research Service, 2026).",
+            "Cette section a pris fin le 12 juin 2026, une loi ayant reporté l’échéance du 30 avril (loi publique 119-87 du 30 avril 2026). Les ordres et les autorisations alors en vigueur restent pourtant valables jusqu’à leur terme, au plus un an après leur délivrance. Les fournisseurs qui s’y conforment gardent leurs protections juridiques (Congressional Research Service, 2026).",
           ],
         },
         {
@@ -401,7 +401,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Un pourvoi contre cet arrêt a été formé le 31 octobre 2025 devant la Cour de justice. Il ne peut porter que sur des points de droit (WilmerHale, 1er décembre 2025, et communiqué n° 106/25, 2025).",
+            "Un pourvoi contre cet arrêt a été formé le 31 octobre 2025 devant la Cour de justice (WilmerHale, 1er décembre 2025). Il ne peut porter que sur des points de droit (communiqué n° 106/25, 2025).",
           ],
         },
       ],
@@ -416,7 +416,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Le décret n° 2026-272 du 14 avril 2026 rend cette obligation applicable et y soumet six groupements d’intérêt public. Une administration qui avait lancé avant lui sa migration vers le cloud peut demander une dérogation au ministre. Si une offre acceptable existe en France, la dérogation dure dix-huit mois au plus. Tant qu’il n’en existe pas, elle est d’un an, renouvelable (Banque des Territoires, 16 avril 2026, et rapport n° 3054, 2026).",
+            "Le décret n° 2026-272 du 14 avril 2026 rend cette obligation applicable et y soumet six groupements d’intérêt public (Banque des Territoires, 16 avril 2026). Une administration qui avait lancé avant lui sa migration vers le cloud peut demander une dérogation au ministre. Si une offre acceptable existe en France, la dérogation dure dix-huit mois au plus. Tant qu’il n’en existe pas, elle est d’un an, renouvelable (rapport n° 3054, 2026).",
           ],
         },
         {
@@ -476,7 +476,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Le Data Act supprime les frais de changement de fournisseur à compter du 12 janvier 2027, frais de sortie des données compris. Une transition, commencée le 11 janvier 2024, permet de les facturer jusque-là. En France, un arrêté du 17 novembre 2025 fixe à zéro euro, jusqu’à la même date, le montant maximal des frais de transfert de données lors d’un changement. Proposé par l’Arcep, qui régule les télécoms, il a été publié le 30 novembre 2025 (Commission européenne, 27 novembre 2026, et Arcep, 2 et 24 juillet 2026).",
+            "Le Data Act supprime les frais de changement de fournisseur à compter du 12 janvier 2027, frais de sortie des données compris. Une transition, commencée le 11 janvier 2024, permet de les facturer jusque-là (Commission européenne, 27 novembre 2026, et Arcep, 2 et 24 juillet 2026). En France, un arrêté du 17 novembre 2025 fixe à zéro euro, jusqu’à la même date, le montant maximal des frais de transfert de données lors d’un changement. Proposé par l’Arcep, qui régule les télécoms, il a été publié le 30 novembre 2025 (Arcep, 2 juillet 2026).",
           ],
         },
         {
@@ -486,7 +486,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Trois enquêtes de marché, lancées le 18 novembre 2025, avaient précédé cette décision. Elles examinaient aussi si les obligations de la loi conviennent au cloud. Le 25 juin 2026, la Commission avait déjà indiqué aux deux entreprises sa position préliminaire, en faveur de cette désignation. Parmi ses raisons, elle citait des effets d’enfermement des clients et des frais de changement élevés (Commission européenne, 18 novembre 2025 et 25 juin 2026).",
+            "Trois enquêtes de marché, lancées le 18 novembre 2025, avaient précédé cette décision. Elles examinaient aussi si les obligations de la loi conviennent au cloud (Commission européenne, 18 novembre 2025). Le 25 juin 2026, la Commission avait déjà indiqué aux deux entreprises sa position préliminaire, en faveur de cette désignation. Parmi ses raisons, elle citait des effets d’enfermement des clients et des frais de changement élevés (Commission européenne, 25 juin 2026).",
           ],
         },
       ],
@@ -501,7 +501,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Un décret présidentiel américain du 6 février 2025 permet de sanctionner des personnes liées à la Cour pénale internationale. Il interdit notamment de fournir des fonds, des biens ou des services aux personnes visées. Selon le rapport, cette interdiction pèse sur les personnes et les entreprises américaines, filiales comprises (décret n° 14203, Federal Register, 12 février 2025, et rapport n° 3054, 2026).",
+            "Un décret présidentiel américain du 6 février 2025 permet de sanctionner des personnes liées à la Cour pénale internationale. Il interdit notamment de fournir des fonds, des biens ou des services aux personnes visées (décret n° 14203, Federal Register, 12 février 2025). Selon le rapport, cette interdiction pèse sur les personnes et les entreprises américaines, filiales comprises (rapport n° 3054, 2026).",
           ],
         },
         {
@@ -516,7 +516,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Le 3 juin 2026, la Commission européenne a proposé une loi sur le cloud et l’IA, avec quatre niveaux de garantie. Le niveau 1 repose sur une auto-évaluation, les niveaux 2 à 4 sur un audit par un tiers. Les acheteurs publics recourraient au premier, sauf s’ils ont besoin de protéger l’ordre public. Dans ce cas, ce serait l’un des trois autres. Le Parlement européen suit ce texte avec ses commissions de l’industrie et du marché intérieur (Commission européenne, 3 juin 2026, et Parlement européen, 20 novembre 2026).",
+            "Le 3 juin 2026, la Commission européenne a proposé une loi sur le cloud et l’IA, avec quatre niveaux de garantie. Le niveau 1 repose sur une auto-évaluation, les niveaux 2 à 4 sur un audit par un tiers (Commission européenne, 3 juin 2026). Les acheteurs publics recourraient au premier, sauf s’ils ont besoin de protéger l’ordre public. Dans ce cas, ce serait l’un des trois autres. Le Parlement européen suit ce texte avec ses commissions de l’industrie et du marché intérieur (Parlement européen, 20 novembre 2026).",
           ],
         },
         {
@@ -592,7 +592,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Le pays du siège d’une société mère est un fait de propriété. Il ne dit rien de la société, de la qualité de son service, ni de ce qu’elle a transmis ou transmettrait.",
+            "Le pays du siège d’une société mère est un fait de propriété. Ce n’est pas un jugement sur la société, sur la qualité de son service, ni sur ce qu’elle a transmis ou transmettrait.",
           ],
         },
         {
@@ -1012,7 +1012,7 @@ export const methode: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Ce repli est limité. Au plus 800 de ces domaines sont reposés à Quad9 par moitié de la collecte. Le repli s’arrête aussi dix minutes quand dix domaines de suite restent sans réponse. Au-delà, un domaine en échec est compté tout de suite. Si 15 % des 1 000 derniers domaines mesurés échouent encore après ce repli, la collecte fait une pause de dix minutes. À la troisième fois de suite, elle s’arrête, et ses mesures ne sont pas publiées.",
+            "Ce repli est limité. Au plus 800 de ces domaines sont reposés à Quad9 par moitié de la collecte. Le repli s’arrête aussi dix minutes quand dix domaines de suite restent sans réponse. Au-delà, un domaine en échec est compté tout de suite. Si 15 % des 1 000 derniers domaines mesurés échouent encore après ce repli, la collecte fait une pause de dix minutes. À la troisième fois de suite, ou au premier dépassement qui suit trois pauses dans la journée, elle s’arrête. Ses mesures ne sont alors pas publiées.",
           ],
         },
         {

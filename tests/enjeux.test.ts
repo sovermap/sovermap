@@ -91,6 +91,11 @@ describe("the stakes page", () => {
         expect(source, `${langue}: ${f.slice(0, 80)}`).not.toBeNull();
         expect(source, `${langue}: ${f.slice(0, 80)}`).toMatch(/\b20(1[5-9]|2\d)\b/);
       }
+      // Two sources stand after the sentence that each one proves; only the two paragraphs that both prove whole join them.
+      const jointes = factuelles.filter((f) => /, (?:et|and) /.test(derniereParenthese(f) ?? ""));
+      expect(jointes, langue).toHaveLength(2);
+      expect(jointes[0], langue).toContain("SecNumCloud");
+      expect(jointes[1], langue).toContain("EUCS");
     }
   });
 

@@ -2,7 +2,7 @@
 
 *Les limites que les pages officielles des services affichent, et ce que Sovermap s'impose en dessous. Quand une page ne chiffre pas une limite, la ligne dit « non publié » ; l'usage d'un compte n'est jamais écrit ici.*
 
-**Le but** : au plus 15 % d'un quota partagé en temps normal, et la moitié de ceux que Sovermap ne partage avec personne. Un service gratuit qui dépasse sa limite s'arrête, et sur Vercel il met en pause tout le compte partagé (les quotas sont partagés). Un dépassement coûterait donc plus qu'une alerte : on agit à 70 %, jamais à 100 %.
+**Le but** : au plus 15 % d'un quota compté par compte en temps normal, et la moitié de ceux comptés par dépôt ou par zone. Un service gratuit qui dépasse sa limite s'arrête, et Vercel met alors tout le compte en pause. Un dépassement coûterait donc plus qu'une alerte : on agit à 70 %, jamais à 100 %.
 
 **Les seuils** (le contrôle quotidien les applique à ce qu'un jeton déjà en place peut lire ; le reste se lit à la main, voir « Qui lit quoi ») :
 - **plus de 50 %** : une ligne dans une issue ouverte par le robot (« La branche donnees grossit » ou « Cache des Actions : il se remplit ») ;
@@ -11,9 +11,9 @@
 
 ## La part de Sovermap, le fusible
 
-**La règle** : sur la fenêtre de chaque quota partagé (jour, mois ou 30 jours glissants), Sovermap prend **15 % au plus** en temps normal, et le moins possible ; le total des sites qui partagent ce quota reste **sous 70 %**.
+**La règle** : sur la fenêtre de chaque quota compté par compte (jour, mois ou 30 jours glissants), Sovermap prend **15 % au plus** en temps normal, et le moins possible.
 
-| Quota partagé | Qui le partage | Plafond de Sovermap |
+| Quota | Compté pour | Plafond de Sovermap |
 |---|---|---|
 | CPU actif (4 h) | le compte Vercel | 36 min |
 | Invocations de fonctions (1 000 000) | le compte Vercel | 150 000 |
@@ -28,9 +28,9 @@
 | Requêtes des Workers (100 000 par jour) et déclencheurs planifiés (5) | le compte Cloudflare | 15 000 ; 1 déclencheur |
 | E-mails (300 par jour) | le compte Brevo | 45 |
 
-Le dépôt, son cache et ses artefacts (GitHub), la zone DNS (Cloudflare) et le compte INPI ne sont partagés avec personne. Le site n'optimise aucune image : le quota de transformations de Vercel ne sert pas.
+Le dépôt, son cache et ses artefacts (GitHub), la zone DNS (Cloudflare) et le compte INPI ont leurs propres limites. Le site n'optimise aucune image : le quota de transformations de Vercel ne sert pas.
 
-**Ce qui prévient** : le contrôle quotidien lit seul la taille du dépôt et le cache des Actions ; le déploiement lit seul son propre poids. Aucun jeton ne lit l'usage de Vercel sur l'offre gratuite (la facturation et l'observabilité répondent 404, vérifié le 12/12/2026) : aucun relevé ni geste ne part seul à 70 % ou à 90 % de Vercel. Le seul signal que le robot lit côté Vercel est la pause : si la production répond 503 « DEPLOYMENT_PAUSED », il ouvre l'issue « Production : Vercel a mis le projet en pause » et envoie un e-mail, car Vercel ne reprend pas seul un compte gratuit en pause (https://vercel.com/docs/errors/DEPLOYMENT_PAUSED, lu le 19/12/2026) : seul le titulaire du compte la reprend dans le tableau de bord. **Vercel envoie lui-même un e-mail au compte quand une limite approche, puis quand elle est dépassée** (https://vercel.com/docs/plans, lu le 14/12/2026) : c'est le signal du fusible, avec le relevé à la main.
+**Ce qui prévient** : le contrôle quotidien lit seul la taille du dépôt et le cache des Actions ; le déploiement lit seul son propre poids. Aucun jeton ne lit l'usage de Vercel sur l'offre gratuite (la facturation et l'observabilité répondent 404, vérifié le 12/12/2026) : aucun relevé ni geste ne part seul à 70 % ou à 90 % de Vercel. Le seul signal que le robot lit côté Vercel est la pause : si la production répond 503 « DEPLOYMENT_PAUSED », il ouvre l'issue « Production : Vercel a mis le projet en pause » et envoie un e-mail, car Vercel ne reprend pas seul un compte gratuit en pause (https://vercel.com/docs/errors/DEPLOYMENT_PAUSED, lu le 19/12/2026) : seul le titulaire du compte le reprend dans le tableau de bord. **Vercel envoie lui-même un e-mail au compte quand une limite approche, puis quand elle est dépassée** (https://vercel.com/docs/plans, lu le 14/12/2026) : c'est le signal du fusible, avec le relevé à la main.
 
 **Le fusible à 90 %** d'une limite du compte Vercel : le mode défi contre les attaques (« Attack Mode »), gratuit sur toutes les offres ; les requêtes qu'il bloque ne comptent pas, les moteurs de recherche passent, et tout revient en un clic (https://vercel.com/docs/vercel-firewall/attack-mode). Il se lance à la main, parce qu'aucun chiffre ne dit quand : le robot n'a pas d'usage à lire. Dans Edge : le projet sovermap, puis « Firewall », le menu « ⋯ » en haut à droite, « Enable Attack Mode », puis « Enable for 24 Hours » (1, 6 ou 24 heures au plus : à relancer chaque jour tant qu'il le faut). Pour l'arrêter : le même menu, « Disable Attack Mode ». Il vaut pour tout le projet : il n'a pas été essayé en production. Pendant qu'il est actif, un contrôle lancé par un programme peut voir la page de vérification de Vercel : ce n'est pas une panne. S'il ne suffit pas, la suite est dans `docs/urgence.md` § 2 (la règle d'urgence (b), puis la porte fermée). Rien n'est jamais supprimé automatiquement.
 
@@ -87,9 +87,9 @@ L'offre Hobby garde 10 Go de déploiements pour tout le compte (https://vercel.c
 | Cloudflare : le Worker de l'horloge | tableau de bord de la zone et du Worker seulement, dans Edge, en lecture seule | à chaque relevé des quotas |
 | Résolveurs et sources de la collecte | l'état du jour (`etat.json` : questions par résolveur, débit maximal par serveur, échecs) | chaque collecte ; la page Qualité l'affiche |
 
-## 1. Vercel (offre Hobby, quotas partagés par le compte)
+## 1. Vercel (offre Hobby, quotas comptés par compte)
 
-**La fenêtre** : l'offre Hobby n'a pas de cycle de facturation ; la page Usage dit que les limites portent sur les 30 derniers jours, et que l'usage d'un jour cesse de compter 30 jours plus tard (fenêtre glissante). Les pages d'aide disent « en général attendre 30 jours » après un dépassement et que le compte mis en pause « ne reprend pas toute seule ».
+**La fenêtre** : l'offre Hobby n'a pas de cycle de facturation ; la page Usage dit que les limites portent sur les 30 derniers jours, et que l'usage d'un jour cesse de compter 30 jours plus tard (fenêtre glissante). Les pages d'aide disent « en général attendre 30 jours » après un dépassement et que le compte mis en pause « ne reprend pas tout seul ».
 **Au dépassement d'une limite** (page de tarification des fonctions, lue le 12/12/2026) : tous les déploiements du compte sont mis en pause, la production répond 503 `DEPLOYMENT_PAUSED`, l'état dure tant que personne n'agit (le support, ou une offre payante : jamais choisie sans accord). Cas particuliers : images (402, les images déjà en cache restent), cache d'exécution (pause pour le reste de la période), stockage des déploiements (déploiements bloqués).
 **Ce que Sovermap peut faire pour baisser** : la liste de `docs/urgence.md` § 2, dans l'ordre (cache, robots gourmands refusés par le pare-feu, défi ou limite de débit, règle d'urgence (b), porte fermée). Un refus du pare-feu ne compte ni en requêtes ni en transfert ni en CPU.
 

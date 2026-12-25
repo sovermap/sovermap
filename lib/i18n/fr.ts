@@ -344,9 +344,9 @@ export const fr = {
       nomNonPublie: "nom non publié ce jour-là",
       /** The company is known, its parent was searched for and not found (D.2, method 0.4). */
       nonTrouvee: (date: string | null) => (date === null ? "non trouvée" : `non trouvée (cherchée le ${date})`),
-      /** « qui possède qui »: « OVH SAS appartient à OVH Groupe. »; one more company, « …, qui appartient à… ». */
+      /** « OVH SAS a pour maison mère OVH Groupe »; one more company, « …, dont la maison mère est… ». Never « appartient à »: a parent company may control another with less than half of it. */
       chaine: ([premier = "", ...suite]: readonly string[]) =>
-        `${premier} appartient à ${suite.join(", qui appartient à ")}`,
+        `${premier} a pour maison mère ${suite.join(", dont la maison mère est ")}`,
     },
     pays: {
       titre: "Le pays du siège",
@@ -712,13 +712,13 @@ export const fr = {
       /** Who served, then who serves: « hébergé par A, puis par B »; `role`: said again when it changes. */
       puis: (avant: string, apres: string, role: boolean) => `${avant}, puis ${role ? "" : "par "}${apres}`,
       avantInconnu: "la mesure d’avant ne donnait pas l’exploitant",
-      sansDetail: "la mesure de ce jour-là ne donne pas l’exploitant",
+      sansDetail: (avant: string) => `avant, ${avant}${NBSP}; ce jour-là, la mesure ne donne pas l’exploitant`,
       serveurs: (avant: number, apres: number) =>
         `${apres}${NBSP}serveur${apres > 1 ? "s" : ""} au lieu ${avant === 1 ? "d’un" : `de ${avant}`}`,
-      autreOrdre: "seul leur ordre a changé",
-      autreRepartition: "seule leur répartition entre les serveurs a changé",
-      autreClassement: "seul le classement du siège retenu a changé",
-      autreReseau: "seul le réseau de diffusion a changé",
+      autreOrdre: "leur ordre a changé",
+      autreRepartition: "leur répartition entre les serveurs a changé",
+      autreClassement: "le classement du siège retenu a changé",
+      autreReseau: "le réseau de diffusion a changé",
       precise: (phrase: string, detail: string) => `${phrase}${NBSP}: ${detail}`,
     },
     retour: "Tous les jours",

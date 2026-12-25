@@ -14,9 +14,9 @@ import { REPONSES_EN } from "./reponses";
 
 const NBSP = " ";
 /** The day the pages were last rewritten, in one of their two languages: the site maps give it, so it is a true one. */
-const REVISION = "2026-12-24";
+const REVISION = "2026-12-25";
 /** The privacy and legal pages: a day of their own, for their words move less often. */
-const REVISION_LEGALE = "2026-12-24";
+const REVISION_LEGALE = "2026-12-25";
 
 /**
  * English typography for a text written with plain spaces. English puts no space before « : ; ! ? % » and its quotes
@@ -361,7 +361,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "That section ended on 12 June 2026, after a law pushed back the earlier date of 30 April. Orders and authorisations in force on that day still remain valid until they end, at most one year after they were issued. Providers that comply with them keep their legal protections (Public Law 119-87 of 30 April 2026, and Congressional Research Service, 2026).",
+            "That section ended on 12 June 2026, after a law pushed back the earlier date of 30 April (Public Law 119-87 of 30 April 2026). Orders and authorisations in force on that day still remain valid until they end, at most one year after they were issued. Providers that comply with them keep their legal protections (Congressional Research Service, 2026).",
           ],
         },
         {
@@ -416,7 +416,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "On 31 October 2025, an appeal against that judgment was lodged with the Court of Justice. It can only concern points of law (WilmerHale, 1 December 2025, and press release 106/25, 2025).",
+            "On 31 October 2025, an appeal against that judgment was lodged with the Court of Justice (WilmerHale, 1 December 2025). It can only concern points of law (press release 106/25, 2025).",
           ],
         },
       ],
@@ -431,7 +431,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Décret n° 2026-272, the decree of 14 April 2026, makes this obligation applicable and brings six public interest groupings under it. A public administration that had started its move to the cloud before then can ask the minister for a derogation. If an acceptable offer exists in France, the derogation lasts eighteen months at most. While none exists, it lasts one year and can be renewed (Banque des Territoires, 16 April 2026, and report 3054, 2026).",
+            "Décret n° 2026-272, the decree of 14 April 2026, makes this obligation applicable and brings six public interest groupings under it (Banque des Territoires, 16 April 2026). A public administration that had started its move to the cloud before then can ask the minister for a derogation. If an acceptable offer exists in France, the derogation lasts eighteen months at most. While none exists, it lasts one year and can be renewed (report 3054, 2026).",
           ],
         },
         {
@@ -491,7 +491,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "The Data Act removes the charges for switching provider from 12 January 2027, data egress charges included. A transition that began on 11 January 2024 allows them to be charged until then. In France, an order of 17 November 2025 sets at zero euros, until the same date, the maximum charge for transferring data when switching. Proposed by Arcep, the telecoms regulator, it was published on 30 November 2025 (European Commission, 27 November 2026, and Arcep, 2 and 24 July 2026).",
+            "The Data Act removes the charges for switching provider from 12 January 2027, data egress charges included. A transition that began on 11 January 2024 allows them to be charged until then (European Commission, 27 November 2026, and Arcep, 2 and 24 July 2026). In France, an order of 17 November 2025 sets at zero euros, until the same date, the maximum charge for transferring data when switching. Proposed by Arcep, the telecoms regulator, it was published on 30 November 2025 (Arcep, 2 July 2026).",
           ],
         },
         {
@@ -501,7 +501,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Three market investigations, launched on 18 November 2025, had preceded that decision. They also examined whether the obligations of the law suit the cloud. On 25 June 2026, the Commission had already told the two companies its preliminary position, in favour of designation. Among its reasons, it cited customer lock-in effects and high switching costs (European Commission, 18 November 2025 and 25 June 2026).",
+            "Three market investigations, launched on 18 November 2025, had preceded that decision. They also examined whether the obligations of the law suit the cloud (European Commission, 18 November 2025). On 25 June 2026, the Commission had already told the two companies its preliminary position, in favour of designation. Among its reasons, it cited customer lock-in effects and high switching costs (European Commission, 25 June 2026).",
           ],
         },
       ],
@@ -516,7 +516,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "A United States presidential order of 6 February 2025 allows sanctions on people linked to the International Criminal Court. Among other things, it forbids providing funds, goods or services to the people it targets. According to the report, this ban applies to American persons and companies, subsidiaries included (Executive Order 14203, Federal Register, 12 February 2025, and report 3054, 2026).",
+            "A United States presidential order of 6 February 2025 allows sanctions on people linked to the International Criminal Court. Among other things, it forbids providing funds, goods or services to the people it targets (Executive Order 14203, Federal Register, 12 February 2025). According to the report, this ban applies to American persons and companies, subsidiaries included (report 3054, 2026).",
           ],
         },
         {
@@ -531,7 +531,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "On 3 June 2026, the European Commission proposed a law on the cloud and AI, with four assurance levels. Level 1 rests on self-assessment, levels 2 to 4 on an audit by a third party. Public buyers would use the first, unless they need to protect public order. In that case, it would be one of the other three. The European Parliament is following the proposal with its committees on industry and on the internal market (European Commission, 3 June 2026, and European Parliament, 20 November 2026).",
+            "On 3 June 2026, the European Commission proposed a law on the cloud and AI, with four assurance levels. Level 1 rests on self-assessment, levels 2 to 4 on an audit by a third party (European Commission, 3 June 2026). Public buyers would use the first, unless they need to protect public order. In that case, it would be one of the other three. The European Parliament is following the proposal with its committees on industry and on the internal market (European Parliament, 20 November 2026).",
           ],
         },
         {
@@ -607,7 +607,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "The country of a parent company’s headquarters is a fact of ownership. It says nothing about the company, the quality of its service, or what it has handed over or would hand over.",
+            "The country of a parent company’s headquarters is a fact of ownership. It is not a judgement on the company, on the quality of its service, or on what it has handed over or would hand over.",
           ],
         },
         {
@@ -1022,7 +1022,7 @@ export const methode: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "This fallback is limited. At most 800 of these domains are put to Quad9 in each half of the collection. The fallback also stops for ten minutes when ten domains in a row get no answer. Beyond that, a failing domain is counted as failed at once. If 15% of the last 1,000 domains measured still fail after this fallback, the collection pauses for ten minutes. The third time in a row, it stops, and its measurements are not published.",
+            "This fallback is limited. At most 800 of these domains are put to Quad9 in each half of the collection. The fallback also stops for ten minutes when ten domains in a row get no answer. Beyond that, a failing domain is counted as failed at once. If 15% of the last 1,000 domains measured still fail after this fallback, the collection pauses for ten minutes. The third time in a row, or the first time after three pauses in one day, it stops. Its measurements are then not published.",
           ],
         },
         {

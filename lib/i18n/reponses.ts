@@ -275,13 +275,13 @@ export const REPONSES_FR = {
     tous: (ou: string, total: number) => `Le siège retenu est ${ou} pour ${total === 2 ? "les deux" : "tous"}.`,
     lUnLAutre: (ou: string, autre: string) => `Pour l’un, le siège retenu est ${ou}. Pour l’autre, il est ${autre}.`,
     un: (ou: string) => `Le siège retenu de cet exploitant est ${ou}.`,
-    aucun: `Le siège retenu n’est connu pour aucun${NBSP}: Sovermap n’a pas trouvé l’exploitant ou sa maison mère.`,
-    /** One site alone: which of the two is missing, when it is known. */
-    inconnuSeul: `Le siège retenu n’est pas connu${NBSP}: Sovermap n’a pas trouvé l’exploitant ou sa maison mère.`,
+    aucun: `Le siège retenu n’est connu pour aucun${NBSP}: les mesures et les sources ne suffisent pas à le dire.`,
+    /** One site alone: the operator or its parent company is said missing only when that is the cause. */
+    inconnuSeul: `Le siège retenu n’est pas connu${NBSP}: les mesures et les sources ne suffisent pas à le dire.`,
     inconnu: `Le siège retenu n’est pas connu${NBSP}: l’exploitant n’a pas été trouvé.`,
     inconnuSansMere: `Le siège retenu n’est pas connu${NBSP}: la maison mère de cet exploitant n’a pas été trouvée.`,
     inconnus: ({ n, texte }: Compte) =>
-      `Pour ${n === 1 ? "un autre" : `${texte} autres`}, ce siège n’est pas connu${NBSP}: Sovermap n’a pas trouvé l’exploitant ou sa maison mère.`,
+      `Pour ${n === 1 ? "un autre" : `${texte} autres`}, ce siège n’est pas connu${NBSP}: les mesures et les sources ne suffisent pas à le dire.`,
     muets: ({ n, texte }: Compte, tous: boolean) =>
       n === 1 && !tous
         ? `Le dernier ne répond pas${NBSP}: le DNS, l’annuaire d’Internet, ne lui donne aucune adresse.`
@@ -313,7 +313,7 @@ export const REPONSES_FR = {
     lieu: (ou: string, { n, texte }: Compte, premier: boolean) =>
       `${ou} pour ${texte}${premier ? `${NBSP}démarche${n === 1 ? "" : "s"}` : ""}`,
     inconnues: ({ n, texte }: Compte) =>
-      `Pour ${n === 1 ? "une autre" : `${texte} autres`}, ce siège n’est pas connu${NBSP}: Sovermap n’a pas trouvé l’exploitant ou sa maison mère.`,
+      `Pour ${n === 1 ? "une autre" : `${texte} autres`}, ce siège n’est pas connu${NBSP}: les mesures et les sources ne suffisent pas à le dire.`,
     muettes: ({ n, texte }: Compte) =>
       `Pour ${n === 1 ? "une autre" : `${texte} autres`}, le DNS, l’annuaire d’Internet, ne donne aucune adresse.`,
     nonMesurees: ({ n, texte }: Compte) =>
@@ -587,12 +587,12 @@ export const REPONSES_EN: Dictionnaire["reponses"] = {
       `For one, the reference headquarters is ${ou}. For the other, it is ${autre}.`,
     un: (ou: string) => `This operator’s reference headquarters is ${ou}.`,
     aucun:
-      "The reference headquarters is not known for any of them: the operator or its parent company has not been found.",
-    inconnuSeul: "The reference headquarters is not known: the operator or its parent company has not been found.",
+      "The reference headquarters is not known for any of them: the measurements and the sources are not enough to tell.",
+    inconnuSeul: "The reference headquarters is not known: the measurements and the sources are not enough to tell.",
     inconnu: "The reference headquarters is not known: the operator has not been found.",
     inconnuSansMere: "The reference headquarters is not known: this operator’s parent company has not been found.",
     inconnus: ({ n, texte }: Compte) =>
-      `For ${n === 1 ? "one other" : `${texte} others`}, that headquarters is not known: the operator or its parent company has not been found.`,
+      `For ${n === 1 ? "one other" : `${texte} others`}, that headquarters is not known: the measurements and the sources are not enough to tell.`,
     muets: ({ n, texte }: Compte, tous: boolean) =>
       n === 1 && !tous
         ? "The last one did not answer: the DNS, the internet’s directory, gives no address for it."
@@ -618,7 +618,7 @@ export const REPONSES_EN: Dictionnaire["reponses"] = {
     lieu: (ou: string, { n, texte }: Compte, premier: boolean) =>
       `${ou} for ${texte}${premier ? ` service${n === 1 ? "" : "s"}` : ""}`,
     inconnues: ({ n, texte }: Compte) =>
-      `For ${n === 1 ? "one other" : `${texte} others`}, that headquarters is not known: the operator or its parent company has not been found.`,
+      `For ${n === 1 ? "one other" : `${texte} others`}, that headquarters is not known: the measurements and the sources are not enough to tell.`,
     muettes: ({ n, texte }: Compte) =>
       `For ${n === 1 ? "one other" : `${texte} others`}, the DNS, the internet’s directory, gives no address.`,
     nonMesurees: ({ n, texte }: Compte) => `The ${n === 1 ? "last one is" : `other ${texte} are`} not measured.`,

@@ -128,7 +128,7 @@ export function phraseDuChangement(changement: Changement, societes: IndexSociet
     const a = connus(avant);
     const b = connus(apres);
     if (a.cles.length === 0 && b.cles.length > 0) return t.precise(dire(b), t.avantInconnu);
-    if (b.cles.length === 0 && a.cles.length > 0) return t.precise(dire(a), t.sansDetail);
+    if (b.cles.length === 0 && a.cles.length > 0) return t.sansDetail(dire(a));
     if (a.cles.join("|") === b.cles.join("|") && avant.muets !== apres.muets)
       return t.precise(dire(b), apres.muets > 0 ? t.muets(apres.muets, apres.serveurs) : t.tousIdentifies);
   }

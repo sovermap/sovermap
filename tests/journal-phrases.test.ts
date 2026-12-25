@@ -93,19 +93,19 @@ describe("a change of the journal, said in a sentence", () => {
       /: 2 servers instead of one$/,
     );
     expect(dire(changement("serveursDeNoms", "x|true|alpha;beta", "x|true|beta;alpha"))).toBe(
-      "serveurs de noms tenus par Alpha (France) et Beta, Inc. (États-Unis, hors UE) : seul leur ordre a changé",
+      "serveurs de noms tenus par Alpha (France) et Beta, Inc. (États-Unis, hors UE) : leur ordre a changé",
     );
     expect(dire(changement("messagerie", "x|true|alpha;alpha;beta", "x|true|alpha;beta;beta"), "en")).toContain(
-      ": only the way they share the servers has changed",
+      ": the way they share the servers has changed",
     );
     expect(dire(changement("messagerie", "France|false|alpha;alpha", "x|false|alpha;alpha"))).toBe(
-      "courriel reçu par Alpha (France) : seul le classement du siège retenu a changé",
+      "courriel reçu par Alpha (France) : le classement du siège retenu a changé",
     );
     expect(dire(changement("adresses", "x|false|alpha|cdn-x", "x|false|alpha|cdn-y"))).toBe(
-      "diffusé par Alpha (France) : seul le réseau de diffusion a changé",
+      "diffusé par Alpha (France) : le réseau de diffusion a changé",
     );
     expect(dire(changement("messagerie", "x|true|alpha,beta;gamma", "x|true|alpha;beta,gamma"))).toContain(
-      "seule leur répartition entre les serveurs a changé",
+      "leur répartition entre les serveurs a changé",
     );
   });
 
@@ -124,7 +124,7 @@ describe("a change of the journal, said in a sentence", () => {
       "courriel reçu par Alpha (France) : la mesure d’avant ne donnait pas l’exploitant",
     );
     expect(dire(changement("messagerie", "x|false|alpha", "x|false|"))).toBe(
-      "courriel reçu par Alpha (France) : la mesure de ce jour-là ne donne pas l’exploitant",
+      "avant, courriel reçu par Alpha (France) ; ce jour-là, la mesure ne donne pas l’exploitant",
     );
   });
 

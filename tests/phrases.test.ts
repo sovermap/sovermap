@@ -562,7 +562,7 @@ describe("the first sentences of a territory", () => {
     lisible(phrasesDuTerritoire(langue === "fr" ? "en Bretagne" : "in Brittany", rep, langue, premier));
 
   it("give the number of its local authorities' sites, then where the headquarters are, with the map's own share", () => {
-    const faute = "ce siège n’est pas connu : Sovermap n’a pas trouvé l’exploitant ou sa maison mère.";
+    const faute = "ce siège n’est pas connu : les mesures et les sources ne suffisent pas à le dire.";
     expect(dit(r(106, 1000, 6), "fr")).toBe(
       `En Bretagne, 1 112 sites de collectivités sont mesurés. Le siège retenu est en France pour 1 000 sites et hors de l’Union européenne pour 106 (9,5 %). Pour six autres, ${faute}`,
     );
@@ -611,7 +611,7 @@ describe("the first sentences of a territory", () => {
 
   it("say the same in English", () => {
     expect(dit(r(106, 1000, 6), "en")).toBe(
-      "In Brittany, 1,112 local authority sites are measured. The reference headquarters is in France for 1,000 sites and outside the European Union for 106 (9.5%). For six others, that headquarters is not known: the operator or its parent company has not been found.",
+      "In Brittany, 1,112 local authority sites are measured. The reference headquarters is in France for 1,000 sites and outside the European Union for 106 (9.5%). For six others, that headquarters is not known: the measurements and the sources are not enough to tell.",
     );
     expect(dit(r(2, 0), "en")).toBe(
       "In Brittany, two local authority sites are measured. The reference headquarters is outside the European Union for both.",
@@ -662,7 +662,7 @@ describe("the first sentences of a commune", () => {
     expect(dit([["hors d'Europe", 1]], "en")).toBe(
       "The commune has a single measured site. The reference headquarters of its operator is outside Europe.",
     );
-    expect(dit([["non déterminé", 1]], "fr")).toMatch(/ Le siège retenu n’est pas connu : Sovermap n’a pas trouvé /);
+    expect(dit([["non déterminé", 1]], "fr")).toMatch(/ Le siège retenu n’est pas connu : les mesures et les sources ne suffisent pas /);
     expect(dit([["ne répond pas", 1]], "fr")).toMatch(/ Il ne répond pas : .+ ne lui donne aucune adresse\.$/);
   });
 
@@ -690,10 +690,10 @@ describe("the first sentences of a commune", () => {
       ["ne répond pas", 1],
     ];
     expect(dit(parts, "fr")).toBe(
-      "La commune a 18 sites mesurés. Le siège retenu est en France pour 9 sites, dans l’Union européenne hors de France pour 2, en Europe hors de l’Union européenne pour 1 et hors d’Europe pour 3. Pour deux autres, ce siège n’est pas connu : Sovermap n’a pas trouvé l’exploitant ou sa maison mère. Le dernier ne répond pas : le DNS, l’annuaire d’Internet, ne lui donne aucune adresse.",
+      "La commune a 18 sites mesurés. Le siège retenu est en France pour 9 sites, dans l’Union européenne hors de France pour 2, en Europe hors de l’Union européenne pour 1 et hors d’Europe pour 3. Pour deux autres, ce siège n’est pas connu : les mesures et les sources ne suffisent pas à le dire. Le dernier ne répond pas : le DNS, l’annuaire d’Internet, ne lui donne aucune adresse.",
     );
     expect(dit(parts, "en")).toBe(
-      "The commune has 18 measured sites. The reference headquarters is in France for 9 sites, in the European Union outside France for 2, in Europe outside the European Union for 1 and outside Europe for 3. For two others, that headquarters is not known: the operator or its parent company has not been found. The last one did not answer: the DNS, the internet’s directory, gives no address for it.",
+      "The commune has 18 measured sites. The reference headquarters is in France for 9 sites, in the European Union outside France for 2, in Europe outside the European Union for 1 and outside Europe for 3. For two others, that headquarters is not known: the measurements and the sources are not enough to tell. The last one did not answer: the DNS, the internet’s directory, gives no address for it.",
     );
     expect(phrasesDeLaCommune([], "fr")).toEqual([]);
   });
@@ -731,10 +731,10 @@ describe("the first sentences of the lists", () => {
       { mesure: null },
     ];
     expect(lisible(phrasesDesDemarches(liste, societes, "fr"))).toBe(
-      "Cette liste compte 41 démarches en ligne. Alpha SAS en sert 23, plus que tout autre exploitant. Le siège retenu est en France pour 23 démarches, dans le reste de l’Union européenne pour 5 et hors de l’Union pour 9. Pour une autre, ce siège n’est pas connu : Sovermap n’a pas trouvé l’exploitant ou sa maison mère. Pour deux autres, le DNS, l’annuaire d’Internet, ne donne aucune adresse. La dernière n’est pas mesurée.",
+      "Cette liste compte 41 démarches en ligne. Alpha SAS en sert 23, plus que tout autre exploitant. Le siège retenu est en France pour 23 démarches, dans le reste de l’Union européenne pour 5 et hors de l’Union pour 9. Pour une autre, ce siège n’est pas connu : les mesures et les sources ne suffisent pas à le dire. Pour deux autres, le DNS, l’annuaire d’Internet, ne donne aucune adresse. La dernière n’est pas mesurée.",
     );
     expect(lisible(phrasesDesDemarches(liste, societes, "en"))).toBe(
-      "This list holds 41 online services. Alpha SAS serves 23 of them, more than any other operator. The reference headquarters is in France for 23 services, in the rest of the European Union for 5 and outside the EU for 9. For one other, that headquarters is not known: the operator or its parent company has not been found. For two others, the DNS, the internet’s directory, gives no address. The last one is not measured.",
+      "This list holds 41 online services. Alpha SAS serves 23 of them, more than any other operator. The reference headquarters is in France for 23 services, in the rest of the European Union for 5 and outside the EU for 9. For one other, that headquarters is not known: the measurements and the sources are not enough to tell. For two others, the DNS, the internet’s directory, gives no address. The last one is not measured.",
     );
     // Two that come first together, or as many services without a known operator: nobody is said to serve the most.
     expect(

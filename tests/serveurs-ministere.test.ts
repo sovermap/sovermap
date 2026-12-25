@@ -111,7 +111,7 @@ describe("the first sentences of a ministry", () => {
       ["Alpha", "France", 2],
     ]);
     expect(inconnu).toBe(
-      "Ses six sites sont mesurés chaque jour. Le siège retenu est en France pour deux sites. Pour quatre autres, ce siège n’est pas connu : Sovermap n’a pas trouvé l’exploitant ou sa maison mère.",
+      "Ses six sites sont mesurés chaque jour. Le siège retenu est en France pour deux sites. Pour quatre autres, ce siège n’est pas connu : les mesures et les sources ne suffisent pas à le dire.",
     );
   });
 

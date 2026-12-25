@@ -271,7 +271,7 @@ export const en = {
       /** D.7: a sentence that explains, never a bare “answers not validated” (the glossary says what DNSSEC is). */
       dnssecOui: "DNSSEC: the zone’s answers could be verified.",
       dnssecNon:
-        "DNSSEC: the zone’s answers could not be verified. It does not sign them, or its signature cannot be checked. Sovermap does not judge this point.",
+        "DNSSEC: the zone’s answers could not be verified. The zone does not sign them, or its signature cannot be checked. Sovermap does not judge this point.",
       dnssecLien: "What is DNSSEC?",
       source: "DNS, the collection’s resolver",
     },
@@ -340,9 +340,9 @@ export const en = {
       nomNonPublie: "name not published that day",
       /** The company is known, its parent was searched for and not found (D.2, method 0.4). */
       nonTrouvee: (date: string | null) => (date === null ? "not found" : `not found (searched on ${date})`),
-      /** “who owns whom”: “OVH SAS belongs to OVH Groupe”; one more company, “…, which belongs to…”. */
+      /** “The parent company of OVH SAS is OVH Groupe”; one more company, “…, whose parent company is…”. */
       chaine: ([premier = "", ...suite]: readonly string[]) =>
-        `${premier} belongs to ${suite.join(", which belongs to ")}`,
+        `The parent company of ${premier} is ${suite.join(", whose parent company is ")}`,
     },
     pays: {
       titre: "Country of headquarters",
@@ -676,13 +676,13 @@ export const en = {
       tousIdentifies: "every server is linked to an operator again",
       puis: (avant: string, apres: string, role: boolean) => `${avant}, then ${role ? "" : "by "}${apres}`,
       avantInconnu: "the earlier measurement did not give the operator",
-      sansDetail: "that day’s measurement does not give the operator",
+      sansDetail: (avant: string) => `previously, ${avant}; that day, the measurement does not give the operator`,
       serveurs: (avant: number, apres: number) =>
         `${apres} server${apres === 1 ? "" : "s"} instead of ${avant === 1 ? "one" : avant}`,
-      autreOrdre: "only their order has changed",
-      autreRepartition: "only the way they share the servers has changed",
-      autreClassement: "only the classification of the reference headquarters has changed",
-      autreReseau: "only the delivery network has changed",
+      autreOrdre: "their order has changed",
+      autreRepartition: "the way they share the servers has changed",
+      autreClassement: "the classification of the reference headquarters has changed",
+      autreReseau: "the delivery network has changed",
       precise: (phrase: string, detail: string) => `${phrase}: ${detail}`,
     },
     retour: "All days",

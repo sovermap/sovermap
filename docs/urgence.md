@@ -22,9 +22,9 @@ Ces deux variables n'existent qu'en Production (vu par `env ls`) : `update` n'ou
 
 À la réouverture, `PORTE` se pose en dernier, seulement après la preuve de la porte ouverte (`probe:prod --porte-ouverte`). Elle prend la valeur que suit `SITE_INDEXING` : `ouverte-indexee` si l'indexation rouvre aussi, sinon `ouverte`. Ce sont les deux seules valeurs ouvertes que lisent la collecte et le contrôle quotidien. « Publié » recommence à l'assemblage qui suit.
 
-## 2. Le quota (le compte Hobby est partagé)
+## 2. Le quota (l'offre Hobby compte par compte)
 
-Un quota de Vercel Hobby se compte sur 30 jours glissants. À 100 %, le compte partagé est mis en pause : plus aucun site qu'il héberge ne répond. Le CPU actif (« Fluid Active CPU », 4 heures) est la limite qui tend le plus.
+Un quota de Vercel Hobby se compte sur 30 jours glissants. À 100 %, le compte est mis en pause : le site ne répond plus. Le CPU actif (« Fluid Active CPU », 4 heures) est la limite qui tend le plus.
 
 Pour un autre service que Vercel (GitHub, Cloudflare, Brevo, une source, le disque du PC), la colonne « Ce qui rattrape » de `docs/quotas.md` et le tableau de `docs/robot.md` (« Quand quelque chose tombe en panne ») disent quoi faire. Les points 2 et 4 ci-dessous valent pour tous.
 
@@ -77,7 +77,7 @@ Quand le quota approche, on suit ces points dans l'ordre :
 2. **La variable des Actions `PORTE`**, aussitôt, comme au § 1 : `ghs variable set PORTE -b fermee -R sovermap/sovermap` (l'API des variables ne dépend pas des Actions). Sans elle, la collecte suivante se dirait encore « publiée », avec une référence vers une page que (b) refuse, et le contrôle quotidien attendrait une porte ouverte.
 3. **Le retour en arrière**, seulement si le déploiement porte fermée est le précédent immédiat de la production (l'offre Hobby ne permet que celui-là) : `node --env-file=.env.local scripts/entretien/vercel.mjs rollback <dpl_…> --yes`.
    - Après lui, Vercel n'attribue plus le domaine aux nouveaux déploiements. Quand le workflow remarche, `node --env-file=.env.local scripts/entretien/vercel.mjs promote <dpl_…>` du nouveau déploiement le rétablit. C'est permis dans ce seul cas. Jamais `--yes`, que l'outil refuse : sur une préversion, il la reconstruirait avec les variables de la production.
-   - Pour `rollback` comme pour `promote`, l'outil demande d'abord à Vercel que le déploiement soit de production et du projet `sovermap` (la CLI agit sur le projet du déploiement, qui peut être un autre du compte).
+   - Pour `rollback` comme pour `promote`, l'outil demande d'abord à Vercel que le déploiement soit de production et du projet `sovermap` (la CLI agit sur le projet que porte le déploiement).
    - Pendant ce temps, éteindre à la main le workflow de déploiement (`ghs workflow disable deploiement.yml -R sovermap/sovermap`). Sinon, son départ quotidien redéploierait `main` chaque jour, sans que le domaine le serve, et son issue dirait à tort que la production sert le nouveau déploiement.
    - Le contrôle quotidien ne rallume jamais un workflow éteint à la main. Il se rallume avec le `promote` (`ghs workflow enable deploiement.yml -R sovermap/sovermap`).
 4. Tout dans l'issue ou la PR qui porte le geste (les déploiements par leur `dpl_…`, jamais leur adresse).
