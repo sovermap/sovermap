@@ -36,11 +36,12 @@ for (const langue of ["fr", "en"] as const) {
       expect(lignes.length).toBeGreaterThan(1);
       const { dansUE, horsUE, inconnu, mere, mereNonTrouvee, siegePropre } = t.fiche;
       for (const { siege, accent, details } of lignes) {
-        // France, a country and its zone, or « not known »; the accent goes with the words « outside the Union », and only them.
+        // France, a country and its zone, « not known », or « outside the Union » alone when the operator's own seat is enough to
+        // say it; the accent goes with the words « outside the Union », and only them.
         expect(siege === "France" || siege === inconnu || siege.endsWith(` · ${dansUE}`) || accent, siege).toBe(true);
-        expect(accent, siege).toBe(siege.endsWith(` · ${horsUE}`));
-        // Without a retained seat, the line says that no parent was found, and the operator's own seat.
-        if (siege !== inconnu) continue;
+        expect(accent, siege).toBe(siege === horsUE || siege.endsWith(` · ${horsUE}`));
+        // Without the country of a retained seat, the line says that no parent was found, and the operator's own seat.
+        if (siege !== inconnu && siege !== horsUE) continue;
         expect(details).toContainEqual([mere, mereNonTrouvee]);
         expect(details.some(([mot, pays]) => mot === siegePropre && pays !== "")).toBe(true);
       }
