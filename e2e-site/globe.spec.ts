@@ -366,7 +366,9 @@ async function doubleClic(page: Page, info: TestInfo, { x, y }: { x: number; y: 
 test("globe : tourné et zoomé, jamais un nom sur un autre, jamais un trait dans un nom, jamais un nom à moitié effacé", async ({
   page,
 }) => {
-  test.slow();
+  // Sixty looks at the living globe: 72 s of the 90 that `slow` gives, on a machine of the CI without a graphics card, and
+  // more on a slower one.
+  test.setTimeout(180_000);
   await page.goto("/");
   await attendreScene(page);
   test.skip(!(await scenePrete(page)), SANS_3D);
