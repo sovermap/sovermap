@@ -135,7 +135,7 @@ Un workflow (`.github/workflows/fusion-planifiee.yml`) fusionne certaines PR de 
 
 ### Quand il fusionne
 
-- Il passe après chaque contrôle de fraîcheur et ne fusionne qu’une PR à la fois.
+- Il passe après chaque contrôle de fraîcheur et ne fusionne qu’une PR à la fois, entre 12:00 et 01:30 UTC. Une mise à jour de sécurité qui ne touche pas la collecte est fusionnée à toute heure.
 - Il attend un jour au moins après la dernière fusion d’une PR de Dependabot, car il y a une mise en production par jour. Cette date se lit sur une page des PR fermées. Si elle ne se lit pas, rien n’est fusionné.
 - Une mise à jour de sécurité n’attend pas ce jour, et sa fusion lance le déploiement aussitôt.
 - Une mise à jour de ce que la collecte utilise peut être prête, avec un essai en cours ou vert depuis moins de deux jours. Les autres attendent alors : leur fusion changerait le verrou et rendrait cet essai plus ancien que `main`. Un essai plus vieux ne retient rien, car il a raté sa fenêtre.

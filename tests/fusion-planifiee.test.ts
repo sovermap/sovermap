@@ -2109,13 +2109,19 @@ describe("the plan of a turn", () => {
     expect(sansDate.notes.join("\n")).toContain("date de fin illisible");
     const oublie = tour([pr({ maj: SANS_COLLECTE, essai: null })]);
     expect(oublie.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: false, securite: false }]);
-    // Whatever the hour or the day: nothing of the collection is touched.
-    expect(
-      tour([pr({ maj: SANS_COLLECTE, essai: null, controles: { ...verts, vertDepuis: "2026-12-19T05:00:00.000Z" } })], {
-        maintenant: utc("2026-12-19T08:00:00"),
+    // In the window of every merge, whether the day is published or not; a security update takes no wait.
+    const vertes = { ...verts, vertDepuis: "2026-12-19T05:00:00.000Z" };
+    const a = (heure: string, plus: Partial<PrAExaminer> = {}) =>
+      tour([pr({ maj: SANS_COLLECTE, essai: null, controles: vertes, ...plus })], {
+        maintenant: utc(`2026-12-19T${heure}:00`),
         jourPublie: null,
-      }).fusionner,
-    ).toHaveLength(1);
+      });
+    for (const heure of ["08:00", "11:59"]) {
+      expect(a(heure).fusionner, heure).toEqual([]);
+      expect(a(heure).notes.join("\n"), heure).toContain("la fusion attend 12:00 UTC");
+      expect(a(heure, { securite: true }).fusionner, heure).toHaveLength(1);
+    }
+    expect(a("12:00").fusionner).toHaveLength(1);
     // Still never one that has a red check.
     const rouge: Controles = { verts: false, rouges: ["check"], attente: [], vertDepuis: null };
     expect(tour([pr({ maj: SANS_COLLECTE, essai: null, controles: rouge })]).fusionner).toEqual([]);
@@ -2363,13 +2369,17 @@ describe("the plan of a turn", () => {
         maintenant: utc("2026-12-19T08:00:00"),
       }).fusionner,
     ).toEqual([]);
-    // A trial that runs: nobody merges, the plain one waits as well (and at any hour).
+    // A trial that runs: nobody merges, the plain one waits as well (and outside the window like every one).
     for (const maintenant of ["2026-12-19T13:00:00", "2026-12-19T08:00:00"]) {
       const enCours = tour([simple(), laCollecte({ essai: { etat: "en-cours", id: 70, tentative: 1 } })], {
         maintenant: utc(maintenant),
       });
       expect(enCours.fusionner, maintenant).toEqual([]);
-      expect(enCours.notes.join("\n")).toContain("n° 160 : une mise à jour de ce que la collecte utilise a un essai");
+      expect(enCours.notes.join("\n")).toContain(
+        maintenant.includes("T13")
+          ? "n° 160 : une mise à jour de ce que la collecte utilise a un essai"
+          : "n° 160 : contrôles verts ; la fusion attend 12:00 UTC",
+      );
     }
     // Outside the window the green trial still holds the plain one: it is the next merge of main.
     expect(tour([simple(), laCollecte()], { maintenant: utc("2026-12-19T08:00:00") }).fusionner).toEqual([]);

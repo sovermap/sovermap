@@ -176,9 +176,9 @@ describe("the planned merge of Dependabot", () => {
     for (const bloc of commandes) expect(bloc, bloc).not.toContain("${{");
   });
 
-  it("reads the hour again in the job that merges what touches the collection, with the window's own numbers", () => {
+  it("reads the hour again in the job that merges, with the window's own numbers", () => {
     const fusionner = travail("fusionner");
-    expect(fusionner).toContain('if [ "$collecte" = true ]; then');
+    expect(fusionner).toContain('if [ "$collecte" = true ] || [ "$securite" != true ]; then');
     expect(fusionner).toContain("minutes=$((10#$(date -u +%H) * 60 + 10#$(date -u +%M)))");
     expect(fusionner).toContain(
       `if [ "$minutes" -ge ${FIN_DE_LA_FENETRE_MINUTES} ] && [ "$minutes" -lt ${DEBUT_DE_LA_FENETRE_MINUTES} ]; then`,
@@ -376,7 +376,7 @@ describe("the planned merge of Dependabot", () => {
     ]) {
       expect(lance("fusionner", [mauvaise]), mauvaise).toEqual({ statut: 1, appels: [] });
     }
-    // What touches the collection is merged in the window only, read again when the job runs, at the very minute.
+    // A merge is made in the window only, read again when the job runs, at the very minute.
     const merge = [desarme163, fusion163];
     for (const heure of ["00:00", "01:29", "12:00", "12:41", "18:41", "23:59"]) {
       expect(dansLaFenetreDeFusion(new Date(`2026-12-19T${heure}:00Z`)), heure).toBe(true);
@@ -385,8 +385,9 @@ describe("the planned merge of Dependabot", () => {
     for (const heure of ["01:30", "02:00", "03:17", "06:41", "09:47", "11:59"]) {
       expect(dansLaFenetreDeFusion(new Date(`2026-12-19T${heure}:00Z`)), heure).toBe(false);
       expect(lance("fusionner", [`163 ${bon} true true`], heure), heure).toEqual({ statut: 1, appels: [] });
-      // An update that touches nothing of the collection may be merged at any hour.
-      expect(lance("fusionner", [`163 ${bon} false false`], heure), heure).toEqual({ statut: 0, appels: merge });
+      // The same for an update that touches nothing of the collection; only a security update of that kind leaves at any hour.
+      expect(lance("fusionner", [`163 ${bon} false false`], heure), heure).toEqual({ statut: 1, appels: [] });
+      expect(lance("fusionner", [`163 ${bon} false true`], heure), heure).toEqual({ statut: 0, appels: merge });
     }
     const vue = (n: number) => `gh pr view ${n} --repo exemple/depot --json state --jq .state`;
     const desarme = (n: number) => `gh pr merge ${n} --repo exemple/depot --disable-auto`;
@@ -512,16 +513,18 @@ describe("the planned merge of Dependabot", () => {
       statut: 0,
       appels: ["gh pr close 99 --repo exemple/depot --comment mot"],
     });
-    // The merge of what touches nothing of the collection carries « false » and is made at any hour.
+    // The merge of what touches nothing of the collection carries « false »: kept to the window too, but for a security
+    // update.
     const simple = sorties(plan([pr({ maj: { ok: true, genre: "corrective", collecte: false }, essai: null })]));
-    expect(lance("fusionner", simple.fusionner, "03:00").appels[1]).toContain(`--match-head-commit ${sha("a")}`);
+    expect(lance("fusionner", simple.fusionner).appels[1]).toContain(`--match-head-commit ${sha("a")}`);
     expect(lance.sortie()).toBe("");
+    expect(lance("fusionner", simple.fusionner, "03:00")).toEqual({ statut: 1, appels: [] });
     expect(lance("fusionner", s1.fusionner, "03:00")).toEqual({ statut: 1, appels: [] });
     // The merge of a security update carries « true », and asks for the deployment.
     const urgente = sorties(
       plan([pr({ maj: { ok: true, genre: "corrective", collecte: false }, essai: null, securite: true })]),
     );
-    expect(lance("fusionner", urgente.fusionner).statut).toBe(0);
+    expect(lance("fusionner", urgente.fusionner, "03:00").statut).toBe(0);
     expect(lance.sortie()).toBe("securite=true\n");
 
     // A turn that runs a trial again: the artifact of an attempt that failed is deleted first, a missing one is « - ».
