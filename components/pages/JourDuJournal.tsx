@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
-import { FilAriane } from "@/components/coque/FilAriane";
+import { TetePage } from "@/components/coque/TetePage";
 import { Lien } from "@/components/texte/Lien";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
@@ -58,29 +58,22 @@ export async function PageJour({ langue, params }: PropsPageA<"date">) {
         horsIndex: true,
       }}
     >
-      <FilAriane
+      <TetePage
         langue={langue}
         miettes={[
           { nom: d.coque.navigation.journal, chemin: chemin(langue, "/journal") },
           { nom: jourDe(date), chemin: chemin(langue, `/journal/${date}`) },
         ]}
-      />
-      <p className="etiquette-capitales">{t.titre}</p>
-      <TitrePage>{t.jour(jourDe(date))}</TitrePage>
-      {raison !== null ? (
+        titre={<TitrePage>{t.jour(jourDe(date))}</TitrePage>}
+        phrases={[
+          raison !== null ? t[raison] : t.changements(jour.changements.length, nombre(jour.changements.length)),
+        ]}
+      >
+        {raison === null && jour.reglesChangees ? <p>{t.seulsCertains}</p> : null}
+        {preuves === undefined ? null : <p>{preuves}</p>}
+      </TetePage>
+      {raison !== null ? null : (
         <>
-          <p className="chapo">
-            <Texte texte={t[raison]} />
-          </p>
-          {preuves === undefined ? null : <p>{preuves}</p>}
-        </>
-      ) : (
-        <>
-          <p className="chapo">
-            <Texte texte={t.changements(jour.changements.length, nombre(jour.changements.length))} />
-          </p>
-          {jour.reglesChangees ? <p>{t.seulsCertains}</p> : null}
-          {preuves === undefined ? null : <p>{preuves}</p>}
           {parCouche(jour.changements).map(([couche, liste]) => (
             <section key={couche} className="releve" aria-labelledby={`couche-${couche}`}>
               <h2 id={`couche-${couche}`}>{t.couches[couche]}</h2>

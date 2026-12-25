@@ -6,7 +6,7 @@ import { erreur } from "../lib/i18n/en-erreur";
 import { PAGES_DE_TEXTE } from "../lib/i18n/en-textes";
 import { dateEn } from "../lib/i18n/format";
 import { fr } from "../lib/i18n/fr";
-import { attendrePlaques } from "./plaques";
+import { attendreNoms } from "./scene";
 import { saisir, telephone } from "./appareil";
 
 // The English pages, door and indexing open, on the made-up published state of
@@ -97,7 +97,7 @@ for (const [chemin, titre] of PAGES) {
       francaise(sansRequete),
     );
     // The home page's plates come in with a fade, which axe reads as a low contrast: it measures them once they are there.
-    await attendrePlaques(page);
+    await attendreNoms(page);
     const resultats = await new AxeBuilder({ page }).analyze();
     expect(
       resultats.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id),
@@ -133,13 +133,14 @@ test("anglais : chaque page légale dit que la version française fait foi, et m
     await expect(lien, chemin).toHaveAttribute("hreflang", "fr");
     // At the head of the page: after its title, before its lead and its first section.
     const ordre = await page
-      .locator("main > *")
+      .locator("main *")
       .evaluateAll((elements) =>
-        ["texte-avis", "chapo", "texte-section"].map((c) => elements.findIndex((e) => e.classList.contains(c))),
+        ["h1", ".tete > .releve-note", ".chapo", ".texte-section"].map((s) => elements.findIndex((e) => e.matches(s))),
       );
     expect(ordre[0], chemin).toBeGreaterThan(0);
     expect(ordre[0], chemin).toBeLessThan(ordre[1] ?? 0);
     expect(ordre[1], chemin).toBeLessThan(ordre[2] ?? 0);
+    expect(ordre[2], chemin).toBeLessThan(ordre[3] ?? 0);
   }
 });
 
@@ -212,8 +213,8 @@ test("anglais : les mots français des données sont dits en français, sur les 
 }) => {
   await page.goto("/en/qualite");
   // The Quality page's own words (the state of a source) and the period of an edition are English there.
-  await expect(page.locator('section[aria-labelledby="q-sources"] td', { hasText: "today" }).first()).toBeVisible();
-  await expect(page.locator('section[aria-labelledby="q-sources"] td', { hasText: "du jour" })).toHaveCount(0);
+  await expect(page.locator('section[aria-labelledby="q-sources"] td', { hasText: "downloaded for this collection" }).first()).toBeVisible();
+  await expect(page.locator('section[aria-labelledby="q-sources"] td', { hasText: "téléchargée" })).toHaveCount(0);
   await page.goto("/en/demarches");
   await expect(page.locator("main")).toContainText("October 2026");
   await expect(page.locator("main")).not.toContainText("octobre 2026");

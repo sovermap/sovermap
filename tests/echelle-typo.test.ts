@@ -24,9 +24,10 @@ describe("l'échelle des tailles de texte (app/globals.css)", () => {
       "--text-xl": "1.25rem",
       "--text-2xl": "1.5rem",
       "--text-titre-tel": "2rem",
+      "--text-titre-long-tel": "1.75rem",
+      "--text-titre-mot-tel": "1.625rem",
       "--text-titre": "3.25rem",
       "--text-titre-long": "2.375rem",
-      "--text-titre-tres-long": "1.875rem",
       "--text-chiffre": "clamp(2rem, 1.4rem + 2.6vw, 3.25rem)",
     });
   });
@@ -44,11 +45,11 @@ describe("l'échelle des tailles de texte (app/globals.css)", () => {
     expect(largeur.map((m) => m[0])).toEqual([]);
   });
 
-  it("ne donne le jeton des grands chiffres qu'au chiffre de l'accueil et à ceux de la page Qualité", () => {
+  it("ne donne le jeton des grands chiffres qu'au chiffre de l'accueil", () => {
     const emplois = [...css.matchAll(/([^{}]+)\{[^{}]*font-size:\s*var\(--text-chiffre\)[^{}]*\}/g)].map((m) =>
       m[1]!.trim().replace(/\s+/g, " "),
     );
-    expect(emplois).toEqual([".chiffre-titre", ".hist-d .hist-nombre"]);
+    expect(emplois).toEqual([".chiffre-titre"]);
   });
 
   it("n'a plus la marche de lecture, qui agrandissait le texte des pages de texte", () => {

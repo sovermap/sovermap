@@ -1,3 +1,4 @@
+import { Texte } from "@/components/texte/Texte";
 import type { Langue } from "@/lib/i18n/langue";
 
 /**
@@ -22,11 +23,13 @@ export function AvecValeurFrancaise({
 }) {
   const repere = String.fromCharCode(0);
   const morceaux = phrase(repere).split(repere);
-  if (langue === "fr" || morceaux.length !== 2) return <>{phrase(valeur)}</>;
+  if (langue === "fr" || morceaux.length !== 2) return <Texte texte={phrase(valeur)} />;
   return (
     <>
       {morceaux[0]}
-      <span lang="fr">{valeur}</span>
+      <span lang="fr">
+        <Texte texte={valeur} />
+      </span>
       {morceaux[1]}
     </>
   );

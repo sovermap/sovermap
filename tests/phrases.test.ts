@@ -7,26 +7,26 @@ import { describe, expect, it } from "vitest";
 import type { Changement } from "@/lib/donnees/journal";
 import type { DomaineServi } from "@/lib/donnees/ministeres";
 import {
+  descriptionDeLaSociete,
+  descriptionDuPays,
   descriptionDuTerritoire,
   phraseDuDernierChangement,
+  descriptionDuSite,
   phraseDuDernierMouvement,
-  phrasesDeLaCommune,
-  phrasesDeLaQualite,
-  phrasesDeLaSociete,
-  phrasesDesDemarches,
+  phraseDuSiteSeul,
   phrasesDesSitesDeLEtat,
-  phrasesDesSocietes,
-  phrasesDuPays,
   phrasesDuSite,
+  phrasesSousLaChaine,
   phrasesDuTerritoire,
-  type PremierDuTerritoire,
   type Site,
   sommeDesRepartitions,
 } from "@/lib/donnees/phrases";
 import type { ExploitantVu, IndexSocietes, MereVue, SocieteIndex, SocieteVue } from "@/lib/donnees/radiographie";
 import type { Repartition } from "@/lib/donnees/territoires";
+import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { LANGUES, type Langue } from "@/lib/i18n/langue";
 import { dansLeTerritoire } from "@/lib/i18n/lieux";
+import { point } from "@/lib/i18n/reponses";
 
 const lisible = (phrases: readonly string[] | string) =>
   (typeof phrases === "string" ? phrases : phrases.join(" ")).replaceAll(/[\u00a0\u202f]/g, " ");
@@ -88,8 +88,8 @@ describe("the first sentences of a site", () => {
     [
       "a parent elsewhere, that one source gives",
       site([[HEBERGE, societe("Alpha SAS", "FR", mere("Beta B.V.", "NL"))]]),
-      "exemple.fr est hébergé par Alpha SAS, dont le siège est en France. Sa maison mère est Beta B.V., dont le siège est aux Pays-Bas. Résultat probable : une seule source donne cette maison mère ou son siège.",
-      "exemple.fr is hosted by Alpha SAS, headquartered in France. Its parent company is Beta B.V., headquartered in the Netherlands. Probable: only one source gives this parent company or its headquarters.",
+      "exemple.fr est hébergé par Alpha SAS, dont le siège est en France. Sa maison mère est Beta B.V., dont le siège est aux Pays-Bas. Résultat probable : une seule source donne la maison mère ou son siège.",
+      "exemple.fr is hosted by Alpha SAS, headquartered in France. Its parent company is Beta B.V., headquartered in the Netherlands. Probable: only one source gives the parent company or its headquarters.",
     ],
     [
       "a parent in the same country, which is said once, and two sources at every step",
@@ -210,8 +210,32 @@ describe("the first sentences of a site", () => {
         ],
         { niveau: "confirmé", horsUE: true },
       ),
-      "exemple.fr est hébergé par Gamma Inc., dont le siège est aux États-Unis, et Alpha SAS, dont le siège est en France. Résultat confirmé : au moins un de ces exploitants, ou sa maison mère, a son siège hors de l’Union européenne, d’après deux sources indépendantes.",
-      "exemple.fr is hosted by Gamma Inc., headquartered in the United States, and Alpha SAS, headquartered in France. Confirmed: at least one of these operators, or its parent company, is headquartered outside the European Union, according to two independent sources.",
+      "exemple.fr est hébergé par Gamma Inc., dont le siège est aux États-Unis, et Alpha SAS, dont le siège est en France. Résultat confirmé : Gamma Inc. a son siège hors de l’Union européenne, d’après deux sources indépendantes.",
+      "exemple.fr is hosted by Gamma Inc., headquartered in the United States, and Alpha SAS, headquartered in France. Confirmed: Gamma Inc. is headquartered outside the European Union, according to two independent sources.",
+    ],
+    [
+      "several operators, one of them outside by its own headquarters, its parent given by one source",
+      site(
+        [
+          [HEBERGE, { ...societe("Gamma Ltd", "GB", mere("Delta Inc.", "US")), categorie: "hors d'Europe" }],
+          [HEBERGE, alpha, "confirmé"],
+        ],
+        { niveau: "confirmé", horsUE: true },
+      ),
+      "exemple.fr est hébergé par Gamma Ltd, dont le siège est au Royaume-Uni, et Alpha SAS, dont le siège est en France. La maison mère de chacun, quand il y en a une, est donnée plus bas. Résultat confirmé : Gamma Ltd a son siège hors de l’Union européenne, d’après deux sources indépendantes. Une seule source donne la maison mère.",
+      "exemple.fr is hosted by Gamma Ltd, headquartered in the United Kingdom, and Alpha SAS, headquartered in France. The parent company of each, when there is one, is given below. Confirmed: Gamma Ltd is headquartered outside the European Union, according to two independent sources. Only one source gives the parent company.",
+    ],
+    [
+      "several operators, one of them outside by its parent's headquarters only",
+      site(
+        [
+          [HEBERGE, { ...societe("Beta SAS", "FR", mere("Delta Inc.", "US")), categorie: "hors d'Europe" }, "confirmé"],
+          [HEBERGE, alpha],
+        ],
+        { niveau: "confirmé", horsUE: true },
+      ),
+      "exemple.fr est hébergé par Beta SAS et Alpha SAS, qui ont leur siège en France. La maison mère de chacun, quand il y en a une, est donnée plus bas. Résultat confirmé : Beta SAS a une maison mère dont le siège est hors de l’Union européenne, d’après deux sources indépendantes.",
+      "exemple.fr is hosted by Beta SAS and Alpha SAS, both headquartered in France. The parent company of each, when there is one, is given below. Confirmed: Beta SAS has a parent company headquartered outside the European Union, according to two independent sources.",
     ],
     [
       "several operators, one of them without a known parent",
@@ -324,7 +348,53 @@ const enIndex = (nom: string, plus: Partial<SocieteIndex> = {}): SocieteIndex =>
   ...plus,
 });
 
-describe("the first sentences of a company", () => {
+describe("a public body whose name begins with its nature", () => {
+  const syndicat: SocieteVue = { ...societe("Syndicat mixte Exemple Numérique"), nature: "syndicatMixte" };
+  const autre: SocieteVue = { ...societe("Exemple Numérique"), nature: "syndicatMixte" };
+  const web = (s: SocieteVue) => ({ exploitants: [{ role: HEBERGE, societe: s }], determine: true, desaccord: false });
+
+  it("is not told twice what it is, on a page", () => {
+    const seul = (s: SocieteVue, langue: Langue) => lisible(phraseDuSiteSeul("exemple.fr", web(s), langue) ?? "");
+    const court = "exemple.fr est hébergé par le Syndicat mixte Exemple Numérique.";
+    expect(seul(syndicat, "fr")).toBe(court);
+    expect(lisible(phrasesSousLaChaine(site([[HEBERGE, syndicat]]), "fr")).startsWith(court)).toBe(true);
+    expect(seul(autre, "fr")).toBe(
+      "exemple.fr est hébergé par Exemple Numérique, un syndicat mixte, un organisme public local.",
+    );
+    // The French name says nothing to an English reader.
+    expect(seul(syndicat, "en")).toBe(
+      "exemple.fr is hosted by the Syndicat mixte Exemple Numérique, a joint public body of French local authorities.",
+    );
+  });
+
+  it("keeps its nature in the description for the engines", () => {
+    expect(lisible(descriptionDuSite(site([[HEBERGE, syndicat]]), "fr"))).toContain(
+      "le Syndicat mixte Exemple Numérique, un syndicat mixte, un organisme public local.",
+    );
+  });
+});
+
+describe("an operator whose parent was not found", () => {
+  const seule = societe("Alpha Inc.", "CA", null);
+
+  it("is said with « if there is one » on a page, and in fewer words in a description", () => {
+    const web = { exploitants: [{ role: HEBERGE, societe: seule }], determine: true, desaccord: false };
+    const seul = (langue: Langue) => lisible(phraseDuSiteSeul("exemple.fr", web, langue) ?? "");
+    expect(seul("fr")).toBe(
+      "exemple.fr est hébergé par Alpha Inc. (Canada), dont la maison mère, s’il y en a une, n’a pas été trouvée.",
+    );
+    expect(seul("en")).toBe(
+      "exemple.fr is hosted by Alpha Inc. (Canada), whose parent company, if there is one, has not been found.",
+    );
+    const long: Site = {
+      ...site([[HEBERGE, seule]], { horsUE: true }),
+      domaine: `${"tres-long-".repeat(5)}exemple.fr`,
+    };
+    expect(lisible(descriptionDuSite(long, "fr"))).toContain("dont la maison mère n’est pas connue.");
+  });
+});
+
+describe("the sentences of a company, for its description", () => {
   const CDE = "Établissement public de l’État.";
   const societes: IndexSocietes = new Map([
     ["alpha", enIndex("Alpha SAS", { mere: "beta", paysMere: "NL", categorie: "UE hors France" })],
@@ -355,18 +425,17 @@ describe("the first sentences of a company", () => {
     ],
   ]);
   const dit = (cle: string, domaines: number, etat: number | null, langue: Langue) =>
-    lisible(phrasesDeLaSociete(cle, societes, { domaines, etat }, langue));
+    lisible(descriptionDeLaSociete(cle, societes, { domaines, etat }, langue));
 
-  const COUCHES = "Ce compte réunit les sites, les serveurs de noms et le courriel.";
   it("say what it serves, where it is, who owns it", () => {
     expect(dit("alpha", 1200, 30, "fr")).toBe(
-      `Alpha SAS sert 1 200 domaines d’organismes publics, dont 30 de l’État. ${COUCHES} Le siège de cet exploitant est en France. Celui de sa maison mère, Beta B.V., est aux Pays-Bas.`,
+      `Alpha SAS sert 1 200 domaines d’organismes publics, dont 30 de l’État. Le siège de cet exploitant est en France. Celui de sa maison mère, Beta B.V., est aux Pays-Bas.`,
     );
     expect(dit("alpha", 1200, 30, "en")).toBe(
-      "Alpha SAS serves 1,200 French public-sector domains, including 30 government domains. This count covers websites, name servers and email. This operator is headquartered in France. Its parent company, Beta B.V., is headquartered in the Netherlands.",
+      "Alpha SAS serves 1,200 French public-sector domains, including 30 government domains. It is headquartered in France, its parent company in the Netherlands.",
     );
     expect(dit("beta", 3, 0, "fr")).toBe(
-      `Beta B.V. sert trois domaines d’organismes publics. ${COUCHES} Cet exploitant, dont le siège est aux Pays-Bas, n’a pas de maison mère.`,
+      `Beta B.V. sert trois domaines d’organismes publics. Cet exploitant, dont le siège est aux Pays-Bas, n’a pas de maison mère.`,
     );
     expect(dit("beta", 3, 0, "en")).toMatch(
       /This operator is headquartered in the Netherlands and has no parent company\.$/,
@@ -375,25 +444,23 @@ describe("the first sentences of a company", () => {
 
   it("say one country once, and a parent that was not found as such", () => {
     expect(dit("voisine", 2, 0, "fr")).toBe(
-      `Voisine SA sert deux domaines d’organismes publics. ${COUCHES} Cet exploitant et sa maison mère, Groupe SA, ont leur siège en France.`,
+      `Voisine SA sert deux domaines d’organismes publics. Cet exploitant et sa maison mère, Groupe SA, ont leur siège en France.`,
     );
     expect(dit("voisine", 2, 0, "en")).toMatch(
       /This operator and its parent company, Groupe SA, are both headquartered in France\.$/,
     );
     expect(dit("seule", 2, 0, "fr")).toBe(
-      `Seule SA sert deux domaines d’organismes publics. ${COUCHES} Le siège de cet exploitant est en France. Sa maison mère, s’il y en a une, n’a pas été trouvée : il n’est donc compté dans aucun pays.`,
+      `Seule SA sert deux domaines d’organismes publics. Son siège est en France, et sa maison mère n’est pas connue.`,
     );
-    expect(dit("seule", 2, 0, "en")).toMatch(
-      /Its parent company, if there is one, has not been found, so this operator is counted under no country\.$/,
-    );
+    expect(dit("seule", 2, 0, "en")).toMatch(/ It is headquartered in France, and its parent company is not known\.$/);
   });
 
   it("say what a public body is, its nature out of its name, with its country", () => {
     expect(dit("gip", 40, 40, "fr")).toBe(
-      `RENATER sert 40 domaines d’organismes publics, tous de l’État. ${COUCHES} Cet exploitant est un groupement d’intérêt public dont le siège est en France.`,
+      `RENATER sert 40 domaines d’organismes publics, tous de l’État. Cet exploitant est un groupement d’intérêt public dont le siège est en France.`,
     );
     expect(dit("gip", 40, 40, "en")).toBe(
-      "RENATER serves 40 French public-sector domains, all of them government domains. This count covers websites, name servers and email. This operator is a French public consortium (groupement d’intérêt public, GIP) headquartered in France.",
+      "RENATER serves 40 French public-sector domains. This operator is a French public consortium (groupement d’intérêt public, GIP) headquartered in France.",
     );
     expect(dit("asso", 2, 0, "fr")).toMatch(
       /^Rete sert deux domaines .+ Cet exploitant est une association dont le siège est en Italie\.$/,
@@ -415,10 +482,7 @@ describe("the first sentences of a company", () => {
 
   it("count the State's domains right, from none to all, and leave them out when they were not read", () => {
     const debut = (domaines: number, etat: number | null, langue: Langue) =>
-      phrasesDeLaSociete("seule", societes, { domaines, etat }, langue)
-        .slice(0, 1)
-        .map((x) => lisible(x))
-        .join("");
+      /^.+?(?<!\bun)\.(?= )/.exec(lisible(descriptionDeLaSociete("seule", societes, { domaines, etat }, langue)))?.[0];
     expect(debut(1, 1, "fr")).toBe("Seule SA sert un seul domaine d’organisme public, qui relève de l’État français.");
     expect(debut(1, 0, "fr")).toBe("Seule SA sert un seul domaine d’organisme public.");
     expect(debut(7, 1, "fr")).toBe("Seule SA sert sept domaines d’organismes publics, dont un de l’État.");
@@ -430,79 +494,7 @@ describe("the first sentences of a company", () => {
     expect(debut(7, 1, "en")).toBe(
       "Seule SA serves seven French public-sector domains, including one government domain.",
     );
-    // One domain: nothing is said of the layers of a count.
-    expect(dit("seule", 1, 1, "fr")).not.toContain(COUCHES);
-    expect(phrasesDeLaSociete("inconnue", societes, { domaines: 1, etat: 0 }, "fr")).toEqual([]);
-  });
-});
-
-describe("the first sentences of a country", () => {
-  const liste = (["Alpha", "Beta", "Gamma", "Delta"] as const).map(
-    (nom, i) => [nom, enIndex(nom, { domaines: [40, 1200, 7, 6][i] ?? 0 })] as const,
-  );
-  const COUCHES = "Ces comptes réunissent les sites, les serveurs de noms et le courriel.";
-  it("say how many domains go through its operators, and the three that serve the most", () => {
-    expect(lisible(phrasesDuPays("US", { domaines: 1254, domainesEtat: 1 }, liste, "fr"))).toBe(
-      `1 254 domaines d’organismes publics, dont un de l’État, ont un exploitant dont le siège retenu est aux États-Unis. Trois exploitants en servent le plus : Beta (1 200 domaines), Alpha (40) et Gamma (7). ${COUCHES}`,
-    );
-    expect(lisible(phrasesDuPays("US", { domaines: 1254, domainesEtat: 0 }, liste, "en"))).toBe(
-      "1,254 French public-sector domains use an operator whose reference headquarters is in the United States. Three operators serve the most of them: Beta (1,200 domains), Alpha (40) and Gamma (7). These counts cover websites, name servers and email.",
-    );
-  });
-
-  it("name fewer of them rather than leave out one that serves as many as the last one named", () => {
-    const pays = (nombres: readonly number[], langue: Langue) =>
-      lisible(
-        phrasesDuPays(
-          "IT",
-          { domaines: nombres.reduce((a, b) => a + b, 0), domainesEtat: 0 },
-          nombres.map((n, i) => {
-            const nom = ["Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta"][i] ?? "";
-            return [nom, enIndex(nom, { domaines: n })] as const;
-          }),
-          langue,
-        ),
-      );
-    expect(pays([131, 8, 1, 1, 1, 1], "fr")).toMatch(
-      / Deux exploitants en servent le plus : Alpha \(131 domaines\) et Beta \(8\)\. Ces comptes /,
-    );
-    expect(pays([131, 8, 1, 1, 1, 1], "en")).toMatch(
-      / Two operators serve the most of them: Alpha \(131 domains\) and Beta \(8\)\. These counts /,
-    );
-    expect(pays([131, 1, 1, 1, 1], "fr")).toMatch(/ Alpha en sert 131, plus que tout autre exploitant\. Ces comptes /);
-    expect(pays([131, 1, 1, 1, 1], "en")).toMatch(/ Alpha serves 131 of them, more than any other operator\. These /);
-    // Four that come first together: none is named.
-    expect(pays([2, 2, 2, 2], "fr")).toBe(
-      "Huit domaines d’organismes publics ont un exploitant dont le siège retenu est en Italie. Ces comptes réunissent les sites, les serveurs de noms et le courriel.",
-    );
-  });
-
-  it("name every operator when there are three at most, and say when their numbers count a domain twice", () => {
-    const deux = liste.slice(0, 2);
-    expect(lisible(phrasesDuPays("US", { domaines: 1240, domainesEtat: 0 }, deux, "fr"))).toMatch(
-      /Ces exploitants sont Beta \(1 200 domaines\) et Alpha \(40\)\. Ces comptes [^.]+\.$/,
-    );
-    expect(lisible(phrasesDuPays("US", { domaines: 1230, domainesEtat: 0 }, deux, "fr"))).toMatch(
-      /Ces comptes [^.]+\. Un domaine peut passer par plusieurs exploitants\.$/,
-    );
-    expect(lisible(phrasesDuPays("US", { domaines: 1230, domainesEtat: 0 }, deux, "en"))).toMatch(
-      /These operators are Beta \(1,200 domains\) and Alpha \(40\)\. .+ One domain can use several operators\.$/,
-    );
-  });
-
-  it("name a single operator, and say when a country has none", () => {
-    const seul = liste.slice(0, 1);
-    expect(lisible(phrasesDuPays("LU", { domaines: 40, domainesEtat: 0 }, seul, "fr"))).toBe(
-      "40 domaines d’organismes publics ont un exploitant dont le siège retenu est au Luxembourg. Cet exploitant est Alpha. Ce compte réunit les sites, les serveurs de noms et le courriel.",
-    );
-    const un = [["alpha", enIndex("Alpha", { domaines: 1 })]] as const;
-    expect(lisible(phrasesDuPays("LU", { domaines: 1, domainesEtat: 1 }, un, "fr"))).toBe(
-      "Un seul domaine mesuré, qui relève de l’État français, a un exploitant dont le siège retenu est au Luxembourg. Cet exploitant est Alpha.",
-    );
-    expect(lisible(phrasesDuPays("LU", { domaines: 0, domainesEtat: 0 }, [], "fr"))).toBe(
-      "Aucun domaine mesuré ne passe par un exploitant dont le siège retenu est au Luxembourg.",
-    );
-    expect(phrasesDuPays("ZZ", { domaines: 1, domainesEtat: 1 }, seul, "fr")).toEqual([]);
+    expect(descriptionDeLaSociete("inconnue", societes, { domaines: 1, etat: 0 }, "fr")).toBe("");
   });
 });
 
@@ -553,13 +545,29 @@ describe("the State's own sites, for a question on a country", () => {
   });
 });
 
+describe("a sentence that ends with a company's name", () => {
+  it("never has two full stops after « Inc. », in either language", () => {
+    for (const langue of LANGUES) {
+      const { site: s, societe: t } = dictionnaire(langue).reponses;
+      for (const phrase of [
+        s.controle("Gamma Inc."),
+        t.controle("Gamma Inc."),
+        t.court.mereAilleurs(langue === "fr" ? "en France" : "in France", "Gamma Inc."),
+        point(dictionnaire(langue).radiographie.mere.chaine(["Alpha SAS", "Gamma Inc."])),
+      ])
+        expect(phrase).toMatch(/[^.]Gamma Inc\.$/);
+      expect(t.controle("Gamma SA")).toMatch(/Gamma SA\.$/);
+    }
+  });
+});
+
 describe("the first sentences of a territory", () => {
   const r = (horsUE: number, france: number, nonDetermine = 0, plus: Partial<Repartition> = {}): Repartition => {
     const parts = { horsUE, france, nonDetermine, ueHorsFrance: 0, neRepondPas: 0, ...plus };
     return { ...parts, total: Object.values(parts).reduce((somme, n) => somme + n, 0) };
   };
-  const dit = (rep: Repartition, langue: Langue, premier: PremierDuTerritoire | null = null) =>
-    lisible(phrasesDuTerritoire(langue === "fr" ? "en Bretagne" : "in Brittany", rep, langue, premier));
+  const dit = (rep: Repartition, langue: Langue) =>
+    lisible(phrasesDuTerritoire(langue === "fr" ? "en Bretagne" : "in Brittany", rep, langue));
 
   it("give the number of its local authorities' sites, then where the headquarters are, with the map's own share", () => {
     const faute = "ce siège n’est pas connu : les mesures et les sources ne suffisent pas à le dire.";
@@ -567,7 +575,7 @@ describe("the first sentences of a territory", () => {
       `En Bretagne, 1 112 sites de collectivités sont mesurés. Le siège retenu est en France pour 1 000 sites et hors de l’Union européenne pour 106 (9,5 %). Pour six autres, ${faute}`,
     );
     expect(dit(r(106, 1000, 6, { ueHorsFrance: 400, neRepondPas: 5 }), "fr")).toBe(
-      `En Bretagne, 1 517 sites de collectivités sont mesurés. Le siège retenu est en France pour 1 000 sites, dans le reste de l’Union européenne pour 400 et hors de l’Union pour 106 (7 %). Pour six autres, ${faute} Les cinq autres ne répondent pas : le DNS, l’annuaire d’Internet, ne leur donne aucune adresse.`,
+      `En Bretagne, 1 517 sites de collectivités sont mesurés. Le siège retenu est en France pour 1 000 sites, dans le reste de l’Union européenne pour 400 et hors de l’Union pour 106 (7,0 %). Pour six autres, ${faute} Les cinq autres ne répondent pas : le DNS, l’annuaire d’Internet, ne leur donne aucune adresse.`,
     );
     expect(dit(r(0, 9, 2), "fr")).toBe(
       `En Bretagne, 11 sites de collectivités sont mesurés. Le siège retenu est en France pour 9 sites. Pour deux autres, ${faute}`,
@@ -587,26 +595,6 @@ describe("the first sentences of a territory", () => {
     );
     expect(phrasesDuTerritoire("en Bretagne", r(0, 0), "fr")).toEqual([]);
     expect(phrasesDuTerritoire("en Bretagne", null, "fr")).toEqual([]);
-  });
-
-  it("name the operator that serves the most of them, when the day's index gives it", () => {
-    const premier = { nom: "Alpha SAS", sites: 312 };
-    expect(dit(r(106, 1000, 6), "fr", premier)).toMatch(
-      /^En Bretagne, Alpha SAS sert 312 des 1 112 sites de collectivités mesurés, plus que tout autre exploitant\. Le siège/,
-    );
-    expect(dit(r(106, 1000, 6), "en", premier)).toMatch(
-      /^In Brittany, Alpha SAS serves 312 of the 1,112 local authority sites measured, more than any other operator\. The/,
-    );
-    const tous = (sites: number) => ({ nom: "Alpha SAS", sites });
-    expect(dit(r(1, 3), "fr", tous(4))).toMatch(
-      /^En Bretagne, Alpha SAS sert les quatre sites de collectivités mesurés\. Le/,
-    );
-    expect(dit(r(1, 3), "en", tous(4))).toMatch(
-      /^In Brittany, Alpha SAS serves all four local authority sites measured\. The/,
-    );
-    expect(dit(r(0, 2), "en", tous(2))).toMatch(
-      /^In Brittany, Alpha SAS serves both local authority sites measured\. The/,
-    );
   });
 
   it("say the same in English", () => {
@@ -648,132 +636,6 @@ describe("the first sentences of a territory", () => {
           expect(texte.length, texte).toBeGreaterThanOrEqual(50);
           expect(texte).toContain(nom);
         }
-  });
-});
-
-describe("the first sentences of a commune", () => {
-  type Parts = Parameters<typeof phrasesDeLaCommune>[0];
-  const dit = (parts: Parts, langue: Langue) => lisible(phrasesDeLaCommune(parts, langue));
-
-  it("say one site alone: where the headquarters is, that it is not known, or that the site does not answer", () => {
-    expect(dit([["France", 1]], "fr")).toBe(
-      "La commune a un seul site mesuré. Le siège retenu de son exploitant est en France.",
-    );
-    expect(dit([["hors d'Europe", 1]], "en")).toBe(
-      "The commune has a single measured site. The reference headquarters of its operator is outside Europe.",
-    );
-    expect(dit([["non déterminé", 1]], "fr")).toMatch(/ Le siège retenu n’est pas connu : les mesures et les sources ne suffisent pas /);
-    expect(dit([["ne répond pas", 1]], "fr")).toMatch(/ Il ne répond pas : .+ ne lui donne aucune adresse\.$/);
-  });
-
-  it("say several of them as whole sentences, each of the five places by its name", () => {
-    expect(dit([["France", 2]], "fr")).toBe(
-      "La commune a deux sites mesurés. Le siège retenu est en France pour les deux.",
-    );
-    expect(
-      dit(
-        [
-          ["UE hors France", 1],
-          ["Europe hors UE", 1],
-        ],
-        "fr",
-      ),
-    ).toMatch(
-      / Pour l’un, le siège retenu est dans l’Union européenne hors de France\. Pour l’autre, il est en Europe hors de l’Union européenne\.$/,
-    );
-    const parts: Parts = [
-      ["France", 9],
-      ["UE hors France", 2],
-      ["Europe hors UE", 1],
-      ["hors d'Europe", 3],
-      ["non déterminé", 2],
-      ["ne répond pas", 1],
-    ];
-    expect(dit(parts, "fr")).toBe(
-      "La commune a 18 sites mesurés. Le siège retenu est en France pour 9 sites, dans l’Union européenne hors de France pour 2, en Europe hors de l’Union européenne pour 1 et hors d’Europe pour 3. Pour deux autres, ce siège n’est pas connu : les mesures et les sources ne suffisent pas à le dire. Le dernier ne répond pas : le DNS, l’annuaire d’Internet, ne lui donne aucune adresse.",
-    );
-    expect(dit(parts, "en")).toBe(
-      "The commune has 18 measured sites. The reference headquarters is in France for 9 sites, in the European Union outside France for 2, in Europe outside the European Union for 1 and outside Europe for 3. For two others, that headquarters is not known: the measurements and the sources are not enough to tell. The last one did not answer: the DNS, the internet’s directory, gives no address for it.",
-    );
-    expect(phrasesDeLaCommune([], "fr")).toEqual([]);
-  });
-});
-
-describe("the first sentences of the lists", () => {
-  const categories = ["France", "France", "UE hors France", "Europe hors UE", "hors d'Europe"] as const;
-
-  it("tell the online services by the operator that serves the most, by headquarters, then those that say nothing", () => {
-    type Mesure = NonNullable<Parameters<typeof phrasesDesDemarches>[0][number]["mesure"]>;
-    const de = (n: number, categorie: Mesure["categorie"], societes: string[], etat: Mesure["etat"] = "ok") =>
-      Array.from({ length: n }, () => ({
-        mesure: {
-          etat,
-          categorie,
-          horsUE: null,
-          niveau: "probable",
-          raison: null,
-          societes,
-          cdn: null,
-          partiel: false,
-        },
-      })) as unknown as Parameters<typeof phrasesDesDemarches>[0];
-    const societes: IndexSocietes = new Map([
-      ["alpha", enIndex("Alpha SAS")],
-      ["beta", enIndex("Beta SAS")],
-    ]);
-    const liste = [
-      ...de(20, "France", ["alpha"]),
-      ...de(3, "France", ["alpha", "beta"]),
-      ...de(5, "UE hors France", ["beta"]),
-      ...de(9, "hors d'Europe", ["beta"]),
-      ...de(1, "non déterminé", []),
-      ...de(2, "non déterminé", [], "echec"),
-      { mesure: null },
-    ];
-    expect(lisible(phrasesDesDemarches(liste, societes, "fr"))).toBe(
-      "Cette liste compte 41 démarches en ligne. Alpha SAS en sert 23, plus que tout autre exploitant. Le siège retenu est en France pour 23 démarches, dans le reste de l’Union européenne pour 5 et hors de l’Union pour 9. Pour une autre, ce siège n’est pas connu : les mesures et les sources ne suffisent pas à le dire. Pour deux autres, le DNS, l’annuaire d’Internet, ne donne aucune adresse. La dernière n’est pas mesurée.",
-    );
-    expect(lisible(phrasesDesDemarches(liste, societes, "en"))).toBe(
-      "This list holds 41 online services. Alpha SAS serves 23 of them, more than any other operator. The reference headquarters is in France for 23 services, in the rest of the European Union for 5 and outside the EU for 9. For one other, that headquarters is not known: the measurements and the sources are not enough to tell. For two others, the DNS, the internet’s directory, gives no address. The last one is not measured.",
-    );
-    // Two that come first together, or as many services without a known operator: nobody is said to serve the most.
-    expect(
-      lisible(phrasesDesDemarches([...de(3, "France", ["alpha"]), ...de(3, "France", ["beta"])], societes, "fr")),
-    ).toBe("Cette liste compte six démarches en ligne. Le siège retenu est en France pour six démarches.");
-    expect(phrasesDesDemarches([], societes, "fr")).toEqual([]);
-  });
-
-  it("count the companies and public bodies by headquarters, those without a parent apart", () => {
-    const index = (sansMere: number): IndexSocietes =>
-      new Map(
-        [...categories, ...Array.from({ length: sansMere }, () => "non déterminé" as const)].map((categorie, i) => [
-          `s${i}`,
-          enIndex(`S${i}`, { categorie }),
-        ]),
-      );
-    expect(lisible(phrasesDesSocietes(index(2), "fr"))).toBe(
-      "Sept sociétés et organismes servent les domaines d’organismes publics mesurés, pour leur site, leurs serveurs de noms ou leur courriel. Le siège retenu est en France pour deux d’entre eux, dans le reste de l’Union européenne pour un et hors de l’Union pour deux. Pour les deux autres, la maison mère, s’il y en a une, n’a pas été trouvée.",
-    );
-    expect(lisible(phrasesDesSocietes(index(1), "en"))).toBe(
-      "Six companies and public bodies serve the French public-sector domains measured, for their website, name servers or email. The reference headquarters is in France for two of them, in the rest of the European Union for one and outside the EU for two. For one other, the parent company, if there is one, has not been found.",
-    );
-    expect(phrasesDesSocietes(index(0), "fr")).toHaveLength(2);
-  });
-
-  it("say what the day's collection measured, only when its state gives it", () => {
-    const qualite = (nomsMesures: number | null, pourcent: number | null, echecs: number | null) =>
-      ({
-        date: "2026-12-22",
-        couverture: { nomsMesures, pourcent },
-        echecs: { pourcent: echecs },
-      }) as unknown as Parameters<typeof phrasesDeLaQualite>[0];
-    expect(lisible(phrasesDeLaQualite(qualite(101986, 100, 1.69), "fr"))).toBe(
-      "Le 22 décembre 2026, Sovermap a interrogé les 101 986 noms de domaine de sa liste. Parmi eux, 1,69 % n’ont pas répondu. Voici comment cette collecte a été contrôlée, et l’âge de chacune de ses sources.",
-    );
-    expect(lisible(phrasesDeLaQualite(qualite(101986, 99.87, null), "en"))).toBe(
-      "On 22 December 2026, Sovermap queried 101,986 domain names, 99.87% of its list. Here is how this collection was checked, and the age of each of its sources.",
-    );
-    expect(phrasesDeLaQualite(qualite(null, null, null), "fr")).toHaveLength(1);
   });
 });
 
@@ -841,7 +703,13 @@ describe("the line of what changed last", () => {
     const les = (...domaines: string[]) => domaines.map((d) => change(d, "alpha", "beta"));
     const DEBUT = "Derniers changements d’exploitant, notés le 4 décembre 2026 :";
     expect(dit(les("exemple.fr", "autre.fr", "autre.fr"), false, "fr")).toBe(`${DEBUT} exemple.fr et autre.fr.`);
-    expect(dit(les("autre.fr", "autre.fr"), false, "fr")).toBe(`${DEBUT} autre.fr.`);
+    // One domain alone, whose site and email both changed: in the singular.
+    expect(dit(les("autre.fr", "autre.fr"), false, "fr")).toBe(
+      "Dernier changement d’exploitant, noté le 4 décembre 2026 : autre.fr.",
+    );
+    expect(dit(les("autre.fr", "autre.fr"), false, "en")).toBe(
+      "Latest change of operator, recorded on 4 December 2026: autre.fr.",
+    );
     expect(dit(les("a.fr", "b.fr", "c.fr", "d.fr"), false, "fr")).toBe(`${DEBUT} 4 domaines.`);
     const couches = [change("exemple.fr", "alpha", "beta"), change("exemple.fr", "alpha", "beta", "messagerie")];
     expect(dit(couches, true, "fr")).toBe(`${DEBUT} le site et le courriel.`);
@@ -898,7 +766,7 @@ describe("every sentence", () => {
       const phrases = [
         ...phrasesDuSite(site([[HEBERGE, societe("Alpha SAS", "FR", mere("Beta Inc.", "US"))]]), langue),
         ...phrasesDuSite(site([[DIFFUSE, societe("Gamma Inc.", "US")]], { horsUE: true }), langue),
-        ...phrasesDuPays("US", { domaines: 9, domainesEtat: 2 }, [["g", enIndex("Gamma Inc.")]], langue),
+        descriptionDuPays("US", { domaines: 9, domainesEtat: 2 }, [["g", enIndex("Gamma Inc.")]], langue),
       ];
       for (const phrase of phrases) {
         expect(phrase).toMatch(/[^.]\.$/);
@@ -930,7 +798,6 @@ describe("every sentence", () => {
       "VN",
       "ZA",
     );
-    const premier = { nom: "Direction interministérielle du numérique (DINUM)", sites: 312 };
     for (const langue of LANGUES) {
       const lieux = [
         ...territoires("regions", "reg").map((x) => dansLeTerritoire("region", x, langue)),
@@ -952,16 +819,13 @@ describe("every sentence", () => {
           langue,
         );
       for (const phrase of [
-        ...lieux.flatMap((ou) => [
-          ...phrasesDuTerritoire(ou, repartition, langue),
-          ...phrasesDuTerritoire(ou, repartition, langue, premier),
-        ]),
+        ...lieux.flatMap((ou) => phrasesDuTerritoire(ou, repartition, langue)),
         ...operateurs.flatMap((pays) => [
           ...[
             { domaines: 1, domainesEtat: 1 },
             { domaines: 12_345, domainesEtat: 1 },
             { domaines: 12_345, domainesEtat: 1_234 },
-          ].flatMap((n) => phrasesDuPays(pays, n, [], langue)),
+          ].map((n) => descriptionDuPays(pays, n, [], langue)),
           ...[0, 1, 1234].flatMap((n) => deLEtat(pays, n)),
         ]),
       ])

@@ -9,6 +9,7 @@ import {
   type Repartition,
 } from "@/lib/donnees/territoires";
 import { classeDe, partsDe, pourcentDesSites, SEUIL_PEU_DE_DOMAINES } from "@/lib/donnees/territoires-parts";
+import { CARTE_TERRITOIRES } from "@/lib/i18n/navigateur-territoires";
 import { chercherCommunes, communesEnJson, lireIndexCommunes } from "@/lib/territoires-recherche";
 
 const rep = (r: Partial<Repartition>): Repartition => {
@@ -218,5 +219,16 @@ describe("the state kept for the other language", () => {
     expect(decoderFragment("#e=%7Bpas")).toBeNull();
     expect(decoderFragment("#e=[1]")).toBeNull();
     expect(decoderFragment(`#e=${"a".repeat(FRAGMENT_MAX)}`)).toBeNull();
+  });
+});
+
+describe("the title of the list of communes", () => {
+  it("counts those that have a measured site, never all the communes of the département", () => {
+    const titre = (langue: "fr" | "en", n: string) =>
+      CARTE_TERRITOIRES[langue].carte.communes(n).replaceAll("\u00a0", " ");
+    expect(titre("fr", "508")).toBe("508 communes ont un site mesuré");
+    expect(titre("fr", "1")).toBe("1 commune a un site mesuré");
+    expect(titre("en", "508")).toBe("508 communes have a measured site");
+    expect(titre("en", "1")).toBe("1 commune has a measured site");
   });
 });

@@ -66,11 +66,11 @@ async function filmer(page: Page, agir: () => Promise<unknown>): Promise<string[
     .map((v) => v.data);
 }
 
-/** The globe's square and its halo, in CSS pixels: what the comparison leaves out (the globe moves, and has its own test). */
+/** The planet and the keys on it, in CSS pixels: what the comparison leaves out (the live globe has its own test). */
 const zoneDuGlobe = (page: Page) =>
   page.evaluate(() => {
-    const r = document.querySelector(".scene")?.getBoundingClientRect();
-    return r ? { x: r.left - 80, y: r.top - 80, l: r.width + 160, h: r.height + 80 } : null;
+    const r = document.querySelector(".affiche")?.getBoundingClientRect();
+    return r ? { x: r.left - 4, y: r.top - 4, l: r.width + 8, h: r.height + 8 } : null;
   });
 
 /** The share of pixels that differ by more than 8/255, each frame against the first and against the last, globes apart. */
@@ -225,9 +225,11 @@ test("arrivée : le retour à l'accueil arrive d'un seul coup", async ({ page, b
   test.skip(browserName !== "chromium", "le film image par image vient du protocole de Chromium");
   const f = await film(page, async () => {
     await page.goto("/");
-    await page.locator(".atlas-haut .scene[data-pose='oui']").waitFor();
+    await page.locator(".atlas-haut .affiche").waitFor();
     await page.locator('a[href="/pays/etats-unis"]').last().click();
     await page.waitForURL("**/pays/etats-unis");
+    // The pointer is out of the lists: a row that it lights when the page comes back under it is its doing, not the page's.
+    await page.mouse.move(0, 0);
     await page.waitForTimeout(500);
     const images = await filmer(page, async () => {
       await page.goBack();

@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { attendrePlaques } from "./plaques";
+import { attendreNoms } from "./scene";
 import { codeLance, telephone } from "./appareil";
 
 // The finish of the site (« Brume geste », DESIGN.md §4, §7, §8): the home's first screen holds whole at the
@@ -9,9 +9,12 @@ import { codeLance, telephone } from "./appareil";
 // sideways from 360 to 1920 px. On the made-up published state of scripts/donnees-essai.ts, door and indexing open.
 
 const TAILLES = [
+  { nom: "petit ordinateur", largeur: 1280, hauteur: 720 },
   { nom: "ordinateur portable", largeur: 1366, hauteur: 768 },
+  { nom: "ordinateur à 125 %", largeur: 1536, hauteur: 864 },
   { nom: "écran de 2560 px à 150 %", largeur: 1707, hauteur: 800 },
   { nom: "ordinateur", largeur: 1920, hauteur: 1080 },
+  { nom: "grand écran", largeur: 2560, hauteur: 1440 },
   { nom: "Pixel 7", largeur: 412, hauteur: 915 },
   { nom: "téléphone de 432 px", largeur: 432, hauteur: 800 },
   { nom: "petit téléphone", largeur: 360, hauteur: 732 },
@@ -39,7 +42,7 @@ const FAMILLES = [
 async function pret(page: Page) {
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator(".scene")).toHaveAttribute("data-etat", /pret|repli/, { timeout: 20_000 });
-  await attendrePlaques(page);
+  await attendreNoms(page);
 }
 
 for (const accueil of ACCUEILS) {
@@ -53,16 +56,19 @@ for (const accueil of ACCUEILS) {
       // time does not have. The first screen is measured as it is on a day on time.
       await page.evaluate(() => document.querySelector(".fraicheur-retard")?.remove());
       const m = await page.evaluate(() => {
-        const bas = (selecteur: string) => document.querySelector(selecteur)?.getBoundingClientRect().bottom ?? Infinity;
-        const scene = document.querySelector(".atlas-globe .scene")?.getBoundingClientRect();
-        const outils = [...document.querySelectorAll<HTMLElement>(".scene-outils .bouton")].filter((b) => getComputedStyle(b).display !== "none");
+        const cadre = (e: Element | null) => e?.getBoundingClientRect() ?? null;
+        const bas = (selecteur: string) => cadre(document.querySelector(selecteur))?.bottom ?? Infinity;
+        const outils = [...document.querySelectorAll<HTMLElement>(".scene-outils .bouton")];
+        const terre = cadre(document.querySelector(".affiche"));
         return {
-          sceneHaut: scene?.top ?? -1,
-          sceneBas: scene?.bottom ?? Infinity,
-          sceneLargeur: scene?.width ?? 0,
-          outilsBas: Math.max(0, ...outils.map((b) => b.getBoundingClientRect().bottom)),
-          legendeBas: bas(".atlas-globe-bloc .releve-note"),
-          resumeBas: bas(".atlas-globe-bloc details"),
+          sceneHaut: cadre(document.querySelector(".scene"))?.top ?? -1,
+          terreHaut: terre?.top ?? Infinity,
+          // What the window shows of the planet, across.
+          terreLargeur: terre ? Math.min(innerWidth, terre.right) - Math.max(0, terre.left) : 0,
+          bas: Object.fromEntries(
+            [".atlas-definition", ".scene + .releve-note", ".scene-pied", ".scene-outils"].map((s) => [s, bas(s)]),
+          ),
+          gauche: Object.fromEntries([".atlas-voisins", ".fraicheur", ".atlas-recherche", ".demarche"].map((s) => [s, bas(`.atlas-haut ${s}`)])),
           defile: document.documentElement.scrollWidth > document.documentElement.clientWidth,
           // The words of a button stay inside it.
           coupes: outils.filter((b) => b.scrollWidth > b.clientWidth + 1).length,
@@ -71,11 +77,12 @@ for (const accueil of ACCUEILS) {
       });
       const ou = `${accueil} à ${t.largeur} × ${t.hauteur} (${info.project.name})`;
       expect(m.sceneHaut, ou).toBeGreaterThanOrEqual(0);
-      expect(m.sceneBas, `${ou} : le globe entier`).toBeLessThanOrEqual(t.hauteur);
-      expect(m.outilsBas, `${ou} : ses boutons`).toBeLessThanOrEqual(t.hauteur);
-      expect(m.legendeBas, `${ou} : sa légende`).toBeLessThanOrEqual(t.hauteur);
-      expect(m.resumeBas, `${ou} : « Comment lire ce globe »`).toBeLessThanOrEqual(t.hauteur);
-      expect(m.sceneLargeur, `${ou} : un globe qu'on distingue`).toBeGreaterThanOrEqual(200);
+      for (const [quoi, y] of Object.entries(m.bas)) expect(y, `${ou} : ${quoi}`).toBeLessThanOrEqual(t.hauteur);
+      // On a computer, everything on the left is in the first screen too: the other countries, the date, the search, the two ways in.
+      if (t.largeur >= 992) for (const [quoi, y] of Object.entries(m.gauche)) if (y !== Infinity) expect(y, `${ou} : ${quoi}`).toBeLessThanOrEqual(t.hauteur);
+      // A planet that is seen: its horizon in the upper two thirds of the screen, more than half the width of a phone.
+      expect(m.terreHaut, `${ou} : l'horizon`).toBeLessThan(t.hauteur * 0.67);
+      expect(m.terreLargeur, `${ou} : la planète`).toBeGreaterThan(Math.min(480, t.largeur * 0.5));
       expect(m.defile, ou).toBe(false);
       expect(m.coupes, `${ou} : un bouton dont le mot dépasse`).toBe(0);
       expect(m.dehors, `${ou} : un bouton hors de l'écran`).toBe(0);
@@ -119,73 +126,55 @@ for (const accueil of ACCUEILS) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(accueil);
     await pret(page);
-    // No ring, no orbit, no arc: the scene has one pseudo-element, the glow, a shadow with no border and no fill.
+    // No ring, no orbit, no arc: the scene has one pseudo-element, the glow, a colour seen through a gradient, with no border and no shadow.
     const css = await page.evaluate(() => {
-      const scene = document.querySelector<HTMLElement>(".atlas-globe .scene");
-      if (!scene) return null;
-      const avant = getComputedStyle(scene, "::before");
-      const apres = getComputedStyle(scene, "::after");
+      const scene = document.querySelector<HTMLElement>(".scene")!;
+      const [avant, apres] = [getComputedStyle(scene, "::before"), getComputedStyle(scene, "::after")];
+      const [boite, terre] = [scene.getBoundingClientRect(), document.querySelector(".affiche")!.getBoundingClientRect()];
       return {
         bordure: avant.borderTopWidth,
-        fond: avant.backgroundColor,
-        image: avant.backgroundImage,
+        voile: avant.maskImage,
+        force: Number(avant.opacity),
         ombre: avant.boxShadow,
-        masque: avant.maskImage,
-        apresContenu: apres.content,
-        sphere: scene.style.getPropertyValue("--sphere"),
+        apres: apres.content,
+        terre: { x: terre.x + terre.width / 2, y: terre.y + terre.height / 2, r: terre.width / 2 },
+        boite: { x: boite.x, y: boite.y },
       };
     });
-    expect(css).not.toBeNull();
-    expect(css?.bordure).toBe("0px");
-    expect(css?.fond).toBe("rgba(0, 0, 0, 0)");
-    expect(css?.image).toBe("none");
-    expect(css?.ombre).not.toBe("none");
-    expect(css?.apresContenu === "none" || css?.apresContenu === "normal").toBe(true);
-    expect(Number(css?.sphere)).toBeGreaterThan(0.5);
-    expect(Number(css?.sphere)).toBeLessThan(1);
-    // On the image: going out from the edge of the sphere, the page never gets lighter, then darker, then lighter again: the
-    // glow is a blue the page loses into, never a pale line. Measured on the scene's own pixels, at eight angles.
-    const boite = await page.locator(".atlas-globe .scene").boundingBox();
-    if (!boite) throw new Error("pas de scène");
-    const marge = 90;
-    const png = await page.screenshot({ scale: "css", clip: { x: boite.x - marge, y: boite.y - marge, width: boite.width + 2 * marge, height: boite.height + 2 * marge } });
-    const mesure = await page.evaluate(
-      async ([base64, largeur, hauteur, partSphere, m]) => {
-        const img = new Image();
-        img.src = `data:image/png;base64,${base64}`;
-        await img.decode();
-        const c = document.createElement("canvas");
-        c.width = img.width;
-        c.height = img.height;
-        const g = c.getContext("2d");
-        if (!g) return [];
-        g.drawImage(img, 0, 0);
-        const cx = (largeur as number) / 2 + (m as number);
-        const cy = (hauteur as number) / 2 + (m as number);
-        const rayon = ((largeur as number) * (partSphere as number)) / 2;
-        const lum = (x: number, y: number) => {
-          const d = g.getImageData(Math.round(x), Math.round(y), 1, 1).data;
-          return 0.2126 * (d[0] ?? 0) + 0.7152 * (d[1] ?? 0) + 0.0722 * (d[2] ?? 0);
+    expect(css.bordure).toBe("0px");
+    expect(css.voile).toContain("radial-gradient");
+    expect(css.force).toBeLessThanOrEqual(0.2);
+    expect(css.ombre).toBe("none");
+    expect(["none", "normal"]).toContain(css.apres);
+    // On the image: going out from the edge of the planet, the page never gets lighter, then darker, then lighter again: the
+    // glow is a blue the page loses into, never a pale line. Measured in the sky, at angles where no word and no line stands.
+    await page.addStyleTag({ content: ".etiquettes, .releve-note, .geste-lueur { visibility: hidden !important; }" });
+    const image = await page.screenshot({ scale: "css" });
+    const profil = await page.evaluate(
+      async ([base64, { x, y, r }]) => {
+        // The site's own policy refuses to fetch a data: address: the bytes are decoded here.
+        const octets = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+        const bm = await createImageBitmap(new Blob([octets], { type: "image/png" }));
+        const g = Object.assign(document.createElement("canvas"), { width: bm.width, height: bm.height }).getContext("2d")!;
+        g.drawImage(bm, 0, 0);
+        const lum = (px: number, py: number) => {
+          const d = g.getImageData(Math.round(px), Math.round(py), 1, 1).data;
+          return 0.2126 * d[0]! + 0.7152 * d[1]! + 0.0722 * d[2]!;
         };
-        // The median of eight angles at each distance: a plate or a thread that crosses the edge at one angle changes nothing.
-        const angles = [20, 50, 80, 100, 130, 160, 200, 340].map((deg) => (deg * Math.PI) / 180);
-        const profil: number[] = [];
-        for (let d = 6; d <= 70; d += 4) {
-          const v = angles.map((a) => lum(cx + (rayon + d) * Math.cos(a), cy + (rayon + d) * Math.sin(a))).sort((x, y) => x - y);
-          profil.push(((v[3] ?? 0) + (v[4] ?? 0)) / 2);
-        }
-        return profil;
+        // The median of the angles at each distance.
+        const angles = [240, 248, 256, 264, 272, 280, 288].map((deg) => (deg * Math.PI) / 180);
+        return Array.from({ length: 20 }, (_, i) => {
+          const d = r + 4 + i * 8;
+          return angles.map((a) => lum(x + d * Math.cos(a), y + d * Math.sin(a))).sort((m, n) => m - n)[3]!;
+        });
       },
-      [png.toString("base64"), boite.width, boite.height, css?.sphere ? Number(css.sphere) : 0.89, marge] as const,
+      [image.toString("base64"), css.terre] as const,
     );
-    const profil = mesure;
     const lu = profil.map((v) => Math.round(v)).join(" ");
     // From the edge outward the page only gets lighter (the glow fades into the ground), by at most a little noise.
-    for (let i = 1; i < profil.length; i += 1) expect((profil[i] ?? 0) - (profil[i - 1] ?? 0), `luminance ${lu}`).toBeGreaterThanOrEqual(-3);
-    // And the first pixels outside the sphere are not lighter than the page far away: no pale contour.
-    expect((profil[0] ?? 0) - (profil.at(-1) ?? 0), `contour clair : ${lu}`).toBeLessThanOrEqual(2);
-    // The glow is there: just outside the sphere the page is darker than far from it.
-    expect((profil.at(-1) ?? 0) - (profil[0] ?? 0), `lueur : ${lu}`).toBeGreaterThanOrEqual(8);
+    for (let i = 1; i < profil.length; i += 1) expect(profil[i]! - profil[i - 1]!, `luminance ${lu}`).toBeGreaterThanOrEqual(-1.5);
+    // The glow is there: just outside the planet the page is darker than far from it; so there is no pale contour.
+    expect(profil.at(-1)! - profil[0]!, `lueur : ${lu}`).toBeGreaterThanOrEqual(8);
   });
 }
 

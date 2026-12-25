@@ -14,17 +14,40 @@ function ministere(operateurs: readonly [nom: string | null, categorie: Categori
   const domaines: DomaineServi[] = [];
   const groupes: Groupe[] = operateurs.map(([nom, categorie, sites], i) => {
     const liste = Array.from({ length: sites }, (_, k) => `site-${i}-${k}.example`);
-    for (const d of liste) domaines.push({ domaine: d, societe: nom === null ? null : `exploitant-${i}`, categorie });
+    // Without a seat, the reason is that the parent company was not found, as on nearly every such site.
+    const motif = nom !== null && categorie === "non déterminé" ? { motif: "mere-non-trouvee" as const } : {};
+    for (const d of liste)
+      domaines.push({ domaine: d, societe: nom === null ? null : `exploitant-${i}`, categorie, ...motif });
     return { societe: nom === null ? null : `exploitant-${i}`, nom, categorie, domaines: liste };
   });
   return { domaines, groupes };
 }
 
+/** A country for each category, for the companies of the day's index. */
+const PAYS: Partial<Record<Categorie, string>> = { France: "FR", "UE hors France": "NL", "hors d'Europe": "US" };
+const SOCIETE = {
+  pays: "FR",
+  mere: null,
+  paysMere: null,
+  maillons: [],
+  controle: null,
+  mereCherchee: null,
+  domaines: 1,
+};
+
 const table = (langue: Langue, operateurs: Parameters<typeof ministere>[0]): string => {
   const { domaines, groupes } = ministere(operateurs);
-  return renderToStaticMarkup(createElement(Serveurs, { total: domaines.length, groupes, titre: "titre", langue }));
+  const societes = new Map(
+    operateurs.map(([nom, categorie], i) => [
+      `exploitant-${i}`,
+      { ...SOCIETE, nom: nom ?? "", categorie, paysRetenu: PAYS[categorie] ?? null },
+    ]),
+  );
+  return renderToStaticMarkup(
+    createElement(Serveurs, { total: domaines.length, groupes, societes, titre: "titre", langue }),
+  );
 };
-const phrases = (langue: Langue, operateurs: Parameters<typeof ministere>[0], de?: "leurs" | "ministeres"): string => {
+const phrases = (langue: Langue, operateurs: Parameters<typeof ministere>[0], de?: "ministeres"): string => {
   const { domaines, groupes } = ministere(operateurs);
   return phrasesDesSites(domaines, groupes, langue, de).join(" ").replaceAll("\u00a0", " ");
 };
@@ -50,19 +73,13 @@ describe("the first sentences of a ministry", () => {
     );
   });
 
-  it("speak of all the ministries' sites on their own page, and name them elsewhere", () => {
+  it("speak of all the ministries' sites by name, away from their own page", () => {
     const deux: Parameters<typeof ministere>[0] = [
       ["Alpha", "France", 5],
       ["Beta", "France", 2],
     ];
-    expect(phrases("fr", deux, "leurs")).toMatch(
-      /^Ces ministères et services ont sept sites mesurés\. Alpha en sert cinq, plus que tout autre exploitant\. /,
-    );
     expect(phrases("fr", deux, "ministeres")).toMatch(
       /^L’annuaire de l’État rattache sept sites mesurés à un ministère ou à un service\. Alpha en sert cinq, /,
-    );
-    expect(phrases("en", deux, "leurs")).toMatch(
-      /^These ministries and government offices have seven measured sites\. Alpha serves five of them, more than any other operator\. /,
     );
     expect(phrases("en", deux, "ministeres")).toMatch(
       /^The state’s directory links seven measured sites to a ministry or a government office\. Alpha serves five of them, /,
@@ -152,8 +169,12 @@ describe("the table", () => {
       ["Grand", "hors d'Europe", 3],
     ]);
     expect(html.indexOf("Grand")).toBeLessThan(html.indexOf("Petit"));
-    expect(html).toContain('<td class="hors-ue">');
-    expect(html).toContain("75");
+    // The country, whether it is in the Union in words, and the accent on those words only.
+    expect(html).toContain('<b class="hors-ue">États-Unis\u00a0· hors\u00a0de\u00a0l’Union</b>');
+    expect(html).toContain("<b>France</b>");
+    expect(html.match(/hors-ue/g)).toHaveLength(1);
+    // Its number of sites, then its share, which has its word beside it on a phone.
+    expect(html).toMatch(/<td role="cell" class="n">3<\/td><td role="cell" class="n" data-l="Part">75/);
   });
 
   it("writes « < 1 % » for a share below one percent, and adds the operators past the tenth in one line", () => {
@@ -165,7 +186,9 @@ describe("the table", () => {
     const html = table("fr", douze);
     expect(html.replace(/\s/g, " ")).toContain("&lt; 1 %");
     expect(html.replace(/ /g, " ")).toContain("2 autres exploitants");
-    expect(html.match(/<tr>/g)?.length).toBe(1 + 10 + 1);
+    expect(html.match(/<tr role="row">/g)?.length).toBe(1 + 10 + 1);
+    // The line of the others has the same cells: no seat is said for several companies.
+    expect(html.match(/<t[dh] role="(?:cell|rowheader)"/g)?.length).toBe(11 * 4);
   });
 
   it("is named by the title above it, and keeps a real header for each column", () => {
@@ -174,7 +197,7 @@ describe("the table", () => {
       ["Beta", "France", 1],
     ]);
     expect(html).toContain('aria-labelledby="titre"');
-    expect(html.match(/<th scope="col"/g)?.length).toBe(4);
+    expect(html.match(/<th role="columnheader" scope="col"/g)?.length).toBe(4);
     expect(html).toContain('<a href="/societes/exploitant-0">Alpha</a>');
   });
 });

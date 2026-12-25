@@ -8,6 +8,7 @@
 // 29 November 2026, numbers as 1,920 and 37.2%.
 import { CONTACT, CONTACT_SECURITE, HEBERGEUR } from "@/lib/editeur";
 import { LOGICIELS } from "@/lib/credits";
+import { DEPOT } from "@/lib/llms";
 import type { Bloc, PageDeTexte, Section, Segment } from "@/lib/textes";
 import { NOMS_COURTS } from "./navigateur-coque";
 import { REPONSES_EN } from "./reponses";
@@ -58,7 +59,9 @@ function soignee(p: PageDeTexte): PageDeTexte {
       ...s,
       ...(s.titre === undefined ? {} : { titre: typographie(s.titre) }),
       blocs: s.blocs.map((b) =>
-        "paragraphe" in b ? { paragraphe: b.paragraphe.map(segment) } : { liste: b.liste.map((e) => e.map(segment)) },
+        "paragraphe" in b
+          ? { paragraphe: b.paragraphe.map(segment) }
+          : { ...b, liste: b.liste.map((e) => e.map(segment)) },
       ),
     })),
     sources: p.sources.map((s) => s.map(segment)),
@@ -116,13 +119,13 @@ export const aPropos: PageDeTexte = soignee({
           paragraphe: [
             "Its code (EUPL 1.2 licence) and its data (Licence Ouverte 2.0) are public. Anyone can repeat the measurement by hand: the ",
             { lien: "method", vers: "/en/methode" },
-            " says how, command by command.",
+            " says how.",
           ],
         },
         { paragraphe: ["The site has no accounts and sets no cookies or trackers of its own."] },
         {
           paragraphe: [
-            "To write to the site: ",
+            "Contact: ",
             { valeur: CONTACT },
             " (see also the ",
             { lien: "legal notice", vers: "/en/mentions-legales" },
@@ -142,10 +145,12 @@ export const aPropos: PageDeTexte = soignee({
             ],
             ["A level of proof for each fact: “confirmed” for two independent sources, “probable” for only one."],
             ["A measurement every day, of the websites of the state and of other public bodies, communes included."],
-            ["The exact command to repeat each measurement by hand."],
+            [
+              "The three commands to repeat the measurement of a domain by hand: the website, the name servers and email.",
+            ],
             ["The change log, and the day’s open data with its checksums."],
             [
-              "Limits stated plainly: Sovermap gives the country of the headquarters, never the location of the servers, nor an opinion on whether the law is respected.",
+              "Its limits: Sovermap gives the country of the headquarters, never the location of the servers, nor an opinion on whether the law is respected.",
             ],
           ],
         },
@@ -260,8 +265,9 @@ const SECTION_GLOSSAIRE: Section = {
   titre: "Glossary",
   ancre: "glossaire",
   blocs: [
-    { paragraphe: ["The site’s words, in a few words each."] },
+    { paragraphe: ["Short definitions of the words used on this site."] },
     {
+      termes: true,
       liste: [
         ["DNS: the internet’s directory. It gives the addresses that match a name. It is all that Sovermap measures."],
         ["Domain: a name registered with a registry, for example ", { valeur: "impots.gouv.fr" }, "."],
@@ -288,10 +294,10 @@ const SECTION_GLOSSAIRE: Section = {
           "No parent company: no company controls this operator. It belongs, for example, to individuals, to its employees, to funds or to many shareholders. Sovermap writes this only when a source says so, and never names the individuals.",
         ],
         [
-          "Parent company not found: the operator is known, but Sovermap has not found its parent company. The site is then counted apart, because the operator’s country does not tell the parent company’s. One exception: if the operator itself is headquartered outside the European Union, the site is counted as outside the EU.",
+          "Parent company not found: the operator is known, but Sovermap has not found its parent company. The site is then counted apart, because the operator’s country does not tell us the parent company’s. One exception: if the operator itself is headquartered outside the European Union, the site is counted as outside the EU. But this operator is placed in no country: its parent company could be elsewhere.",
         ],
         [
-          "Reference headquarters: the operator’s or its parent company’s. Sovermap keeps the one that comes last in this order: France, the rest of the European Union, the rest of Europe, the rest of the world. It is never the location of the servers.",
+          "Reference headquarters: the farther of two, the operator’s or its parent company’s. From nearest to farthest: France, the rest of the European Union, the rest of Europe, the rest of the world. It is never the location of the servers.",
         ],
         [
           "CDN (content delivery network): a network placed in front of a site, which serves it to visitors from its own servers.",
@@ -312,7 +318,7 @@ const SECTION_GLOSSAIRE: Section = {
           "Did not answer: a name or a server that did not answer that day. It is counted apart, never among the undetermined.",
         ],
         [
-          "Category: the area of the country of headquarters, from the nearest to the farthest. They are “France”, “EU outside France”, “Europe outside the EU” (the United Kingdom, Switzerland, Norway…) and “outside Europe”.",
+          "Category: the area of the country of headquarters, from the nearest to the farthest. They are “France”, “rest of the EU”, “outside the EU, in Europe” (the United Kingdom, Switzerland, Norway…) and “outside Europe”.",
         ],
         ["Outside the EU: the site’s operator, or its parent company, is headquartered outside the European Union."],
         [
@@ -330,7 +336,7 @@ const SECTION_GLOSSAIRE: Section = {
           "Hosting profile: a domain’s page. It shows who serves its site, step by step, from the name to the country of the headquarters.",
         ],
         [
-          "Hosting change log: the changes in hosting, day by day. A change enters it only once two collections in a row have seen it.",
+          "Hosting change log: the changes in hosting, day by day. A change enters it only after two collections in a row have seen it.",
         ],
       ],
     },
@@ -361,7 +367,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "That section ended on 12 June 2026, after a law pushed back the earlier date of 30 April (Public Law 119-87 of 30 April 2026). Orders and authorisations in force on that day still remain valid until they end, at most one year after they were issued. Providers that comply with them keep their legal protections (Congressional Research Service, 2026).",
+            "That section ended on 12 June 2026. It was due to end on 30 April, but a law had pushed that date back (Public Law 119-87 of 30 April 2026). Orders and authorisations already given still remain valid until they end, at most one year after they were issued. Providers that comply with them keep their legal protections (Congressional Research Service, 2026).",
           ],
         },
         {
@@ -391,7 +397,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "The cloud means computing services rented remotely. The EU’s Data Act lets a customer switch provider. According to the European Commission, its Chapter VII protects non-personal data against unlawful access by governments of third countries. It entered into force on 11 January 2024 and has applied since 12 September 2025 (European Commission, 27 November 2026).",
+            "The cloud means computing services rented remotely. The EU’s Data Act lets a customer switch provider. According to the European Commission, its Chapter VII protects non-personal data against unlawful access by governments of third countries. The Data Act entered into force on 11 January 2024 and has applied since 12 September 2025 (European Commission, 27 November 2026).",
           ],
         },
       ],
@@ -401,7 +407,7 @@ export const pourquoi: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "On 6 October 2015, and again on 16 July 2020, the Court of Justice of the European Union invalidated a Commission decision on sending data to the United States. Neither decision ensured protection essentially equivalent to that of EU law (Court of Justice, press release 106/25, 3 September 2025).",
+            "The Court of Justice of the European Union has invalidated two Commission decisions on sending data to the United States: one on 6 October 2015, the other on 16 July 2020. Neither decision ensured protection essentially equivalent to that of EU law (Court of Justice, press release 106/25, 3 September 2025).",
           ],
         },
         {
@@ -431,7 +437,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Décret n° 2026-272, the decree of 14 April 2026, makes this obligation applicable and brings six public interest groupings under it (Banque des Territoires, 16 April 2026). A public administration that had started its move to the cloud before then can ask the minister for a derogation. If an acceptable offer exists in France, the derogation lasts eighteen months at most. While none exists, it lasts one year and can be renewed (report 3054, 2026).",
+            "Décret n° 2026-272, the decree of 14 April 2026, makes this obligation applicable and brings six public consortiums (GIPs) under it (Banque des Territoires, 16 April 2026). A public administration that had started its move to the cloud before then can ask the minister for a derogation. If an acceptable offer exists in France, the derogation lasts eighteen months at most. While none exists, it lasts one year and can be renewed (report 3054, 2026).",
           ],
         },
         {
@@ -456,7 +462,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "In June 2026, 17 offerings from 10 operators held the qualification, according to ANSSI. Its Director General says that SecNumCloud does not guarantee protection of the data against the cloud operator itself. The guarantee covers the protection that this operator gives the data against third parties (report 3054, 2026).",
+            "In June 2026, 17 offerings from 10 operators held the qualification, according to ANSSI. Its Director General says that SecNumCloud guarantees that the cloud operator protects the data against third parties. The qualification does not guarantee its protection against that operator itself (report 3054, 2026).",
           ],
         },
       ],
@@ -481,12 +487,12 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "According to DINUM, the French government’s digital directorate, 99% of the cloud orders of central administrations, in the strict sense, went to European players in 2025, mostly French. It told the committee of inquiry so, on the subject of data hosting. According to the report, the figure is 89% when state agencies are added. Across the whole Ugap market, it is 70%. In the same year, SecNumCloud-qualified offerings received 49.7% of the orders of central administrations on the Nuage public market (report 3054, 2026).",
+            "According to DINUM, the French government’s digital directorate, 99% of the cloud orders of central administrations, in the strict sense, went to European players in 2025, mostly French. It gave this figure to the committee of inquiry, when asked about data hosting. According to the report, the figure is 89% when state agencies are added. Across the whole Ugap market, it is 70%. In the same year, SecNumCloud-qualified offerings received 49.7% of the orders of central administrations on the Nuage public market (report 3054, 2026).",
           ],
         },
         {
           paragraphe: [
-            "Some commercial practices tend to lock customers into proprietary architectures, the committee of inquiry notes. It then becomes difficult to move from one cloud to another, or to use several. The committee also notes tied sales (report 3054, 2026).",
+            "Some commercial practices tend to lock customers into technology that only one provider has, the committee of inquiry notes. It then becomes difficult to move from one cloud to another, or to use several. It also reports tied selling (report 3054, 2026).",
           ],
         },
         {
@@ -496,7 +502,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "On 8 December 2026, the Commission designated Amazon Web Services and Microsoft Azure as gatekeepers under the Digital Markets Act. It writes that they are the two largest cloud providers in the EU. In its view, proprietary technical features make it difficult to switch provider. The two companies have six months, from that date, to bring their services into line with the obligations of that law (European Commission, 8 December 2026).",
+            "On 8 December 2026, the Commission designated Amazon Web Services and Microsoft Azure as “gatekeepers”, companies that others have to go through, under the Digital Markets Act. It writes that they are the two largest cloud providers in the EU. In its view, proprietary technical features make it difficult to switch provider. The two companies have six months, from that date, to bring their services into line with the obligations of that law (European Commission, 8 December 2026).",
           ],
         },
         {
@@ -531,7 +537,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "On 3 June 2026, the European Commission proposed a law on the cloud and AI, with four assurance levels. Level 1 rests on self-assessment, levels 2 to 4 on an audit by a third party (European Commission, 3 June 2026). Public buyers would use the first, unless they need to protect public order. In that case, it would be one of the other three. The European Parliament is following the proposal with its committees on industry and on the internal market (European Parliament, 20 November 2026).",
+            "On 3 June 2026, the European Commission proposed a law on the cloud and AI, with four assurance levels. Level 1 rests on self-assessment, levels 2 to 4 on an audit by a third party (European Commission, 3 June 2026). Public buyers would require level 1, or one of levels 2 to 4 if they need to protect public order. The European Parliament is following the proposal with its committees on industry and on the internal market (European Parliament, 20 November 2026).",
           ],
         },
         {
@@ -556,7 +562,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "For the first group, the provider’s country of headquarters, or the law it is subject to, is a criterion.",
+            "For some, the provider’s country of headquarters, or the law it is subject to, is a criterion.",
           ],
         },
         {
@@ -602,7 +608,7 @@ export const pourquoi: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Sovermap describes dependencies, with their sources. It never says that a site is “compliant” or “non-compliant”, nor that a host is dangerous or sovereign. It does not rank hosts. It takes no side in any of the positions in the debate.",
+            "Sovermap describes dependencies, with their sources. It never says that a site is “compliant” or “non-compliant”, nor that a host is dangerous or sovereign. It does not rank hosts. It takes no side in the debate.",
           ],
         },
         {
@@ -666,7 +672,7 @@ export const pourquoi: PageDeTexte = soignee({
       "Assemblée nationale, report No. 2522 of 25 February 2026, law committee, on the bill that would add an Article 31-1 to loi n° 2024-449, on assemblee-nationale.fr.",
     ],
     [
-      "Banque des Territoires, article on the six public interest groupings brought under SecNumCloud and the definition of sensitive data, 16 April 2026, on banquedesterritoires.fr.",
+      "Banque des Territoires, article on the six public consortiums (GIPs) brought under SecNumCloud and the definition of sensitive data, 16 April 2026, on banquedesterritoires.fr.",
     ],
     [
       "DINUM, “Cloud au centre” policy, rule R9, on numerique.gouv.fr. ANSSI, qualification decision No. 3395/ANSSI/SDE/NP of 31 July 2026, on messervices.cyber.gouv.fr.",
@@ -703,12 +709,8 @@ export const pourquoi: PageDeTexte = soignee({
 /** The credits: sections of the page of the sources since chantier 5, a page of its own before. */
 const SECTIONS_CREDITS: readonly Section[] = [
   {
-    titre: "Credits",
-    ancre: "credits",
-    blocs: [{ paragraphe: ["The fonts, the software and the data that Sovermap is made of."] }],
-  },
-  {
     titre: "The code",
+    ancre: "credits",
     blocs: [{ paragraphe: ["The code is published under the EUPL 1.2 licence."] }],
   },
   {
@@ -732,9 +734,7 @@ const SECTIONS_CREDITS: readonly Section[] = [
     titre: "The free software",
     blocs: [
       {
-        paragraphe: [
-          "Here is the free software that the site and the collection depend on, each with its version and its licence:",
-        ],
+        paragraphe: ["Here is the free software that the site and the collection depend on, each with its licence:"],
       },
       // lib/credits.ts, written by scripts/credits.ts; tests/credits.test.ts fails when it no longer matches.
       {
@@ -773,6 +773,7 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
           ],
         },
         {
+          termes: true,
           liste: [
             [
               "Name servers: two of Cloudflare’s servers, ",
@@ -855,9 +856,6 @@ export const methode: PageDeTexte = soignee({
             [
               "Whether a content delivery network (CDN) stands in front of the site, serving it from servers of its own.",
             ],
-            [
-              "Whether the company has at least one offering with the SecNumCloud qualification, which ANSSI gives to cloud services. The published data does not link the qualifications to the companies.",
-            ],
             ["Overall figures, and the changes confirmed day after day."],
           ],
         },
@@ -868,7 +866,8 @@ export const methode: PageDeTexte = soignee({
             ["Where users’ data is stored."],
             ["The state’s internal systems."],
             ["Whether a site complies with the law."],
-            ["The origin host hidden behind a CDN. It is marked “not observable”."],
+            ["Which cloud service a site uses, nor whether it is SecNumCloud-qualified: the DNS does not show it."],
+            ["The origin host of a site placed behind a CDN. It is marked “not observable”."],
           ],
         },
         {
@@ -885,7 +884,7 @@ export const methode: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Blue means one thing only: the reference headquarters is outside the European Union. The colour never stands alone: a line in words says it again.",
+            "Blue means one thing only: the reference headquarters is outside the European Union. The colour is always repeated in words.",
           ],
         },
       ],
@@ -919,7 +918,7 @@ export const methode: PageDeTexte = soignee({
           paragraphe: [
             "Their number for the day is on the ",
             { lien: "Data quality", vers: "/en/qualite" },
-            " page. The figure limited to the domains under ",
+            " page. Not all of them have a site that answers, name servers of their own, or email: each figure therefore says how many domains it covers. The figure limited to the domains under ",
             { valeur: ".gouv.fr" },
             " is published next to the one on the home page.",
           ],
@@ -941,7 +940,7 @@ export const methode: PageDeTexte = soignee({
             ["Its addresses, and the chain of its aliases. An alias is a name that points to another name."],
             ["The network that announces each address, established by two independent sources."],
             [
-              "The operator of that network, a company or a public body. The address registry names its holder. It takes a second source for the link to be confirmed: a business register, a page where the company itself says who it is, or the addresses it publishes.",
+              "The operator of that network, a company or a public body. The address registry names its holder. A second source is needed to confirm the link: a business register, a page where the company itself says who it is, or the addresses it publishes.",
             ],
             [
               "Its ultimate parent company, at the very top of the chain of ownership. It is looked up with GLEIF, which manages the global identifiers of companies (LEI), then in an official register or the group’s annual report.",
@@ -964,6 +963,7 @@ export const methode: PageDeTexte = soignee({
       titre: "The levels of proof",
       blocs: [
         {
+          termes: true,
           liste: [
             ["Confirmed: for each layer, at least two independent sources agree."],
             ["Independent: two sources that come neither from the same issuer nor from the same database."],
@@ -979,7 +979,7 @@ export const methode: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "A resolver is a server that looks up answers in the DNS. Every day, all French government domains are measured a second time by a European control resolver, Quad9. The others take turns, once every 33 days. Between two turns, another public resolver, Cloudflare, can give a second opinion. A name is “confirmed” as soon as both resolvers see the same companies. When the answer already comes from Quad9 (the fallback, below), the name has no such second opinion that day.",
+            "A resolver is a server that looks up answers in the DNS. Every day, all French government domains are measured a second time by a European control resolver, Quad9. The others take turns, once every 33 days. Between two turns, another public resolver, Cloudflare, can give a second opinion. The measurement of a name is “confirmed” when both resolvers see the same companies. When the answer already comes from Quad9 (the fallback, below), the name has no such second opinion that day.",
           ],
         },
         {
@@ -989,12 +989,12 @@ export const methode: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "When the parent company is not found, Sovermap shows the company’s country, and the date of the search if it is known. The site is never placed in the category of that company’s headquarters. It is counted apart, and not mixed with the “undetermined”. One exception: if the company itself is headquartered outside the European Union, the site is counted as outside the EU.",
+            "When the parent company is not found, Sovermap shows the company’s country, and the date of the search if it is known. The site is then counted apart, and not mixed with the “undetermined”. One exception: if the company itself is headquartered outside the European Union, the site is counted as outside the EU. But the company is placed in no country, even if its headquarters is known: its parent company could be elsewhere.",
           ],
         },
         {
           paragraphe: [
-            "What does not answer is never “undetermined”. A web name that does not answer is counted apart, outside the total on which the home page’s figure is based. A server that does not answer does not weigh on the result of its layer. If none of a domain’s servers answered, the domain is counted apart in that layer.",
+            "What does not answer is never “undetermined”. A web name that does not answer is counted apart, outside the total on which the home page’s figure is based. A server that does not answer is left out of its layer’s result. If none of a domain’s servers answered, the domain is counted apart in that layer.",
           ],
         },
       ],
@@ -1006,12 +1006,12 @@ export const methode: PageDeTexte = soignee({
           liste: [
             ["A change is published only after two successive collections that agree."],
             [
-              "On a day when a list or the method changes, the log keeps only the moves that are certain. The website, its name servers or its email must have changed both network and company. The new answer must also have been seen two days running.",
+              "On a day when a list or the method changes, the log keeps only the changes of operator that we are sure of. The website, its name servers or its email must have changed both network and company, and the new answer must have been seen two days running.",
             ],
             [
-              "If a collection changes more than 2% of the classifications, nothing is published. The previous day’s state stays on display.",
+              "If more than 2% of the measured domains change result from one day to the next, nothing is published. The previous day’s data stays on display.",
             ],
-            ["Witness domains, whose behaviour is known, are checked at each collection."],
+            ["Control domains, whose behaviour is known, are checked at each collection."],
             ["If more than 2% of the domains fail and the control resolver does not confirm it, nothing is published."],
           ],
         },
@@ -1022,12 +1022,12 @@ export const methode: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "This fallback is limited. At most 800 of these domains are put to Quad9 in each half of the collection. The fallback also stops for ten minutes when ten domains in a row get no answer. Beyond that, a failing domain is counted as failed at once. If 15% of the last 1,000 domains measured still fail after this fallback, the collection pauses for ten minutes. The third time in a row, or the first time after three pauses in one day, it stops. Its measurements are then not published.",
+            "This fallback is limited. Quad9 is asked about at most 800 of these domains in each half of the collection. The fallback also stops for ten minutes when ten domains in a row get no answer. Beyond that, a failing domain is counted as failed at once. If 15% of the last 1,000 domains measured still fail after this fallback, the collection pauses for ten minutes. The third time in a row, or the first time after three pauses in one day, it stops. Its measurements are then not published.",
           ],
         },
         {
           paragraphe: [
-            "The measurement is polite: its user agent identifies itself, its rate is limited, and it sends no request to the measured sites. The aim is never to exceed 10 queries per second to any one server. A version of the collection is accepted only if, when tested, it keeps within a slightly wider limit. No server then gets more than 15 queries in one second, and at most one second goes above 10 (or 0.1% of the seconds, if that is more).",
+            "The measurement is polite: its rate is limited, and it sends no request to the measured sites. When Sovermap downloads its sources, it says who it is. The aim is never to exceed 10 queries per second to any one server. A version of the collection is accepted only if, when tested, it keeps within a slightly wider limit. No server then gets more than 15 queries in one second, and at most one second goes above 10 (or 0.1% of the seconds, if that is more).",
           ],
         },
         {
@@ -1049,7 +1049,7 @@ export const methode: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "For the other steps, each hosting profile gives, in expert mode, the commands for each of its layers.",
+            "In expert mode, each hosting profile gives the three commands of its domain: the website, the name servers and email.",
           ],
         },
       ],
@@ -1058,7 +1058,13 @@ export const methode: PageDeTexte = soignee({
       blocs: [{ paragraphe: ["Version of the method: 0.7."] }],
     },
   ],
-  sources: [["The detailed method, in Sovermap’s public repository."]],
+  sources: [
+    [
+      "The detailed method, in ",
+      { lien: "Sovermap’s public repository", vers: `${DEPOT}/blob/main/docs/methode.md`, langue: "fr" },
+      " (in French).",
+    ],
+  ],
   // The page's last change (its texts; method 0.5, of 08/12/2026).
   revision: REVISION,
 });
@@ -1129,6 +1135,7 @@ export const confidentialite: PageDeTexte = soignee({
           ],
         },
         {
+          termes: true,
           liste: [
             [
               "Legal basis: the publisher’s legitimate interest in running and protecting the site (GDPR, Article 6(1)(f)).",
@@ -1234,7 +1241,9 @@ export const sources: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "The register is in Sovermap’s public repository. Each entry describes one source: its producer, its address and what Sovermap takes from it. It quotes the licence or the terms word for word. It also gives the source’s limits, its attribution, its robots.txt file and the decision taken.",
+            "The register is in ",
+            { lien: "Sovermap’s public repository", vers: `${DEPOT}/blob/main/docs/sources.md`, langue: "fr" },
+            " (in French). Each entry describes one source: its producer, its address and what Sovermap takes from it. It quotes the licence or the terms word for word. It also gives the source’s limits, its attribution, its robots.txt file and the decision taken.",
           ],
         },
         {
@@ -1259,12 +1268,21 @@ export const sources: PageDeTexte = soignee({
         },
       ],
     },
+    {
+      titre: "The day’s sources and the attributions",
+      blocs: [
+        {
+          paragraphe: [
+            "The page ",
+            { lien: "Open data", vers: "/en/donnees#sources-du-jour" },
+            " gives the date of each download, then the attributions that the licences require.",
+          ],
+        },
+      ],
+    },
     ...SECTIONS_CREDITS,
   ],
-  sources: [
-    ["Sovermap’s register of sources: its rules and its possible decisions."],
-    ["The licences of the site’s dependencies and fonts."],
-  ],
+  sources: [["Sovermap’s register of sources, and the licences of the site’s dependencies and fonts."]],
   revision: REVISION,
 });
 
@@ -1637,7 +1655,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
       },
       {
         paragraphe: [
-          "What it means for a site therefore depends on the data its operator holds. Sovermap does not see that data, so it does not say which sites are affected. The ",
+          "What it means for a site therefore depends on the data its operator holds. Sovermap does not see that data, so it cannot say whether a site is affected. The ",
           { lien: "What is at stake", vers: "/en/pourquoi-ca-compte" },
           " page quotes the laws, with their dates.",
         ],
@@ -1668,7 +1686,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     blocs: [
       {
         paragraphe: [
-          "There is no single definition, and Sovermap adopts none. Most often, the term means a cloud whose provider is subject to European or French law only. No foreign law could then require it to hand over data.",
+          "There is no single definition, and Sovermap adopts none. Most often, the term means a cloud whose provider is subject to European or French law only. The idea is that no foreign law could require it to hand over data.",
         ],
       },
       {
@@ -1725,7 +1743,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
       },
       {
         paragraphe: [
-          "Anyone can repeat the measurement by hand, command by command: the ",
+          "Anyone can repeat the measurement by hand: the ",
           { lien: "method", vers: "/en/methode" },
           " says how. The code is public.",
         ],
@@ -1816,13 +1834,7 @@ export const questionsFrequentes: PageDeTexte = soignee({
     "Here are the answers to the questions most often asked about the hosting of French public websites. All figures are for the latest day measured. A glossary follows the answers.",
   sections: [...QUESTIONS.map((q) => ({ titre: q.question, ancre: q.ancre, blocs: q.blocs })), SECTION_GLOSSAIRE],
   sources: [
-    [
-      "Sovermap’s published data, state of ",
-      { donnee: "jour" },
-      " (",
-      { lien: "Open data", vers: "/en/donnees" },
-      ").",
-    ],
+    ["Sovermap’s published data, as of ", { donnee: "jour" }, " (", { lien: "Open data", vers: "/en/donnees" }, ")."],
     [
       "Sovermap’s ",
       { lien: "method", vers: "/en/methode" },
@@ -1853,13 +1865,13 @@ export const citer: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "The reference to write is the one in the day’s state file, word for word (it is in French, whatever the language of your text):",
+            "Copy the reference from the day’s data file, word for word (it is in French, whatever the language of your text):",
           ],
         },
         { liste: [[{ donnee: "reference" }]] },
         {
           paragraphe: [
-            "It gives the source, the date of the published state and the licence, as the Licence Ouverte 2.0 asks. It must not suggest that Sovermap, or the producers of its sources, endorse your work. The files themselves are on the page ",
+            "It gives the source, the date of the published data and the licence, as the Licence Ouverte 2.0 asks. Your text must not suggest that Sovermap, or the producers of its sources, endorse your work. The files themselves are on the page ",
             { lien: "Open data", vers: "/en/donnees" },
             ".",
           ],
@@ -1879,7 +1891,7 @@ export const citer: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "A page: its title, “Sovermap”, the date of the data it shows and its address. At the foot of each data page, “Cite this page” gives that form ready-made.",
+            "A page: its title, “Sovermap”, the date of the data it shows and its address. At the foot of each hosting profile, and of each page of a ministry, an operator or a country, “Cite this page” gives that form ready-made.",
           ],
         },
       ],
@@ -1916,7 +1928,7 @@ export const citer: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Sovermap gives the country of the operator’s headquarters and that of its parent company’s, never where the servers are. Write “served by a company or a body headquartered in such a country”, not “hosted in such a country”.",
+            "Sovermap gives the countries where the operator and its parent company are headquartered, never where the servers are. Write “served by a company or a body headquartered in that country”, not “hosted in that country”.",
           ],
         },
       ],
@@ -1940,7 +1952,7 @@ export const citer: PageDeTexte = soignee({
   sources: [
     ["The Licence Ouverte 2.0 (Etalab): the source and the date of last update of the information reused."],
     [
-      "The day’s state file, ",
+      "The day’s data file, ",
       { valeur: "etat.json" },
       ", field ",
       { valeur: "citer" },

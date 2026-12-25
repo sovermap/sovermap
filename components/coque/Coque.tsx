@@ -7,6 +7,9 @@ import { sitePublic } from "@/lib/site";
 import { CoqueVue } from "./CoqueVue";
 import { Fraicheur } from "./Fraicheur";
 
+/** The page that draws its own opening: the date of the data stands above it. Every other page has it in its head (TetePage.tsx). */
+const ACCUEIL = "/";
+
 /**
  * The shell of every page (CoqueVue.tsx) and its content, folded (components/pli). The navigation of the site (Explorer,
  * Comprendre, Données, then « FR · EN ») joins the header behind an open door: until the launch, production shows only the
@@ -38,7 +41,7 @@ export function Coque({
       {...(large ? { large } : {})}
     >
       <Pli>
-        {ouvert ? <Fraicheur langue={langue} /> : null}
+        {ouvert && entete.adresse === ACCUEIL ? <Fraicheur langue={langue} /> : null}
         {children}
       </Pli>
     </CoqueVue>

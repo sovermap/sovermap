@@ -3,6 +3,7 @@
 // typography: a non-breaking space before « : ; ! ? » and inside « » (DESIGN.md §6).
 import { CONTACT, CONTACT_SECURITE, HEBERGEUR } from "@/lib/editeur";
 import { LOGICIELS } from "@/lib/credits";
+import { DEPOT } from "@/lib/llms";
 import type { Bloc, PageDeTexte, Section, Segment } from "@/lib/textes";
 import { NOMS_COURTS } from "./navigateur-coque";
 import { REPONSES_FR } from "./reponses";
@@ -54,7 +55,9 @@ function soignee(p: PageDeTexte): PageDeTexte {
       ...s,
       ...(s.titre === undefined ? {} : { titre: typographie(s.titre) }),
       blocs: s.blocs.map((b) =>
-        "paragraphe" in b ? { paragraphe: b.paragraphe.map(segment) } : { liste: b.liste.map((e) => e.map(segment)) },
+        "paragraphe" in b
+          ? { paragraphe: b.paragraphe.map(segment) }
+          : { ...b, liste: b.liste.map((e) => e.map(segment)) },
       ),
     })),
     sources: p.sources.map((s) => s.map(segment)),
@@ -100,7 +103,7 @@ export const aPropos: PageDeTexte = soignee({
           paragraphe: [
             "Son code (licence EUPL 1.2) et ses données (Licence Ouverte 2.0) sont publics. Chacun peut refaire la mesure à la main : la ",
             { lien: "méthode", vers: "/methode" },
-            " dit comment, commande par commande.",
+            " dit comment.",
           ],
         },
         { paragraphe: ["Le site n’a pas de compte et ne dépose lui-même aucun cookie ni traceur."] },
@@ -128,10 +131,12 @@ export const aPropos: PageDeTexte = soignee({
             [
               "Une mesure chaque jour, des sites de l’État et de ceux des autres organismes publics, communes comprises.",
             ],
-            ["La commande exacte pour refaire chaque mesure à la main."],
+            [
+              "Les trois commandes pour refaire la mesure d’un domaine à la main : le site, les serveurs de noms et le courriel.",
+            ],
             ["Le journal des changements, et les données ouvertes du jour avec leurs sommes de contrôle."],
             [
-              "Des limites dites clairement : Sovermap donne le pays du siège, jamais l’emplacement des serveurs, ni un avis sur le respect du droit.",
+              "Ses limites : Sovermap donne le pays du siège, jamais l’emplacement des serveurs, ni un avis sur le respect du droit.",
             ],
           ],
         },
@@ -249,6 +254,7 @@ const SECTION_GLOSSAIRE: Section = {
   blocs: [
     { paragraphe: ["Les mots du site, en quelques mots chacun."] },
     {
+      termes: true,
       liste: [
         ["DNS : l’annuaire d’Internet. Il donne les adresses qui correspondent à un nom. Sovermap ne mesure que lui."],
         ["Domaine : un nom enregistré auprès d’un registre, par exemple ", { valeur: "impots.gouv.fr" }, "."],
@@ -275,10 +281,10 @@ const SECTION_GLOSSAIRE: Section = {
           "Sans maison mère : aucune société ne contrôle cet exploitant. Il appartient par exemple à des personnes, à ses salariés, à des fonds ou à de nombreux actionnaires. Sovermap ne l’écrit que si une source le dit, et ne nomme jamais ces personnes.",
         ],
         [
-          "Maison mère non trouvée : l’exploitant est connu, mais Sovermap n’a pas trouvé sa maison mère. Le site est alors compté à part, car le pays de l’exploitant ne dit pas celui de sa maison mère. Une exception : si l’exploitant a lui-même son siège hors de l’Union européenne, le site est compté hors de l’Union.",
+          "Maison mère non trouvée : l’exploitant est connu, mais Sovermap n’a pas trouvé sa maison mère. Le site est alors compté à part, car le pays de l’exploitant ne dit pas celui de sa maison mère. Une exception : si l’exploitant a lui-même son siège hors de l’Union européenne, le site est compté hors de l’Union. Mais cet exploitant n’est rangé dans aucun pays : sa maison mère pourrait être ailleurs.",
         ],
         [
-          "Siège retenu : celui de l’exploitant ou celui de sa maison mère. Sovermap retient celui qui vient en dernier dans cet ordre : France, reste de l’Union européenne, reste de l’Europe, reste du monde. Ce n’est jamais l’emplacement des serveurs.",
+          "Siège retenu : le plus lointain des deux, celui de l’exploitant ou celui de sa maison mère. Du plus proche au plus lointain : France, reste de l’Union européenne, reste de l’Europe, reste du monde. Ce n’est jamais l’emplacement des serveurs.",
         ],
         [
           "CDN (réseau de diffusion) : un réseau placé devant un site, qui le sert aux visiteurs depuis ses propres serveurs.",
@@ -297,7 +303,7 @@ const SECTION_GLOSSAIRE: Section = {
           "Ne répond pas : un nom ou un serveur qui n’a pas répondu ce jour-là. Il est compté à part, jamais parmi les non déterminés.",
         ],
         [
-          "Catégorie : la zone du pays du siège, de la plus proche à la plus lointaine. Ce sont « France », « UE hors France », « Europe hors UE » (le Royaume-Uni, la Suisse, la Norvège…) et « hors d’Europe ».",
+          "Catégorie : la zone du pays du siège, de la plus proche à la plus lointaine. Ce sont « France », « reste de l’Union », « hors de l’Union, en Europe » (le Royaume-Uni, la Suisse, la Norvège…) et « hors d’Europe ».",
         ],
         ["Hors UE : l’exploitant du site, ou sa maison mère, a son siège hors de l’Union européenne."],
         [
@@ -315,7 +321,7 @@ const SECTION_GLOSSAIRE: Section = {
           "Radiographie : la page d’un domaine. Elle montre qui sert son site, étape par étape, du nom au pays du siège.",
         ],
         [
-          "Journal des changements : les changements d’hébergement, jour par jour. Un changement n’y entre qu’une fois vu par deux collectes de suite.",
+          "Journal des changements : les changements d’hébergement, jour par jour. Un changement y entre seulement après avoir été vu par deux collectes de suite.",
         ],
       ],
     },
@@ -346,7 +352,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Cette section a pris fin le 12 juin 2026, une loi ayant reporté l’échéance du 30 avril (loi publique 119-87 du 30 avril 2026). Les ordres et les autorisations alors en vigueur restent pourtant valables jusqu’à leur terme, au plus un an après leur délivrance. Les fournisseurs qui s’y conforment gardent leurs protections juridiques (Congressional Research Service, 2026).",
+            "Cette section a pris fin le 12 juin 2026. Elle devait s’arrêter le 30 avril, mais une loi avait repoussé cette date (loi publique 119-87 du 30 avril 2026). Les ordres et les autorisations déjà donnés restent pourtant valables jusqu’à leur terme, au plus un an après leur délivrance. Les fournisseurs qui s’y conforment gardent leurs protections juridiques (Congressional Research Service, 2026).",
           ],
         },
         {
@@ -376,7 +382,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Le cloud, ce sont des services informatiques loués à distance. Le Data Act, règlement européen sur les données, permet à un client de changer de fournisseur. Selon la Commission européenne, son chapitre VII protège les données non personnelles contre l’accès illicite de gouvernements de pays tiers. Entré en vigueur le 11 janvier 2024, il s’applique depuis le 12 septembre 2025 (Commission européenne, 27 novembre 2026).",
+            "Le cloud, ce sont des services informatiques loués à distance. Le Data Act, règlement européen sur les données, permet à un client de changer de fournisseur. Selon la Commission européenne, son chapitre VII protège les données non personnelles contre l’accès illicite de gouvernements de pays tiers. Le Data Act est entré en vigueur le 11 janvier 2024 et s’applique depuis le 12 septembre 2025 (Commission européenne, 27 novembre 2026).",
           ],
         },
       ],
@@ -386,7 +392,7 @@ export const pourquoi: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Le 6 octobre 2015, puis le 16 juillet 2020, la Cour de justice de l’Union européenne a invalidé une décision de la Commission sur l’envoi de données aux États-Unis. Ces deux décisions n’assuraient pas une protection essentiellement équivalente à celle du droit de l’Union (Cour de justice, communiqué n° 106/25, 3 septembre 2025).",
+            "La Cour de justice de l’Union européenne a invalidé deux décisions de la Commission sur l’envoi de données aux États-Unis : l’une le 6 octobre 2015, l’autre le 16 juillet 2020. Ces deux décisions n’assuraient pas une protection essentiellement équivalente à celle du droit de l’Union (Cour de justice, communiqué n° 106/25, 3 septembre 2025).",
           ],
         },
         {
@@ -441,7 +447,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "En juin 2026, 17 offres portées par 10 opérateurs avaient la qualification, d’après l’ANSSI. Selon son directeur général, SecNumCloud ne garantit pas la protection des données contre l’opérateur de cloud lui-même. La garantie porte sur leur protection par cet opérateur contre des tiers (rapport n° 3054, 2026).",
+            "En juin 2026, 17 offres portées par 10 opérateurs avaient la qualification, d’après l’ANSSI. Selon son directeur général, SecNumCloud garantit que l’opérateur de cloud protège les données contre des tiers. Cette qualification ne garantit pas leur protection contre l’opérateur lui-même (rapport n° 3054, 2026).",
           ],
         },
       ],
@@ -471,7 +477,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Des pratiques commerciales tendent à enfermer les clients dans des architectures propriétaires, relève la commission d’enquête. Il devient alors difficile de passer d’un cloud à un autre, ou d’en utiliser plusieurs. Elle relève aussi des ventes couplées (rapport n° 3054, 2026).",
+            "Des pratiques commerciales tendent à enfermer les clients dans des techniques propres à un seul fournisseur, relève la commission d’enquête. Il devient alors difficile de passer d’un cloud à un autre, ou d’en utiliser plusieurs. Elle relève aussi des ventes couplées (rapport n° 3054, 2026).",
           ],
         },
         {
@@ -481,7 +487,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Le 8 décembre 2026, la Commission a désigné Amazon Web Services et Microsoft Azure contrôleurs d’accès au titre de la loi sur les marchés numériques. Ce sont, écrit-elle, les deux plus grands fournisseurs de cloud de l’Union. Selon elle, des fonctions techniques propriétaires rendent difficile le changement de fournisseur. Les deux entreprises ont six mois, à partir de cette date, pour mettre leurs services en conformité avec les obligations de cette loi (Commission européenne, 8 décembre 2026).",
+            "Le 8 décembre 2026, la Commission a désigné Amazon Web Services et Microsoft Azure « contrôleurs d’accès », des entreprises par lesquelles les autres doivent passer, au titre de la loi sur les marchés numériques. Ce sont, écrit-elle, les deux plus grands fournisseurs de cloud de l’Union. Selon elle, des fonctions techniques propriétaires rendent difficile le changement de fournisseur. Les deux entreprises ont six mois, à partir de cette date, pour mettre leurs services en conformité avec les obligations de cette loi (Commission européenne, 8 décembre 2026).",
           ],
         },
         {
@@ -541,7 +547,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Pour les premiers, le pays du siège du fournisseur, ou le droit auquel il est soumis, est un critère.",
+            "Pour certains, le pays du siège du fournisseur, ou le droit auquel il est soumis, est un critère.",
           ],
         },
         {
@@ -556,7 +562,7 @@ export const pourquoi: PageDeTexte = soignee({
               "La même commission parle des offres dites hybrides, qui associent un opérateur européen à la technologie d’un fournisseur étranger. Selon elle, leur client est vulnérable à une absence de mise à jour de la part du fournisseur principal de technologies (rapport n° 3054, 2026).",
             ],
             [
-              "Pour le directeur général de l’ANSSI, aucune réponse purement technologique ne permet de faire face à ces risques. Le chiffrement, argument souvent avancé par certains acteurs du cloud, ne protège ni du CLOUD Act ni d’une coupure. Il le juge insuffisant : pour traiter les données, la clé qui les déchiffre doit être dans le cloud, à côté d’elles, et le prestataire peut y accéder. Cela conduit à s’interroger sur la nationalité des fournisseurs, sans s’en tenir à une lecture binaire (rapport n° 3054, 2026).",
+              "Pour le directeur général de l’ANSSI, aucune réponse purement technologique ne permet de faire face à ces risques. Le chiffrement, argument souvent avancé par certains acteurs du cloud, ne protège ni du CLOUD Act ni d’une coupure. Il le juge insuffisant : pour traiter les données, la clé qui les déchiffre doit être dans le cloud, à côté d’elles, et le prestataire peut y accéder. Cela conduit à s’interroger sur la nationalité des fournisseurs, sans s’en tenir à un simple oui ou non (rapport n° 3054, 2026).",
             ],
             [
               "CISPE se présente comme la voix des fournisseurs d’infrastructures cloud en Europe. Elle voit dans la proposition de la Commission un pas vers l’autonomie stratégique de l’Europe, mais y relève des défauts de fond et des omissions importantes dans les marchés publics. Elle demande que les acheteurs publics étudient au moins les offres européennes. Les niveaux 1 et 2, selon elle, ne doivent pas être appelés souverains (communiqué du 4 juin 2026).",
@@ -587,7 +593,7 @@ export const pourquoi: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Sovermap décrit des dépendances, avec leurs sources. Il ne dit jamais qu’un site est « conforme » ou « non conforme », ni qu’un hébergeur est dangereux ou souverain. Il ne classe pas les hébergeurs. Il ne prend parti dans aucune des positions du débat.",
+            "Sovermap décrit des dépendances, avec leurs sources. Il ne dit jamais qu’un site est « conforme » ou « non conforme », ni qu’un hébergeur est dangereux ou souverain. Il ne classe pas les hébergeurs. Il ne prend parti pour aucune des positions du débat.",
           ],
         },
         {
@@ -690,12 +696,8 @@ export const pourquoi: PageDeTexte = soignee({
 /** The credits: sections of the page of the sources since chantier 5, a page of its own before. */
 const SECTIONS_CREDITS: readonly Section[] = [
   {
-    titre: "Crédits",
-    ancre: "credits",
-    blocs: [{ paragraphe: ["Les polices, les logiciels et les données dont Sovermap est fait."] }],
-  },
-  {
     titre: "Le code",
+    ancre: "credits",
     blocs: [{ paragraphe: ["Le code est publié sous licence EUPL 1.2."] }],
   },
   {
@@ -719,9 +721,7 @@ const SECTIONS_CREDITS: readonly Section[] = [
     titre: "Les logiciels libres",
     blocs: [
       {
-        paragraphe: [
-          "Voici les logiciels libres dont dépendent le site et la collecte, chacun avec sa version et sa licence :",
-        ],
+        paragraphe: ["Voici les logiciels libres dont dépendent le site et la collecte, chacun avec sa licence :"],
       },
       // lib/credits.ts, written by scripts/credits.ts; tests/credits.test.ts fails when it no longer matches.
       {
@@ -760,6 +760,7 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
           ],
         },
         {
+          termes: true,
           liste: [
             [
               "Serveurs de noms : deux serveurs de Cloudflare, ",
@@ -841,9 +842,6 @@ export const methode: PageDeTexte = soignee({
               "L’exploitant de ce réseau (une société ou un organisme public), sa maison mère ultime et le pays du siège de chacun.",
             ],
             ["Si un réseau de diffusion (CDN) est placé devant le site, pour le servir depuis ses propres serveurs."],
-            [
-              "Si la société a au moins une offre qualifiée SecNumCloud, la qualification que l’ANSSI donne à des offres de cloud. Les données publiées, elles, ne relient pas les qualifications aux sociétés.",
-            ],
             ["Des chiffres d’ensemble, et les changements confirmés jour après jour."],
           ],
         },
@@ -854,7 +852,8 @@ export const methode: PageDeTexte = soignee({
             ["Où sont stockées les données des usagers."],
             ["Les systèmes internes de l’État."],
             ["Si un site respecte la loi."],
-            ["L’hébergeur d’origine caché derrière un CDN. Il est dit « non observable »."],
+            ["Quelle offre de cloud un site utilise, ni si elle est qualifiée SecNumCloud : le DNS ne le montre pas."],
+            ["L’hébergeur d’origine d’un site placé derrière un CDN. Il est dit « non observable »."],
           ],
         },
         {
@@ -907,7 +906,7 @@ export const methode: PageDeTexte = soignee({
           paragraphe: [
             "Leur nombre du jour est sur la page ",
             { lien: "Qualité des données", vers: "/qualite" },
-            ". Le chiffre limité aux domaines en ",
+            ". Tous n’ont pas un site qui répond, leurs propres serveurs de noms ou un courriel : chaque chiffre dit donc sur combien de domaines il porte. Le chiffre limité aux domaines en ",
             { valeur: ".gouv.fr" },
             " est publié à côté de celui de l’accueil.",
           ],
@@ -952,6 +951,7 @@ export const methode: PageDeTexte = soignee({
       titre: "Les niveaux de preuve",
       blocs: [
         {
+          termes: true,
           liste: [
             ["Confirmé : pour chaque couche, au moins deux sources indépendantes concordent."],
             ["Indépendantes : deux sources qui ne viennent ni du même émetteur ni de la même base."],
@@ -967,7 +967,7 @@ export const methode: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Un résolveur est un serveur qui cherche les réponses dans le DNS. Chaque jour, tous les domaines de l’État sont mesurés une seconde fois par un résolveur européen de contrôle, Quad9. Les autres le sont à tour de rôle, une fois tous les 33 jours. Entre deux tours, un autre résolveur public, Cloudflare, peut donner un second avis. Un nom est « confirmé » dès que les deux résolveurs voient les mêmes sociétés. Quand la réponse vient déjà de Quad9 (le repli, plus bas), le nom n’a pas ce second avis ce jour-là.",
+            "Un résolveur est un serveur qui cherche les réponses dans le DNS. Chaque jour, tous les domaines de l’État sont mesurés une seconde fois par un résolveur européen de contrôle, Quad9. Les autres le sont à tour de rôle, une fois tous les 33 jours. Entre deux tours, un autre résolveur public, Cloudflare, peut donner un second avis. La mesure d’un nom est « confirmée » quand les deux résolveurs voient les mêmes sociétés. Quand la réponse vient déjà de Quad9 (le repli, plus bas), le nom n’a pas ce second avis ce jour-là.",
           ],
         },
         {
@@ -977,7 +977,7 @@ export const methode: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Quand la maison mère n’est pas trouvée, Sovermap montre le pays de la société, et la date de la recherche si elle est connue. Le site n’est jamais rangé dans la catégorie du siège de cette société. Il est compté à part, sans être mêlé au « non déterminé ». Une exception : si la société a elle-même son siège hors de l’Union européenne, le site est compté hors UE.",
+            "Quand la maison mère n’est pas trouvée, Sovermap montre le pays de la société, et la date de la recherche si elle est connue. Le site est alors compté à part, sans être mêlé au « non déterminé ». Une exception : si la société a elle-même son siège hors de l’Union européenne, le site est compté hors UE. Mais la société n’est rangée dans aucun pays, même si son siège est connu : sa maison mère pourrait être ailleurs.",
           ],
         },
         {
@@ -994,10 +994,10 @@ export const methode: PageDeTexte = soignee({
           liste: [
             ["Un changement n’est publié qu’après deux collectes successives concordantes."],
             [
-              "Un jour où une liste ou la méthode change, le journal ne garde que les déménagements sûrs. Le site, ses serveurs de noms ou son courriel doivent avoir changé à la fois de réseau et de société. La nouvelle réponse doit aussi avoir été vue deux jours de suite.",
+              "Un jour où une liste ou la méthode change, le journal ne garde que les changements d’exploitant dont nous sommes sûrs. Le site, ses serveurs de noms ou son courriel doivent avoir changé à la fois de réseau et de société. La nouvelle réponse doit aussi avoir été vue deux jours de suite.",
             ],
             [
-              "Si une collecte change plus de 2 % des classements, rien n’est publié. L’état de la veille reste affiché.",
+              "Si, d’un jour à l’autre, plus de 2 % des domaines mesurés changent de résultat, rien n’est publié. L’état de la veille reste affiché.",
             ],
             ["Des domaines témoins, au comportement connu, sont contrôlés à chaque collecte."],
             [
@@ -1017,7 +1017,7 @@ export const methode: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "La mesure est polie : son agent utilisateur s’identifie, son débit est limité, et elle n’envoie aucune requête aux sites mesurés. L’objectif est de ne jamais dépasser 10 questions par seconde vers un même serveur. Une version de la collecte n’est acceptée que si elle tient, à l’essai, une limite un peu plus large. Un serveur n’y reçoit jamais plus de 15 questions en une seconde, et une seconde au plus dépasse 10 (ou 0,1 % des secondes, si c’est plus).",
+            "La mesure est polie : son débit est limité, et elle n’envoie aucune requête aux sites mesurés. Quand Sovermap télécharge ses sources, il dit qui il est. L’objectif est de ne jamais dépasser 10 questions par seconde vers un même serveur. Une version de la collecte n’est acceptée que si elle tient, à l’essai, une limite un peu plus large. Un serveur n’y reçoit jamais plus de 15 questions en une seconde, et une seconde au plus dépasse 10 (ou 0,1 % des secondes, si c’est plus).",
           ],
         },
         {
@@ -1039,7 +1039,7 @@ export const methode: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Pour les autres étapes, chaque radiographie donne, en mode expert, les commandes de chacune de ses couches.",
+            "En mode expert, chaque radiographie donne les trois commandes de son domaine : le site, les serveurs de noms et le courriel.",
           ],
         },
       ],
@@ -1048,7 +1048,13 @@ export const methode: PageDeTexte = soignee({
       blocs: [{ paragraphe: ["Version de la méthode : 0.7."] }],
     },
   ],
-  sources: [["La méthode détaillée, dans le dépôt public de Sovermap."]],
+  sources: [
+    [
+      "La méthode détaillée, dans ",
+      { lien: "le dépôt public de Sovermap", vers: `${DEPOT}/blob/main/docs/methode.md` },
+      ".",
+    ],
+  ],
   // The page's last change (its texts; method 0.5, of 08/12/2026).
   revision: REVISION,
 });
@@ -1117,6 +1123,7 @@ export const confidentialite: PageDeTexte = soignee({
           ],
         },
         {
+          termes: true,
           liste: [
             [
               "Base juridique : l’intérêt légitime de l’éditeur à faire fonctionner et à protéger le site (RGPD, article 6, paragraphe 1, f).",
@@ -1223,7 +1230,9 @@ export const sources: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Le registre est dans le dépôt public de Sovermap. Chaque fiche décrit une source : son producteur, son adresse et ce que Sovermap en tire. Elle cite mot pour mot sa licence ou ses conditions. Elle donne aussi ses limites, son attribution, son fichier robots.txt et la décision prise.",
+            "Le registre est dans ",
+            { lien: "le dépôt public de Sovermap", vers: `${DEPOT}/blob/main/docs/sources.md` },
+            ". Chaque fiche décrit une source : son producteur, son adresse et ce que Sovermap en tire. Elle cite mot pour mot sa licence ou ses conditions. Elle donne aussi ses limites, son attribution, son fichier robots.txt et la décision prise.",
           ],
         },
         {
@@ -1248,12 +1257,21 @@ export const sources: PageDeTexte = soignee({
         },
       ],
     },
+    {
+      titre: "Les sources du jour et les attributions",
+      blocs: [
+        {
+          paragraphe: [
+            "La page ",
+            { lien: "Données ouvertes", vers: "/donnees#sources-du-jour" },
+            " donne la date de chaque téléchargement, puis les attributions que les licences exigent.",
+          ],
+        },
+      ],
+    },
     ...SECTIONS_CREDITS,
   ],
-  sources: [
-    ["Le registre des sources de Sovermap : ses règles et ses décisions possibles."],
-    ["Les licences des dépendances et des polices du site."],
-  ],
+  sources: [["Le registre des sources de Sovermap, et les licences des dépendances et des polices du site."]],
   revision: REVISION,
 });
 
@@ -1620,12 +1638,12 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     blocs: [
       {
         paragraphe: [
-          "Une loi des États-Unis prévoit que les fournisseurs soumis à ce droit communiquent, sur demande légale, les données qu’ils détiennent. Cela vaut même pour des données stockées hors des États-Unis (18 U.S.C. § 2713, issu du CLOUD Act de 2018).",
+          "Une loi des États-Unis prévoit que les fournisseurs soumis au droit de ce pays communiquent, sur demande légale, les données qu’ils détiennent. Cela vaut même pour des données stockées hors des États-Unis (18 U.S.C. § 2713, issu du CLOUD Act de 2018).",
         ],
       },
       {
         paragraphe: [
-          "Ce que cela change pour un site dépend donc des données que son exploitant détient. Sovermap ne les voit pas : il ne dit pas quels sites sont concernés. La page ",
+          "Ce que cela change pour un site dépend donc des données que son exploitant détient. Sovermap ne les voit pas : il ne peut donc pas dire si un site est concerné. La page ",
           { lien: "Les enjeux", vers: "/pourquoi-ca-compte" },
           " cite les textes, avec leurs dates.",
         ],
@@ -1656,7 +1674,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     blocs: [
       {
         paragraphe: [
-          "Il n’y a pas de définition unique, et Sovermap n’en retient aucune. Le plus souvent, le mot désigne un cloud dont le fournisseur n’est soumis qu’au droit européen, ou français. Aucune loi étrangère ne pourrait alors l’obliger à communiquer des données.",
+          "Il n’y a pas de définition unique, et Sovermap n’en retient aucune. Le plus souvent, le mot désigne un cloud dont le fournisseur n’est soumis qu’au droit européen, ou français. L’idée est qu’aucune loi étrangère ne puisse l’obliger à communiquer des données.",
         ],
       },
       {
@@ -1713,7 +1731,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
       },
       {
         paragraphe: [
-          "Chacun peut refaire la mesure à la main, commande par commande : la ",
+          "Chacun peut refaire la mesure à la main : la ",
           { lien: "méthode", vers: "/methode" },
           " dit comment. Le code est public.",
         ],
@@ -1843,7 +1861,7 @@ export const citer: PageDeTexte = soignee({
         { liste: [[{ donnee: "reference" }]] },
         {
           paragraphe: [
-            "Elle donne la source, la date de l’état publié et la licence, comme la Licence Ouverte 2.0 le demande. Elle ne doit pas laisser croire que Sovermap, ou les producteurs de ses sources, approuvent votre travail. Les fichiers eux-mêmes sont sur la page ",
+            "Elle donne la source, la date de l’état publié et la licence, comme la Licence Ouverte 2.0 le demande. Votre texte ne doit pas laisser croire que Sovermap, ou les producteurs de ses sources, approuvent votre travail. Les fichiers eux-mêmes sont sur la page ",
             { lien: "Données ouvertes", vers: "/donnees" },
             ".",
           ],
@@ -1863,7 +1881,7 @@ export const citer: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Une page : son titre, « Sovermap », la date des données qu’elle montre et son adresse. En bas de chaque page de données, « Citer cette page » donne cette forme toute faite.",
+            "Une page : son titre, « Sovermap », la date des données qu’elle montre et son adresse. En bas des radiographies et des pages d’un ministère, d’un exploitant ou d’un pays, « Citer cette page » donne cette forme toute faite.",
           ],
         },
       ],

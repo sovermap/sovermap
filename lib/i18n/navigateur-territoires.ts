@@ -17,23 +17,27 @@ export const CARTE_TERRITOIRES_FR = {
       "Pour chaque territoire, la part de ses sites dont le siège retenu est hors de l’Union européenne, confirmé ou probable. Un site dont le siège n’est pas connu, ou dont le nom ne répond pas, compte dans le total, jamais dans la part.",
     legende: "Légende",
     paliers: [`moins de 5${FINE}%`, `5 à 10${FINE}%`, `10 à 15${FINE}%`, `15 à 20${FINE}%`, `20${FINE}% ou plus`],
-    peu: (seuil: string) => `moins de ${seuil}${NBSP}sites${NBSP}: part trop fragile pour se comparer`,
+    /** The bounds written under the scale, each at the joint of two classes: the first one's start, then the four others'. */
+    bornes: ["0", `5${FINE}%`, `10${FINE}%`, `15${FINE}%`, `20${FINE}% ou plus`],
+    peu: (seuil: string) => `moins de ${seuil}${NBSP}sites${NBSP}: trop peu pour comparer`,
     domaines: (n: number, texte: string) => (n === 1 ? "1 site" : `${texte}${NBSP}sites`),
     chiffre: (nom: string, domaines: string, pourcent: string) =>
       `${nom}${NBSP}: ${domaines}, dont ${pourcent} hors UE, confirmés ou probables`,
     chiffrePeu: (nom: string, domaines: string) =>
       `${nom}${NBSP}: ${domaines} seulement, la part n’est pas significative`,
     chiffreSansPart: (nom: string, domaines: string) => `${nom}${NBSP}: ${domaines}`,
+    /** The bubble under the pointer: the same figures on one line. */
+    bulle: (nom: string, domaines: string, pourcent: string) => `${nom}${NBSP}: ${domaines}, ${pourcent} hors UE`,
     partAbsente: `La part hors UE de chaque territoire arrive avec le prochain jour publié${NBSP}: la carte montre pour l’instant le nombre de sites de chacun.`,
     horsUE: "hors UE",
     nonDetermine: "non déterminé",
     repartition: "Répartition des sites",
     categories: {
       france: "France",
-      ueHorsFrance: "UE hors France",
-      horsUE: "hors UE",
-      nonDetermine: "non déterminé",
-      neRepondPas: "ne répond pas",
+      ueHorsFrance: "reste de l’Union",
+      horsUE: "hors de l’Union",
+      nonDetermine: "siège inconnu",
+      neRepondPas: "sans réponse",
     },
     recherche: {
       libelle: "Chercher une commune",
@@ -64,7 +68,8 @@ export const CARTE_TERRITOIRES_FR = {
     fil: "Territoire affiché",
     regions: "Les régions",
     departements: "Ses départements",
-    communes: (n: string) => (n === "1" ? "Sa commune" : `Ses ${n}${NBSP}communes`),
+    communes: (n: string) =>
+      n === "1" ? `1${NBSP}commune a un site mesuré` : `${n}${NBSP}communes ont un site mesuré`,
     pageRegion: "Ouvrir la page de la région",
     pageDepartement: "Ouvrir la page du département",
     colonnePart: "Hors UE (confirmé ou probable)",
@@ -79,12 +84,14 @@ export const CARTE_TERRITOIRES_EN = {
       "For each territory, the share of its sites whose reference headquarters is outside the European Union, confirmed or probable. A site whose headquarters is not known, or whose name does not answer, counts in the total, never in the share.",
     legende: "Legend",
     paliers: ["under 5%", "5 to 10%", "10 to 15%", "15 to 20%", "20% or more"],
-    peu: (seuil: string) => `fewer than ${seuil} sites: too fragile a share to compare`,
+    bornes: ["0", "5%", "10%", "15%", "20% or more"],
+    peu: (seuil: string) => `fewer than ${seuil} sites: too few to compare`,
     domaines: (n: number, texte: string) => (n === 1 ? "1 site" : `${texte} sites`),
     chiffre: (nom: string, domaines: string, pourcent: string) =>
       `${nom}: ${domaines}, ${pourcent} outside the EU, confirmed or probable`,
     chiffrePeu: (nom: string, domaines: string) => `${nom}: only ${domaines}, the share is not significant`,
     chiffreSansPart: (nom: string, domaines: string) => `${nom}: ${domaines}`,
+    bulle: (nom: string, domaines: string, pourcent: string) => `${nom}: ${domaines}, ${pourcent} outside the EU`,
     partAbsente:
       "The share outside the EU of each territory arrives with the next published day: for now the map shows the number of sites of each.",
     horsUE: "outside the EU",
@@ -92,10 +99,10 @@ export const CARTE_TERRITOIRES_EN = {
     repartition: "Breakdown of the sites",
     categories: {
       france: "France",
-      ueHorsFrance: "EU outside France",
+      ueHorsFrance: "rest of the EU",
       horsUE: "outside the EU",
-      nonDetermine: "undetermined",
-      neRepondPas: "did not answer",
+      nonDetermine: "headquarters unknown",
+      neRepondPas: "no answer",
     },
     recherche: {
       libelle: "Find a commune",
@@ -126,7 +133,7 @@ export const CARTE_TERRITOIRES_EN = {
     fil: "Territory shown",
     regions: "The regions",
     departements: "Its départements",
-    communes: (n: string) => (n === "1" ? "Its commune" : `Its ${n} communes`),
+    communes: (n: string) => (n === "1" ? "1 commune has a measured site" : `${n} communes have a measured site`),
     pageRegion: "Open the region’s page",
     pageDepartement: "Open the département’s page",
     colonnePart: "Outside the EU (confirmed or probable)",

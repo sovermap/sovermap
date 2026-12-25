@@ -47,9 +47,9 @@ vi.mock("@/components/coque/Coque", async () => {
 });
 
 const FR =
-  "Ce jour-là, le chiffre de l’accueil est monté de 11,4 % à 15,2 %, surtout parce que 38 sites de plus sont confirmés par deux sources. Aucun de ces sites n’a changé d’hébergeur.";
+  "Ce jour-là, le chiffre de l’accueil est monté de 11,4 % à 15,2 %, surtout parce que 38 sites de plus sont confirmés par deux sources. Aucun de ces sites n’a changé d’exploitant : c’est la preuve qui est nouvelle.";
 const EN =
-  "That day, the home page’s figure rose from 11.4% to 15.2%, mainly because 38 more sites are confirmed by two sources. None of these sites changed hosts.";
+  "That day, the home page’s figure rose from 11.4% to 15.2%, mainly because 38 more sites are confirmed by two sources. None of these sites changed operator: it is the evidence that is new.";
 
 const chiffre = (n: number) => ({
   auMoinsPourcent: n / 10,
@@ -135,7 +135,7 @@ describe("the day when the proofs moved the figure", () => {
     publier([changement]);
     expect(await liste("fr")).toMatch(new RegExp(`1 changement.*${FR.slice(0, 40)}`));
     const html = await page("fr", "2026-12-24");
-    expect(html).toContain("Seuls les déménagements sûrs sont montrés.");
+    expect(html).toContain("Seuls les changements d’exploitant dont nous sommes sûrs sont montrés.");
     expect(html).toContain(FR);
     expect(html).toContain("service.example");
   });

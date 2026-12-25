@@ -25,9 +25,6 @@ export function Details({ q, langue }: { q: Qualite; langue: Langue }) {
         <Paires
           lignes={[
             ligne("methode", t.collecte.methode, q.methode),
-            ligne("noms", t.couverture.noms, compte(q.couverture.nomsMesures)),
-            ligne("domaines", t.couverture.domaines, compte(q.couverture.domaines)),
-            ligne("etat", t.couverture.dontEtat, compte(q.couverture.domainesEtat)),
             ligne(
               "temoins",
               t.controles.temoins,
@@ -37,6 +34,10 @@ export function Details({ q, langue }: { q: Qualite; langue: Langue }) {
                   ? t.controles.concordants
                   : t.controles.discordants,
             ),
+            ligne("noms", t.couverture.noms, compte(q.couverture.nomsMesures)),
+            // The second column of a computer: the domains, and right under them those of the State.
+            ligne("domaines", t.couverture.domaines, compte(q.couverture.domaines)),
+            ligne("etat", t.couverture.dontEtat, compte(q.couverture.domainesEtat)),
           ]}
         />
       </section>

@@ -36,7 +36,6 @@ export type Qualite = {
     nonConfirmesPourcent: number | null;
   };
   temoinsConcordants: boolean | null;
-  debit: { secondes: number | null; secondesAuDela: number | null; pourcent: number | null; max: number | null } | null;
   sources: SourceDuJour[];
 };
 
@@ -66,7 +65,6 @@ export function qualiteDe(etat: EtatPublie): Qualite {
   const collecte = objet(champ(brut, "collecte"));
   const q = objet(champ(brut, "qualite"));
   const regles = objet(champ(objet(champ(brut, "versions")), "regles"));
-  const debit = objet(champ(q, "debitMaxParServeur"));
   const sources = champ(brut, "sources");
   return {
     date: etat.date,
@@ -89,15 +87,6 @@ export function qualiteDe(etat: EtatPublie): Qualite {
       nonConfirmesPourcent: nombre(champ(q, "tauxEchecNonConfirmesPourcent")),
     },
     temoinsConcordants: ((t) => (typeof t === "boolean" ? t : null))(champ(objet(champ(q, "temoins")), "concordants")),
-    debit:
-      debit === null
-        ? null
-        : {
-            secondes: nombre(champ(debit, "secondes")),
-            secondesAuDela: nombre(champ(debit, "secondesAuDela")),
-            pourcent: nombre(champ(debit, "partAuDelaPourcent")),
-            max: nombre(champ(debit, "max")),
-          },
     sources: (Array.isArray(sources) ? sources : []).slice(0, 50).flatMap((s): SourceDuJour[] => {
       const o = objet(s);
       const id = texte(champ(o, "id"), 60);
@@ -125,14 +114,17 @@ export function estUneCopie(source: Pick<SourceDuJour, "etat" | "date">): boolea
   return source.date !== null && ETATS_DE_COPIE.has(source.etat);
 }
 
+/** The number of a day (UTC, the one the page writes) since 1970. */
+const rangDuJour = (instant: number): number => Math.floor(instant / 86_400_000);
+
 /**
- * The whole days from a date to a moment (milliseconds since 1970, the build's): never below 0, and null for a date that
- * does not read. The age is computed with the time of the build, not read from the state: a state that stops being
+ * The days from a date to a moment (milliseconds since 1970, the build's), counted from day to day whatever the hour of the
+ * date, so that two copies read on one page count from the same day: never below 0, and null for a date that does not read. The age is computed with the time of the build, not read from the state: a state that stops being
  * renewed keeps ageing on every page made after it.
  */
 export function ageEnJours(date: string, maintenant: number): number | null {
   const debut = Date.parse(date);
-  return Number.isNaN(debut) ? null : Math.max(0, Math.floor((maintenant - debut) / 86_400_000));
+  return Number.isNaN(debut) ? null : Math.max(0, rangDuJour(maintenant) - rangDuJour(debut));
 }
 
 /** A copy that is not renewed every day, with the date it carries. */

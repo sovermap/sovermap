@@ -63,31 +63,6 @@ export type DomaineTerritoire = {
   /** Why the category is « non déterminé »; absent in older files, when determined, or when it did not answer. */
   raison: Raison | null;
 };
-/** How a territory's sites divide: by the category of their retained seat, those that did not answer apart. */
-export type PartDeSites =
-  "France" | "UE hors France" | "Europe hors UE" | "hors d'Europe" | "non déterminé" | "ne répond pas";
-const PARTS: readonly PartDeSites[] = [
-  "France",
-  "UE hors France",
-  "Europe hors UE",
-  "hors d'Europe",
-  "non déterminé",
-  "ne répond pas",
-];
-
-/** The sites of a territory counted by part, in a fixed order, the empty parts left out. */
-export function repartitionDesSites(domaines: readonly DomaineTerritoire[]): [PartDeSites, number][] {
-  const compte = new Map<PartDeSites, number>();
-  for (const x of domaines) {
-    const part: PartDeSites = !x.repond ? "ne répond pas" : x.categorie;
-    compte.set(part, (compte.get(part) ?? 0) + 1);
-  }
-  return PARTS.flatMap((p): [PartDeSites, number][] => {
-    const n = compte.get(p);
-    return n === undefined ? [] : [[p, n]];
-  });
-}
-
 export type CommuneIndex = { code: string; nom: string; domaines: DomaineTerritoire[] };
 export type GroupementIndex = { nom: string; siren: string | null; domaines: DomaineTerritoire[] };
 export type FichierDepartement = {

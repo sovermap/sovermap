@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FormulaireComparer } from "@/components/comparer/FormulaireComparer";
-import { FilAriane } from "@/components/coque/FilAriane";
+import { TetePage } from "@/components/coque/TetePage";
+import { Case, Fiche, Nom } from "@/components/texte/Fiche";
 import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
 import { Lien } from "@/components/texte/Lien";
-import { Paires } from "@/components/texte/Paires";
 import { adresseComparer } from "@/lib/comparer-adresse";
 import { type CoteComparaison, coteDe, paireDe } from "@/lib/donnees/comparaison";
 import { indisponible } from "@/lib/donnees/indisponible";
@@ -80,17 +80,16 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
         horsIndex: true,
       }}
     >
-      <FilAriane
+      <TetePage
         langue={langue}
         miettes={[
           { nom: d.coque.navigation.ministeres, chemin: chemin(langue, "/ministeres") },
           { nom: t.titre, chemin: adresseComparer(langue, a, b) },
         ]}
+        titre={<TitrePage>{t.titre}</TitrePage>}
+        phrases={[t.chapo]}
+        note={d.reponses.siegeRetenu}
       />
-      <TitrePage>{t.titre}</TitrePage>
-      <p className="chapo">
-        <Texte texte={t.chapo} />
-      </p>
       {/* A new form for each pair: the lists show what the page shows, whichever way one came. */}
       <FormulaireComparer
         key={`${a ?? ""}|${b ?? ""}`}
@@ -107,73 +106,89 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
         <>
           <section className="releve" aria-labelledby="comparer-tableau">
             <h2 id="comparer-tableau">{t.tableau}</h2>
-            <table className="releve-table" aria-labelledby="comparer-tableau">
-              <thead>
-                <tr>
-                  <th scope="col">{t.categorie}</th>
-                  {cotes.map((c, i) => (
-                    <th key={c.ministere.id} scope="col" className="nombre">
-                      <Lien href={chemin(langue, `/ministeres/${c.ministere.slug}`)} lang={langueDesDonnees(langue)}>
-                        {enTetes[i]}
-                      </Lien>
-                    </th>
+            <Fiche
+              titre="comparer-tableau"
+              colonnes="minmax(0,1fr) repeat(2,clamp(5.5rem,16vw,12rem))"
+              entetes={[
+                { nom: t.categorie },
+                ...cotes.map((c, i) => ({
+                  nom: (
+                    <Lien href={chemin(langue, `/ministeres/${c.ministere.slug}`)} lang={langueDesDonnees(langue)}>
+                      {enTetes[i]}
+                    </Lien>
+                  ),
+                  sorte: "n" as const,
+                })),
+              ]}
+              pied={
+                <tr role="row">
+                  <Nom>{t.total}</Nom>
+                  {cotes.map((c) => (
+                    <Case key={c.ministere.id} sorte="n">
+                      {nombre(c.total)}
+                    </Case>
                   ))}
                 </tr>
-              </thead>
-              <tbody>
-                {LIGNES.filter((l, i) => i < 4 || cotes.some((c) => c.categories.has(l))).map((categorie) => (
-                  <tr key={categorie}>
-                    <th scope="row" className={cotes.some((c) => accent(categorie, c)) ? "hors-ue" : undefined}>
+              }
+            >
+              {LIGNES.filter((l, i) => i < 4 || cotes.some((c) => c.categories.has(l))).map((categorie) => (
+                <tr key={categorie} role="row">
+                  <Nom>
+                    <span className={cotes.some((c) => accent(categorie, c)) ? "hors-ue" : undefined}>
                       <Texte
                         texte={libelleLigne(categorie, {
-                          categories: d.radiographie.categories,
+                          categories: d.fiche.zones,
                           raisons: d.radiographie.raisonsCourtes,
                           neRepondPas: d.territoires.neRepondPas,
                         })}
                       />
-                    </th>
-                    {cotes.map((c) => (
-                      <td key={c.ministere.id} className={accent(categorie, c) ? "nombre hors-ue" : "nombre"}>
-                        {nombre(c.categories.get(categorie) ?? 0)}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <th scope="row">{t.total}</th>
-                  {cotes.map((c) => (
-                    <td key={c.ministere.id} className="nombre">
-                      {nombre(c.total)}
-                    </td>
-                  ))}
+                    </span>
+                  </Nom>
+                  {cotes.map((c) => {
+                    const n = c.categories.get(categorie) ?? 0;
+                    return (
+                      <Case key={c.ministere.id} sorte={n === 0 ? "n z" : accent(categorie, c) ? "n hors-ue" : "n"}>
+                        {nombre(n)}
+                      </Case>
+                    );
+                  })}
                 </tr>
-              </tfoot>
-            </table>
+              ))}
+            </Fiche>
             <p className="releve-note">{d.ministeres.repartitionNote}</p>
           </section>
-          {cotes.map((c) => (
-            <section key={c.ministere.id} className="releve" aria-labelledby={`comparer-${c.ministere.slug}`}>
-              <h2 id={`comparer-${c.ministere.slug}`}>
-                {/* The ministry's official name stays in French in the English sentence, marked as such (F.15). */}
-                <AvecValeurFrancaise langue={langue} phrase={t.exploitants} valeur={c.ministere.nom} />
-              </h2>
-              <Paires
-                lignes={c.societes.map((s) => ({
-                  cle: s.societe ?? "aucune",
-                  nom:
-                    s.societe === null ? (
-                      d.ministeres.sansSociete
-                    ) : (
-                      <Lien href={chemin(langue, `/societes/${s.societe}`)}>{nomAffiche(s.nom ?? "", langue)}</Lien>
-                    ),
-                  valeur: nombre(s.domaines),
-                }))}
-              />
-              <p className="releve-note">{t.exploitantsNote}</p>
-            </section>
-          ))}
+          <div className="cote-a-cote">
+            {cotes.map((c) => (
+              <section key={c.ministere.id} className="releve" aria-labelledby={`comparer-${c.ministere.slug}`}>
+                <h2 id={`comparer-${c.ministere.slug}`}>
+                  {/* The ministry's official name stays in French in the English sentence, marked as such (F.15). */}
+                  <AvecValeurFrancaise langue={langue} phrase={t.exploitants} valeur={c.ministere.nom} />
+                </h2>
+                <Fiche
+                  titre={`comparer-${c.ministere.slug}`}
+                  colonnes="minmax(0,1fr) 3rem"
+                  entetes={[
+                    { nom: d.ministeres.serveurs.colonnes.exploitant },
+                    { nom: d.ministeres.serveurs.colonnes.sites, sorte: "n" },
+                  ]}
+                >
+                  {c.societes.map((s) => (
+                    <tr key={s.societe ?? "aucune"} role="row">
+                      <Nom>
+                        {s.societe === null ? (
+                          d.ministeres.sansSociete
+                        ) : (
+                          <Lien href={chemin(langue, `/societes/${s.societe}`)}>{nomAffiche(s.nom ?? "", langue)}</Lien>
+                        )}
+                      </Nom>
+                      <Case sorte="n">{nombre(s.domaines)}</Case>
+                    </tr>
+                  ))}
+                </Fiche>
+              </section>
+            ))}
+          </div>
+          <p className="releve-note">{t.exploitantsNote}</p>
           <p className="releve-note">{d.ministeres.source}</p>
         </>
       )}

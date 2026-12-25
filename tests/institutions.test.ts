@@ -5,23 +5,23 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Institutions } from "@/components/ministeres/Institutions";
 import type { DomaineServi } from "@/lib/donnees/ministeres";
-import type { IndexSocietes, SocieteIndex } from "@/lib/donnees/radiographie";
+import type { Categorie, IndexSocietes, SocieteIndex } from "@/lib/donnees/radiographie";
 
-const societe = (nom: string, pays: string, paysRetenu: string | null): SocieteIndex => ({
+const societe = (nom: string, pays: string, paysRetenu: string | null, categorie: Categorie): SocieteIndex => ({
   nom,
   pays,
   mere: null,
   paysMere: null,
   paysRetenu,
-  categorie: "France",
+  categorie,
   maillons: [],
   controle: null,
   mereCherchee: null,
   domaines: 1,
 });
 const SOCIETES: IndexSocietes = new Map([
-  ["beta", societe("Beta, Inc.", "US", "US")],
-  ["gamma", societe("Gamma", "FR", null)],
+  ["beta", societe("Beta, Inc.", "US", "US", "hors d'Europe")],
+  ["gamma", societe("Gamma", "FR", null, "non déterminé")],
 ]);
 const SITES: DomaineServi[] = [
   { domaine: "senat.fr", societe: "beta", categorie: "hors d'Europe", motif: null },
@@ -30,7 +30,7 @@ const SITES: DomaineServi[] = [
 ];
 const lignes = (langue: "fr" | "en", sites: DomaineServi[] = SITES) => {
   const html = renderToStaticMarkup(createElement(Institutions, { sites, societes: SOCIETES, langue }));
-  return [...html.matchAll(/<tr><th scope="row">([\s\S]*?)<\/tr>/g)].map((m) => m[1] ?? "");
+  return [...html.matchAll(/<tr role="row"><th role="rowheader"[^>]*>([\s\S]*?)<\/tr>/g)].map((m) => m[1] ?? "");
 };
 const texte = (ligne: string) =>
   ligne
@@ -41,9 +41,9 @@ const texte = (ligne: string) =>
 describe("the institutions that no ministry holds", () => {
   it("have one line each, in alphabetical order, only when the day measured their site", () => {
     expect(lignes("fr").map(texte)).toEqual([
-      "|Cour des comptes|ccomptes.fr|Ne répond pas ce jour-là|",
-      "|Présidence de la République|elysee.fr|Gamma · France (maison mère non trouvée)|",
-      "|Sénat|senat.fr|Beta, Inc. · États-Unis|",
+      "|Cour des comptes|ne répond pas ce jour-là|ccomptes.fr|",
+      "|Présidence de la République|Gamma|inconnu, maison mère non trouvée (siège de l’exploitant : France)|elysee.fr|",
+      "|Sénat|Beta, Inc.|États-Unis · hors de l’Union|senat.fr|",
     ]);
     expect(lignes("fr", [])).toEqual([]);
   });
@@ -51,7 +51,7 @@ describe("the institutions that no ministry holds", () => {
   it("lead to the site's own page, and mark a seat outside the European Union", () => {
     const senat = lignes("fr").at(-1) ?? "";
     expect(senat).toContain('href="/radiographie/senat.fr"');
-    expect(senat).toContain('<td class="hors-ue">');
+    expect(senat).toContain('<b class="hors-ue">États-Unis');
     expect(lignes("fr")[1]).not.toContain("hors-ue");
   });
 
@@ -61,6 +61,6 @@ describe("the institutions that no ministry holds", () => {
       /href="\/en\/radiographie\/senat\.fr"[^>]*lang="fr"|lang="fr"[^>]*href="\/en\/radiographie\/senat\.fr"/,
     );
     // The site's address stands in its own span, in the font of the addresses.
-    expect(texte(senat)).toBe("|Sénat|Senate · |senat.fr|Beta, Inc. · United States|");
+    expect(texte(senat)).toBe("|Sénat|Beta, Inc.|United States · outside the EU|Senate · |senat.fr|");
   });
 });

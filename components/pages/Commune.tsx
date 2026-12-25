@@ -1,19 +1,20 @@
 import { notFound, permanentRedirect } from "next/navigation";
+import { Cartouche } from "@/components/coque/Cartouche";
 import { Coque } from "@/components/coque/Coque";
-import { FilAriane } from "@/components/coque/FilAriane";
+import { TetePage } from "@/components/coque/TetePage";
 import { Domaines } from "@/components/territoires/Domaines";
 import { Lien } from "@/components/texte/Lien";
 import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
-import { phrasesDeLaCommune } from "@/lib/donnees/phrases";
+import { ouvertureDeLaCommune } from "@/lib/donnees/ouvertures";
+import { sitesServis } from "@/lib/donnees/sites-servis";
 import {
   adresseCommune,
   adresseDepartement,
   adresseRegion,
   codeDeAdresse,
   departementDeCommune,
-  repartitionDesSites,
 } from "@/lib/donnees/territoires";
 import { fichierDepartementDuJour, indexTerritoiresDuJour } from "@/lib/donnees/territoires-lecture";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
@@ -35,7 +36,7 @@ async function communeDe(cle: string) {
   return { commune, departement, region };
 }
 
-// A commune (D.2; address: spec EX-26): the sites of its town hall, each with the category of its retained seat. An
+// A commune (D.2; address: spec EX-26): the sites of its town hall, each with its operators and its retained seat. An
 // address whose name is not the commune's answers with a permanent redirect to the right one.
 export async function PageCommune({ langue, params, searchParams }: PropsPageA<"cle">) {
   const d = dictionnaire(langue);
@@ -48,6 +49,8 @@ export async function PageCommune({ langue, params, searchParams }: PropsPageA<"
   // The English page leads each domain to its English Radiographie when it has one (the « État » perimeter).
   const deLEtat = langue === "en" && commune.domaines.length > 0 ? await domainesDeLEtat() : new Set<string>();
   if (deLEtat === "indisponible") indisponible();
+  const servis = await sitesServis(commune.domaines.map((x) => x.domaine));
+  const ouverture = ouvertureDeLaCommune(commune.domaines, servis, langue);
   return (
     <Coque
       langue={langue}
@@ -60,7 +63,7 @@ export async function PageCommune({ langue, params, searchParams }: PropsPageA<"
       }}
       large
     >
-      <FilAriane
+      <TetePage
         langue={langue}
         miettes={[
           { nom: d.coque.navigation.territoires, chemin: chemin(langue, "/territoires") },
@@ -70,16 +73,19 @@ export async function PageCommune({ langue, params, searchParams }: PropsPageA<"
           { nom: departement.nom, chemin: chemin(langue, adresseDepartement(departement.code, departement.nom)) },
           { nom: commune.nom, chemin: chemin(langue, adresse) },
         ]}
+        nature={t.surtitres.commune}
+        titre={
+          <TitrePage longue mesure={commune.nom}>
+            {t.titreCommune(commune.nom)}
+          </TitrePage>
+        }
+        cartouche={<Cartouche cases={ouverture.cases} />}
+        phrases={ouverture.phrases}
+        {...(ouverture.cases.length === 0 ? {} : { note: d.reponses.siegeRetenu })}
       />
-      <p className="etiquette-capitales">{t.surtitres.commune}</p>
-      <TitrePage mesure={t.titreCommune(commune.nom)}>{t.titreCommune(commune.nom)}</TitrePage>
-      {/* What the page holds, before the table: how many sites, and where their retained seats are. */}
-      {commune.domaines.length > 0 ? (
-        <p className="chapo">{phrasesDeLaCommune(repartitionDesSites(commune.domaines), langue).join(" ")}</p>
-      ) : null}
       <section className="releve" aria-labelledby="commune-sites">
         <h2 id="commune-sites">{t.sites}</h2>
-        <Domaines domaines={commune.domaines} titre="commune-sites" langue={langue} etat={deLEtat} />
+        <Domaines domaines={commune.domaines} titre="commune-sites" langue={langue} etat={deLEtat} servis={servis} />
       </section>
       <nav className="releve" aria-labelledby="commune-liens">
         <h2 id="commune-liens">{t.liens.titre}</h2>

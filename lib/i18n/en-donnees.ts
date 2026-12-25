@@ -12,14 +12,14 @@ const NBSP = " ";
 export const donneesOuvertes: typeof Francais.donneesOuvertes = {
   titre: COQUE_EN.coque.navigation.donnees,
   description:
-    "Sovermap’s data is free to reuse: the day’s state in CSV and JSON, with the schema, the licences and the checksums.",
-  chapo: "All of Sovermap’s data is free to reuse. Here is the day’s state, as open files.",
+    "Sovermap’s data is free to reuse: the day’s data in CSV and JSON, with the schema, the licences and the checksums.",
+  chapo: "Sovermap’s data is free to reuse, except for a few organisation names listed further down.",
   fichiers: "The day’s files",
   /** While the data is not published by the project's organization (chantier 3): no link, no account's name. */
   sansLiens: "The download links are not available at the moment.",
-  fichiersDate: (date: string) => `The state published on ${date}, replaced every day.`,
+  fichiersDate: (date: string) => `The data published on ${date}, replaced every day.`,
   /** The reference to cite the day's files: etat.json's own, word for word, in French (pipeline/citer.ts). */
-  sansReference: "The reference to write appears once the day’s state is published.",
+  sansReference: "The reference to copy appears once the day’s data is published.",
   citer: (reference: string) => `To cite: “${reference}”`,
   noms: {
     "sovermap-domains": "the domains, layer by layer",
@@ -29,7 +29,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
     "datapackage.json":
       "the schema of each file, its fields described in French and in English, its licence and its sources",
     SHA256SUMS: "the checksums",
-    "donnees-courant.tar.gz": "the day’s complete state, as the site reads it",
+    "donnees-courant.tar.gz": "the day’s full data, as the site uses it",
   },
   licences: "The licences",
   licencesTexte: [

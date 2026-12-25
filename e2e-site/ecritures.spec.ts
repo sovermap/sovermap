@@ -18,17 +18,17 @@ const CONTROLES: Record<string, Controle[]> = {
     { quoi: "le chiffre-titre", selecteur: ".chiffre-titre", famille: "titre", taille: "52px", graisse: "600" },
     {
       quoi: "un nombre du tableau des pays",
-      selecteur: ".releve-table td.nombre",
+      selecteur: ".fiche td.n",
       famille: "texte",
-      taille: "14px",
-      graisse: "400",
+      taille: "16px",
+      graisse: "500",
     },
     {
       quoi: "un pays du tableau",
-      selecteur: ".releve-table tbody th",
+      selecteur: ".fiche tbody th",
       famille: "texte",
-      taille: "14px",
-      graisse: "400",
+      taille: "16px",
+      graisse: "600",
     },
   ],
   "/donnees": [
@@ -46,24 +46,24 @@ const CONTROLES: Record<string, Controle[]> = {
   "/ministeres": [
     { quoi: "le titre", selecteur: "main h1", famille: "titre", taille: "52px", graisse: "600" },
     {
-      quoi: "un nombre de la colonne des domaines",
-      selecteur: ".liste-releve td.nombre",
+      quoi: "un nombre de la première colonne",
+      selecteur: ".fiche td.n:not(.z)",
       famille: "texte",
-      taille: "14px",
-      graisse: "400",
+      taille: "16px",
+      graisse: "500",
     },
     {
       quoi: "un nom de ministère",
-      selecteur: ".liste-releve tbody th",
+      selecteur: ".fiche tbody th u",
       famille: "texte",
-      taille: "14px",
+      taille: "16px",
       graisse: "600",
     },
   ],
   "/radiographie/service.example": [
     {
       quoi: "une valeur brute",
-      selecteur: "main .valeur",
+      selecteur: ".couches .valeur",
       famille: "mono",
       taille: "16px",
       graisse: "400",
@@ -74,11 +74,11 @@ const CONTROLES: Record<string, Controle[]> = {
   "/societes": [
     { quoi: "le titre", selecteur: "main h1", famille: "titre", taille: "52px", graisse: "600" },
     {
-      quoi: "un nombre de la colonne des domaines",
-      selecteur: ".liste-releve td.nombre",
+      quoi: "un nombre de la première colonne",
+      selecteur: ".fiche td.n:not(.z)",
       famille: "texte",
-      taille: "14px",
-      graisse: "400",
+      taille: "16px",
+      graisse: "500",
     },
   ],
 };

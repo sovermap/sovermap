@@ -3,10 +3,15 @@ import { describe, expect, it } from "vitest";
 import {
   estUnMinistere,
   groupesDe,
+  LIGNES,
   lireMinisteres,
+  nomEnMorceaux,
   parCategorie,
+  PARTS,
+  parPart,
   rangsDesExploitants,
   slugMinistere,
+  type DomaineServi,
   type Groupe,
 } from "@/lib/donnees/ministeres";
 import { lireIndexSocietes } from "@/lib/donnees/radiographie";
@@ -29,6 +34,51 @@ describe("the ministries' pages", () => {
     );
     expect(slugMinistere("Premier ministre")).toBe("premier-ministre");
     expect(slugMinistere(`Ministère ${"très ".repeat(30)}long`).length).toBeLessThanOrEqual(90);
+  });
+
+  it("cuts an official name into its first words, its usual name and what follows, and loses nothing of it", () => {
+    const cas = [
+      [
+        "Ministère de l’Agriculture, de l’Agro-alimentaire",
+        "Ministère de l’",
+        "Agriculture",
+        ", de l’Agro-alimentaire",
+      ],
+      ["Ministère de la Culture", "Ministère de la ", "Culture", ""],
+      ["Ministère des Armées et des Anciens combattants", "Ministère des ", "Armées et des Anciens combattants", ""],
+      ["Premier ministre", "", "Premier ministre", ""],
+      ["Ministères sociaux", "", "Ministères sociaux", ""],
+    ] as const;
+    for (const [nom, avant, usuel, suite] of cas) {
+      expect(nomEnMorceaux(nom)).toEqual({ avant, usuel, suite });
+      expect(avant + usuel + suite).toBe(nom);
+    }
+  });
+
+  it("splits the sites of the ministries' table as the page of each ministry does", () => {
+    // One site for each line that the page of a ministry can have, then two, then three…
+    const domaines = LIGNES.flatMap((ligne, i): DomaineServi[] =>
+      Array.from({ length: i + 1 }, (_, k) => {
+        const domaine = `s${i}-${k}.example`;
+        return ligne === "ne-repond-pas"
+          ? { domaine, societe: null, categorie: "non déterminé", motif: ligne }
+          : ligne === "mere-non-trouvee" || ligne === "exploitant-inconnu"
+            ? { domaine, societe: "x", categorie: "non déterminé", motif: ligne }
+            : { domaine, societe: "x", categorie: ligne };
+      }),
+    );
+    const page = new Map(parCategorie(domaines));
+    expect([...page.keys()]).toEqual([...LIGNES]);
+    const de = (...lignes: (typeof LIGNES)[number][]) => lignes.reduce((n, l) => n + (page.get(l) ?? 0), 0);
+    const parts = parPart(domaines);
+    expect(parts).toEqual({
+      horsUE: de("Europe hors UE", "hors d'Europe"),
+      france: de("France"),
+      resteUE: de("UE hors France"),
+      inconnu: de("mere-non-trouvee", "exploitant-inconnu", "non déterminé"),
+      sansReponse: de("ne-repond-pas"),
+    });
+    expect(PARTS.reduce((n, p) => n + parts[p], 0)).toBe(domaines.length);
   });
 
   it("reads the index in alphabetical order, and keeps two homonyms apart", () => {
@@ -82,6 +132,19 @@ describe("the ministries' pages", () => {
       ["hors d'Europe", 1],
       ["non déterminé", 2],
     ]);
+  });
+
+  it("tells an operator nobody knows from sites that did not answer", () => {
+    const sans = (domaine: string, motif: "ne-repond-pas" | "exploitant-inconnu") => ({
+      domaine,
+      societe: null,
+      categorie: "non déterminé" as const,
+      motif,
+    });
+    const muets = [sans("a.example", "ne-repond-pas"), sans("b.example", "ne-repond-pas")];
+    expect(groupesDe(muets, new Map())[0]?.muets).toBe(true);
+    expect(rangsDesExploitants(groupesDe(muets, new Map())).montres[0]?.muets).toBe(true);
+    expect(groupesDe([...muets, sans("c.example", "exploitant-inconnu")], new Map())[0]?.muets).toBeUndefined();
   });
 
   it("says apart why a domain has no category, and only the reasons that hold some", () => {

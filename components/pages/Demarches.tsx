@@ -1,21 +1,23 @@
 import { notFound } from "next/navigation";
+import { Cartouche } from "@/components/coque/Cartouche";
 import { Coque } from "@/components/coque/Coque";
 import { TitrePage } from "@/components/coque/TitrePage";
-import { FilAriane } from "@/components/coque/FilAriane";
+import { TetePage } from "@/components/coque/TetePage";
+import { Exploitants } from "@/components/societes/Exploitants";
 import { OutilsTableau } from "@/components/societes/OutilsTableau";
+import { Case, Fiche, Nom } from "@/components/texte/Fiche";
 import { langueDesDonnees } from "@/components/texte/Francais";
-import { Lien } from "@/components/texte/Lien";
-import { Texte } from "@/components/texte/Texte";
+import { Siege } from "@/components/texte/Siege";
 import { Valeur } from "@/components/texte/Valeur";
 import { type DemarcheServie, lireIndexDemarches, periodeDite, servieDe } from "@/lib/donnees/demarches";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
-import { phrasesDesDemarches } from "@/lib/donnees/phrases";
+import { ouvertureDesDemarches } from "@/lib/donnees/ouvertures";
 import { type IndexSocietes, lireIndexSocietes } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
-import { nomAffiche } from "@/lib/i18n/noms";
+import { siegeDeMesure } from "@/lib/i18n/sieges";
 import { titreDePage } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
@@ -26,48 +28,42 @@ import type { PropsPage } from "./proprietes";
  */
 function Adresse({ d, langue }: { d: DemarcheServie; langue: Langue }) {
   const t = dictionnaire(langue).demarches;
-  if (d.hote === null) return <>{t.sansAdresse}</>;
+  if (d.hote === null) return <span>{t.sansAdresse}</span>;
   return (
-    <>
-      <span className="valeur">
-        <Valeur texte={d.hote} />
-      </span>
-      {d.mesure === null ? <span className="releve-note"> {t.note(t.nonMesure)}</span> : null}
-    </>
+    <span className="valeur">
+      <Valeur texte={d.hote} />
+    </span>
   );
 }
 
 /**
- * Who serves it (servieDe): the companies of the day's index, linked to their page; a company the index does not name
- * that day says so, as the Radiographie does; or why there is none.
+ * Who serves it (servieDe), then from where: the companies of the day's index, linked to their page; a company the index
+ * does not name that day says so, as the Radiographie does; or why there is none.
  */
 function Servie({ d, societes, langue }: { d: DemarcheServie; societes: IndexSocietes; langue: Langue }) {
-  const mots = dictionnaire(langue);
-  const t = mots.demarches;
+  const t = dictionnaire(langue).demarches;
   const s = servieDe(d.mesure, (cle) => societes.get(cle)?.nom);
   switch (s.sorte) {
     case "non mesuree":
-      return null;
+      return <p className="z">{t.nonMesure}</p>;
     case "sans reponse":
-      return <>{t.etats[s.etat]}</>;
+      return <p className="z">{t.etats[s.etat]}</p>;
     case "servie":
       return (
         <>
-          {s.societes.length === 0
-            ? t.sansSociete
-            : s.societes.map(({ cle, nom }, i) => (
-                <span key={cle}>
-                  {i > 0 ? t.separateur : null}
-                  {nom === null ? (
-                    mots.radiographie.mere.nomNonPublie
-                  ) : (
-                    <Lien href={chemin(langue, `/societes/${cle}`)}>
-                      <Texte texte={nomAffiche(nom, langue)} />
-                    </Lien>
-                  )}
-                </span>
-              ))}
-          {s.partiel ? <span className="releve-note"> {t.note(t.partiel)}</span> : null}
+          {s.societes.length === 0 ? (
+            <p className="z">{t.sansSociete}</p>
+          ) : (
+            <p>
+              <Exploitants cles={s.societes.map(({ cle }) => cle)} societes={societes} langue={langue} />
+              {s.partiel ? <span className="releve-note"> {t.note(t.partiel)}</span> : null}
+            </p>
+          )}
+          {d.mesure === null ? null : (
+            <p>
+              <Siege siege={siegeDeMesure(d.mesure, societes, langue)} />
+            </p>
+          )}
         </>
       );
     default: {
@@ -98,6 +94,7 @@ export async function PageDemarches({ langue }: PropsPage) {
   const societes = luSocietes.statut === "ok" ? lireIndexSocietes(luSocietes.donnees) : null;
   if (index === null || societes === null || etat.statut !== "ok") indisponible();
   const periode = periodeDite(index.periode, langue);
+  const ouverture = ouvertureDesDemarches(index.demarches, societes, langue);
   return (
     <Coque
       langue={langue}
@@ -108,18 +105,24 @@ export async function PageDemarches({ langue }: PropsPage) {
       }}
       large
     >
-      <FilAriane
+      <TetePage
         langue={langue}
         miettes={[{ nom: mots.coque.navigation.demarches, chemin: chemin(langue, "/demarches") }]}
-      />
-      <TitrePage>{t.titre}</TitrePage>
-      <p className="chapo">
-        <Texte texte={phrasesDesDemarches(index.demarches, societes, langue).join(" ")} />
-      </p>
-      <p className="releve-note">{t.chapo}</p>
-      <p className="releve-note">{t.entete(nombre(index.demarches.length), String(index.edition), periode)}</p>
-      {/* The table follows a source's edition (its words, its host names): rather than be clipped by the page's frame,
-          it scrolls sideways inside its own, reachable by the keyboard. */}
+        titre={<TitrePage>{t.titre}</TitrePage>}
+        cartouche={<Cartouche cases={ouverture.cases} />}
+        phrases={ouverture.phrases}
+        note={mots.reponses.siegeRetenu}
+      >
+        <p className="releve-note">{t.chapo}</p>
+      </TetePage>
+      <div className="tete-de-liste">
+        <p id="demarches-liste">{t.tableau}</p>
+        {/* On the English page the names stay in French, as the source gives them: said once here. */}
+        <p className="releve-note">
+          {t.noteVolume}
+          {langue === "en" ? ` ${t.traductionNote}` : null}
+        </p>
+      </div>
       <OutilsTableau
         corps="demarches-lignes"
         langue={langue}
@@ -128,47 +131,52 @@ export async function PageDemarches({ langue }: PropsPage) {
           { cle: "nom", libelle: t.tris.nom, sens: "croissant", numerique: false },
         ]}
       />
-      <div className="tableau-defilant" tabIndex={0} role="region" aria-label={t.tableau}>
-        <table className="releve-table liste-releve" aria-label={t.tableau}>
-          <thead>
-            <tr>
-              <th scope="col">{t.colonnes.demarche}</th>
-              <th scope="col">{t.colonnes.perimetre}</th>
-              <th scope="col" className="nombre">
-                {t.colonnes.volume}
-              </th>
-              <th scope="col">{t.colonnes.adresse}</th>
-              <th scope="col">{t.colonnes.servie}</th>
-              <th scope="col">{t.colonnes.siege}</th>
-            </tr>
-          </thead>
-          <tbody id="demarches-lignes">
-            {index.demarches.map((d) => (
-              <tr key={d.id} data-nom={d.nom} data-volume={d.volumeTotal ?? -1}>
-                {/* The Observatoire's words, in French: said so on an English page (WCAG 3.1.2). */}
-                <th scope="row" lang={francais}>
-                  {d.nom}
-                </th>
-                <td lang={francais}>{d.perimetre}</td>
-                <td className="nombre">{d.volumeTotal === null ? t.sansVolume : nombre(d.volumeTotal)}</td>
-                <td>
-                  <Adresse d={d} langue={langue} />
-                </td>
-                <td>
-                  <Servie d={d} societes={societes} langue={langue} />
-                </td>
-                <td className={d.mesure?.etat === "ok" && d.mesure.horsUE === true ? "hors-ue" : undefined}>
-                  {d.mesure === null || d.mesure.etat !== "ok"
-                    ? null
-                    : d.mesure.categorie === "non déterminé" && d.mesure.raison !== null
-                      ? mots.radiographie.raisonsCourtes[d.mesure.raison]
-                      : mots.radiographie.categories[d.mesure.categorie]}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Fiche
+        titre="demarches-liste"
+        genre="l"
+        colonnes="minmax(0,1fr) 25rem 7rem"
+        entetes={[
+          { nom: t.colonnes.demarche },
+          { nom: t.colonnes.volume, sorte: "n" },
+          {
+            nom: (
+              <>
+                <span>{t.colonnes.servie}</span> <span>{t.colonnes.siege}</span>
+              </>
+            ),
+            sorte: "s",
+          },
+          { nom: t.colonnes.precision, sorte: "d" },
+        ]}
+        mots={[t.colonnes.servie, t.colonnes.siege]}
+        retrait={langue === "en" ? "10.5rem" : "6rem"}
+        place="7rem"
+        corps="demarches-lignes"
+      >
+        {index.demarches.map((d) => (
+          <tr key={d.id} role="row" data-nom={d.nom} data-volume={d.volumeTotal ?? -1}>
+            {/* The Observatoire's words, in French: said so on an English page (WCAG 3.1.2). */}
+            <Nom lang={francais}>{d.nom}</Nom>
+            {d.volumeTotal === null ? (
+              <Case sorte="n z">{t.sansVolume}</Case>
+            ) : (
+              <Case sorte="n">{nombre(d.volumeTotal)}</Case>
+            )}
+            <Case sorte="s">
+              <Servie d={d} societes={societes} langue={langue} />
+            </Case>
+            <Case sorte="d">
+              <div className="a-la-suite">
+                <Adresse d={d} langue={langue} />{" "}
+                <span>
+                  <span className="point-milieu">· </span>
+                  <span lang={francais}>{d.perimetre}</span>
+                </span>
+              </div>
+            </Case>
+          </tr>
+        ))}
+      </Fiche>
       <p className="releve-note">{t.source(String(index.edition), periode)}</p>
     </Coque>
   );

@@ -56,7 +56,8 @@ function servi(domaine: string, web: EnregistrementNom | null): DomaineServi {
         : web.raison === "mere-non-trouvee" || web.raison === "exploitant-inconnu"
           ? web.raison
           : null;
-  return { domaine, societe: e?.societe ?? null, categorie, motif };
+  const desaccord = web?.etat === "ok" && web.raison === "desaccord" ? { desaccord: true as const } : {};
+  return { domaine, societe: e?.societe ?? null, categorie, motif, ...desaccord };
 }
 
 /** What the day publishes of a domain: its own record, and that of its web name; null for one it does not publish. */

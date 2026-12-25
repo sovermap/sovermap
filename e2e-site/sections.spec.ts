@@ -91,7 +91,8 @@ for (const chemin of ["/methode", "/pourquoi-ca-compte", "/questions-frequentes"
       const cl = getComputedStyle(ol);
       const ca = getComputedStyle(a);
       return {
-        liste: cl.listStyleType,
+        numero: [...ol.children].map((li) => getComputedStyle(li, "::before").content),
+        parties: document.querySelectorAll("main .texte-section > h2").length,
         affichage: cl.display,
         fond: ca.backgroundColor,
         bord: ca.borderTopWidth,
@@ -100,7 +101,8 @@ for (const chemin of ["/methode", "/pourquoi-ca-compte", "/questions-frequentes"
       };
     });
     expect(m, `${chemin} : le sommaire est une liste de liens`).not.toBeNull();
-    expect(m?.liste, `${chemin} : liste numérotée`).toBe("decimal");
+    expect(m?.numero.length, `${chemin} : chaque partie`).toBe(m?.parties);
+    for (const n of m?.numero ?? []) expect(n, `${chemin} : liste numérotée`).toBe("counter(partie)");
     expect(m?.affichage, `${chemin} : une colonne, pas une rangée de touches`).toBe("block");
     expect(m?.fond, `${chemin} : lien sans fond`).toBe("rgba(0, 0, 0, 0)");
     expect(m?.bord, `${chemin} : lien sans bord`).toBe("0px");

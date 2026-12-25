@@ -65,15 +65,12 @@ const zones = await page.evaluate(() => {
     const r = document.querySelector(s)?.getBoundingClientRect();
     return r ? { x: r.x, y: r.y, l: r.width, h: r.height } : null;
   };
-  const m = (window as unknown as { __sovermap3d?: { etat?: () => { distance: number } } }).__sovermap3d;
-  return { scene: z(".scene"), chiffre: z(".chiffre-titre"), distance: m?.etat?.().distance ?? null };
+  return { scene: z(".scene"), affiche: z(".affiche"), chiffre: z(".chiffre-titre") };
 });
-if (!zones.scene) throw new Error("scène introuvable");
-// The sphere's disc inside the box: the camera's field of view (35°) and its distance give its radius.
-const d = zones.distance ?? 3.7;
-const demi = Math.min(zones.scene.l, zones.scene.h) / 2;
-const rayon = (demi / (Math.sqrt(d * d - 1) * Math.tan((35 / 2) * (Math.PI / 180)))) * 0.96;
-const disque = { x: zones.scene.x + zones.scene.l / 2, y: zones.scene.y + zones.scene.h / 2, r: rayon };
+if (!zones.scene || !zones.affiche) throw new Error("scène introuvable");
+// The planet is the box of the still image, a little inside its edge.
+const { x, y, l } = zones.affiche;
+const disque = { x: x + l / 2, y: y + l / 2, r: (l / 2) * 0.96 };
 
 // Resampled at 30 images per second from the first received image (the page before the navigation).
 recues.sort((a, b) => a.t - b.t);

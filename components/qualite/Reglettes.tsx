@@ -1,16 +1,14 @@
+import type { CSSProperties } from "react";
 import type { Fraicheur } from "@/lib/donnees/fraicheur";
 import type { Qualite } from "@/lib/donnees/qualite";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import type { Langue } from "@/lib/i18n/langue";
 import { gardeFous } from "./garde-fous";
 
-/** The width of a scale, in its own units: the limit sits in its middle, twice the limit at its end. */
-const LARGEUR = 300;
-
 /**
- * Proposal B, « les garde-fous »: each guard as a fine scale, from 0 to twice its limit; the limit is a tick, the value
- * a dot; its figures, its limit and its verdict are said in words beside it (the scale is a picture, hidden from
- * screen readers). A value beyond twice the limit stops at the end of the scale.
+ * Each guard as a thread, from 0 to twice its limit: heavy up to its value, a dot there, and the limit across its middle.
+ * The value, the limit and the verdict are written; the thread is a picture, hidden from screen readers. A value beyond
+ * twice the limit stops at the end of the thread; a value not published has no dot.
  */
 export function Reglettes({ q, f, langue }: { q: Qualite; f: Fraicheur; langue: Langue }) {
   const qualite = dictionnaire(langue).qualite;
@@ -20,32 +18,19 @@ export function Reglettes({ q, f, langue }: { q: Qualite; f: Fraicheur; langue: 
       <h2 id="q-gardes">{qualite.sections.gardeFous}</h2>
       <ul className="reglettes">
         {gardeFous(q, f, langue).map((gf) => {
-          const x = gf.valeur === null ? null : Math.min(LARGEUR, (gf.valeur / (2 * gf.limite)) * LARGEUR);
-          const verdict = gf.tenu === null ? qualite.nonPublie : gf.tenu ? g.tenu : g.depasse;
+          const part = gf.valeur === null ? null : Math.round(Math.min(1, gf.valeur / (2 * gf.limite)) * 10000) / 100;
           return (
-            <li key={gf.cle} className="reglette">
-              <p className="reglette-libelle">{gf.libelle}</p>
-              <p className="reglette-chiffres">
-                {gf.texte ?? qualite.nonPublie} · {g.limite(gf.texteLimite)} · {verdict}
+            <li key={gf.cle}>
+              <p className="reglette-nom">{gf.libelle}</p>
+              <p className="reglette-valeur">{gf.texte ?? qualite.nonPublie}</p>
+              <div className="reglette-fil" aria-hidden="true">
+                {part === null ? null : <i style={{ "--part": `${part}%` } as CSSProperties} />}
+              </div>
+              <p className="reglette-limite">
+                <span aria-hidden="true">0</span>
+                <span>{g.limite(gf.texteLimite)}</span>
               </p>
-              <svg
-                className="reglette-echelle"
-                viewBox={`0 0 ${LARGEUR} 20`}
-                preserveAspectRatio="xMinYMid meet"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <line className="reglette-base" x1="0" y1="10" x2={LARGEUR} y2="10" vectorEffect="non-scaling-stroke" />
-                <line
-                  className="reglette-limite"
-                  x1={LARGEUR / 2}
-                  y1="2"
-                  x2={LARGEUR / 2}
-                  y2="18"
-                  vectorEffect="non-scaling-stroke"
-                />
-                {x === null ? null : <circle className="reglette-point" cx={x} cy="10" r="4" />}
-              </svg>
+              {gf.tenu === null ? null : <p className="reglette-verdict">{gf.tenu ? g.tenu : g.depasse}</p>}
             </li>
           );
         })}

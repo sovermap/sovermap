@@ -1,31 +1,24 @@
 // WCAG 2.2 contrasts of the design tokens: text 4.5:1, controls and graphical objects 3:1. The text and controls on the
-// tokens of app/globals.css (checked on the image by contrastes-image.ts); the 3D on its rendered colours: the globe as
-// measured on the image by rendu-globe.ts (--globe <couleur>, or its last measure; else the token, said so), the
-// threads in their own colours (every shader converts to the screen), the coasts blended at their opacity over it, the
-// leader lines of the plates (ink on a halo of the page's colour, which stands out against the globe).
-//   npx tsx scripts/design/contrastes.ts [--globe #05080B]
-import { existsSync, readFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
+// tokens of app/globals.css (checked on the image by contrastes-image.ts); the globe on its own colours, which are drawn as
+// they are written (components/globe/style.ts), at the brightest place of its light, where a thread stands out the least.
+//   npx tsx scripts/design/contrastes.ts
+import { readFileSync } from "node:fs";
 import { JETONS } from "../../lib/design/tokens";
-import { clarte, depuisHex, ecrireMesures, fr, melangeOklab, option, ratio, versHex } from "./commun";
+import { depuisHex, ecrireMesures, fr, melangeOklab, ratio, versHex } from "./commun";
 
-const theme = /@theme\s*\{([\s\S]*?)\n\}/.exec(readFileSync("app/globals.css", "utf8"))?.[1] ?? "";
+const theme = /@theme[^{]*\{([\s\S]*?)\n\}/.exec(readFileSync("app/globals.css", "utf8"))?.[1] ?? "";
 const jeton = (nom: string) => {
   const valeur = new RegExp(`--color-${nom}:\\s*(#[0-9A-Fa-f]{6});`).exec(theme)?.[1];
   if (!valeur) throw new Error(`jeton absent de @theme : --color-${nom}`);
   return valeur.toUpperCase();
 };
-const derniere = path.join(process.env["MESURES"] ?? path.join(tmpdir(), "sovermap-mesures"), "rendu-globe.json");
-const mesure = existsSync(derniere) ? (JSON.parse(readFileSync(derniere, "utf8")) as { globe: string }).globe : undefined;
-const globe = option("globe") ?? mesure ?? JETONS.scene.globe;
-const origineGlobe = option("globe") ? "donné" : mesure ? "mesuré sur l'image" : "jeton, non mesuré";
+const { terre } = JETONS;
+const [mer, sol, union] = [terre.mer[0], terre.sol[0], terre.union[0]];
 /** A colour drawn at an opacity over another one (the framebuffer blends the sRGB values). */
 const melange = (dessus: string, dessous: string, alpha: number) => {
   const [a, b] = [depuisHex(dessus), depuisHex(dessous)];
   return versHex([0, 1, 2].map((i) => alpha * (a[i] ?? 0) + (1 - alpha) * (b[i] ?? 0)) as [number, number, number]);
 };
-const s = JETONS.scene;
 // The quiet tint of a row or a link under the pointer: the ink at the alpha written in --color-survol, over the page.
 const alphaSurvol = Number(/--color-survol:\s*rgb\(\d+ \d+ \d+ \/ ([\d.]+)\);/.exec(theme)?.[1] ?? Number.NaN);
 if (Number.isNaN(alphaSurvol)) throw new Error("jeton absent de @theme : --color-survol");
@@ -56,11 +49,15 @@ const paires: [string, string, string, string, number][] = [
   ["encre / rangée survolée", jeton("encre"), rangeeSurvolee, "texte", 4.5],
   ["discret / rangée survolée", jeton("discret"), rangeeSurvolee, "texte", 4.5],
   ["accent / rangée survolée", jeton("accent"), rangeeSurvolee, "texte", 4.5],
-  [`fil hors UE ${s.fils.horsUE} / globe`, s.fils.horsUE, globe, "objet graphique, rendu", 3],
-  [`fil UE ${s.fils.ue} / globe`, s.fils.ue, globe, "objet graphique, rendu", 3],
-  [`côtes ${melange(s.cote, globe, 0.8)} / globe`, melange(s.cote, globe, 0.8), globe, "objet graphique, rendu", 3],
-  ["filet de rappel (encre) / son halo (fond de page)", jeton("encre"), jeton("fond"), "objet graphique", 3],
-  ["halo du filet (fond de page) / globe", jeton("fond"), globe, "objet graphique, rendu", 3],
+  // The globe: the threads and the coasts on the sea; the words on it (a name has an edge of the colour of the sea).
+  ["fil hors UE / mer", terre.filHorsUE, mer, "objet graphique", 3],
+  ["fil UE / mer", terre.filUE, mer, "objet graphique", 3],
+  ["fil UE / terre de l'UE", terre.filUE, union, "objet graphique", 3],
+  ["côtes / mer", terre.cotes[0], mer, "objet graphique", 3],
+  ["nom sur la Terre / son liseré", jeton("sur-terre"), jeton("mer"), "texte", 4.5],
+  ["nombre hors UE sur la Terre / son liseré", jeton("accent-sur-terre"), jeton("mer"), "texte", 4.5],
+  ["mots sur la Terre / mer", jeton("sur-terre"), mer, "texte", 4.5],
+  ["mots sur la Terre / terre", jeton("sur-terre"), sol, "texte", 4.5],
 ];
 // The scale of the territories' map (--part-0 to --part-4 of app/globals.css): the accent mixed in OKLab into surface-2
 // by the percentages written there, the last class being the accent itself. The text on a class is the ink on the first
@@ -77,7 +74,7 @@ echelle.forEach((c, i) => {
   const texte = jeton(i < 3 ? "encre" : "sur-accent");
   paires.push([`échelle, classe ${i} ${versHex(c)} / ${i < 3 ? "encre" : "sur-accent"}`, texte, versHex(c), "texte", 4.5]);
 });
-const lignes = [`fond ${jeton("fond")}, clarté OKLCH ${fr(clarte(depuisHex(jeton("fond"))), 3)} · globe ${globe}, clarté ${fr(clarte(depuisHex(globe)), 3)} (${origineGlobe})`];
+const lignes = [`fond ${jeton("fond")} · mer ${mer} · terre ${sol} · Union européenne ${union}`];
 const resultats: Record<string, number> = {};
 let echecs = 0;
 for (const [nom, a, b, genre, seuil] of paires) {
@@ -86,16 +83,21 @@ for (const [nom, a, b, genre, seuil] of paires) {
   resultats[nom] = Number(r.toFixed(2));
   lignes.push(`   ${nom.padEnd(32)} ${fr(r)}:1 ${r >= seuil ? "OK" : "INSUFFISANT"} (${genre}, seuil ${fr(seuil, 1)})`);
 }
-// The silhouette of the globe on the page is not needed to read anything (the coasts, the threads, the labels and the
-// halo carry it): given for information, without a threshold.
-const silhouette = ratio(depuisHex(globe), depuisHex(jeton("fond")));
-lignes.push(`   ${"globe / fond de page".padEnd(32)} ${fr(silhouette)}:1 (information, sans seuil : le halo, les côtes et les fils dessinent le globe)`);
+// What the drawing does not carry alone is given for information, without a threshold: a thread over a land (its country and
+// its number are in the names, in the list under the globe and in the table), a land against another.
+for (const [nom, a, b] of [
+  ["fil hors UE / terre de l'UE", terre.filHorsUE, union],
+  ["terre de l'UE / autre terre", union, sol],
+  ["terre / mer", sol, mer],
+  ["mer / fond de page", mer, jeton("fond")],
+] as const)
+  lignes.push(`   ${nom.padEnd(32)} ${fr(ratio(depuisHex(a), depuisHex(b)))}:1 (information, sans seuil)`);
 // The classes against one another and against the page: given for information (the figure is always written beside the
 // colour, never carried by it alone: DESIGN.md § 5).
 echelle.forEach((c, i) => {
   const voisine = i > 0 ? ` ; contre la classe ${i - 1} ${fr(ratio(c, echelle[i - 1] ?? c))}:1` : "";
   lignes.push(`   échelle, classe ${i} contre le fond ${fr(ratio(c, depuisHex(jeton("fond"))))}:1${voisine} (information, sans seuil)`);
 });
-ecrireMesures("contrastes.json", { globe, origineGlobe, resultats, silhouette: Number(silhouette.toFixed(2)), echecs });
+ecrireMesures("contrastes.json", { resultats, echecs });
 console.log(lignes.join("\n"));
 console.log(echecs === 0 ? "contrastes : tous suffisants" : `contrastes : ${echecs} insuffisant(s)`);

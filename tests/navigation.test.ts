@@ -67,6 +67,15 @@ describe("the menu and the footer", () => {
       expect(sections(pages, "/sources")).toContain("credits");
     }
   });
+
+  it("leave the attributions to the page of the open data, to which the page of the sources leads", () => {
+    for (const pages of [TEXTES_FR, TEXTES_EN]) {
+      const sources = pages.find((p) => cheminFrancais(p.chemin) === "/sources");
+      // One line of sources: no title of a section that the contents would not name.
+      expect(sources?.sources).toHaveLength(1);
+      expect(JSON.stringify(sources?.sections)).toContain("/donnees#sources-du-jour");
+    }
+  });
 });
 
 describe("the merged pages' old addresses", () => {

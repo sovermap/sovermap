@@ -164,7 +164,7 @@ describe("the stakes page", () => {
       );
       // It takes no side in the debate, and every fact (not every sentence) has its source.
       expect(derniere, langue).toMatch(
-        langue === "fr" ? /ne prend parti dans aucune des positions du débat/ : /takes no side in any of the positions/,
+        langue === "fr" ? /ne prend parti pour aucune des positions du débat/ : /takes no side in the debate/,
       );
       expect(page.chapo, langue).toContain(langue === "fr" ? "Chaque fait a sa source" : "Every fact has its source");
       expect(page.description, langue).toContain(

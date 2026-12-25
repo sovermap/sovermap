@@ -1,19 +1,19 @@
 // The first sentences of the record pages and of the lists: the day's answer to the question the page is about, chosen
 // here from the day's data and worded by lib/i18n/reponses.ts. They never say more than the layers under them: a parent
 // that was not found, two resolvers that disagree or a single source are said as such. Pure: the page reads the files.
+import { categorie } from "@/pipeline/societes";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import type { Langue } from "@/lib/i18n/langue";
 import { dansLePays } from "@/lib/i18n/lieux";
 import { nomDansLaPhrase, nomDansUneListe } from "@/lib/i18n/noms";
-import type { DemarcheServie } from "./demarches";
 import type { EffetDesPreuves } from "./historique";
 import type { Changement } from "./journal";
 import { type DomaineServi, type Groupe, groupesDe, type Rang, rangsDesExploitants } from "./ministeres";
 import type { Nature } from "./nature";
-import type { Qualite } from "./qualite";
 import {
   type Categorie,
+  estHorsUE,
   type ExploitantVu,
   type IndexSocietes,
   nomPays,
@@ -23,7 +23,7 @@ import {
   societeVue,
 } from "./radiographie";
 import { type DernierChangement, type DernierMouvement, operateurs } from "./recents";
-import type { PartDeSites, Repartition } from "./territoires";
+import type { Repartition } from "./territoires";
 import { pourcentDesSites, REPARTITION_VIDE, SEUIL_PEU_DE_DOMAINES } from "./territoires-parts";
 
 /** The longest description that the engines show whole. */
@@ -35,11 +35,11 @@ const quiTient = (variantes: readonly [string, ...string[]]): string =>
 const enSuite = (...phrases: readonly (string | null | undefined)[]): string =>
   phrases.filter((p) => p !== null && p !== undefined).join(" ");
 /** A number and the way its sentence writes it: in words when `parmi`, the largest number of the sentence, has one digit. */
-const compte = (n: number, langue: Langue, parmi = n) => ({
+export const compte = (n: number, langue: Langue, parmi = n) => ({
   n,
   texte: parmi < 10 ? formats(langue).nombreDit(n) : formats(langue).nombre(n),
 });
-const majuscule = (phrase: string): string => `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}`;
+export const majuscule = (phrase: string): string => `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}`;
 
 /** The natures whose own words say that the body is French: its headquarters is then not said again. */
 const NATURES_FRANCAISES: ReadonlySet<Nature> = new Set<Nature>([
@@ -55,7 +55,9 @@ const mereDuMemePays = (s: Pick<SocieteVue, "pays" | "mere">): string | null =>
   s.mere !== null && s.mere !== "sommet" && s.mere.pays === s.pays ? s.mere.nom : null;
 
 /** Each role with its companies, once each, in the order of the record. */
-function parRole(exploitants: readonly ExploitantVu[]): [ExploitantVu["role"], SocieteVue[]][] {
+function parRole(
+  exploitants: readonly Pick<ExploitantVu, "role" | "societe">[],
+): [ExploitantVu["role"], SocieteVue[]][] {
   const roles = new Map<ExploitantVu["role"], Map<string, SocieteVue>>();
   for (const { role, societe } of exploitants) {
     if (societe === null) continue;
@@ -68,8 +70,17 @@ const societesDe = (web: Pick<Web, "exploitants">): SocieteVue[] => [
   ...new Map(web.exploitants.flatMap(({ societe: s }) => (s === null ? [] : [[s.cle, s] as const]))).values(),
 ];
 
-/** The companies of one role, each with the country of its headquarters, said once when it is the same for all. */
-function nommer(societes: readonly SocieteVue[], langue: Langue): string {
+/** Whether a name says what the body is already: « Syndicat mixte Somme Numérique », « un syndicat mixte, un organisme… ». */
+const ditSaNature = (nom: string, nature: string): boolean => {
+  const mot = /^une? ([^,]+)/u.exec(nature)?.[1];
+  return mot !== undefined && nom.toLowerCase().startsWith(mot);
+};
+
+/**
+ * The companies of one role, each with the country of its headquarters, said once when it is the same for all.
+ * `redite`: the nature of a public body is said even when its name begins with it, as the descriptions do.
+ */
+function nommer(societes: readonly SocieteVue[], langue: Langue, redite: boolean): string {
   const { site: t, natures } = dictionnaire(langue).reponses;
   const [premiere] = societes;
   const ou = premiere === undefined ? null : dansLePays(premiere.pays, langue);
@@ -84,8 +95,11 @@ function nommer(societes: readonly SocieteVue[], langue: Langue): string {
       const nom = nomDansLaPhrase(s.nom, langue);
       const la = dansLePays(s.pays, langue);
       // A body that nobody owns: what it is, and its country when its nature does not say that it is French.
-      if (s.mere === "sommet" && s.nature !== null)
-        return t.organisme(nom, natures[s.nature], s.pays === "FR" && NATURES_FRANCAISES.has(s.nature) ? null : la);
+      if (s.mere === "sommet" && s.nature !== null) {
+        const ou = s.pays === "FR" && NATURES_FRANCAISES.has(s.nature) ? null : la;
+        const nature = natures[s.nature];
+        return !redite && ditSaNature(s.nom, nature) ? t.seule(nom, ou) : t.organisme(nom, nature, ou);
+      }
       return t.seule(nom, la);
     }),
   );
@@ -138,6 +152,22 @@ const auDessus = (s: SocieteVue): "mere" | "controle" | "sommet" | "nature" =>
       ? "mere"
       : "controle";
 
+/** Several operators, and a confirmed result: which of them is proven outside the Union, and what has one source only. */
+function phrasesDeLaPreuve(web: Web, langue: Langue): string[] {
+  const t = dictionnaire(langue).reponses.site;
+  const dehors = (pays: string | null) => pays !== null && estHorsUE(categorie(pays));
+  const seSuffit = web.exploitants.find((e) => e.niveauSociete === "confirmé" && dehors(e.societe?.pays ?? null));
+  const preuve =
+    seSuffit ??
+    web.exploitants.find((e) => e.niveau === "confirmé" && e.societe !== null && estHorsUE(e.societe.categorie));
+  if (preuve === undefined || preuve.societe === null) return [];
+  const { societe, niveau } = preuve;
+  return [
+    t.confirmeParUn(nomDansLaPhrase(societe.nom, langue), seSuffit === undefined),
+    ...(societe.mere !== null && niveau === "probable" ? [t.uneSource[auDessus(societe)]] : []),
+  ];
+}
+
 /**
  * How well the answer is proven, and what holds it back. The collection holds a site for « confirmé » outside the Union
  * as soon as one proof is: its operator's own headquarters may have two sources while the link with the parent has one
@@ -157,13 +187,17 @@ function phrasesDuNiveau(web: Web, societes: readonly SocieteVue[], langue: Lang
   }
   if (societes.every((s) => s.mere !== null) && web.exploitants.every((e) => e.niveau === "confirmé"))
     return [t.confirme];
-  if (societes.length > 1) return [t.confirmeParUn];
+  if (societes.length > 1) return phrasesDeLaPreuve(web, langue);
   return [t.confirmeParLeSiege, ...(seule.mere === null ? [] : [t.celaSuffit, t.uneSource[auDessus(seule)]])];
 }
 
 /** The answer of a site's page: who serves it, what stands behind a delivery network, who owns that operator, the rest. */
 type ReponseDuSite = { premiere: string; cdn: string | null; mere: string[]; reste: string[] };
-function reponseDuSite(r: Site, langue: Langue): ReponseDuSite {
+/**
+ * `avecMere`: the sentence on the parent is always said, and says the country when both headquarters are in the same;
+ * without it (under the drawing), a public body's nature is not said again after its name.
+ */
+function reponseDuSite(r: Site, langue: Langue, avecMere = true): ReponseDuSite {
   const t = dictionnaire(langue).reponses.site;
   const { domaine, nomWeb, web } = r;
   const seul = (premiere: string): ReponseDuSite => ({ premiere, cdn: null, mere: [], reste: [] });
@@ -202,10 +236,13 @@ function reponseDuSite(r: Site, langue: Langue): ReponseDuSite {
       mere: [t.desaccordSuite],
     };
   // The country is said once, with the parent's, when both headquarters are in the same one.
-  const uneFois = autres.length === 0 && mereDuMemePays(seule) !== null && dansLePays(seule.pays, langue) !== null;
+  const uneFois =
+    avecMere && autres.length === 0 && mereDuMemePays(seule) !== null && dansLePays(seule.pays, langue) !== null;
   const premiere = t.phrase(
     domaine,
-    roles.map(([role, liste]) => t.roles[role](uneFois ? nomDansLaPhrase(seule.nom, langue) : nommer(liste, langue))),
+    roles.map(([role, liste]) =>
+      t.roles[role](uneFois ? nomDansLaPhrase(seule.nom, langue) : nommer(liste, langue, avecMere)),
+    ),
   );
   // Behind one delivery network, and nothing else seen: the host is not observable.
   const cdn = autres.length === 0 && !inconnu && roles.length === 1 && roles[0]?.[0] === "diffusé par" ? t.cdn : null;
@@ -236,11 +273,73 @@ export function phrasesDuSite(r: Site, langue: Langue): string[] {
   return [premiere, ...(cdn === null ? [] : [cdn]), ...mere, ...reste];
 }
 
+/** Its parent company, or the body that controls it, is what makes its retained headquarters. */
+const mereQuiDecide = (s: SocieteVue): boolean => s.paysRetenu !== null && s.paysRetenu !== s.pays;
+
+/**
+ * The text of a site's page, under the drawing of the chain (lib/donnees/fil.ts): who serves the site, in a whole
+ * sentence, and that operator's parent when it changes the retained headquarters. Then what the drawing does not say: the
+ * delivery network that hides the host, why a name leads nowhere, a parent that was not found and what it changes, and
+ * what the level rests on.
+ */
+export function phrasesSousLaChaine(r: Site, langue: Langue): string[] {
+  const { premiere, cdn, mere, reste } = reponseDuSite(r, langue, false);
+  const societes = r.web?.etat === "ok" ? societesDe(r.web) : [];
+  if (societes.length === 0) return [premiere];
+  // « Une seule source le dit »: that the operator has no parent, so it is said first.
+  const { sommet } = dictionnaire(langue).reponses.site.probable;
+  const expliquer =
+    r.web?.raison === "desaccord" || societes.some((s) => s.mere === null || mereQuiDecide(s)) || reste.includes(sommet)
+      ? mere
+      : [];
+  return [premiere, ...(cdn === null ? [] : [cdn]), ...expliquer, ...reste];
+}
+
+/**
+ * Who serves a site alone in its commune, in one sentence, from its record: with its parent when it is what makes the
+ * retained headquarters. Null when no operator is known.
+ */
+export function phraseDuSiteSeul(
+  domaine: string,
+  web: { exploitants: readonly Pick<ExploitantVu, "role" | "societe">[]; determine: boolean; desaccord: boolean },
+  langue: Langue,
+): string | null {
+  const t = dictionnaire(langue).reponses.site;
+  const { mereNonTrouvee } = t.court;
+  const roles = parRole(web.exploitants);
+  const [premier] = roles;
+  const societes = [...new Map(roles.flatMap(([, liste]) => liste).map((s) => [s.cle, s])).values()];
+  const [seule, ...autres] = societes;
+  if (premier === undefined || seule === undefined) return null;
+  if (web.desaccord)
+    return t.desaccord(
+      domaine,
+      societes.map((s) => nomDansLaPhrase(s.nom, langue)),
+    );
+  // An undetermined result says after it that the parent was not found.
+  const avecSaMere = autres.length === 0 && (mereQuiDecide(seule) || (seule.mere === null && web.determine));
+  const [courte] = avecSaMere ? phrasesCourtes(domaine, premier[0], seule, langue, mereNonTrouvee) : [];
+  return (
+    courte ??
+    t.phrase(
+      domaine,
+      roles.map(([role, liste]) => t.roles[role](nommer(liste, langue, false))),
+    )
+  );
+}
+
 /**
  * Who serves a site and what stands above that operator, in one short sentence: with the parent's name, then without it.
- * It never stops at the operator's own country when its parent is elsewhere, or not known.
+ * It never stops at the operator's own country when its parent is elsewhere, or not known: `sansMere` says it, in fewer
+ * words in a description than on a page.
  */
-function phrasesCourtes(domaine: string, role: ExploitantVu["role"], s: SocieteVue, langue: Langue): string[] {
+function phrasesCourtes(
+  domaine: string,
+  role: ExploitantVu["role"],
+  s: SocieteVue,
+  langue: Langue,
+  sansMere: (qui: string) => string,
+): string[] {
   const t = dictionnaire(langue).reponses.site;
   const { court } = t;
   const nom = nomDansLaPhrase(s.nom, langue);
@@ -248,7 +347,7 @@ function phrasesCourtes(domaine: string, role: ExploitantVu["role"], s: SocieteV
   const qui = pays === null ? nom : court.pays(nom, pays);
   const dire = (texte: string) => t.phrase(domaine, [t.roles[role](texte)]);
   const { mere } = s;
-  if (mere === null) return [dire(court.sansMere(qui))];
+  if (mere === null) return [dire(sansMere(qui))];
   if (mere === "sommet") return [];
   const ou = dansLePays(mere.pays, langue);
   if (ou === null) return [];
@@ -288,7 +387,7 @@ export function descriptionDuSite(r: Site, langue: Langue): string {
   const courtes =
     seule.mere === "sommet"
       ? [premiere]
-      : phrasesCourtes(r.domaine, web.exploitants[0]?.role ?? "hébergé par", seule, langue);
+      : phrasesCourtes(r.domaine, web.exploitants[0]?.role ?? "hébergé par", seule, langue, court.sansMere);
   return quiTient([
     enSuite(premiere, cdn, ...mere, dit, court.suite),
     enSuite(premiere, cdn, ...mere, dit),
@@ -304,7 +403,7 @@ export function descriptionDuSite(r: Site, langue: Langue): string {
 export type NombresServis = { domaines: number; etat: number | null };
 
 /** « OVH SAS sert 20 984 domaines d’organismes publics, dont 216 de l’État. » */
-const phraseDuService = (nom: string, { domaines, etat }: NombresServis, langue: Langue): string =>
+export const phraseDuService = (nom: string, { domaines, etat }: NombresServis, langue: Langue): string =>
   dictionnaire(langue).reponses.societe.sert(
     nomDansLaPhrase(nom, langue, true),
     compte(domaines, langue),
@@ -336,22 +435,6 @@ function phrasesDuGroupe(s: SocieteVue, langue: Langue): string[] {
   return memePays ? [site.mereMemePays(null, nom, ou)] : [...siege, t.mereAilleurs(nom, ouMere)];
 }
 
-/** What a company serves, where its headquarters is, and who owns it. */
-export function phrasesDeLaSociete(
-  cle: string,
-  societes: IndexSocietes,
-  nombres: NombresServis,
-  langue: Langue,
-): string[] {
-  const vue = societeVue(cle, societes);
-  if (vue === null) return [];
-  return [
-    phraseDuService(vue.nom, nombres, langue),
-    ...(nombres.domaines === 1 ? [] : [dictionnaire(langue).reponses.societe.couches]),
-    ...phrasesDuGroupe(vue, langue),
-  ];
-}
-
 /** The same in few words, when its parent company has its headquarters elsewhere, or is not known. */
 function groupeEnBref(s: SocieteVue, langue: Langue): string[] {
   const { court } = dictionnaire(langue).reponses.societe;
@@ -374,7 +457,7 @@ export function descriptionDeLaSociete(
 ): string {
   const vue = societeVue(cle, societes);
   if (vue === null) return "";
-  const { couches } = dictionnaire(langue).reponses.societe;
+  const { couches } = dictionnaire(langue).reponses.societe.court;
   const service = phraseDuService(vue.nom, nombres, langue);
   const sansEtat = phraseDuService(vue.nom, { ...nombres, etat: null }, langue);
   const groupe = phrasesDuGroupe(vue, langue);
@@ -390,8 +473,17 @@ export function descriptionDeLaSociete(
   ]);
 }
 
-type ChiffresDuPays = { domaines: number; domainesEtat: number };
-type ExploitantsDuPays = readonly (readonly [string, Pick<SocieteIndex, "nom" | "domaines">])[];
+export type ChiffresDuPays = { domaines: number; domainesEtat: number };
+export type ExploitantsDuPays = readonly (readonly [string, Pick<SocieteIndex, "nom" | "domaines">])[];
+
+/** The operators of a country, from the one that serves the most domains. */
+export const rangsDuPays = (liste: ExploitantsDuPays, langue: Langue) =>
+  [...liste]
+    .sort(([, a], [, b]) => b.domaines - a.domaines || (a.nom < b.nom ? -1 : 1))
+    .map(([, { nom, domaines: n }]) => ({ nom, n, texte: formats(langue).nombre(n) }));
+/** How many of them can be named first: three at most, and never one whose number the next one equals. */
+export const teteDesRangs = (rangs: readonly { n: number }[]): number =>
+  [3, 2, 1].find((k) => (rangs[k - 1]?.n ?? 0) > (rangs[k]?.n ?? 0)) ?? 0;
 
 /**
  * The operators of a country, in one sentence: the only one, all of them up to three, or those that serve the most: three at
@@ -399,40 +491,18 @@ type ExploitantsDuPays = readonly (readonly [string, Pick<SocieteIndex, "nom" | 
  */
 function phraseDesExploitants(liste: ExploitantsDuPays, unite: "domaines" | "sites", langue: Langue): string[] {
   const t = dictionnaire(langue).reponses.pays;
-  const rangs = [...liste]
-    .sort(([, a], [, b]) => b.domaines - a.domaines || (a.nom < b.nom ? -1 : 1))
-    .map(([, { nom, domaines: n }]) => ({ nom, n, texte: formats(langue).nombre(n) }));
+  const rangs = rangsDuPays(liste, langue);
   const [seul] = rangs;
   if (seul === undefined) return [];
   if (rangs.length === 1) return [t.seul(nomDansLaPhrase(seul.nom, langue))];
   const enListe = rangs.map((r) => ({ ...r, nom: nomDansUneListe(r.nom, langue) }));
   if (rangs.length <= 3) return [t.tousLesNoms(enListe, unite)];
-  const tete = [3, 2, 1].find((k) => (rangs[k - 1]?.n ?? 0) > (rangs[k]?.n ?? 0));
-  if (tete === undefined) return [];
+  const tete = teteDesRangs(rangs);
+  if (tete === 0) return [];
   return [
     tete === 1
       ? t.premier(nomDansLaPhrase(seul.nom, langue, true), seul.texte)
       : t.premiers(enListe.slice(0, tete), unite),
-  ];
-}
-
-/** The domains that go through an operator whose retained headquarters is in a country, and who serves the most. */
-export function phrasesDuPays(
-  code: string,
-  { domaines, domainesEtat }: ChiffresDuPays,
-  liste: ExploitantsDuPays,
-  langue: Langue,
-): string[] {
-  const { pays: t, societe } = dictionnaire(langue).reponses;
-  const ou = dansLePays(code, langue);
-  if (ou === null) return [];
-  if (domaines === 0) return [t.aucun(ou)];
-  return [
-    t.phrase(compte(domaines, langue), compte(domainesEtat, langue, domaines), ou),
-    ...phraseDesExploitants(liste, "domaines", langue),
-    ...(domaines === 1 ? [] : [liste.length < 2 ? societe.couches : t.couches]),
-    // Their numbers, in the table under it, then add up to more than the country's.
-    ...(liste.reduce((somme, [, s]) => somme + s.domaines, 0) > domaines ? [t.plusieursFois] : []),
   ];
 }
 
@@ -448,7 +518,7 @@ export function descriptionDuPays(
   if (ou === null) return "";
   if (domaines === 0) return t.aucun(ou);
   const phrase = t.phrase(compte(domaines, langue), compte(domainesEtat, langue, domaines), ou);
-  const suite = liste.length > 1 ? [t.suite] : domaines > 1 ? [societe.couches] : [];
+  const suite = liste.length > 1 ? [t.suite] : domaines > 1 ? [societe.court.couches] : [];
   return quiTient([
     enSuite(phrase, ...phraseDesExploitants(liste, "domaines", langue)),
     enSuite(phrase, ...suite),
@@ -498,10 +568,10 @@ const LIEUX = [
 ] as const satisfies readonly (readonly [string, readonly Categorie[]])[];
 type Lieu = (typeof LIEUX)[number][0];
 /** How many sites have their retained headquarters in each place, those it is not known for, those that do not answer. */
-type Zones = Record<Lieu, number> & { inconnus: number; muets: number };
+export type Zones = Record<Lieu, number> & { inconnus: number; muets: number };
 
 /** The zones of a list of measured sites; `muet`: it does not answer. */
-function zonesDe(sites: readonly { categorie: Categorie; muet: boolean }[]): Zones {
+export function zonesDe(sites: readonly { categorie: Categorie; muet: boolean }[]): Zones {
   const de = (categories: readonly Categorie[]) =>
     sites.filter((s) => !s.muet && categories.includes(s.categorie)).length;
   const [france, ue, horsUE] = [de(LIEUX[0][1]), de(LIEUX[1][1]), de(LIEUX[2][1])];
@@ -510,7 +580,7 @@ function zonesDe(sites: readonly { categorie: Categorie; muet: boolean }[]): Zon
 }
 
 /** The places that hold some of them, each with its words: « hors de l’Union » alone only follows the Union. */
-function lieuxDe(z: Zones, langue: Langue): { ou: string; n: number; lieu: Lieu }[] {
+export function lieuxDe(z: Zones, langue: Langue): { ou: string; n: number; lieu: Lieu }[] {
   const { lieux } = dictionnaire(langue).reponses.sieges;
   return LIEUX.flatMap(([lieu]) => {
     const ou =
@@ -527,7 +597,7 @@ function lieuxDe(z: Zones, langue: Langue): { ou: string; n: number; lieu: Lieu 
   });
 }
 /** The same place at the end of a sentence: without the comma that encloses « outside France ». */
-const enFin = (ou: string): string => ou.replace(/,$/, "");
+export const enFin = (ou: string): string => ou.replace(/,$/, "");
 
 /**
  * Where the retained headquarters are, for more than one site; then those it is not known for, then those that do not
@@ -535,71 +605,96 @@ const enFin = (ou: string): string => ou.replace(/,$/, "");
  */
 function phrasesDesZones(z: Zones, langue: Langue, part: string | null = null): string[] {
   const lieux = lieuxDe(z, langue).map(({ ou, n, lieu }) => ({ ou, n, part: lieu === "horsUE" ? part : null }));
-  return phrasesDesLieux(lieux, z, langue);
-}
-function phrasesDesLieux(
-  lieux: readonly { ou: string; n: number; part: string | null }[],
-  { inconnus, muets }: Pick<Zones, "inconnus" | "muets">,
-  langue: Langue,
-): string[] {
+  const { inconnus, muets } = z;
   const t = dictionnaire(langue).reponses.sieges;
   const [premier, second] = lieux;
   const total = inconnus + muets + lieux.reduce((somme, { n }) => somme + n, 0);
-  if (muets === total) return [t.muets(compte(total, langue), true)];
+  if (muets === total) return [t.muets(compte(total, langue), true, false)];
   const sieges =
     premier === undefined
       ? [t.aucun]
       : premier.n === total
-        ? [t.tous(enFin(premier.ou), total)]
+        ? [t.tous(premier.ou, total)]
         : total === 2 && second !== undefined
           ? [t.lUnLAutre(enFin(premier.ou), second.ou)]
           : [t.phrase(lieux.map(({ ou, n, part }, i) => t.lieu(ou, compte(n, langue, total), i === 0, part)))];
   // Each of these numbers is alone in its sentence.
   return [
     ...sieges,
-    ...(premier === undefined || inconnus === 0 ? [] : [t.inconnus(compte(inconnus, langue))]),
-    ...(muets === 0 ? [] : [t.muets(compte(muets, langue), false)]),
+    ...(premier === undefined || inconnus === 0 ? [] : [t.inconnus(compte(inconnus, langue), false)]),
+    ...(muets === 0 ? [] : [t.muets(compte(muets, langue), false, false)]),
   ];
 }
 
-type Sites = readonly Pick<DomaineServi, "societe" | "categorie" | "motif">[];
+export type Sites = readonly Pick<DomaineServi, "societe" | "categorie" | "motif">[];
 
-/** Whose sites they are: a ministry's own (« ses »), those of all of them, on their page (« leurs ») or named elsewhere. */
-type DeQui = "ses" | "leurs" | "ministeres";
+/** Whose sites they are: a ministry's own (« ses »), or those of all of them, named on another page. */
+type DeQui = "ses" | "ministeres";
+
+/** Who comes first among the operators of a group of sites. */
+export type Premier =
+  | { cas: "inconnu" }
+  | { cas: "seul"; rang: Rang }
+  | { cas: "premier"; rang: Rang }
+  | { cas: "egalite"; rangs: readonly Rang[]; seuls: boolean }
+  | { cas: "aucun" };
 
 /**
- * Who serves a group of sites: the operator that serves strictly more of them than any other, the only one, or the two
- * that come first together. When as many sites have an operator that is not known, their number alone, rather than
- * something false.
+ * The operator that serves strictly more of the sites than any other, the only one, or the two that come first together.
+ * When as many sites have an operator that is not known, nobody is named, rather than something false.
  */
+export function premierDe(domaines: Sites, groupes: readonly Groupe[]): Premier {
+  const { montres: rangs } = rangsDesExploitants(groupes.filter((g) => g.nom !== null));
+  const [tete] = rangs;
+  // A site that does not answer has no operator; one that answers from a network of no known company has one.
+  const sansNom = domaines.filter((x) => x.societe === null && x.motif !== "ne-repond-pas").length;
+  if (tete === undefined || sansNom >= tete.sites) return { cas: "inconnu" };
+  if (tete.sites === domaines.length) return { cas: "seul", rang: tete };
+  const premiers = rangs.filter((r) => r.sites === tete.sites);
+  if (premiers.length === 1) return { cas: "premier", rang: tete };
+  return premiers.length === 2
+    ? { cas: "egalite", rangs: premiers, seuls: rangs.length === 2 && sansNom === 0 }
+    : { cas: "aucun" };
+}
+
+/** Who serves a group of sites, in words. */
 function phrasesDuPremier(domaines: Sites, groupes: readonly Groupe[], de: DeQui, langue: Langue): string[] {
   const t = dictionnaire(langue).reponses.sieges;
   const total = compte(domaines.length, langue);
-  const { montres: rangs } = rangsDesExploitants(groupes.filter((g) => g.nom !== null));
   const nomDe = (r: Rang, debut: boolean) => nomDansLaPhrase(r.nom ?? "", langue, debut);
-  const [tete] = rangs;
-  if (total.n === 1) return [t.unSeul(tete === undefined ? null : nomDe(tete, false))];
+  const premier = premierDe(domaines, groupes);
+  if (total.n === 1) return [t.unSeul(premier.cas === "seul" ? nomDe(premier.rang, false) : null)];
   const nombre = de === "ses" ? [] : [t.mesures(de, total.texte)];
-  // A site that does not answer has no operator; one that answers from a network of no known company has one.
-  const sansNom = domaines.filter((x) => x.societe === null && x.motif !== "ne-repond-pas").length;
-  if (tete === undefined || sansNom >= tete.sites) return [t.mesures(de, total.texte)];
-  if (tete.sites === total.n)
-    return de === "ses" ? [t.seulExploitant(total, nomDe(tete, false))] : [...nombre, t.tousServis(nomDe(tete, true))];
-  const premiers = rangs.filter((r) => r.sites === tete.sites);
-  const { texte: sites } = compte(tete.sites, langue, total.n);
-  if (premiers.length === 1) return [...nombre, t.premier(de, total.texte, nomDe(tete, true), sites)];
-  if (premiers.length === 2)
-    return [
-      ...nombre,
-      t.exAequo(
-        de,
-        total.texte,
-        premiers.map((r, i) => nomDe(r, i === 0)),
-        sites,
-        rangs.length === 2 && sansNom === 0,
-      ),
-    ];
-  return de === "ses" ? [t.aucunPremier(total.texte)] : nombre;
+  switch (premier.cas) {
+    case "inconnu":
+      return [t.mesures(de, total.texte)];
+    case "seul":
+      return de === "ses"
+        ? [t.seulExploitant(total, nomDe(premier.rang, false))]
+        : [...nombre, t.tousServis(nomDe(premier.rang, true))];
+    case "premier":
+      return [
+        ...nombre,
+        t.premier(de, total.texte, nomDe(premier.rang, true), compte(premier.rang.sites, langue, total.n).texte),
+      ];
+    case "egalite":
+      return [
+        ...nombre,
+        t.exAequo(
+          de,
+          total.texte,
+          premier.rangs.map((r, i) => nomDe(r, i === 0)),
+          compte(premier.rangs[0]?.sites ?? 0, langue, total.n).texte,
+          premier.seuls,
+        ),
+      ];
+    case "aucun":
+      return de === "ses" ? [t.aucunPremier(total.texte)] : nombre;
+    default: {
+      const jamais: never = premier;
+      return jamais;
+    }
+  }
 }
 
 /**
@@ -621,8 +716,9 @@ export function phrasesDesSites(
   const [lieu] = lieuxDe(z, langue);
   if (z.muets === 1) return [...debut, t.muetSeul];
   if (lieu !== undefined) return [...debut, t.un(enFin(lieu.ou))];
-  // The operator was just named: only its parent is missing.
-  return [...debut, premier.societe === null ? t.inconnu : t.inconnuSansMere];
+  if (premier.societe === null) return [...debut, t.inconnu];
+  // The operator was just named: its parent is missing, or the day's measures do not settle it.
+  return [...debut, premier.motif === "mere-non-trouvee" ? t.inconnuSansMere : t.inconnuSeul];
 }
 
 /** A sentence after a colon: its first letter is a small one, unless it begins an operator's name (« OVH SAS »). */
@@ -662,32 +758,32 @@ export function descriptionDuMinistere(
 }
 
 /** A territory's sites by the place of the retained headquarters, as the collection counted them. */
-const zonesDuTerritoire = (r: Repartition): Zones => ({
+export const zonesDuTerritoire = (r: Repartition): Zones => ({
   france: r.france,
   ue: r.ueHorsFrance,
   horsUE: r.horsUE,
   inconnus: r.nonDetermine,
   muets: r.neRepondPas,
 });
-/** The share of its sites outside the Union; none under the number of sites from which the map gives one. */
-const partDuTerritoire = (r: Repartition, langue: Langue): string | null => {
+/**
+ * The share of its sites outside the Union, with one decimal as on the map and in the lists; none under the number of
+ * sites from which the map gives one. `entiere`: without its decimal when it is nought, for a description.
+ */
+export const partDuTerritoire = (r: Repartition, langue: Langue, entiere = false): string | null => {
   const part = r.total < SEUIL_PEU_DE_DOMAINES ? null : pourcentDesSites(r);
   if (part === null) return null;
-  return formats(langue).pourcent(part, Number.isInteger(part) ? 0 : 1);
+  return formats(langue).pourcent(part, entiere && Number.isInteger(part) ? 0 : 1);
 };
 
-/** The operator that serves the most sites of a territory, when the day's index gives it. */
-export type PremierDuTerritoire = { nom: string; sites: number };
-
 /**
- * The local authorities' sites of a territory (« en Bretagne »), or of the whole country (null): who serves the most,
- * then where the retained headquarters are, with the share of those outside the Union that the map shows.
+ * The local authorities' sites of a territory (« en Bretagne »), or of the whole country (null): how many, then where
+ * the retained headquarters are, with the share of those outside the Union that the map shows.
  */
 export function phrasesDuTerritoire(
   ou: string | null,
   r: Repartition | null,
   langue: Langue,
-  premier: PremierDuTerritoire | null = null,
+  entiere = false,
 ): string[] {
   if (r === null || r.total === 0) return [];
   const { territoire: t, sieges } = dictionnaire(langue).reponses;
@@ -701,44 +797,7 @@ export function phrasesDuTerritoire(
       z.muets === 1 ? sieges.muetSeul : seul === undefined ? sieges.inconnuSeul : sieges.phrase([enFin(seul.ou)]),
     ];
   }
-  const nom = premier === null ? "" : nomDansLaPhrase(premier.nom, langue);
-  return [
-    premier === null
-      ? t.mesures(lieu, total.texte)
-      : premier.sites === r.total
-        ? t.tousServis(lieu, total, nom)
-        : t.premier(lieu, total.texte, nom, compte(premier.sites, langue, r.total).texte),
-    ...phrasesDesZones(z, langue, partDuTerritoire(r, langue)),
-  ];
-}
-
-/**
- * What a commune's page says first: how many sites, then where the retained headquarters are, each of the five places
- * by its name (a commune has few sites), those it is not known for, and those that do not answer.
- */
-export function phrasesDeLaCommune(parts: readonly (readonly [PartDeSites, number])[], langue: Langue): string[] {
-  const { reponses, territoires } = dictionnaire(langue);
-  const { resume } = territoires;
-  const de = (part: PartDeSites) => parts.find(([p]) => p === part)?.[1] ?? 0;
-  const total = parts.reduce((somme, [, n]) => somme + n, 0);
-  if (total === 0) return [];
-  const lieux = parts.flatMap(([part, n]) =>
-    part === "non déterminé" || part === "ne répond pas" ? [] : [{ ou: resume.lieux[part], n, part: null }],
-  );
-  const [seul] = lieux;
-  const zones = { inconnus: de("non déterminé"), muets: de("ne répond pas") };
-  return [
-    resume.sites(total, compte(total, langue).texte),
-    ...(total > 1
-      ? phrasesDesLieux(lieux, zones, langue)
-      : [
-          seul !== undefined
-            ? resume.un(seul.ou)
-            : zones.muets === 1
-              ? reponses.sieges.muetSeul
-              : reponses.sieges.inconnuSeul,
-        ]),
-  ];
+  return [t.mesures(lieu, total.texte), ...phrasesDesZones(z, langue, partDuTerritoire(r, langue, entiere))];
 }
 
 /**
@@ -751,7 +810,7 @@ export function descriptionDuTerritoire(nom: string, r: Repartition | null, lang
   if (r === null || r.total === 0) return generale;
   const { territoire: t, sieges } = d.reponses;
   const debut = t.description(nom, compte(r.total, langue));
-  const [, ...suite] = phrasesDuTerritoire("", r, langue);
+  const [, ...suite] = phrasesDuTerritoire("", r, langue, true);
   const lieux = lieuxDe(zonesDuTerritoire(r), langue);
   const courts = lieux.map(({ ou, n }, i) => sieges.lieu(ou, compte(n, langue, r.total), i === 0, null));
   return quiTient([
@@ -767,74 +826,6 @@ export function sommeDesRepartitions(parts: Iterable<Repartition>): Repartition 
   const somme = { ...REPARTITION_VIDE };
   for (const r of parts) for (const cle of Object.keys(somme) as (keyof Repartition)[]) somme[cle] += r[cle];
   return somme;
-}
-
-/**
- * The online services of the list: the operator that serves the most of them, the retained headquarters, those it is not
- * known for, those that do not answer, those that are not measured. Each service counts once for each of its operators.
- */
-export function phrasesDesDemarches(
-  demarches: readonly Pick<DemarcheServie, "mesure">[],
-  societes: IndexSocietes,
-  langue: Langue,
-): string[] {
-  const total = demarches.length;
-  if (total < 2) return [];
-  const { demarches: t, sieges } = dictionnaire(langue).reponses;
-  const ecrit = (n: number) => compte(n, langue, total);
-  const mesurees = demarches.flatMap(({ mesure }) => mesure ?? []);
-  const repondent = mesurees.filter((m) => m.etat === "ok");
-  const servies = new Map<string, number>();
-  for (const cle of repondent.flatMap((m) => [...new Set(m.societes)])) servies.set(cle, (servies.get(cle) ?? 0) + 1);
-  const [tete, second] = [...servies].sort(([, a], [, b]) => b - a);
-  const nom = tete === undefined ? undefined : societes.get(tete[0])?.nom;
-  const sansNom = repondent.filter((m) => m.societes.length === 0).length;
-  const z = zonesDe(mesurees.map(({ categorie, etat }) => ({ categorie, muet: etat !== "ok" })));
-  const lieux = lieuxDe(z, langue);
-  const nonMesurees = total - mesurees.length;
-  return [
-    t.total(ecrit(total).texte),
-    ...(tete !== undefined && nom !== undefined && tete[1] > Math.max(second?.[1] ?? 0, sansNom)
-      ? [t.premier(nomDansLaPhrase(nom, langue, true), ecrit(tete[1]).texte)]
-      : []),
-    ...(lieux.length === 0 ? [] : [sieges.phrase(lieux.map(({ ou, n }, i) => t.lieu(ou, ecrit(n), i === 0)))]),
-    ...(z.inconnus === 0 ? [] : [t.inconnues(compte(z.inconnus, langue))]),
-    ...(z.muets === 0 ? [] : [t.muettes(compte(z.muets, langue))]),
-    ...(nonMesurees === 0 ? [] : [t.nonMesurees(compte(nonMesurees, langue))]),
-  ];
-}
-
-/** The companies and public bodies of the day, and where their retained headquarters are. */
-export function phrasesDesSocietes(societes: IndexSocietes, langue: Langue): string[] {
-  const t = dictionnaire(langue).reponses.societes;
-  const de = (...categories: Categorie[]) =>
-    compte([...societes.values()].filter((s) => categories.includes(s.categorie)).length, langue, societes.size);
-  const inconnues = de("non déterminé");
-  return [
-    t.phrase(compte(societes.size, langue).texte),
-    t.sieges(de("France").texte, de("UE hors France").texte, de("Europe hors UE", "hors d'Europe").texte),
-    ...(inconnues.n === 0 ? [] : [t.sansMere(inconnues)]),
-  ];
-}
-
-/** What the day's collection asked, when the state says it. */
-export function phrasesDeLaQualite(q: Pick<Qualite, "date" | "couverture" | "echecs">, langue: Langue): string[] {
-  const t = dictionnaire(langue).reponses.qualite;
-  const { dateDite, nombre, pourcent } = formats(langue);
-  const { nomsMesures, pourcent: part } = q.couverture;
-  return [
-    ...(nomsMesures === null || part === null
-      ? []
-      : [
-          t.mesures(
-            dateDite(q.date),
-            nombre(nomsMesures),
-            part === 100 ? null : pourcent(part, Number.isInteger(part) ? 0 : 2),
-          ),
-          ...(q.echecs.pourcent === null ? [] : [t.echecs(pourcent(q.echecs.pourcent))]),
-        ]),
-    t.suite,
-  ];
 }
 
 /** Who a signature's keys name, as a sentence says them; a network of no known company once, whatever their number. */
@@ -889,11 +880,12 @@ export function phraseDuDernierChangement(
     const phrase = phraseDUnChangement(premier, nommerLa, langue);
     return t.changement(jour, seul ? phrase : t.pour(premier.domaine, phrase));
   }
-  if (seul) return t.changements(jour, t.noms(changements.map((c) => t.couches[c.couche])));
+  if (seul) return t.changements(jour, t.noms(changements.map((c) => t.couches[c.couche])), false);
   const domaines = [...new Set(changements.map((c) => c.domaine))];
   return t.changements(
     jour,
     domaines.length > DOMAINES_NOMMES ? t.plusieursDomaines(formats(langue).nombre(domaines.length)) : t.noms(domaines),
+    domaines.length === 1,
   );
 }
 

@@ -1,242 +1,362 @@
-// The globe: camera that frames the threads, rotation with inertia, zoom (wheel, pinch, buttons), centring, picking (the
-// threads and the points first, then the land). What it shows is drawn by dessin.ts. Proposal A of the globe.
-import { adoucir, type Options, type Scene } from "./commun";
-import { creerDessin } from "./dessin";
-import { indexPays, lignesDe, surSphere } from "./geo";
+// The live globe: its view (turned with momentum, zoomed around the pointer, brought back to rest), what is under the
+// pointer, its size and its loop. An image is drawn only when the view has changed: at rest, nothing runs.
+import { coinDe, type Mesure, type Options, type Scene } from "./commun";
+import { axe, SOL } from "./fils";
+import { indexPays, lignesDe } from "./geo";
+import { creerRendu, respirer, type Rendu } from "./rendu";
+import { terresDe } from "./terres";
 import {
-  arc,
-  cachePar,
-  DISTANCE_MIN,
-  distanceDeRepos,
-  FOV,
-  garderEnVue,
-  poseDeRepos,
+  cadreAuZoom,
+  DISTANCE,
+  matrice,
   projeter,
-  RAD,
+  REPOS,
+  surSphere,
   viser,
-  zoomPourFil,
-  type Pose,
+  ZOOM_MAX,
+  type Boite,
+  type Lieu,
+  type Vue,
 } from "./vue";
 
-/** The momentum of a turn, one image later; under a thousandth of a degree nobody sees it any more, and it is over. */
-const ralentir = (v: number) => (Math.abs(v) < 0.001 ? 0 : v * 0.92);
+/** How long the globe waits for a graphics card that the browser took back (ms), the page being seen. */
+const SANS_CARTE_MAX = 3000;
+/** « Recentrer »: how long the globe takes to come back (ms). */
+const RETOUR = 1100;
+const borner = (n: number, bas: number, haut: number) => Math.min(haut, Math.max(bas, n));
+/** The shortest way round, in degrees. */
+const tour = (d: number) => d - 360 * Math.round(d / 360);
+/**
+ * The momentum of a turn: what is left of it after a sixtieth of a second. Counted in time, not in images: a slow card and
+ * a screen at 144 Hz bring the globe to rest in the same place, at the same moment.
+ */
+const ELAN = 0.92;
 
-/** The scene, built in steps (the main thread is given back between two of them): settled when it is ready to be drawn. */
-export async function creerGlobe(o: Options): Promise<Scene> {
-  const dessin = await creerDessin(o.canvas, o);
-  const distanceRepos = distanceDeRepos(o.origine, o.fils);
-  const zoomMax = distanceRepos / DISTANCE_MIN;
-  // Read when the land is first asked for: the start does not wait for it.
+/** The scene, built in steps (the main thread is given back between two of them): settled when it is drawn. */
+export async function creerScene(o: Options): Promise<Scene> {
+  const { boite, toile, origine, fils, etiquettes } = o;
+  const tous = [origine, ...fils];
+  const codes = new Set(tous.map((f) => f.code));
+  const pays = o.carte.pays.map(([code, anneaux]) => [code, lignesDe(anneaux)] as const);
+  await respirer();
+  const terres = terresDe({ pays, cotes: lignesDe(o.carte.cotes), frontieres: lignesDe(o.carte.frontieres) });
+  await respirer();
+  let rendu: Rendu | null = await creerRendu(toile, terres, origine, fils);
+  // Read when they are first asked for: the start does not wait for them.
+  let axes: Map<string, ReturnType<typeof axe>> | null = null;
   let index: ReturnType<typeof indexPays> | null = null;
-  const trouverPays = (p: Pose) =>
-    (index ??= indexPays({ pays: o.carte.pays.map(([c, anneaux]) => ({ c, p: lignesDe(anneaux) })) }))(p.lat, p.lon);
-  const repos: Pose = poseDeRepos(o.origine);
-  let lat = o.reprise?.lat ?? repos.lat;
-  let lon = o.reprise?.lon ?? repos.lon;
-  let zoom = Math.min(zoomMax, Math.max(1, o.reprise?.zoom ?? 1));
-  let zoomCible = zoom;
-  let vLon = 0;
-  let vLat = 0;
-  let tenu = false;
-  // At rest the globe does not move at all. It used to breathe around its resting view by 1.5 degrees, but
-  // the poster's lines cannot follow even that: the live lines (a pixel wide, drawn by the GPU) take over from the poster's
-  // (strokes drawn by the browser) at the first movement, and the two differ on one pixel of the disc in eight, so the
-  // picture stepped by itself two seconds after the page showed (measured at 60 images a second). No step beats a swing.
-  // `auRepos`: nothing has been asked of the globe yet (no turn, zoom, flight or recentring); a hover is not a gesture.
-  let auRepos = !o.reduit && o.reprise === null;
-  // `retour`: the flight of « Recentrer », whose landing is told to the page.
-  let cible: { lat: number; lon: number; zoom: number; t0: number; de: { lat: number; lon: number; zoom: number }; retour?: true } | null = null;
-  let maintenant = 0;
-  let largeur = 1;
-  let hauteur = 1;
-  let aspect = 1;
 
-  const distance = () => distanceRepos / zoom;
-  // The points a click may choose (France and the countries of arrival) and the samples of each thread, for the picking.
-  const cibles = [o.origine, ...o.fils].map((f) => ({ code: f.code, p: surSphere(f.lat, f.lon, 1) }));
-  const echantillons = o.fils.map((f) => ({ code: f.code, points: arc(o.origine, f, 40, 1.006) }));
-  const pose = (): Pose => ({ lat, lon });
-  // At the resting view the poster's own lines stay over the live sphere, so that nothing changes when the 3D
-  // starts; the live lines take over at the first movement, or at once on a kept view.
-  let bouge = o.reprise !== null;
-  dessin.montrerTraits(bouge);
-  if (bouge) o.surMouvement?.();
-  const marquerMouvement = () => {
-    if (bouge) return;
-    bouge = true;
-    dessin.montrerTraits(true);
-    o.surMouvement?.();
+  let [large, haut] = [1, 1];
+  let cadre = o.repos();
+  let { lat, lon } = o.reprise ?? REPOS;
+  let zoom = borner(o.reprise?.zoom ?? 1, 1, ZOOM_MAX);
+  let zoomCible = zoom;
+  let [vLat, vLon] = [0, 0];
+  let tenu = false;
+  let allume: string | null = null;
+  let vol: { de: Lieu & { zoom: number }; t0: number } | null = null;
+  /** The place of the globe that a zoom keeps where it is: the one under the pointer. */
+  let ancre: { x: number; y: number; l: Lieu } | null = null;
+  let [image, avant] = [0, 0];
+  let derniere = "";
+  let poses: Boite[] = [];
+  // A phone has more pixels in less room: its lines stay as sharp as those of the still image.
+  const plafond = () => Math.min(cadre.large ? 2 : 3, window.devicePixelRatio || 1);
+  // The density of the moves, which follows the frame rate, and the one in use: the image that stays is always the sharpest.
+  let [dpr, densite] = [Math.min(2, plafond()), plafond()];
+  let [compte, duree] = [0, 0];
+  /** Where the canvas starts in the scene. */
+  let [dx, dy] = [0, 0];
+
+  const vue = (): Vue => ({ lat, lon, d: DISTANCE / zoom, ...cadreAuZoom(cadre, zoom, cadre.large) });
+  const mesure: Mesure = {
+    pret: true,
+    images: 0,
+    dpr,
+    fps: [],
+    vue: () => ({ ...vue(), zoom }),
+    noms: () => poses,
   };
-  /** The picking: the nearest point or thread within a few pixels (more for a finger), otherwise the country under the pointer. */
-  function trouver(nx: number, ny: number, tolerance: number): string | null {
-    const px = ((nx + 1) / 2) * largeur;
-    const py = ((1 - ny) / 2) * hauteur;
-    const d = distance();
-    const sx = (p: [number, number, number]) => {
-      const q = projeter(p, pose(), d, aspect);
-      return { x: q.x * largeur, y: q.y * hauteur, face: q.face };
-    };
-    let meilleur: string | null = null;
-    let dmin = tolerance;
-    for (const c of cibles) {
-      const q = sx(c.p);
-      if (q.face < 0.05) continue;
-      const l = Math.hypot(q.x - px, q.y - py);
-      if (l < dmin) [dmin, meilleur] = [l, c.code];
-    }
-    for (const e of echantillons) {
-      let a: { x: number; y: number } | null = null;
-      for (const p of e.points) {
-        const q = projeter(p, pose(), d, aspect);
-        const b = cachePar(p, pose(), d) ? null : { x: q.x * largeur, y: q.y * hauteur };
-        if (a && b) {
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const l2 = dx * dx + dy * dy || 1;
-          const t = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / l2));
-          // A thread counts for 4 pixels more than a point: every thread starts at France's point, and the pointer on France says
-          // France, not whichever thread runs a hair nearer (France is now at the centre, where they all meet).
-          const l = Math.hypot(px - (a.x + t * dx), py - (a.y + t * dy)) + 4;
-          if (l < dmin) [dmin, meilleur] = [l, e.code];
-        }
-        a = b;
+  window.__sovermap3d = mesure;
+  /** At rest, nothing lit: what the still image shows. */
+  const auRepos = () => zoom === 1 && lat === REPOS.lat && lon === REPOS.lon;
+  /** The still image stays on the screen until the first change: the arrival of the live scene is seen by nobody. */
+  let montree = false;
+
+  function dessiner(force = false) {
+    if (rendu === null) return;
+    const cle = [lat.toFixed(4), lon.toFixed(4), zoom.toFixed(4), auRepos(), allume, large, haut, densite].join();
+    if (cle === derniere && !force) return;
+    derniere = cle;
+    const v = vue();
+    poses = etiquettes.placer(v, zoom, allume);
+    // The canvas has its own corner: what is placed in the scene is placed in it from there.
+    const { cx, cy } = v;
+    const noms = poses.map((b) => ({ ...b, x: b.x - dx, y: b.y - dy }));
+    rendu.peindre({ ...v, cx: cx - dx, cy: cy - dy }, densite, zoom, allume, noms);
+    mesure.images += 1;
+    if (montree || (auRepos() && allume === null)) return;
+    montree = true;
+    o.surImage(true);
+  }
+  function avancer(ms: number) {
+    const dt = borner((ms - avant) / 1000, 0, 0.1);
+    avant = ms;
+    if (vol !== null) {
+      const k = o.reduit ? 1 : 1 - (1 - Math.min(1, (ms - vol.t0) / RETOUR)) ** 3;
+      lat = vol.de.lat + (REPOS.lat - vol.de.lat) * k;
+      lon = vol.de.lon + tour(REPOS.lon - vol.de.lon) * k;
+      zoom = zoomCible = vol.de.zoom + (1 - vol.de.zoom) * k;
+      if (k >= 1) {
+        // The very view of the arrival, not one whole turn away from it.
+        ({ lat, lon } = REPOS);
+        zoom = zoomCible = 1;
+        vol = null;
       }
+      return;
     }
-    if (meilleur) return meilleur;
-    const p = viser(nx, ny, pose(), d, aspect);
-    const code = p && trouverPays(p);
-    return code !== null && cibles.some((c) => c.code === code) ? code : null;
+    const proche = Math.abs(zoomCible - zoom) < 1e-3;
+    zoom = proche || o.reduit ? zoomCible : zoom + (zoomCible - zoom) * (1 - Math.exp(-dt * 12));
+    if (ancre !== null) {
+      // Two steps are enough: the globe turns by what it takes for the place to stay under the pointer.
+      for (let i = 0; i < 2; i += 1) {
+        const l = viser(ancre.x, ancre.y, vue());
+        if (l === null) break;
+        lon += tour(ancre.l.lon - l.lon);
+        lat = borner(lat + ancre.l.lat - l.lat, -60, 72);
+      }
+      if (zoom === zoomCible) ancre = null;
+    }
+    if (tenu) return;
+    const reste = o.reduit ? 0 : ELAN ** (dt * 60);
+    const parcouru = o.reduit ? 1 : (1 - reste) / (1 - ELAN);
+    lon += vLon * parcouru;
+    lat = borner(lat + vLat * parcouru, -60, 72);
+    // What nobody sees any more is over.
+    [vLon, vLat] = [vLon, vLat].map((v) => (Math.abs(v) < 0.002 ? 0 : v * reste)) as [number, number];
+  }
+  /** Quality follows the frame rate of the moves: fewer pixels when it drops, back up when it is comfortable. */
+  function regler(dt: number) {
+    compte += 1;
+    duree += dt;
+    if (duree < 1) return;
+    const fps = compte / duree;
+    mesure.fps.push(Math.round(fps));
+    if (mesure.fps.length > 300) mesure.fps.shift();
+    if (!window.__sovermapQualiteFixe) {
+      if (fps < 45) dpr = Math.max(1, dpr - 0.25);
+      else if (fps > 58) dpr = Math.min(plafond(), dpr + 0.25);
+    }
+    [compte, duree] = [0, 0];
+  }
+  const boucle = (ms: number) => {
+    image = 0;
+    if (document.hidden) return;
+    regler(Math.min(0.1, (ms - avant) / 1000));
+    avancer(ms);
+    const enMouvement = vol !== null || tenu || vLon !== 0 || vLat !== 0 || zoom !== zoomCible;
+    passerA(enMouvement ? dpr : plafond());
+    dessiner();
+    if (enMouvement) relancer();
+    else [compte, duree] = [0, 0];
+  };
+  function relancer() {
+    if (image !== 0 || rendu === null) return;
+    if (performance.now() - avant > 200) avant = performance.now();
+    image = requestAnimationFrame(boucle);
   }
 
-  return {
-    zoomMax,
-    dessiner(t, dt, encore) {
-      maintenant = t;
-      if (cible) {
-        const k = o.reduit ? 1 : adoucir((t - cible.t0) / 1.2);
-        let dLon = cible.lon - cible.de.lon;
-        if (dLon > 180) dLon -= 360;
-        if (dLon < -180) dLon += 360;
-        lon = cible.de.lon + dLon * k;
-        lat = cible.de.lat + (cible.lat - cible.de.lat) * k;
-        zoom = cible.de.zoom + (cible.zoom - cible.de.zoom) * k;
-        zoomCible = zoom;
-        if (k >= 1) {
-          if (cible.retour) o.surRetour?.();
-          cible = null;
-        }
-      } else {
-        // The zoom eases towards its target: a wheel turn or a pinch never jumps.
-        zoom += (zoomCible - zoom) * (o.reduit ? 1 : 1 - Math.exp(-dt * 12));
-        if (!tenu) {
-          lon += vLon;
-          lat = Math.max(-60, Math.min(70, lat + vLat));
-          vLon = ralentir(vLon);
-          vLat = ralentir(vLat);
-        }
-      }
-      // Zoomed in, France stays in the round window: never a screen of empty ocean (vue.ts).
-      ({ lat, lon } = garderEnVue({ lat, lon }, o.origine, distance(), zoom));
-      // A quarter of a pixel or so: from there the live lines are drawn, the poster's can no longer follow.
-      if (Math.abs(lat - repos.lat) > 0.05 || Math.abs(lon - repos.lon) > 0.05 || Math.abs(zoom - 1) > 0.001) marquerMouvement();
-      return dessin.peindre({ lat, lon, distance: distance(), zoom }, dt, encore);
+  /** A resized canvas is empty: it is always drawn again in the same task, and no frame shows the page through it. */
+  function dimensionner() {
+    const [w, h] = [Math.ceil((large - dx) * densite), Math.ceil((haut - dy) * densite)];
+    if (toile.width !== w) toile.width = w;
+    if (toile.height !== h) toile.height = h;
+    // As many pixels as the screen has there: neither shrunk nor stretched, the drawing falls where the still image has it.
+    Object.assign(toile.style, {
+      left: `${dx}px`,
+      top: `${dy}px`,
+      width: `${w / densite}px`,
+      height: `${h / densite}px`,
+    });
+    mesure.dpr = densite;
+  }
+  function passerA(d: number) {
+    if (d === densite) return;
+    densite = d;
+    dimensionner();
+  }
+  function tailler() {
+    [large, haut] = [boite.clientWidth, boite.clientHeight];
+    if (large === 0 || haut === 0) return;
+    cadre = o.repos();
+    densite = plafond();
+    // On a computer it starts where the planet does, its nearest view included: beside it, the words of the page do not
+    // lie over a live canvas, which would change the drawing of their letters. And it starts on a pixel of the screen, where
+    // the browser would put it; the scene may start between two of them.
+    const [k, coin] = [window.devicePixelRatio || 1, coinDe(boite)];
+    const debut = cadre.large ? Math.max(0, cadre.cx - 1.03 * cadre.r) : 0;
+    const caler = (n: number, de: number) => Math.round((n + de) * k) / k - de;
+    [dx, dy] = [caler(debut, coin.left), caler(0, coin.top + window.scrollY)];
+    dimensionner();
+    etiquettes.mesurer();
+    dessiner(true);
+  }
+
+  const parti = new AbortController();
+  // A browser may take the card back (a phone, in the background): everything is put on it again when it is given back.
+  let attente = 0;
+  const compter = () => {
+    window.clearTimeout(attente);
+    if (rendu === null && !document.hidden) attente = window.setTimeout(o.surEchec, SANS_CARTE_MAX);
+  };
+  toile.addEventListener(
+    "webglcontextlost",
+    (e) => {
+      e.preventDefault();
+      rendu = null;
+      montree = false;
+      // The still image returns, and the names with it: the globe at rest.
+      etiquettes.placer({ ...REPOS, d: DISTANCE, ...cadre }, 1, null);
+      o.surImage(false);
+      compter();
     },
-    taille(w, h, dpr) {
-      largeur = w;
-      hauteur = h;
-      aspect = w / h;
-      // The sphere's diameter in the window, at rest.
-      dessin.taille(
-        w,
-        h,
-        dpr,
-        Math.min(w, h) * (1 / Math.sqrt(distanceRepos * distanceRepos - 1) / Math.tan((FOV / 2) * RAD)),
+    { signal: parti.signal },
+  );
+  toile.addEventListener(
+    "webglcontextrestored",
+    () => {
+      creerRendu(toile, terres, origine, fils).then(
+        (r) => {
+          if (parti.signal.aborted) return r.liberer();
+          window.clearTimeout(attente);
+          rendu = r;
+          tailler();
+        },
+        () => undefined,
       );
     },
+    { signal: parti.signal },
+  );
+  // Back on the page: drawn again whatever became of the canvas meanwhile (a phone may empty it).
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      compter();
+      if (document.hidden) return;
+      dessiner(true);
+      relancer();
+    },
+    { signal: parti.signal },
+  );
+  const guet = new ResizeObserver(tailler);
+  tailler();
+  guet.observe(boite);
+  // Its names are measured again with their own font, if the page did not wait for it.
+  if (document.fonts.status !== "loaded")
+    void document.fonts.ready.then(() => {
+      if (!parti.signal.aborted) tailler();
+    });
+
+  return {
     glisser(dx, dy) {
-      auRepos = false;
-      cible = null;
-      tenu = true;
-      // Slower when the globe is larger on the screen: a finger covers the same stretch of ground at any zoom.
-      const k = 0.25 / Math.pow(zoom, 0.9);
-      vLon = -dx * k;
-      vLat = dy * k;
+      [vol, ancre, tenu] = [null, null, true];
+      // A finger covers the same stretch of ground at any size of the globe.
+      const k = 54 / vue().r;
+      [vLon, vLat] = [-dx * k, dy * k];
       lon += vLon;
-      lat = Math.max(-60, Math.min(70, lat + vLat));
+      lat = borner(lat + vLat, -60, 72);
+      relancer();
     },
     lacher() {
       tenu = false;
+      relancer();
     },
-    trouver: (nx, ny, tolerance = 14) => trouver(nx, ny, tolerance),
-    survoler(code) {
-      // A lit thread is a live one.
-      if (code !== null) marquerMouvement();
-      dessin.eclairer(code);
-    },
-    centrer(code) {
-      const f = code === o.origine.code ? o.origine : o.fils.find((x) => x.code === code);
-      if (!f) return;
-      auRepos = false;
-      // The globe turns no more by its own momentum: it would carry on past the end of the move.
-      vLon = 0;
-      vLat = 0;
-      // Between France and the country, so that the thread stays in view; the zoom comes down only as far as it must
-      // for both ends to stay in the round window (a hidden plate that gets the focus is back on the screen).
-      const milieu = { lat: (f.lat + o.origine.lat) / 2, lon: f.code === o.origine.code ? o.origine.lon : (f.lon + o.origine.lon) / 2 };
-      const zoomVoulu = f.code === o.origine.code ? Math.max(zoomCible, 1) : zoomPourFil(o.origine, f, distanceRepos, zoomCible);
-      cible = { lat: Math.max(-50, Math.min(60, milieu.lat)), lon: milieu.lon, zoom: zoomVoulu, t0: maintenant, de: { lat, lon, zoom } };
+    zoomer(facteur, x, y) {
+      vol = null;
+      zoomCible = borner(zoomCible * facteur, 1, ZOOM_MAX);
+      const v = vue();
+      // The buttons zoom on France's place in the scene at rest: the middle of the planet may be out of the window.
+      const ici = projeter(surSphere(origine.lat, origine.lon), { ...REPOS, d: DISTANCE, ...cadre });
+      const [ax, ay] = [x ?? ici.x, y ?? ici.y];
+      const l = viser(ax, ay, v);
+      ancre = l && { x: ax, y: ay, l };
+      relancer();
     },
     recentrer() {
-      auRepos = false;
-      // « Recentrer » ends on France, not on France plus the momentum of a turn that was still running.
-      vLon = 0;
-      vLat = 0;
-      cible = { ...repos, zoom: 1, t0: maintenant, de: { lat, lon, zoom }, retour: true };
+      [vLat, vLon, ancre] = [0, 0, null];
+      vol = { de: { lat, lon, zoom }, t0: performance.now() };
+      relancer();
     },
-    zoomer(facteur, nx, ny) {
-      auRepos = false;
-      const avant = zoomCible;
-      zoomCible = Math.min(zoomMax, Math.max(1, zoomCible * facteur));
-      // Zooming in brings the spot under the pointer a little nearer to the centre of the view.
-      if (nx !== undefined && ny !== undefined && zoomCible > avant && !cible) {
-        const p = viser(nx, ny, pose(), distance(), aspect);
-        if (p) {
-          let dLon = p.lon - lon;
-          if (dLon > 180) dLon -= 360;
-          if (dLon < -180) dLon += 360;
-          const part = Math.min(0.95, (1 - avant / zoomCible) * 1.8);
-          lon += dLon * part;
-          lat = Math.max(-60, Math.min(70, lat + (p.lat - lat) * part));
+    surLaTerre(x, y) {
+      const v = vue();
+      return Math.hypot(x - v.cx, y - v.cy) < v.r;
+    },
+    trouver(x, y, tolerance) {
+      const v = vue();
+      const m = matrice(v);
+      let [code, dmin]: [string | null, number] = [null, tolerance];
+      for (const f of tous) {
+        const p = projeter(surSphere(f.lat, f.lon, SOL), v, m);
+        const d = Math.hypot(p.x - x, p.y - y);
+        if (p.devant && d < dmin) [code, dmin] = [f.code, d];
+      }
+      axes ??= new Map(fils.map((f) => [f.code, axe(origine, f)]));
+      for (const [c, ligne] of axes) {
+        let a: { x: number; y: number } | null = null;
+        for (const q of ligne) {
+          const e = projeter(q, v, m);
+          const b = e.devant ? e : null;
+          if (a !== null && b !== null) {
+            const [dx, dy] = [b.x - a.x, b.y - a.y];
+            const t = borner(((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+            // A thread counts for 4 pixels more than a point: they all start at France's, and the pointer on it says France.
+            const d = Math.hypot(x - a.x - t * dx, y - a.y - t * dy) + 4;
+            if (d < dmin) [code, dmin] = [c, d];
+          }
+          a = b;
         }
       }
+      if (code !== null) return code;
+      const l = viser(x, y, v);
+      index ??= indexPays({ pays: o.carte.pays.map(([c, anneaux]) => ({ c, p: lignesDe(anneaux) })) });
+      const ici = l && index(l.lat, l.lon);
+      return ici !== null && codes.has(ici) ? ici : null;
     },
-    etat: () => ({ lat, lon, zoom: zoomCible, distance: distance(), aspect }),
-    enRepos: () => auRepos && !cible,
-    prete: dessin.pret,
+    survoler(code) {
+      if (code === allume) return;
+      allume = code;
+      relancer();
+    },
+    remesurer() {
+      etiquettes.mesurer();
+      dessiner(true);
+    },
+    etat: () => ({ lat, lon, zoom: zoomCible }),
     instantane(largeurMax) {
-      // The next image, drawn at once: its pixels are taken in the same task (the buffer is not kept between frames).
-      const c = o.canvas;
-      if (c.width < 2 || c.height < 2) return null;
-      // The zoom's range: 1 shows the whole globe and its highest thread, the most is a camera DISTANCE_MIN radii from its centre.
+      if (rendu === null || toile.width < 2) return null;
+      // Drawn at once: its pixels are taken in the same task (the buffer is not kept between two images).
       try {
-        // The kept image has its lines, even before any movement.
-        dessin.montrerTraits(true);
-        const dessinee = dessin.peindre({ lat, lon, distance: distance(), zoom }, 0, true);
-        dessin.montrerTraits(bouge);
-        if (!dessinee) return null;
-        const k = Math.min(1, largeurMax / c.width);
+        dessiner(true);
+        const k = Math.min(densite, largeurMax / large);
         const copie = document.createElement("canvas");
-        copie.width = Math.max(1, Math.round(c.width * k));
-        copie.height = Math.max(1, Math.round(c.height * k));
+        [copie.width, copie.height] = [Math.round(large * k), Math.round(haut * k)];
         const ctx = copie.getContext("2d");
-        if (!ctx) return null;
-        ctx.drawImage(c, 0, 0, copie.width, copie.height);
+        if (ctx === null) return null;
+        ctx.drawImage(toile, dx * k, dy * k, (toile.width / densite) * k, (toile.height / densite) * k);
         // A PNG: the globe stands on a transparent ground, which a JPEG would paint black.
         return copie.toDataURL("image/png");
       } catch {
         return null;
       }
     },
-    liberer: dessin.liberer,
+    liberer() {
+      parti.abort();
+      guet.disconnect();
+      window.clearTimeout(attente);
+      cancelAnimationFrame(image);
+      rendu?.liberer();
+      rendu = null;
+      delete window.__sovermap3d;
+    },
   };
 }

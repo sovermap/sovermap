@@ -35,6 +35,11 @@
   --color-champ: #E2E4E7;
   --color-reflet: rgb(255 255 255 / 0.7);
   --color-lueur: rgb(255 255 255 / 0.62);
+  /* What is written on the planet of the home page: the words, the figure of a country outside the European Union, the sea
+     behind the letters (the mirror of the globe's own colours, lib/design/tokens.ts). */
+  --color-sur-terre: #E4EAF0;
+  --color-accent-sur-terre: #A3BDFF;
+  --color-mer: #0C1624;
   /* The flags of the language switch: a country's own colours, content and not decoration, so they stay as
      they are in forced colours (.drapeau). The only colours of the site that are not the charter's. */
   --color-drapeau-bleu-fr: #0055A4;
@@ -56,10 +61,11 @@
        sm 14   small text (sources, notes, captions, breadcrumb, date, labels), the text of every table, code
        base 16 running text (paragraphs, lists, answers, panels), the controls
        lg 18   the lead (chapô) and the subtitle
-       xl 20   the signs of the zoom keys; on a phone, the title of a long name
-       2xl 24  the title of a section
-       titre   the title of a page: 32 px below 62 rem, 52 px from 62 rem (a long name steps down, lib/titre.ts)
-     The two exceptions that keep their own size: the big figure of the home and those of the Quality page (--text-chiffre). */
+       xl 20   the signs of the zoom keys; on a phone, the title of a site with a very long name
+       2xl 24  the title of a section, the figures of a cartouche and of the gauges, the seat that is retained
+       titre   the title of a page, in two steps (lib/titre.ts): 32 or 28 px below 62 rem, 52 or 38 px from 62 rem; and
+               26 px for a name with a long word on the narrowest phones
+      The exception that keeps its own size: the big figure of the home (--text-chiffre). */
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -67,9 +73,10 @@
   --text-xl: 1.25rem;
   --text-2xl: 1.5rem;
   --text-titre-tel: 2rem;
+  --text-titre-long-tel: 1.75rem;
+  --text-titre-mot-tel: 1.625rem;
   --text-titre: 3.25rem;
   --text-titre-long: 2.375rem;
-  --text-titre-tres-long: 1.875rem;
   --text-chiffre: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
 
   --radius-trait: 2px;
@@ -90,28 +97,37 @@
   --ligne-xl: 1.75rem;
   --ligne-2xl: 1.875rem;
   --ligne-titre-tel: 2.25rem;
+  --ligne-titre-long-tel: 2.125rem;
+  --ligne-titre-mot-tel: 2rem;
   --ligne-titre: 3.625rem;
   --ligne-titre-long: 2.75rem;
-  --ligne-titre-tres-long: 2.25rem;
   --ligne-chiffre: 1.1;
   --entre-lignes: 0.5rem;
   --entre-blocs: 1rem;
   --entre-parties: 2rem;
   --entre-sections: 3rem;
+  --marge-fiche: 1rem;
 }
 /* A link alone on its line is a target of 44 px: a block of such links takes back, above its first line and under its last
    one, the margin nobody sees, so that the eye meets the same space there as beside a text. */
-:where(.pagination, .filtres-perimetre, .texte-sommaire ol, details.releve-note, .carte-lire) {
+:where(.pagination, .filtres-perimetre, details.releve-note, .carte-lire) {
   margin-block: calc((1lh - 44px) / 2);
 }
 
 @media (min-width: 62rem) {
   :root {
     --entre-sections: 4rem;
+    --marge-fiche: 1.5rem;
   }
 }
 
 @layer base {
+  /* The page never moves by itself: a browser would follow a line lower down when a view changes above it. Said on every
+     element: Safari reads it on the root, Edge and Chrome on the body, Firefox on the line it follows. */
+  * {
+    overflow-anchor: none;
+  }
+
   html {
     color-scheme: light;
     background: var(--color-fond);
@@ -282,6 +298,12 @@
     pointer-events: none;
   }
 
+  /* The first line of a page: where one is, and the day of the data at the right on a computer, under it on a phone. */
+  .tete-ligne {
+    display: grid;
+    gap: 0.25rem var(--entre-parties);
+  }
+
   /* The date of the last collection on every page of the full site; past 36 hours, « données en retard » in words
      under a thick rule, never in red (DESIGN.md §1, plan § 6). */
   .fraicheur {
@@ -321,9 +343,11 @@
     color: var(--color-discret);
   }
 
-  .fil-ariane li + li::before {
+  /* The sign ends the word before it: a trail on several lines never starts one with it. The last item is for the ear
+     alone (FilAriane.tsx), and none follows the one before it. */
+  .fil-ariane li:not(:nth-last-child(-n + 2))::after {
     content: "›";
-    margin-right: 0.5rem;
+    margin-left: 0.5rem;
   }
 
   .navigation {
@@ -981,8 +1005,7 @@
   }
 
   /* Spaced capitals only for the question of the home page and for labels of three words at most. */
-  .etiquette-capitales,
-  .texte-sommaire h2 {
+  .etiquette-capitales {
     margin: 0;
     font-family: var(--font-texte);
     font-size: var(--text-sm);
@@ -1000,39 +1023,54 @@
     line-height: var(--ligne-titre-tel);
     font-weight: 600;
     letter-spacing: -0.012em;
+    text-wrap: balance;
+    hyphens: none;
   }
 
-  /* A long name takes a smaller title, so that it runs to three lines at most, at 360 px as on a computer, and is never cut
-     (lib/titre.ts gives the step); the logo keeps its place and its distance, 0.8 em and 0.4 em of the smaller title. The
-     sizes of the title are fixed, in two steps (DESIGN.md §3): the phone's below 62 rem, the computer's from it. The
-     longest names (over 100 characters, the 120 of a ministry's) sit in the text with the logo, so that their lines take
-     the whole width: with the logo in a column of its own, the longest would take a fourth line at 360 px. */
-  .titre-page.titre-immense {
-    display: block;
-  }
-
-  .titre-page.titre-immense > .signe {
-    display: inline-block;
-    margin-top: 0;
-    margin-inline-end: 0.4em;
-    /* At the middle of the line too: the drawing goes a hair under the foot of the letters. */
-    vertical-align: -0.06em;
-  }
-
+  /* The smaller step: a title that is a question or an official name (lib/titre.ts). On a phone it sits in the text with
+     the logo, so that its lines take the whole width. */
   .titre-page.titre-long {
-    font-size: var(--text-xl);
-    line-height: var(--ligne-xl);
+    font-size: var(--text-titre-long-tel);
+    line-height: var(--ligne-titre-long-tel);
   }
 
-  .titre-page.titre-tres-long {
-    font-size: var(--text-lg);
-    line-height: var(--ligne-lg);
+  /* A word that a phone's line would not hold at the full size: only the few longer than the screen break where they must. */
+  .titre-page.nom-insecable .nb {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
-  .titre-page.titre-immense {
-    font-size: var(--text-base);
-    line-height: var(--ligne-base);
-    letter-spacing: 0;
+  @media (max-width: 61.99rem) {
+    .titre-page.titre-long {
+      display: block;
+    }
+
+    .titre-page.titre-long > .signe {
+      display: inline-block;
+      margin-block: 0;
+      margin-inline-end: 0.4em;
+      /* At the middle of the line too: the drawing goes a hair under the foot of the letters. */
+      vertical-align: -0.06em;
+    }
+
+    .titre-page.nom-insecable {
+      font-size: var(--text-titre-long-tel);
+      line-height: var(--ligne-titre-long-tel);
+    }
+  }
+
+  @media (max-width: 24rem) {
+    .titre-page:is(.titre-long, .nom-insecable) {
+      font-size: var(--text-titre-mot-tel);
+      line-height: var(--ligne-titre-mot-tel);
+    }
+  }
+
+  @media (max-width: 61.99rem) {
+    .titre-page.mot-long {
+      font-size: var(--text-xl);
+      line-height: var(--ligne-xl);
+    }
   }
 
   @media (min-width: 62rem) {
@@ -1045,34 +1083,177 @@
       font-size: var(--text-titre-long);
       line-height: var(--ligne-titre-long);
     }
-
-    .titre-page.titre-tres-long {
-      font-size: var(--text-titre-tres-long);
-      line-height: var(--ligne-titre-tres-long);
-    }
-
-    .titre-page.titre-immense {
-      font-size: var(--text-2xl);
-      line-height: var(--ligne-2xl);
-    }
   }
 
-  /* The name of a site breaks after a hyphen or a dot, never inside a word: on a phone, a name that holds a long word takes
-     a smaller title (lib/titre.ts gives the step). Only the few words longer than the screen break where they must. */
-  .titre-page.mot-tres-long .nb {
-    white-space: normal;
-    overflow-wrap: anywhere;
+  /* The head of a page (TetePage.tsx): its title, its facts, then the text and its note, on the two columns of the layers
+     and of the chain. */
+  .tete {
+    --entre-pieces: var(--entre-blocs);
+    display: flex;
+    flex-direction: column;
   }
 
+  .tete > * + * {
+    margin-top: var(--entre-pieces);
+  }
+
+  .tete > .titre-page + :is(.marque-fil, .releve-note) {
+    margin-top: 0.75rem;
+  }
+
+  .tete-corps,
+  .tete-suite {
+    display: flex;
+    flex-direction: column;
+    gap: var(--entre-blocs);
+  }
+
+  /* The line of the last change has nothing to say on some days. */
+  .tete-suite:empty {
+    display: none;
+  }
+
+  /* The cartouche, like the one of a map: one to three facts between two engraved rules, no ground and no card. What comes
+     between the rules of a contents list and of a list of definitions is held the same way. */
+  .cartouche,
+  .texte-sommaire,
+  .texte-section > .definitions {
+    border-block: 1px solid var(--color-trait-fort);
+    /* Drawn in from the sides (the spread of -1px): where an edge falls between two pixels, no light line runs down it. */
+    box-shadow:
+      inset 0 2px 0 -1px var(--color-gravure),
+      0 2px 0 -1px var(--color-gravure);
+  }
+
+  .case {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(62%);
+    align-items: baseline;
+    column-gap: var(--entre-blocs);
+    padding-block: 0.5rem;
+  }
+
+  .case + .case {
+    border-top: 1px solid var(--color-trait);
+  }
+
+  .case dt,
+  .case dd > span {
+    font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
+    color: var(--color-discret);
+  }
+
+  .case dd {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: baseline;
+    column-gap: 0.5rem;
+    margin: 0;
+    text-align: end;
+  }
+
+  .case b {
+    font-family: var(--font-titre);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-wrap: balance;
+  }
+
+  .case .case-mesure {
+    font-size: var(--text-2xl);
+    line-height: var(--ligne-2xl);
+  }
+
+  .case .case-adresse {
+    font-family: var(--font-mono);
+    font-weight: 400;
+  }
+
+  /* The words of a figure go under it, so that the label keeps its line. */
   @media (max-width: 61.99rem) {
-    .titre-page.mot-long {
-      font-size: var(--text-2xl);
-      line-height: var(--ligne-2xl);
+    .case dd:has(> .case-mesure) {
+      flex-direction: column;
+      align-items: flex-end;
+    }
+  }
+
+  @media (min-width: 62rem) {
+    .contenu:has(> .tete) {
+      padding-top: var(--entre-parties);
     }
 
-    .titre-page.mot-tres-long {
-      font-size: var(--text-xl);
-      line-height: var(--ligne-xl);
+    .tete {
+      --entre-pieces: 1.5rem;
+    }
+
+    .tete-ligne {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+    }
+
+    /* The last cell stands over the note of the text: its hairline is in the middle of the space of the two columns. */
+    .cartouche {
+      display: grid;
+      grid-template-columns: repeat(calc(var(--cases) - 1), minmax(0, 1fr)) 21rem;
+    }
+
+    .case {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      padding: 0.75rem var(--entre-blocs);
+    }
+
+    .case:first-child {
+      padding-left: 0;
+    }
+
+    .case + .case {
+      border-top: 0;
+      border-left: 1px solid var(--color-trait);
+    }
+
+    /* The line of a figure for every value: names and figures stand on one base line, from one cell to the next. */
+    .case dd {
+      display: block;
+      font-family: var(--font-titre);
+      font-size: var(--text-2xl);
+      line-height: var(--ligne-2xl);
+      text-align: start;
+    }
+
+    .case dd > span {
+      display: inline-block;
+      font-family: var(--font-texte);
+    }
+
+    .case .case-nom,
+    .case .case-adresse {
+      font-size: var(--text-lg);
+      line-height: var(--ligne-lg);
+    }
+
+    .tete-corps {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      grid-template-rows: auto 1fr;
+      gap: 0 var(--entre-parties);
+      align-items: start;
+    }
+
+    .tete-corps > * {
+      grid-column: 1;
+    }
+
+    .tete-corps > * + .tete-suite {
+      margin-top: var(--entre-blocs);
+    }
+
+    /* The first line of the note stands on the base line of the text beside it. */
+    .chapo + .tete-note {
+      grid-area: 1 / 2 / span 2 / auto;
+      padding-top: 0.25rem;
     }
   }
 
@@ -1169,19 +1350,16 @@
     margin-bottom: 0.75rem;
   }
 
-  /* Quality page: the notice of a delay. */
-  .bulletin-retard {
-    margin: 0;
-    padding-top: 0.75rem;
-    border-top: 3px solid var(--color-encre);
-    font-size: var(--text-lg);
-    line-height: var(--ligne-lg);
-  }
-
   .releve {
     display: flex;
     flex-direction: column;
     gap: var(--entre-blocs);
+  }
+
+  /* The measure of a text (DESIGN.md §9): a paragraph or a note is never wider than the text of the head of a page. */
+  :is(.contenu, .releve) > :is(p, details),
+  .liste-societes p {
+    max-width: 48rem;
   }
 
   .releve:has(> h2) {
@@ -1224,79 +1402,70 @@
     border-block-start: 2px solid var(--color-encre);
   }
 
-  /* Names and their values (components/texte/Paires.tsx), one drawing on every page: the value at the right edge, on the
-     first line of the name. On a computer the list takes half of the column, so that the eye goes from a name to its value
-     without a guide; a long one takes the two halves, its rows level from one half to the other. The first row has a space
-     above its words, for its tint under the pointer: the block takes it back, so that its first line sits as far from what
-     comes before as a paragraph does. */
+  /* The panel of every data table and list (DESIGN.md §5): a hairline, a tone between the page and a plate, nothing else. */
+  .fiche,
+  .groupes,
   .paires {
-    margin: -0.75rem 0 0;
+    margin: 0;
+    overflow: clip;
+    border: 1px solid var(--color-trait-fort);
+    border-radius: var(--radius-plaque);
+    background: color-mix(in srgb, var(--color-plaque) 50%, var(--color-fond));
   }
 
-  .paires > div {
+  :is(.fiche, .groupes) p {
+    margin: 0;
+  }
+
+  /* Names and their values (components/texte/Paires.tsx): the value at the right, on the first line of the name; on a
+     computer in the two halves of the panel, their rows level. An entry draws the hairlines above it and at its right; the
+     edge of the panel covers those of its first row and of its last column. The operators of a ministry, each with its
+     sites (.groupes), stand in the same way. */
+  :is(.paires, .groupes) > div {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(50%, 1fr) minmax(0, auto);
     align-items: baseline;
-    column-gap: 1rem;
-    padding: 0.75rem 0;
-    border-bottom: 1px solid var(--color-trait);
+    gap: 0.25rem 1rem;
+    margin-top: -1px;
+    padding: 0.75rem var(--marge-fiche);
+    border-top: 1px solid var(--color-trait);
+    box-shadow: 1px 0 var(--color-trait);
   }
 
-  .paires dt {
-    color: var(--color-discret);
-  }
-
-  .paires dt a {
-    color: var(--color-encre);
-  }
-
-  .paires .hors-ue dt {
-    color: inherit;
-  }
-
-  .paires dd {
-    margin: 0;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
+  .groupes :is(ul, .releve-note) {
+    grid-column: 1 / -1;
   }
 
   @media (min-width: 62rem) {
     .paires {
-      inline-size: calc((100% - var(--entre-parties)) / 2);
-    }
-
-    .paires-longues {
       display: grid;
       grid-template: repeat(var(--rangs), auto) / repeat(2, minmax(0, 1fr));
       grid-auto-flow: column;
-      column-gap: var(--entre-parties);
-      inline-size: auto;
     }
   }
 
-  .releve-note {
+  /* A note; « Citer cette page », a reference to copy; the label and the count of a filter; in a table, the headings and the
+     second line of a name. */
+  .releve-note,
+  .citer p,
+  .filtre-liste :is(label, p),
+  .fiche :is(thead th, .d) {
     margin: 0;
     font-size: var(--text-sm);
     line-height: var(--ligne-sm);
     color: var(--color-discret);
   }
 
-  /* « Citer cette page »: a reference to copy; its address wraps after its slashes and its dots (Valeur.tsx). */
-  .citer p {
-    margin: 0;
-    font-size: var(--text-sm);
-    line-height: var(--ligne-sm);
-    color: var(--color-discret);
-  }
-
+  /* Its address wraps after its slashes and its dots (Valeur.tsx). */
   .citer-adresse {
     font-family: var(--font-mono);
   }
 
-  /* A table that follows a source's edition (the démarches): it scrolls sideways inside its frame rather than be
-     clipped by the page's, whatever the edition's words. */
-  .tableau-defilant {
-    overflow-x: auto;
+  @media (min-width: 62rem) {
+    .citer > .bouton {
+      align-self: flex-start;
+    }
   }
 
   /* The tools of a long table: the search of its rows, and the choice of sort. */
@@ -1310,192 +1479,387 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
     font-size: var(--text-sm);
     line-height: var(--ligne-sm);
     color: var(--color-discret);
   }
 
-  /* The state of the proof of a company's seat, drawn before it (F.6): an established seat is a full square, a parent
-     company not found an empty one, a seat not determined a hatched one. The words are in the legend and for the readers. */
-  .legende-preuve {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--text-sm);
-    line-height: var(--ligne-sm);
-    color: var(--color-discret);
+  .tris > span {
+    margin-inline-end: 0.75rem;
   }
 
-  .preuve {
-    display: inline-block;
-    inline-size: 0.625rem;
-    block-size: 0.625rem;
-    margin-inline-end: 0.5rem;
-    vertical-align: -0.05em;
-    border: 1.5px solid var(--color-encre);
-    box-sizing: border-box;
-  }
+  @media (min-width: 62rem) {
+    .outils-tableau {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      column-gap: var(--entre-parties);
+      align-items: start;
+    }
 
-  .preuve-trouvee {
-    background: var(--color-encre);
-  }
-
-  .preuve-sans {
-    background: transparent;
-  }
-
-  .preuve-inconnue {
-    border-color: var(--color-discret);
-    background: repeating-linear-gradient(45deg, var(--color-discret) 0 1.5px, var(--color-fond) 1.5px 4px);
-  }
-
-  .releve-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: var(--text-sm);
-    line-height: var(--ligne-sm);
-  }
-
-  .releve-table th,
-  .releve-table td {
-    padding: 0.75rem 0.5rem 0.75rem 0;
-    border-bottom: 1px solid var(--color-trait);
-    text-align: left;
-    vertical-align: baseline;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .releve-table th {
-    font-weight: 600;
-    color: var(--color-discret);
-  }
-
-  /* A number is flush right, in digits of one width, in every table: the units stand under the units. The
-     heading of a number column is flush right with it. */
-  .releve-table :is(th, td).nombre {
-    padding-inline-start: 1rem;
-    text-align: right;
-  }
-
-  /* Only a figure stays on one line: the heading of a number column may wrap, or a long one (« French government
-     domains ») would push the next column out of a phone. */
-  .releve-table td.nombre {
-    white-space: nowrap;
-  }
-
-  /* A column of text that follows a column of numbers has its own space, and the last cell ends on the rule. */
-  .releve-table .nombre + :is(th, td):not(.nombre) {
-    padding-inline-start: 1rem;
-  }
-
-  .releve-table :is(th, td):last-child {
-    padding-inline-end: 0;
-  }
-
-  /* On a phone the spaces round a number are half as wide: the home table must hold in 328 px with its short words on
-     one line. */
-  @media (max-width: 40rem) {
-    .releve-table :is(th, td).nombre,
-    .releve-table .nombre + :is(th, td):not(.nombre) {
-      padding-inline-start: 0.5rem;
+    /* Level with the field, under its label. */
+    .outils-tableau .tris {
+      padding-top: calc(var(--ligne-sm) + var(--entre-lignes));
     }
   }
 
-  .releve-table thead th {
-    padding-top: 0;
-    border-bottom-color: var(--color-trait-fort);
+  /* The data table (components/texte/Fiche.tsx). Each row is a grid of the same columns (--c): the name, then its number at
+     the right, who serves it and from where (.s), and the rest in grey under the name (.d). A row never says a thing by its
+     colour alone: a seat outside the Union has its words. */
+  .fiche {
+    width: 100%;
+    overflow-wrap: anywhere;
   }
 
-  /* The engraved line under the headings is the top edge of the first row, drawn as its background: as a shadow of each
-     heading's box it also showed the box's sides, pale upright lines, wherever a column ends between two pixels. */
-  .releve-table tbody:first-of-type tr:first-child > * {
-    background-image: linear-gradient(var(--color-gravure) 1px, transparent 1px);
+  .fiche,
+  .fiche :is(thead, tbody, tfoot) {
+    display: block;
   }
 
-  /* A row answers the pointer with a quiet tint; with a fine pointer the light of the pointer lies on it (below). */
-  .releve-table tbody tr:hover > * {
-    background-color: var(--color-survol);
+  .fiche tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--c);
+    grid-template-rows: auto 1fr;
+    align-items: baseline;
+    column-gap: calc(var(--marge-fiche) - 0.5rem);
+    padding: 0.75rem var(--marge-fiche);
+    border-bottom: 1px solid var(--color-trait);
   }
 
-  .releve-table tbody th {
+  .fiche tr[hidden] {
+    display: none;
+  }
+
+  /* The hairline of the last row, whichever a search leaves last, goes under the edge of the panel. */
+  .fiche > :last-child {
+    margin-bottom: -1px;
+  }
+
+  .fiche :is(th, td),
+  .fiche .d {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    text-align: start;
     font-weight: 400;
-    color: var(--color-encre);
   }
 
-  .releve-table tbody th.hors-ue {
-    color: var(--color-accent);
+  /* The headings stand at the bottom, over their columns, whether the name has a second line or not. */
+  .fiche thead tr {
+    align-items: end;
+    border-color: var(--color-encre);
   }
 
-  /* The total closes the table: in full ink, heavier than the rows it adds up. */
-  .releve-table tfoot :is(th, td) {
+  .fiche thead th:first-child {
+    grid-area: 1 / 1 / span 2;
+  }
+
+  .fiche thead tr:has(.d) th:first-child {
+    grid-row: 1;
+  }
+
+  .fiche thead .n {
+    grid-row: 1 / span 2;
+  }
+
+  .fiche thead .s {
+    align-self: end;
+  }
+
+  .fiche :is(tbody, tfoot) th,
+  .paires dt a {
     font-weight: 600;
+  }
+
+  .fiche .n,
+  .paires dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fiche td.n,
+  .paires dd {
+    font-weight: 500;
+  }
+
+  .fiche td.n {
+    white-space: nowrap;
+  }
+
+  .fiche .s {
+    grid-area: 1 / 2 / span 2;
+    align-self: start;
+  }
+
+  .fiche .s > * {
+    display: block;
+  }
+
+  .fiche .d {
+    grid-area: 2 / 1;
+  }
+
+  .fiche tbody .d:not(:empty) {
+    margin-top: 0.25rem;
+  }
+
+  :is(.fiche, .groupes) b {
+    font-weight: 500;
+  }
+
+  :is(.fiche, .paires) .z {
+    font-weight: 400;
+    color: var(--color-discret);
+  }
+
+  .fiche .d > [data-l]::before {
+    content: attr(data-l) var(--p);
+  }
+
+  /* The address of a démarche, then its sector. On a phone the sector goes to the next line whole, and the point between them
+     is only seen beside the address: at the start of a line it falls outside the edge, which hides it. */
+  @media (max-width: 61.99rem) {
+    .a-la-suite {
+      display: flex;
+      flex-wrap: wrap;
+      margin-left: -0.75rem;
+      clip-path: inset(0 0 0 0.75rem);
+    }
+
+    .a-la-suite > * {
+      min-width: 0;
+      padding-left: 0.75rem;
+    }
+
+    .point-milieu {
+      display: inline-block;
+      width: 0.75rem;
+      margin-left: -0.75rem;
+      text-align: center;
+    }
+  }
+
+  /* One sign for a link, its underline, under the words that name it: the first words of a ministry are all the same. */
+  .fiche a:has(u) {
+    font-weight: 400;
+    text-decoration: none;
+    color: var(--color-discret);
+  }
+
+  .fiche u {
+    font-weight: 600;
+    text-decoration-color: color-mix(in srgb, currentColor 48%, transparent);
     color: var(--color-encre);
   }
 
-  /* Quality page, proposal B (« les garde-fous »): a fine scale per guard, its limit a tick, its value a dot. */
+  /* The link of a name takes its whole row; the link of an operator, inside, the height of a finger. */
+  :is(.fiche th, .paires dt) > a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .fiche :is(td, thead) a {
+    position: relative;
+    z-index: 1;
+    padding-block: 1rem;
+  }
+
+  /* Folded: a row is a block, its number in the corner, level with the first line of the name, which goes around it. */
+  @media (max-width: 61.99rem) {
+    .plie tr {
+      --p: "";
+      display: block;
+    }
+
+    .plie .n:nth-child(2) {
+      position: absolute;
+      top: 0.75rem;
+      right: var(--marge-fiche);
+    }
+
+    .plie tbody th::before {
+      content: "";
+      float: right;
+      width: var(--n);
+      height: 1lh;
+    }
+
+    .plie thead :is(.s, .d, .n + .n),
+    .fiche-m td.n.z,
+    .suite {
+      display: none;
+    }
+
+    .fiche-l .n + .n {
+      text-align: left;
+    }
+
+    .plie :is(.s, .n + .n),
+    .fiche-m td::after {
+      margin-top: 0.25rem;
+      font-size: var(--text-sm);
+      line-height: var(--ligne-sm);
+    }
+
+    .fiche-l .s + .d:not(:empty),
+    .fiche-l .n + .n + .s {
+      margin-top: 0;
+    }
+
+    .fiche-l :is(.s > *, [data-l]) {
+      padding-left: var(--marge-mots);
+    }
+
+    .fiche-l .s > ::before,
+    .fiche-l [data-l]::before {
+      content: var(--a);
+      display: inline-block;
+      width: var(--marge-mots);
+      margin-left: calc(-1 * var(--marge-mots));
+      color: var(--color-discret);
+    }
+
+    .fiche-l .s > * + ::before {
+      content: var(--b);
+    }
+
+    .fiche-l [data-l]::before {
+      content: attr(data-l);
+    }
+
+    /* The numbers of a ministry one after the other, each before its word; a nought says nothing more. */
+    .fiche-m .n + .n {
+      display: inline-block;
+      margin-right: 1rem;
+    }
+
+    .fiche-m td::after {
+      content: " " attr(data-l);
+      font-weight: 400;
+    }
+
+    .fiche-m td:not(.hors-ue)::after {
+      color: var(--color-discret);
+    }
+  }
+
+  /* The guards of the Quality page: a thread from 0 to twice the limit, heavy up to the value, the limit across its middle.
+     On a computer the name and the value stand on its left. */
   .reglettes {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
+    display: grid;
+    gap: 2rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .reglette p {
+  .reglettes li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 2rem;
+  }
+
+  .reglettes p {
     margin: 0;
   }
 
-  .reglette-chiffres {
-    color: var(--color-discret);
+  .reglettes :is(.reglette-nom, .reglette-fil, .reglette-limite) {
+    grid-column: 1 / -1;
+  }
+
+  .reglette-valeur,
+  .hist-nombre {
+    font-family: var(--font-titre);
+    font-size: var(--text-2xl);
+    line-height: var(--ligne-2xl);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .reglette-fil {
+    position: relative;
+    height: 2rem;
+    background:
+      linear-gradient(var(--color-encre) 0 0) 50% 0 / 2px 100% no-repeat,
+      linear-gradient(var(--color-discret) 0 0) 0 50% / 100% 1px no-repeat;
+  }
+
+  .reglette-fil i {
+    position: absolute;
+    inset: 14px auto auto 0;
+    width: clamp(12px, var(--part) + 6px, 100%);
+    height: 4px;
+    background: linear-gradient(90deg, var(--color-encre) calc(100% - 12px), transparent 0);
+  }
+
+  .reglette-fil i::after,
+  .hist-jour::before {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+  }
+
+  .reglette-fil i::after {
+    inset: -4px 0 auto auto;
+    width: 12px;
+    height: 12px;
+    background: var(--color-encre);
+  }
+
+  .reglette-limite {
+    position: relative;
+    text-align: center;
+  }
+
+  .reglette-limite > [aria-hidden] {
+    position: absolute;
+    left: 0;
+  }
+
+  .reglettes :is(.reglette-limite, .reglette-verdict) {
     font-size: var(--text-sm);
     line-height: var(--ligne-sm);
   }
 
-  .reglette-echelle {
-    display: block;
-    width: 100%;
-    height: 1.25rem;
-    margin-top: 0.5rem;
-    overflow: visible;
-  }
-
-  .reglette-base {
-    stroke: var(--color-trait-fort);
-    stroke-width: 1px;
-  }
-
   .reglette-limite {
-    stroke: var(--color-encre);
-    stroke-width: 2px;
+    color: var(--color-discret);
   }
 
-  .reglette-point {
-    fill: var(--color-encre);
+  /* On a phone the verdict stands beside the value, on its line. */
+  .reglette-verdict {
+    grid-area: 2 / 2;
+  }
+
+  @media (min-width: 62rem) {
+    .reglettes li {
+      grid-template-columns: 24rem minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .reglettes .reglette-nom {
+      grid-area: 1 / 1;
+    }
+
+    .reglettes .reglette-fil {
+      grid-area: 1 / 2;
+    }
+
+    .reglettes .reglette-limite {
+      grid-area: 2 / 2;
+    }
+
+    .reglette-verdict {
+      text-align: end;
+    }
   }
 
   /* A page whose blocks take the whole width: the Radiographie, the lists, the territories, the home. Still one column,
      centred: wider, never moved to a side. */
   .contenu-large {
     max-width: 72rem;
-  }
-
-  /* The Radiographie (DESIGN.md §5 and §8): numbered layers, each with its source, its date and its level; at the
-     computer, two columns, the layers on the left and the chain on the right, which stays in view. The layer reached
-     from the chain lights up (surface-2, « couche lue »). */
-  .radiographie {
-    display: flex;
-    flex-direction: column;
-    gap: var(--entre-parties);
-  }
-
-  /* Its own gap is the one of two parts: a titled section adds what is missing, so that two sections are as far apart as on every page. */
-  .radiographie .releve:has(> h2) {
-    margin-top: calc(var(--entre-sections) - var(--entre-parties));
   }
 
   /* The two modes are one key of two halves, like the two languages: the one that is shown is the reversed half. */
@@ -1552,19 +1916,8 @@
     }
   }
 
-  .radiographie-colonnes {
-    display: grid;
-    gap: var(--entre-parties);
-  }
-
-  .radiographie-colonnes > * {
-    min-width: 0;
-  }
-
-  .radiographie-colonnes h2 {
-    margin: 0 0 0.5rem;
-  }
-
+  /* The layers of a record (DESIGN.md §5 and §8), numbered, over the whole width: each with its level, its source and its
+     date. */
   .couches {
     display: grid;
     gap: 0.75rem;
@@ -1591,9 +1944,8 @@
     scroll-margin-top: 1rem;
   }
 
-  /* The layer that is read (reached from the chain, or from the address) is the page's own tone, a step darker. */
-  .couche:target,
-  .couche[data-lue] {
+  /* The layer reached from the chain, or from the address, is the page's own tone, a step darker. */
+  .couche:target {
     border-color: var(--color-trait-fort);
     background-color: var(--color-surface-2);
   }
@@ -1615,7 +1967,7 @@
     font-weight: 600;
   }
 
-  /* The number of a layer sits in a ring, the ring of the layer that is read in the ink. */
+  /* The number of a layer sits in a ring. */
   .couche-numero {
     display: inline-grid;
     place-items: center;
@@ -1631,11 +1983,6 @@
     line-height: var(--ligne-sm);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-  }
-
-  .couche[data-lue] .couche-numero {
-    border-color: var(--color-encre);
-    color: var(--color-encre);
   }
 
   .couche-valeur,
@@ -1655,8 +2002,8 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* The level of a layer, at a glance: a full square when confirmed, a half square when probable, a hatched one when not
-     determined (the same family of marks as the proof of a company's seat). */
+  /* The level of a layer, at a glance, the points of the chain: full when confirmed, hollow when probable, hollow and
+     crossed out when not determined. */
   .niveau-couche {
     display: inline-flex;
     align-items: center;
@@ -1674,7 +2021,8 @@
     display: inline-block;
     inline-size: 0.75rem;
     block-size: 0.75rem;
-    border: 1.5px solid var(--color-encre);
+    border: 2px solid var(--color-encre);
+    border-radius: 50%;
     box-sizing: border-box;
   }
 
@@ -1682,13 +2030,9 @@
     background: var(--color-encre);
   }
 
-  .niveau-probable .niveau-pastille {
-    background: linear-gradient(90deg, var(--color-encre) 50%, transparent 50%);
-  }
-
   .niveau-inconnu .niveau-pastille {
     border-color: var(--color-discret);
-    background: repeating-linear-gradient(45deg, var(--color-discret) 0 1.5px, var(--color-fond) 1.5px 4px);
+    background: linear-gradient(45deg, transparent 42%, var(--color-discret) 42% 58%, transparent 58%);
   }
 
   .couche-valeur p,
@@ -1716,97 +2060,358 @@
     color: var(--color-discret);
   }
 
+  /* On a computer, the source and the date of a layer stand beside its values. */
+  @media (min-width: 62rem) {
+    .couche {
+      display: grid;
+      /* The second column starts with the page's own (20 rem), under the edge of the plate and its padding. */
+      grid-template-columns: minmax(0, 1fr) calc(19rem - 1px);
+      column-gap: var(--entre-parties);
+    }
+
+    .couche-titre {
+      grid-column: 1 / -1;
+    }
+
+    .couche-meta {
+      padding: 0.25rem 0 0;
+    }
+  }
+
+  /* The chain, « le fil » (DESIGN.md §8): one thread of 2 px and the points of the logo, from a site, or a company, to the
+     seat that is retained. The thread is the ink's inside the Union and the accent's outside; the gate is the stroke across
+     it, with its word. Upright by default; on one line on a computer. */
   .chaine {
+    --fil: 2px;
+    --dedans: var(--color-encre);
+    --sens: 180deg;
+    --seuil: 44px;
+    container-type: inline-size;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .chaine li {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    padding: 0.5rem 0 0.5rem 1rem;
-    border-left: 1px solid var(--color-trait-fort);
+  /* No level is said (who owns whom): the thread is thin, and neutral as long as it stays in the Union. */
+  .chaine-nue {
+    --fil: 1px;
+    --dedans: var(--color-discret);
   }
 
-  .chaine a {
-    color: var(--color-discret);
+  /* At the head of a record, between two engraved rules. */
+  .chaine-cartouche {
+    padding-block: 1rem;
+    border-block: 1px solid var(--color-trait-fort);
+    box-shadow:
+      inset 0 2px 0 -1px var(--color-gravure),
+      0 2px 0 -1px var(--color-gravure);
+  }
+
+  .chaine-etape {
+    --apres: var(--dedans);
+    --point: var(--color-encre);
+    position: relative;
+    min-width: 0;
+    padding: 0 0 1.5rem 2rem;
     font-size: var(--text-sm);
     line-height: var(--ligne-sm);
+    color: var(--color-discret);
   }
 
-  .chaine li[data-lue] {
-    border-left-color: var(--color-encre);
-    background: var(--color-surface-2);
+  .chaine-etape:last-child {
+    padding-bottom: 0;
   }
 
-  .chaine li[data-lue] a {
-    color: var(--color-encre);
+  .chaine-etape[data-apres] {
+    --apres: var(--color-accent);
   }
 
-  /* The chain, « le fil »: a thread with a node per step, like the globe's. */
-  .chaine-b {
-    margin-block: -0.5rem;
+  .chaine-etape[data-dehors] {
+    --point: var(--color-accent);
   }
 
-  /* The step being read has a ground: it starts under the title of the chain, never against it. */
-  @media (min-width: 62rem) {
-    .chaine-b {
-      margin-block-start: 0;
-    }
+  .chaine-etape p {
+    margin: 0;
   }
 
-  .chaine-b li {
+  .chaine-etape .chaine-nom {
+    font-size: var(--text-base);
+    line-height: var(--ligne-base);
+    font-weight: 600;
+    color: var(--point);
+    text-wrap: balance;
+  }
+
+  .chaine-etape .chaine-nom.valeur {
+    font-weight: 500;
+  }
+
+  .chaine-etape .chaine-nom:not(:last-child) {
+    margin-bottom: 0.25rem;
+  }
+
+  .chaine-fin .chaine-nom {
+    font-family: var(--font-titre);
+    font-size: var(--text-2xl);
+    line-height: var(--ligne-2xl);
+  }
+
+  .chaine-etape[data-trait] .chaine-nom {
+    font-weight: 400;
+    color: var(--color-discret);
+  }
+
+  .chaine-point {
+    position: absolute;
+    top: 5px;
+    left: 0;
+    z-index: 1;
+    box-sizing: border-box;
+    inline-size: 12px;
+    block-size: 12px;
+    border: 2px solid var(--point);
+    border-radius: 50%;
+    background: var(--point);
+  }
+
+  .chaine-etape[data-tirets] > .chaine-point {
+    background: var(--color-fond);
+  }
+
+  .chaine-etape[data-trait] > .chaine-point {
+    display: none;
+  }
+
+  /* What goes on from a step: to the point of the next one, through the gate that stands before it (--seuil: from the gate
+     to the end of the line). */
+  .chaine-etape::after {
+    content: "";
+    position: absolute;
+    top: 21px;
+    bottom: -1px;
+    left: calc(6px - var(--fil) / 2);
+    width: var(--fil);
+    background: var(--apres);
+  }
+
+  .chaine-etape[data-trait="passe"]::after {
+    top: 0;
+  }
+
+  .chaine-etape[data-seuil]::after {
+    bottom: calc(-3.375rem - 1px);
+    background: linear-gradient(var(--sens), var(--apres) calc(100% - var(--seuil)), var(--color-accent) 0);
+  }
+
+  .chaine-etape[data-suite="tirets"]::after {
+    mask: repeating-linear-gradient(var(--sens), transparent 0 6px, #000 6px 14px);
+  }
+
+  /* The thread stops half way to what is not known. */
+  .chaine-etape[data-suite="arrete"]::after {
+    bottom: 50%;
+  }
+
+  .chaine-etape[data-suite="fin"]::after {
+    display: none;
+  }
+
+  /* The gate: a stroke across the thread, and its word on the same line. */
+  .chaine-porte {
     position: relative;
-    display: grid;
-    grid-template-columns: 1.25rem minmax(0, 1fr);
-    column-gap: 0.5rem;
-    padding: 0.5rem 0;
-    border-left: none;
+    height: 3.375rem;
+    color: var(--color-accent);
   }
 
-  .chaine-b li::before {
+  .chaine-porte::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: calc(-2rem - 6px);
+    width: 24px;
+    height: 2px;
+    background: var(--color-accent);
+  }
+
+  .chaine-etape[data-porte] > .chaine-point {
+    top: calc(3.375rem + 5px);
+  }
+
+  .chaine-etape[data-porte]::after {
+    top: calc(3.375rem + 21px);
+  }
+
+  /* Several operators: the thread of the site goes down on the left (::before), and each branch leaves it
+     (.chaine-trait). */
+  .chaine-fourche > :not(:first-child) {
+    margin-left: 2rem;
+  }
+
+  .chaine-fourche > :first-child::after {
+    bottom: 0;
+  }
+
+  .chaine-fourche > :is([data-bus], [data-tete])::before,
+  .chaine-trait {
     content: "";
     position: absolute;
     top: 0;
     bottom: 0;
-    left: calc(0.625rem - 0.5px);
-    width: 1px;
-    background: var(--color-trait-fort);
+    left: -27px;
+    width: 2px;
+    background: var(--color-encre);
   }
 
-  .chaine-b li:first-child::before {
-    top: 1rem;
+  .chaine-fourche > [data-tete="derniere"]::before {
+    bottom: auto;
+    height: 12px;
   }
 
-  .chaine-b li:last-child::before {
-    bottom: calc(100% - 1rem);
+  .chaine-trait {
+    top: 10px;
+    width: 21px;
+    height: 2px;
   }
 
-  .chaine-b .chaine-noeud {
-    position: relative;
-    z-index: 1;
-    grid-row: 1 / span 2;
-    justify-self: center;
-    margin-top: 0.25rem;
-    fill: var(--color-fond);
-    stroke: var(--color-encre);
-    stroke-width: 1.5px;
+  [data-porte] > .chaine-trait {
+    top: 0;
+    width: 34px;
+    height: calc(3.375rem + 1px);
+    background:
+      linear-gradient(var(--color-encre) 0 0) 0 0 / 100% 2px no-repeat,
+      linear-gradient(var(--color-encre) 11px, var(--color-accent) 0) 100% 0 / 2px 100% no-repeat;
   }
 
-  .chaine-b li[data-lue] .chaine-noeud {
-    fill: var(--color-encre);
-  }
+  @media (min-width: 62rem) {
+    .chaine-cartouche {
+      padding-block: 1.5rem;
+    }
 
-  .chaine-b li[data-hors-ue] .chaine-noeud {
-    fill: var(--color-accent);
-    stroke: var(--color-accent);
-  }
+    /* A line for the word, one for the thread (32 px, the height of the gate), one for the word of the gate, one for the
+       name. */
+    .chaine-ligne {
+      --fin: 14rem;
+      --larges: calc(var(--colonnes) - 1);
+      --pas: calc((100cqw - var(--fin)) / var(--larges));
+      --tige: calc(var(--pas) / 2);
+      display: grid;
+      grid-template-columns: repeat(var(--larges), minmax(0, 1fr)) var(--fin);
+      row-gap: var(--entre-parties);
+    }
 
-  .chaine-b a,
-  .chaine-b li > span {
-    grid-column: 2;
+    .chaine-ligne > .chaine-etape {
+      --sens: 90deg;
+      --seuil: calc(var(--tige) - 6px);
+      grid-area: var(--ligne, 1) / var(--rang);
+      display: grid;
+      grid-template-rows: 1.375rem 2rem auto;
+      align-content: start;
+      padding: 0 1.5rem 0 0;
+    }
+
+    .chaine-ligne > [data-ligne-porte] {
+      grid-template-rows: 1.375rem 2rem 2rem auto;
+    }
+
+    .chaine-ligne > .chaine-fin {
+      padding-right: 0;
+    }
+
+    .chaine-ligne .chaine-mot {
+      grid-area: 1 / 1;
+    }
+
+    .chaine-ligne .chaine-corps {
+      grid-area: -2 / 1;
+    }
+
+    .chaine-ligne .chaine-fin:not([data-trait]) .chaine-nom {
+      font-size: var(--text-titre-tel);
+      line-height: var(--ligne-titre-tel);
+    }
+
+    .chaine-ligne > .chaine-etape > .chaine-point {
+      top: 2rem;
+    }
+
+    .chaine-ligne > .chaine-etape::after {
+      top: calc(2.375rem - var(--fil) / 2);
+      bottom: auto;
+      left: 18px;
+      width: calc(var(--saut) * var(--pas) - 24px);
+      height: var(--fil);
+    }
+
+    .chaine-ligne > [data-suite="arrete"]::after {
+      width: calc((var(--saut) - 0.5) * var(--pas) - 18px);
+    }
+
+    .chaine-ligne > [data-trait]::after,
+    .chaine-ligne > :not([data-tete])::before {
+      display: none;
+    }
+
+    .chaine-ligne .chaine-porte {
+      position: absolute;
+      top: 3.625rem;
+      left: calc(-1 * var(--tige));
+      height: auto;
+      white-space: nowrap;
+    }
+
+    .chaine-ligne .chaine-porte::before {
+      top: -2.25rem;
+      left: -1px;
+      width: 2px;
+      height: 2rem;
+    }
+
+    /* The thread divides on the right of the site, one line for each branch. */
+    .chaine-fourche.chaine-ligne {
+      --debut: clamp(18rem, 28vw, 25rem);
+      --larges: 2;
+      --pas: calc((100cqw - var(--fin) - var(--debut)) / 2);
+      grid-template-columns: var(--debut) repeat(2, minmax(0, 1fr)) var(--fin);
+    }
+
+    .chaine-ligne > :not(:first-child) {
+      margin: 0;
+    }
+
+    .chaine-fourche.chaine-ligne > :first-child {
+      grid-row: 1 / span var(--branches);
+      padding-right: 6.5rem;
+    }
+
+    .chaine-fourche.chaine-ligne > :first-child::after {
+      width: calc(var(--debut) - 6.125rem);
+    }
+
+    .chaine-ligne > [data-tete] {
+      --tige: 2.5rem;
+    }
+
+    .chaine-ligne > [data-tete]::before {
+      bottom: calc(-1 * var(--entre-parties));
+      left: -5rem;
+    }
+
+    .chaine-ligne > [data-tete="premiere"]::before {
+      top: calc(2.375rem - 1px);
+    }
+
+    .chaine-ligne > [data-tete="derniere"]::before {
+      bottom: auto;
+      height: calc(2.375rem + 1px);
+    }
+
+    .chaine-ligne > .chaine-etape > .chaine-trait {
+      top: calc(2.375rem - 1px);
+      left: -5rem;
+      width: calc(5rem - 6px);
+      height: 2px;
+      background: linear-gradient(90deg, var(--color-encre) 2.5rem, var(--apres) 0);
+    }
   }
 
   /* The companies (D.2): a list of entries on fine rules; a company's domains in columns at the computer. */
@@ -1842,21 +2447,6 @@
     line-height: var(--ligne-sm);
   }
 
-  /* The lists' proposed forms: A the table, B the groups, C the index. Alphabetical, never a ranking. */
-  .liste-releve {
-    margin-top: 0;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .liste-releve .nombre {
-    text-align: right;
-    white-space: nowrap;
-  }
-
-  .liste-releve tbody th a {
-    font-weight: 600;
-  }
-
   /* Links of the same rank: side by side, each on its own line when there is no room. */
   .rangee-liens {
     display: flex;
@@ -1864,96 +2454,38 @@
     gap: 0.5rem 1.5rem;
   }
 
-  .liste-controle {
-    display: block;
-    color: var(--color-discret);
-    font-size: var(--text-sm);
-    line-height: var(--ligne-sm);
-  }
-
-  /* At the phone, each row is a small grid: the name, then the seat below it, the count on the right. The headers stay
-     visible above the rows, laid out like them, so that no figure loses its label. */
-  @media (max-width: 40rem) {
-    .liste-releve tr {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      column-gap: 1rem;
-      padding: 0.5rem 0;
-      border-bottom: 1px solid var(--color-trait);
-    }
-
-    .liste-releve th,
-    .liste-releve td {
-      padding: 0;
-      border-bottom: 0;
-    }
-
-    /* Beaten by nothing above: the card has no column space, and its headings carry no engraved line of their own. */
-    .releve-table.liste-releve tr > :is(th, td, .nombre, .nombre + *) {
-      padding-inline: 0;
-    }
-
-    .releve-table.liste-releve thead th {
-      white-space: normal;
-    }
-
-    .releve-table.liste-releve tbody tr:first-child > * {
-      background-image: none;
-    }
-
-    .liste-releve thead tr {
-      padding-top: 0;
-    }
-
-    .liste-releve th:not(.nombre),
-    .liste-releve td:not(.nombre) {
-      grid-column: 1;
-    }
-
-    .liste-releve td:not(.nombre) {
-      color: var(--color-discret);
-    }
-
-    /* The accent of « outside the EU » stays at the phone too (DESIGN.md § 1.2: everywhere). */
-    .liste-releve td.hors-ue {
-      color: var(--color-accent);
-    }
-
-    .liste-releve .nombre {
-      grid-column: 2;
-      grid-row: 1;
-    }
-  }
-
-  /* A touch target is 44 px at least (.claude/rules/ui.md): the links of the foot, of a chain, of a list of companies, of a
-     layer and of a table's first column, on a phone and with a coarse pointer. */
+  /* A touch target is 44 px at least (.claude/rules/ui.md): the links of the foot, of a chain, of a list and of a layer, on
+     a phone and with a coarse pointer. */
   @media (pointer: coarse), (max-width: 48rem) {
     .pied-liens a,
     .rangee-liens a,
-    .chaine-b a,
-    .liste-societes a,
-    .paires a,
-    .releve-table tbody th a {
+    .liste-societes a {
       /* Never a flex box: it would drop the spaces between the words' spans (components/texte/Valeur.tsx). */
       display: inline-block;
       min-inline-size: 44px;
       padding-block: max(0px, calc((44px - 1lh) / 2));
     }
 
-    /* A name on two lines keeps the figures of its row level with its first line: a block's baseline is its first line's,
-       an inline block's its last. */
-    .paires a,
-    .releve-table tbody th a {
-      display: block;
-      inline-size: fit-content;
+    /* The target goes over the space around its line, and pushes nothing: the rows are as on a computer. */
+    .liste-societes a {
+      margin-block: min(0px, calc((1lh - 44px) / 2));
     }
 
-    /* The target goes over the space around its line, and pushes nothing: the rows are as on a computer. */
-    .chaine-b a,
-    .liste-societes a,
-    .paires a,
-    .releve-table tbody th a {
-      margin-block: min(0px, calc((1lh - 44px) / 2));
+    /* The word of a step and its name follow each other: the target of the one goes up, of the other down. */
+    .chaine-mot a,
+    .chaine-nom a {
+      display: inline-block;
+      min-inline-size: 44px;
+    }
+
+    .chaine-mot a {
+      margin-top: calc(1lh - 44px);
+      padding-top: calc(44px - 1lh);
+    }
+
+    .chaine-nom a {
+      margin-bottom: min(0px, calc(1lh - 44px));
+      padding-bottom: max(0px, calc(44px - 1lh));
     }
 
     /* In a line of text, the space around an inline link widens its target and moves nothing. */
@@ -1986,34 +2518,65 @@
     margin-top: calc(var(--entre-sections) - var(--entre-blocs));
   }
 
-  /* The contents of a long text page (F.9): a short numbered list under the chapo, in the reading column. */
+  /* The contents of a long text page (F.9): a numbered list under the lead, in the column, between two engraved rules. */
   .texte-sommaire {
-    margin-top: 1rem;
     padding-block: 0.75rem;
-    border-block: 1px solid var(--color-trait);
   }
 
   .texte-sommaire h2 {
-    margin-bottom: 0.5rem;
+    margin: 0;
+    font-family: var(--font-titre);
+    font-size: var(--text-lg);
+    line-height: var(--ligne-lg);
+    font-weight: 600;
   }
 
   .texte-sommaire ol {
-    padding-left: 2rem;
-    list-style: decimal;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: partie;
   }
 
+  /* A block, so that the number stays beside its first line. Each link is a target of 44 px. */
   .texte-sommaire li {
-    max-width: 68ch;
-    font-size: var(--text-base);
-    line-height: var(--ligne-base);
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    counter-increment: partie;
   }
 
-  /* A block, so that the number stays beside its first line. */
+  .texte-sommaire li::before {
+    content: counter(partie);
+    padding-block: calc((44px - 1lh) / 2);
+    color: var(--color-discret);
+    font-variant-numeric: tabular-nums;
+  }
+
   .texte-sommaire a {
-    display: block;
     inline-size: fit-content;
     padding-block: calc((44px - 1lh) / 2);
     text-wrap: pretty;
+  }
+
+  /* A list of definitions: the term on a line of its own, then what it means; on a computer, two to a row. */
+  .definitions dt {
+    font-family: var(--font-titre);
+    font-size: var(--text-lg);
+    line-height: var(--ligne-lg);
+    font-weight: 600;
+  }
+
+  .definitions dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .definitions > div {
+    padding-block: 0.75rem;
+  }
+
+  .definitions > div + div {
+    border-top: 1px solid var(--color-trait);
   }
 
   .texte-section p,
@@ -2030,7 +2593,7 @@
 
   /* Running text is justified, its words cut at the end of a line in the language of the page (DESIGN.md §6): the
      paragraphs of the text pages (the answers, the glossary and the method included), the lead of each page (« .chapo »),
-     and what is said of the figure in time (« .hist-d »).
+     and what is said of the figure in time (« .hist »).
      Never the home's text, whose column beside the globe is too narrow, nor a title, a list, a table, a key, a label, a note,
      a caption, a figure, an address or a name. A value, an address or a name that must stay whole is never cut (« .nb », « .valeur »). Only from
      40 rem: on a phone the lines are too short, and justifying them leaves wide gaps between words (measured in Firefox,
@@ -2039,7 +2602,7 @@
   @media (min-width: 40rem) {
     .texte-section p,
     .chapo,
-    .hist-d > p {
+    .hist > p {
       text-align: justify;
       text-justify: inter-word;
       hyphens: auto;
@@ -2052,7 +2615,7 @@
     .chapo .valeur,
     .chapo .nb,
     .chapo code,
-    .hist-d .nb {
+    .hist .nb {
       hyphens: manual;
     }
   }
@@ -2121,26 +2684,56 @@
   }
 
   /* A computer, from 62 rem: every page takes the 72 rem of the lists and the
-     maps, the same edges as the ministries' page. A page of text keeps ONE column, across the whole width, its text at the
-     one size of running text (never growing with the screen), a looser line, and its contents on three columns. Nothing else
-     changes, and nothing at all below 62 rem. */
+     maps, the same edges as the ministries' page. A page of text keeps one column, as wide as the text of the head of every
+     page, its contents on three columns and its definitions on two. Nothing changes below 62 rem. */
   @media (min-width: 62rem) {
     .contenu {
       max-width: 72rem;
     }
 
-    .contenu:not(.contenu-large) .texte-section li {
+    .texte-section > :is(p, ul):not(.fichiers),
+    .texte-sources {
+      max-width: 48rem;
+    }
+
+    .texte-section li {
       max-width: none;
     }
 
-    .contenu:not(.contenu-large) .texte-sommaire ol {
+    .texte-sommaire ol {
       columns: 3;
-      column-gap: 3rem;
+      column-gap: var(--entre-parties);
     }
 
-    .contenu:not(.contenu-large) .texte-sommaire li {
-      max-width: none;
+    .texte-sommaire li {
       break-inside: avoid;
+    }
+
+    .definitions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .definitions > div:nth-child(odd) {
+      padding-right: var(--entre-blocs);
+    }
+
+    .definitions > div:nth-child(even) {
+      padding-left: var(--entre-blocs);
+      border-left: 1px solid var(--color-trait);
+    }
+
+    .definitions > div:nth-child(2) {
+      border-top: 0;
+    }
+
+    /* The last of an odd number takes the whole row, its text as wide as the page's. */
+    .definitions > div:nth-child(odd):last-child {
+      grid-column: 1 / -1;
+    }
+
+    .definitions > div > dd {
+      max-width: 48rem;
     }
   }
 
@@ -2152,6 +2745,24 @@
 
   .texte-revision {
     margin-top: 1rem;
+  }
+
+  /* What comes after the head of a page is a part of its own; a section brings its own space. */
+  .tete:not(:has(+ :not(nav) > h2)) {
+    margin-bottom: calc(var(--entre-parties) - var(--entre-blocs));
+  }
+
+  /* The name of a long list and what it is, over its table: a part of the page, without the rule of a section. */
+  .tete-de-liste > p:first-child {
+    font-family: var(--font-titre);
+    font-size: var(--text-lg);
+    line-height: var(--ligne-lg);
+    font-weight: 600;
+  }
+
+  .tete-de-liste > .releve-note {
+    margin-top: 0.25rem;
+    max-width: 48rem;
   }
 
   .liste-domaines {
@@ -2167,6 +2778,13 @@
     break-inside: avoid;
   }
 
+  /* A long name in one piece goes into the space between two columns, rather than leave its last letters on a second line. */
+  @media (min-width: 62rem) {
+    .liste-domaines li:has(.nb-long) {
+      margin-right: -1.5rem;
+    }
+  }
+
   /* The Atlas (D.2, DESIGN.md §8): the question in spaced capitals, the headline figure, its neighbours, the globe. */
   .question {
     margin: 0;
@@ -2177,12 +2795,6 @@
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--color-discret);
-  }
-
-  .atlas-chiffre {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
   }
 
   .chiffre-titre {
@@ -2202,118 +2814,70 @@
     line-height: var(--ligne-lg);
   }
 
-  .atlas-voisins,
-  .atlas-sous-chiffres {
-    display: flex;
-    flex-wrap: wrap;
+  .atlas-voisins {
+    display: grid;
     gap: 0.25rem 1.5rem;
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-
-  /* The small figures under the definition read at the size of the text (16 px), not smaller, on an engraved rule. */
-  .atlas-sous-chiffres {
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--color-trait-fort);
-    box-shadow: 0 -1px 0 var(--color-gravure);
-    font-size: var(--text-base);
-    line-height: var(--ligne-base);
+    font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
     color: var(--color-discret);
   }
 
+  /* The first screen of the home (DESIGN.md §8): the planet, as wide as the window, behind the words. Its pieces are laid out
+     with those of the page itself (the date of the data comes before them, whatever the page). On a phone, one under the
+     other: the figure and its sentence, the globe and what is said of it, then the rest. */
   .atlas-haut,
-  .atlas-texte {
-    display: flex;
-    flex-direction: column;
-    gap: var(--entre-blocs);
+  .atlas-chiffre {
+    display: contents;
   }
 
-  .atlas-globe {
-    position: relative;
+  /* A narrow column: its lines start on the left and end where their words do. */
+  .atlas-definition,
+  .demarche > p {
+    text-align: start;
+    hyphens: manual;
   }
 
-  /* At the computer, the text on the left and the whole globe on the right, both in the first screen (DESIGN.md §8). The
-     size of the globe is with the scene's rules (below, outside any layer). */
-  @media (min-width: 62rem) {
-    .atlas-haut {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: var(--entre-parties);
-      align-items: center;
-      /* The two rows hold their content and the pair is centred against the globe: no void between the figures and the search. */
-      align-content: center;
-    }
-
-    /* The search under the figures, on the left; the globe on the right (on a phone: the search after the globe). */
-    .atlas-haut {
-      grid-template-areas: "texte globe" "recherche globe";
-    }
-
-    .atlas-texte {
-      grid-area: texte;
-    }
-
-    .atlas-globe-bloc {
-      grid-area: globe;
-    }
-
-    .atlas-recherche {
-      grid-area: recherche;
-      align-self: start;
-    }
-  }
-
-  /* A phone: the first screen of the home holds the figure, its definition, the whole globe, its buttons and its legend.
-     The two lists of small figures come after the globe (a visual order only: the reading order of the page is
-     unchanged, and none of them is a link or a control). The top of every page is tighter. Under 360 px of height
-     nothing is cut: the page scrolls. */
   @media (max-width: 61.99rem) {
     .contenu {
       padding-top: 1rem;
     }
 
-    .atlas-haut {
-      gap: 0.5rem;
-    }
-
-    .atlas-texte,
-    .atlas-chiffre {
-      display: contents;
-    }
-
-    .atlas-haut .question {
-      order: 1;
-    }
-
+    .atlas-haut .question,
     .atlas-haut .chiffre-titre {
-      order: 2;
+      order: -9;
+      margin-bottom: calc(var(--entre-lignes) - var(--entre-blocs));
     }
 
     .atlas-haut .atlas-definition {
-      order: 3;
+      order: -8;
       font-size: var(--text-base);
       line-height: var(--ligne-base);
     }
 
-    .atlas-haut .atlas-globe-bloc {
-      order: 4;
+    .atlas-haut > :is(.scene, .releve-note, .scene-pied) {
+      order: -7;
     }
 
-    /* The figures, then the sentence that explains them: two blocks, as far apart as anywhere else. */
     .atlas-haut .atlas-voisins {
-      order: 5;
-      margin-top: calc(var(--entre-blocs) - 0.5rem);
+      order: -6;
     }
 
-    .atlas-haut .atlas-recherche {
-      order: 7;
-      margin-top: calc(var(--entre-parties) - 0.5rem);
+    .fraicheur:has(+ .atlas-haut) {
+      order: -5;
+      margin-top: calc(0.25rem - var(--entre-blocs));
     }
 
-    .atlas-globe-bloc .releve-note {
-      font-size: var(--text-sm);
-      line-height: var(--ligne-sm);
+    .atlas-recherche {
+      order: -4;
+      margin-top: calc(var(--entre-parties) - var(--entre-blocs));
+    }
+
+    .atlas-haut .demarche {
+      order: -3;
+      margin-top: calc(var(--entre-parties) - var(--entre-blocs));
     }
 
     /* The line where the search will say what it found takes no room as long as it is empty. */
@@ -2322,28 +2886,126 @@
     }
   }
 
-  /* A computer under 860 px of height (a laptop's 1366 × 768): the top of the page is tighter, so that the globe stays whole
-     in the first screen (its size is with the scene's rules, below). */
-  @media (min-width: 62rem) and (max-height: 860px) {
-    .contenu {
-      padding-top: 2rem;
+  /* On a computer: the words on the left, the planet behind them and out of the window on the right and at the bottom, what is
+     said of it above the names, its keys on it. The planet takes the height of the screen; the last row, what is left. */
+  @media (min-width: 62rem) {
+    .contenu:has(> .atlas-haut) {
+      --marge-scene: 2rem;
+      display: grid;
+      grid-template-columns: 30rem minmax(0, 1fr);
+      grid-template-rows: repeat(6, auto) 1fr;
+      gap: 0;
+      padding-top: 0;
+    }
+
+    .atlas-haut ~ * {
+      grid-column: 1 / -1;
+      min-width: 0;
+    }
+
+    .atlas-haut ~ .releve:has(> h2) {
+      margin-top: var(--entre-sections);
+    }
+
+    .atlas-haut > *,
+    .atlas-chiffre > *,
+    .fraicheur:has(+ .atlas-haut) {
+      grid-column: 1;
+      position: relative;
+      z-index: 1;
+      will-change: transform;
+    }
+
+    .atlas-haut > .question {
+      grid-row: 1;
+      margin-block: var(--marge-scene) var(--entre-lignes);
+    }
+
+    .chiffre-titre {
+      grid-row: 2;
+    }
+
+    .atlas-definition {
+      grid-row: 3;
+      margin-block: var(--entre-lignes) var(--entre-blocs);
+    }
+
+    .atlas-voisins {
+      grid-row: 4;
+      grid-template-columns: max-content max-content;
+    }
+
+    .atlas-voisins li:first-child {
+      grid-column: 1 / -1;
+    }
+
+    .fraicheur:has(+ .atlas-haut) {
+      grid-row: 5;
+      margin-top: 0.25rem;
+    }
+
+    .atlas-recherche {
+      grid-row: 6;
+      margin-top: var(--entre-parties);
+    }
+
+    /* The empty line of the search's state is a part of the space. */
+    .atlas-haut > .demarche {
+      grid-row: 7;
+      align-self: start;
+      margin-block: calc(var(--entre-parties) - var(--ligne-sm) - var(--entre-lignes)) var(--marge-scene);
+    }
+
+    .atlas-haut > .scene {
+      grid-area: 1 / 1 / 8 / -1;
+      justify-self: center;
+      z-index: 0;
+      will-change: auto;
+    }
+
+    .atlas-haut > .releve-note {
+      grid-area: 1 / 2 / 5 / 3;
+      align-self: start;
+      justify-self: end;
+      inline-size: min(100% - var(--entre-parties), 35rem);
+      margin-top: var(--marge-scene);
+    }
+
+    .atlas-haut > .scene-pied {
+      grid-area: 7 / 2 / 8 / 3;
+      align-self: end;
+      justify-self: end;
+      margin-bottom: var(--marge-scene);
     }
   }
 
-  /* « hors UE » in the home's table: the word, and before it a small square of the accent, as the legend of the map has. */
-  .atlas-haut ~ .releve td.hors-ue::before {
-    content: "";
-    display: inline-block;
-    inline-size: 0.5rem;
-    block-size: 0.5rem;
-    margin-inline-end: 0.5rem;
-    background: var(--color-accent);
-    vertical-align: 0.05em;
+  /* A low screen (a laptop): the same page, closer, its two keys still in the first screen. */
+  @media (min-width: 62rem) and (max-height: 52rem) {
+    .contenu:has(> .atlas-haut) {
+      --marge-scene: 1rem;
+    }
+
+    .atlas-recherche {
+      margin-top: 1.5rem;
+    }
   }
 
-  /* Its words stay on one line on a narrow phone: the country's name takes the second line. */
-  .atlas-haut ~ .releve td:last-child {
-    white-space: nowrap;
+  @media (min-width: 62rem) and (max-height: 49rem) {
+    .atlas-definition {
+      margin-bottom: 0.75rem;
+      font-size: var(--text-base);
+      line-height: var(--ligne-base);
+    }
+
+    .atlas-recherche {
+      margin-top: 1rem;
+    }
+
+    .atlas-haut > .demarche {
+      --touche: 44px;
+      gap: 0.75rem;
+      margin-block: calc(var(--entre-blocs) - var(--ligne-sm) - var(--entre-lignes)) 0.5rem;
+    }
   }
 
   /* The search (D.2): a field, its state said aloud, its results with their categories. */
@@ -2465,14 +3127,56 @@
     color: var(--color-discret);
   }
 
-  /* How to read the globe: a native disclosure under the scene's one sentence. Opened, its text is a bubble over the page,
-     attached to its button and above it: it leaves the flow, so that nothing else moves (the button keeps its size). */
+  /* How to read the globe: a native disclosure beside the keys of the globe. Opened, its text is a bubble over the page, as
+     wide as the row it is in and above it: it leaves the flow, so that nothing else moves (the button keeps its size). */
   .atlas-lire {
-    position: relative;
-    margin-block: calc(var(--entre-lignes) + (1lh - 44px) / 2) calc((1lh - 44px) / 2);
     font-size: var(--text-sm);
     line-height: var(--ligne-sm);
     color: var(--color-discret);
+  }
+
+  /* The keys of the globe, on a phone under it, on a computer on the planet, in its own light words. */
+  .scene-pied {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .scene-outils {
+    display: flex;
+    flex: none;
+    gap: 0.5rem;
+  }
+
+  /* The sentence of the still image takes the room of the keys. */
+  .scene-aide {
+    display: grid;
+    align-items: center;
+    inline-size: 12rem;
+    min-height: 44px;
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
+    color: var(--color-discret);
+  }
+
+  @media (min-width: 62rem) {
+    .scene-pied {
+      column-gap: 2rem;
+    }
+
+    /* A thin sign is pale on its light key: it is drawn heavier, at the same size. */
+    .scene-outils .bouton-zoom {
+      font-weight: 700;
+      -webkit-text-stroke: 0.4px;
+    }
+
+    .scene-pied :is(summary, .scene-aide) {
+      color: var(--color-sur-terre);
+      outline-color: var(--color-sur-terre);
+    }
   }
 
   /* What opens in place, « How to read this globe », « How to read this map » and a company's whole statement of control: a
@@ -2506,7 +3210,7 @@
   .atlas-lire p {
     position: absolute;
     inset-inline: 0;
-    bottom: 100%;
+    bottom: calc(100% + 0.5rem);
     z-index: 3;
     box-sizing: border-box;
     max-width: 42rem;
@@ -2518,8 +3222,7 @@
     box-shadow: inset 0 1px 0 var(--color-reflet);
   }
 
-  /* The home's way in (proposals of the home page): the approach in three sentences, then the entrances. What
-     every proposal shares is here; each proposal's own rules are in its own block, further down. */
+  /* The approach in three sentences, then its two keys. */
   .demarche {
     display: flex;
     flex-direction: column;
@@ -2540,8 +3243,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    min-height: 3.5rem;
-    padding: 0.75rem 1rem;
+    min-height: var(--touche, 3.5rem);
+    padding: 0.5rem 1rem;
     border: 1px solid var(--color-trait);
     border-radius: var(--radius-plaque);
     background-color: var(--color-plaque);
@@ -2559,45 +3262,14 @@
     border-color: var(--color-trait-fort);
   }
 
-  /* An entrance is one link: its name, one line, and an arrow that is drawn, never written (DESIGN.md §5). Under the
-     pointer it changes colour and underline only: nothing moves (DESIGN.md §7). */
-  .contenu a.entree:not(.bouton):not(.etiquette-pays) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 1rem;
-    align-items: center;
-    min-height: 48px;
-    text-decoration: none;
-  }
-
-  .entree-nom {
-    font-family: var(--font-titre);
-    font-size: var(--text-lg);
-    line-height: var(--ligne-lg);
-    font-weight: 600;
-  }
-
-  .entree-phrase {
-    grid-column: 1;
-    font-size: var(--text-base);
-    line-height: var(--ligne-base);
-    color: var(--color-discret);
-    text-wrap: pretty;
-  }
-
-  /* The arrow itself is drawn in the markup (components/atlas/Fleche.tsx), the same in every key and plate: here only its
-     place, its size (it never shrinks) and its colour, which is all the pointer changes. */
-  .entree-fleche {
+  /* The arrow is drawn in the markup (components/atlas/Fleche.tsx): here only its size (it never shrinks) and its colour. */
+  .demarche-fleche {
     flex: none;
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: center;
     inline-size: 1.25rem;
     block-size: 1.25rem;
     color: var(--color-encre);
   }
 
-  .entree:hover .entree-nom,
   .demarche-lien:hover .demarche-nom {
     text-decoration: underline;
     text-decoration-color: var(--color-accent);
@@ -2605,47 +3277,170 @@
     text-underline-offset: 0.24em;
   }
 
-  .entree:hover .entree-fleche,
-  .demarche-lien:hover .entree-fleche {
+  .demarche-lien:hover .demarche-fleche {
     color: var(--color-accent);
   }
 
-  /* Proposal A, « Chiffre et recherche » (the home page): the figure, the three sentences and the search lead
-     on the left, the globe on the right as it is; under them, the way in is six plates in two columns (never three
-     cards in a row), then the small figures on a line of their own. On a phone the three sentences follow the globe. */
-  .entrees-grille .entrees-liste {
+  /* Countries in full, one after the other, with their number of domains; the number takes the accent outside the EU. */
+  .pays-autres {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
+    gap: var(--entre-blocs);
+    margin-top: var(--entre-blocs);
+    font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
+    color: var(--color-discret);
   }
 
-  @media (min-width: 40rem) {
-    .entrees-grille .entrees-liste {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  .pays-autres > * {
+    margin: 0;
+  }
+
+  .pays-suite {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    padding: 0;
+    list-style: none;
+    color: var(--color-encre);
+  }
+
+  .contenu .pays-suite a:not(.bouton) {
+    white-space: nowrap;
+    text-decoration-line: none;
+  }
+
+  .contenu .pays-suite a:hover {
+    text-decoration-line: underline;
+  }
+
+  .pays-suite b {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Under a finger, each line is 44 px high: a target never covers another. What is too much above and below is taken back. */
+  @media (max-width: 61.99rem), (pointer: coarse) {
+    .pays-suite {
+      row-gap: 0;
+      margin-block: calc((var(--ligne-sm) - 44px) / 2);
+    }
+
+    .pays-suite a {
+      display: block;
+      padding: calc((44px - var(--ligne-sm)) / 2) 0.25rem;
+      margin-inline: -0.25rem;
     }
   }
 
-  /* Two plates of a row are as tall as each other: their names stay level, and each phrase right under its name. */
-  .contenu .entrees-grille a.entree:not(.bouton):not(.etiquette-pays) {
-    grid-template-rows: auto 1fr;
-    align-items: start;
-    block-size: 100%;
-    min-height: 5rem;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--color-trait);
-    border-radius: var(--radius-plaque);
-    background-color: var(--color-plaque);
-    box-shadow: inset 0 1px 0 var(--color-reflet);
+  /* The three other shares of the day, side by side between two hairlines; one under the other on a phone. */
+  .atlas-parts dl {
+    display: grid;
+    margin: 0;
+    border-block: 1px solid var(--color-trait);
   }
 
-  .contenu .entrees-grille a.entree:not(.bouton):not(.etiquette-pays):hover {
-    border-color: var(--color-trait-fort);
+  .atlas-parts dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 1rem;
+    padding-block: 0.75rem;
   }
 
-  @media (max-width: 61.99rem) {
-    .atlas-haut .demarche {
-      order: 6;
-      margin-top: calc(var(--entre-blocs) - 0.5rem);
+  .atlas-parts dl > div + div {
+    border-top: 1px solid var(--color-trait);
+  }
+
+  .atlas-parts dd {
+    margin: 0;
+  }
+
+  .atlas-parts .part {
+    font-family: var(--font-titre);
+    font-size: var(--text-lg);
+    line-height: var(--ligne-lg);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .atlas-parts .part-base {
+    grid-column: 1 / -1;
+    font-size: var(--text-sm);
+    line-height: var(--ligne-sm);
+    color: var(--color-discret);
+  }
+
+  @media (min-width: 62rem) {
+    .atlas-parts dl {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .atlas-parts dl > div {
+      padding-inline: 1.5rem;
+    }
+
+    .atlas-parts dl > div:first-child {
+      padding-inline-start: 0;
+    }
+
+    .atlas-parts dl > div:last-child {
+      padding-inline-end: 0;
+    }
+
+    .atlas-parts dl > div + div {
+      border-top: 0;
+      border-inline-start: 1px solid var(--color-trait);
+    }
+  }
+
+  /* The ways in: a ruled list, a name and its line; the whole row is the link. */
+  .entrees-liste {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-trait);
+  }
+
+  .entrees-liste li {
+    border-bottom: 1px solid var(--color-trait);
+  }
+
+  .contenu a.entree:not(.bouton) {
+    display: grid;
+    gap: 0 var(--entre-parties);
+    align-items: baseline;
+    padding-block: 0.75rem;
+    text-decoration: none;
+  }
+
+  .entree-nom,
+  .groupes h3 {
+    margin: 0;
+    font-family: var(--font-titre);
+    font-size: var(--text-lg);
+    line-height: var(--ligne-lg);
+    font-weight: 600;
+  }
+
+  .entree-nom {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 48%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.24em;
+  }
+
+  .entree:hover .entree-nom {
+    text-decoration-color: var(--color-accent);
+  }
+
+  .entree-phrase {
+    color: var(--color-discret);
+  }
+
+  @media (min-width: 62rem) {
+    .contenu a.entree:not(.bouton) {
+      grid-template-columns: 15rem minmax(0, 1fr);
     }
   }
 
@@ -2654,79 +3449,23 @@
     color: var(--color-accent);
   }
 
-  /* « Who serves its sites, and from where » (DESIGN.md §5): the operators in a table.
-     The swatch repeats the seat, which is always written beside it; the accent is « outside the EU », as everywhere. */
-  .serveurs-table .nombre {
-    text-align: right;
-    white-space: nowrap;
+  /* Two parts of the same rank, side by side: their titles on one line, their panels on the next. */
+  .cote-a-cote {
+    display: grid;
+    gap: var(--entre-blocs) var(--entre-parties);
   }
 
-  /* Four columns on a phone: the two of figures are closer, and the last one ends on the edge of the column. */
-  @media (max-width: 40rem) {
-    .serveurs-table :is(th, td).nombre {
-      padding-inline-start: 0.25rem;
+  @media (min-width: 62rem) {
+    .cote-a-cote {
+      grid-template: auto auto / repeat(2, minmax(0, 1fr));
     }
-  }
 
-  .serveurs-table .serveurs-discret {
-    color: var(--color-discret);
-  }
-
-  /* A seat on two lines hangs under its own words, never under its swatch (0.75 rem and its space of 0.5 rem). */
-  .serveurs-table td:not(.nombre) {
-    padding-inline-start: 1.25rem;
-    text-indent: -1.25rem;
-  }
-
-  .serveurs-puce {
-    display: inline-block;
-    inline-size: 0.75rem;
-    block-size: 0.75rem;
-    margin-inline-end: 0.5rem;
-    vertical-align: -0.05em;
-  }
-
-  .serveurs-france {
-    background: var(--color-encre);
-  }
-
-  .serveurs-ue {
-    background: color-mix(in srgb, var(--color-encre) 55%, var(--color-fond));
-  }
-
-  .serveurs-europe {
-    background: color-mix(in srgb, var(--color-accent) 55%, var(--color-fond));
-  }
-
-  .serveurs-monde {
-    background: var(--color-accent);
-  }
-
-  .serveurs-inconnu {
-    background: repeating-linear-gradient(45deg, var(--color-discret) 0 2px, var(--color-fond) 2px 5px);
-  }
-
-  .groupe-ministere {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    padding: 0 0 1rem;
-    border-bottom: 1px solid var(--color-trait);
-  }
-
-  .groupe-ministere .liste-domaines {
-    margin-top: 0;
-  }
-
-  .groupe-ministere h3 {
-    margin: 0;
-    font-size: var(--text-lg);
-    line-height: var(--ligne-lg);
-    font-weight: 600;
-  }
-
-  .groupe-ministere p {
-    margin: 0;
+    .cote-a-cote > section {
+      display: grid;
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+      align-items: start;
+    }
   }
 
   .pagination {
@@ -2734,12 +3473,6 @@
     flex-wrap: wrap;
     gap: 1rem;
     align-items: center;
-  }
-
-  .pagination a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
   }
 
   /* The views and the search of a long list of domains (F.5): the same rhythm as the pagination, 44 px targets. */
@@ -2753,8 +3486,8 @@
     list-style: none;
   }
 
-  .filtres-perimetre a,
-  .filtres-perimetre span {
+  .pagination a,
+  .filtres-perimetre :is(a, span) {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -2775,12 +3508,6 @@
     gap: var(--entre-lignes);
   }
 
-  .filtre-liste label {
-    font-size: var(--text-sm);
-    line-height: var(--ligne-sm);
-    color: var(--color-discret);
-  }
-
   /* While something is typed, the count takes the place of the hint: nothing moves under the field. */
   .filtre-aide {
     display: grid;
@@ -2795,7 +3522,6 @@
   }
 
   .filtre-liste input {
-    max-width: 24rem;
     min-height: 44px;
     padding-inline: 0.75rem;
     border: 1px solid var(--color-controle);
@@ -2805,37 +3531,15 @@
     font: inherit;
   }
 
-  @media (max-width: 40rem) {
-    .filtre-liste input {
-      max-width: none;
-    }
-  }
-
-  .filtre-liste p {
-    margin: 0;
-  }
-
   .commande {
     padding: 0.75rem;
     overflow-x: auto;
     background: var(--color-surface);
     border: 1px solid var(--color-trait);
-    border-radius: var(--radius-trait);
+    border-radius: var(--radius-plaque);
     font-size: var(--text-sm);
     line-height: var(--ligne-sm);
     white-space: pre;
-  }
-
-  @media (min-width: 62rem) {
-    .radiographie-colonnes {
-      grid-template-columns: minmax(0, 1fr) 20rem;
-      align-items: start;
-    }
-
-    .radiographie-chaine {
-      position: sticky;
-      top: 1.5rem;
-    }
   }
 
   /* The régions' borders of the territories' map (components/territoires/CarteDescente.tsx), marked more than the
@@ -2851,8 +3555,7 @@
   }
 
   /* Printing a record: the content alone; the skip link, the header and its navigation, the footer,
-     the modes, the search and the buttons are left out; the chain follows the layers instead of standing beside them;
-     a layer, a reference or a statement is never cut across two pages. Nothing changes on screen. */
+     the modes, the search and the buttons are left out; a step of the chain, a layer, a reference or a statement is never cut across two pages. Nothing changes on screen. */
   @media print {
     .evitement,
     .entete,
@@ -2865,14 +3568,15 @@
       display: none !important;
     }
 
-    .radiographie-colonnes {
-      display: block;
+    /* The drawings made of plain fills are printed with them. */
+    .chaine,
+    .reglettes,
+    .hist-graphe,
+    .carte-descente {
+      print-color-adjust: exact;
     }
 
-    .radiographie-chaine {
-      position: static;
-    }
-
+    .chaine-etape,
     .couche,
     .citer,
     .releve {
@@ -2881,10 +3585,9 @@
   }
 }
 
-/* The globe of the Atlas (DESIGN.md §8): the canvas, the labels and their leader lines in HTML and SVG over it, the
-   the buttons under it, the static fallback. Colours from the tokens above only. Moved here from
-   components/globe/globe.css on 23/11/2026 (D.4: one stylesheet, and one script, fewer on the Atlas's first view),
-   unchanged and outside any layer, as it was: these rules keep their precedence over the components layer. */
+/* The globe of the home page (DESIGN.md §8). Its place and its size are lengths of the screen (--cx, --cy, --r), written here
+   alone: the still image takes them, the names in the sky are sums of them (components/globe/noms.ts), and the live scene
+   measures the image. Outside any layer: these rules keep their precedence over the components layer. */
 .cache {
   position: absolute !important;
   width: 1px;
@@ -2894,273 +3597,290 @@
   white-space: nowrap;
 }
 .scene {
+  /* A phone: the planet between the texts, a little on the right; its bottom melts into the page. A short screen shows less of
+     the south: the sentence and the keys that follow stay in the first screen. */
+  --r: calc(0.65 * min(100vw, 34rem));
+  --cx: calc(50vw + 0.12 * min(100vw, 34rem));
+  --cy: calc(6.5rem + var(--r));
   position: relative;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  /* Room for the buttons, under the square (4 px, their 44 px, 8 px): zoomed in, the globe never runs under them. */
-  margin-bottom: 3.5rem;
   isolation: isolate;
-  /* A double click zooms the globe: it never selects the words of a plate. */
+  /* A pixel out of the screen on each side: a browser blends the edge of a masked layer with what is behind it (at 2.5 pixels a
+     unit, the first and the last column were half the page's colour). */
+  box-sizing: content-box;
+  inline-size: 100vw;
+  border-inline: 1px solid transparent;
+  min-block-size: clamp(15.75rem, 100svh - var(--reste, 30rem), max(25rem, 6.5rem + 1.06 * var(--r)));
+  margin-inline: calc(50% - 50vw - 1px);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 76%, transparent);
+  mask-image: linear-gradient(#000 76%, transparent);
+  /* A double click zooms the globe: it never selects the words of a name. */
   -webkit-user-select: none;
   user-select: none;
-  /* The glow around the sphere: its strength, its blur and its spread (DESIGN.md §5). */
-  --halo-force: 28%;
-  --halo-flou: 4rem;
-  --halo-etendue: 0.25rem;
 }
-/* The glow (DESIGN.md §5): the one light of the globe outside its sphere. A circle that follows the sphere's own edge (--sphere
-   is its share of the window, set from the same radius as the poster's) casts a wide blue glow; the circle is one pixel
-   smaller than the sphere, so that the glow slips under its edge with no gap and no line. There is no ring, no orbit and
-   no arc around the globe: the sphere's edge is the dark of the sphere, then the glow. Drawn once and never repainted
-   at rest: a fine pointer slides it by 3 px at most (components/design/Geste.tsx), and lights it while it is held. */
+@media (min-width: 62rem) {
+  .scene {
+    /* What the header leaves of the screen. The planet never comes over the words, never higher than its names need. */
+    --haut: max(100svh - 3.9375rem, 40rem);
+    --r: min(0.84 * var(--haut), 100vw - 41rem);
+    --cx: max(50vw + 0.893 * var(--r), 32rem + var(--r));
+    --cy: calc(var(--r) + max(0.27 * var(--haut), 11.875rem));
+    min-block-size: var(--haut);
+    border-inline: 0;
+    margin-inline: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+/* A wider phone: the texts around the planet take fewer lines. */
+@media (min-width: 25.5rem) {
+  .scene {
+    --reste: 27.5rem;
+  }
+}
+/* The glow of the planet: the accent through a mask of nine steps, so that no ring is seen. Never repainted. */
 .scene::before {
+  --large: calc(1.42 * var(--r));
   content: "";
   position: absolute;
-  inset: calc((1 - var(--sphere, 0.89)) * 50% + 1px);
   z-index: -1;
-  border-radius: 50%;
-  box-shadow: 0 0 var(--halo-flou) var(--halo-etendue) color-mix(in srgb, var(--color-accent) var(--halo-force), transparent);
+  left: calc(var(--cx) - var(--large));
+  top: calc(var(--cy) - var(--large));
+  inline-size: calc(2 * var(--large));
+  block-size: calc(2 * var(--large));
+  background: var(--color-accent);
+  opacity: 0.2;
+  mask-image: radial-gradient(
+    closest-side,
+    #000 69.5%,
+    #000c 72.7%,
+    #0009 76.2%,
+    #0007 78.8%,
+    #0005 81.9%,
+    #0003 85.7%,
+    #0002 88.1%,
+    #0001 91.7%,
+    transparent
+  );
   pointer-events: none;
-}
-.scene:active {
-  --halo-force: 44%;
-}
-@media (hover: hover) and (pointer: fine) {
-  .scene:hover {
-    --halo-force: 44%;
-  }
 }
 @media (forced-colors: active), (prefers-reduced-transparency: reduce) {
   .scene::before {
-    box-shadow: none;
+    content: none;
   }
-}
-/* The home's globe stays whole in the first screen, whatever the screen: on a computer it takes the height that the page
-   leaves under the header, the figure's top and the buttons (21.25 rem; 19.375 rem under 860 px of height, with a floor
-   of 15 rem); on a phone, what the screen leaves under the figure and its definition (31.75 rem), between 13 rem and the
-   width. */
-@media (max-width: 61.99rem) {
-  .atlas-globe .scene {
-    inline-size: clamp(13rem, calc(100svh - 31.75rem), 100%);
-    margin-inline: auto;
-  }
-}
-@media (min-width: 62rem) {
-  .atlas-globe .scene {
-    inline-size: min(100%, calc(100svh - 21.25rem));
-    margin-inline: auto;
-  }
-}
-@media (min-width: 62rem) and (max-height: 860px) {
-  .atlas-globe .scene {
-    inline-size: max(15rem, min(100%, calc(100svh - 19.375rem)));
-  }
-}
-.scene canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  touch-action: pan-y;
-  opacity: 0;
-}
-.scene canvas.scene-toile[data-pret="oui"] {
-  opacity: 1;
-}
-.scene .etiquette-pays {
-  /* As on the globe: a finger scrolls the page up and down; it never pinch-zooms the page from a plate. */
-  touch-action: pan-y;
-}
-/* The static first image of the scene (the poster), drawn by the server: the same picture as the live scene's first one.
-   It stays until the live scene (or the previous page's image of it) takes its place, in one frame, with no fade: a fade
-   would let the page show through and the globe turn pale. */
-.scene-poster {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-/* The poster's lines lie over the live canvas and never take the pointer. */
-.scene-poster {
-  pointer-events: none;
-}
-/* The poster's light, painted by the early script: the live scene's own, pixel by pixel. */
-.scene canvas.poster-lumiere {
-  opacity: 1;
-  clip-path: none;
-  pointer-events: none;
-}
-.scene[data-lumiere="oui"] .poster-corps,
-.scene[data-dessin="oui"] .poster-corps {
-  display: none;
-}
-/* The live sphere takes the poster's light at its first image; the poster's lines stay until the globe moves. */
-.scene[data-dessin="oui"] canvas.poster-lumiere,
-.scene[data-reprise="oui"] canvas.poster-lumiere,
-.scene[data-dessin="oui"][data-mouvement="oui"] .scene-poster,
-.scene[data-reprise="oui"] .scene-poster {
-  opacity: 0;
-}
-/* Hairlines and dots that look as bright as the live scene's, in screen pixels whatever the size of the globe: the live
-   lines are one pixel of a canvas of density min(2, screen), blurred a little when the screen is denser still. These widths
-   leave no step of brightness when the live lines take over at the first movement. */
-.poster-traits path {
-  vector-effect: non-scaling-stroke;
-  stroke-width: 1.2px;
-}
-.poster-traits .poster-quadrillage {
-  stroke-linecap: square;
-  stroke-width: 1.4px;
-  stroke-opacity: 0.57;
-}
-@media (min-resolution: 1.25dppx) {
-  .poster-traits path:not(.poster-quadrillage) {
-    stroke-width: 1.05px;
-  }
-}
-@media (min-resolution: 1.5dppx) {
-  .poster-traits path:not(.poster-quadrillage) {
-    stroke-width: 0.9px;
-  }
-}
-@media (min-resolution: 2dppx) {
-  .poster-traits path:not(.poster-quadrillage) {
-    stroke-width: 0.65px;
-  }
-}
-@media (min-width: 62rem) {
-  .poster-traits .poster-quadrillage {
-    stroke-width: 1.25px;
-    stroke-opacity: 0.72;
-  }
-}
-.scene-instantane {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-/* Zoomed in, the globe fills the scene: it is seen through a round window, never as a dark rectangle. */
-.scene canvas,
-.scene-instantane {
-  clip-path: circle(closest-side at 50% 50%);
 }
 .scene:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: -2px;
 }
-.filets {
+/* The still image, written by the server; the live scene takes its place in one frame, with no fade. */
+.affiche {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  overflow: visible;
+  z-index: 1;
+  left: calc(var(--cx) - var(--r));
+  top: calc(var(--cy) - var(--r));
+  inline-size: calc(2 * var(--r));
+  block-size: calc(2 * var(--r));
 }
-/* The home page arrives whole and at once: the figure, the search and the globe with
-   its plates show in the same image, once the plates are placed (the scene then carries data-pose). Without script it all
-   shows at once; if the script or the fonts are slow, after four seconds. */
-.contenu:has(.atlas-haut .scene:not([data-pose="oui"])) {
+.affiche svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.scene :is(.scene-toile, .scene-instantane) {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.scene-toile {
+  touch-action: pan-y;
+}
+.scene[data-dessin="oui"] :is(.affiche, .scene-instantane),
+.scene[data-reprise="oui"] .affiche,
+.scene:not([data-etat="pret"]) .scene-toile {
+  visibility: hidden;
+}
+/* Ready and at rest, the live scene is not seen yet, but it is there for the hand. */
+.scene:not([data-dessin="oui"]) .scene-toile {
   opacity: 0;
-  animation: scene-visible 0s 4s forwards;
 }
-@media (scripting: none) {
-  .contenu:has(.atlas-haut .scene:not([data-pose="oui"])) {
-    opacity: 1;
-    animation: none;
-  }
+/* As the words over the scene on a computer, a layer of their own each: a browser that colours the edges of the letters on such
+   a screen would stop when the live scene comes under them, and every word would change. */
+.affiche,
+.etiquette-pays {
+  will-change: transform;
 }
-@keyframes scene-visible {
-  to {
-    opacity: 1;
-  }
-}
-/* A plate and its leader line never fade: a plate that was fading out kept its place while another took
-   it, and the two showed one over the other, the first half-erased. Each is there or not, in the frame it changes. */
-/* A leader line is a thin dark line on a light halo: it reads over the dark globe as over the page. */
-.filets line {
-  stroke: var(--color-encre);
-  stroke-width: 1;
-}
-.filets .filet-halo {
-  stroke: var(--color-fond);
-  stroke-width: 3;
-}
+.affiche,
 .etiquettes {
-  position: absolute;
-  inset: 0;
   pointer-events: none;
 }
+/* A name: no plate. In the sky it is in ink, at the end of its line; on the planet, light. The server gives its place for the
+   computer (--o…) and for the phone (--t…); the live scene writes over it what follows the view (etiquettes.ts). */
 .etiquettes ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .etiquettes li {
+  --x: var(--tx);
+  --y: var(--ty);
+  --c: var(--tc);
+  --px: var(--tpx);
+  --py: var(--tpy);
+  --hx: var(--thx);
+  --hy: var(--thy);
   display: contents;
 }
-/* A plate has a solid ground: it stays readable over the page as over the globe. It is a link to the country's page. */
+@media (min-width: 62rem) {
+  .etiquettes li {
+    --x: var(--ox);
+    --y: var(--oy);
+    --c: var(--oc);
+    --px: var(--opx);
+    --py: var(--opy);
+    --hx: var(--ohx);
+    --hy: var(--ohy);
+  }
+}
 .etiquette-pays {
   position: absolute;
-  left: 0;
-  top: 0;
-  display: block;
-  min-height: 1.375rem;
-  padding: 0.125rem 0.4rem;
-  font-family: var(--font-texte);
-  font-size: var(--text-xs);
-  line-height: var(--ligne-xs);
+  z-index: 3;
+  left: var(--x);
+  top: var(--y);
+  translate: var(--c) -50%;
+  font-size: var(--text-sm);
+  line-height: var(--ligne-sm);
   white-space: nowrap;
   color: var(--color-encre);
   text-decoration: none;
-  background: var(--color-fond);
-  border: 1px solid var(--color-trait-fort);
-  border-radius: var(--radius-trait);
-  box-shadow: inset 0 1px 0 var(--color-gravure);
-  pointer-events: none;
-  will-change: transform;
-}
-.etiquette-pays[data-visible="oui"] {
   pointer-events: auto;
+  touch-action: pan-y;
 }
-
-.etiquette-pays[data-sous="oui"] {
-  visibility: hidden;
-}
-/* Where no live scene can bring a plate back (without script, while the 3D loads, on the static scene a plate that found no
-   place), an unplaced plate is out of the tab order: a link nobody sees would take the focus with no ring to show it. The
-   table of countries under the scene is the way by keyboard. Once the live scene is ready, a hidden plate stays reachable: the
-   focus brings its country back into view. */
-.scene:not([data-etat="pret"]) .etiquette-pays:not([data-visible="oui"]) {
-  visibility: hidden;
-}
-/* The plate is about 22 px tall: the sensitive area of a link is 44 px, without changing what is seen. */
-a.etiquette-pays::before {
+/* A target of 44 px, without changing what is seen. */
+.etiquette-pays::before {
   content: "";
   position: absolute;
-  inset: -11px 0;
-}
-a.etiquette-pays:hover,
-a.etiquette-pays:focus-visible {
-  border-color: var(--color-accent);
-}
-a.etiquette-pays:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
+  inset: -11px -6px;
 }
 .etiquette-pays b {
-  font-weight: 600;
-  color: var(--color-encre);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.etiquette-pays[data-hors-ue="oui"] b {
+/* The unit, once: beside the name that has the room. */
+.etiquette-pays i {
+  display: none;
+  font-style: normal;
+}
+@media (max-width: 61.99rem) {
+  li[data-unite*="t"] i {
+    display: inline;
+  }
+}
+@media (min-width: 62rem) {
+  li[data-unite*="o"] i {
+    display: inline;
+  }
+}
+[data-hors-ue="oui"] > .etiquette-pays b {
   color: var(--color-accent);
+}
+.etiquette-pays:hover span,
+.etiquette-pays[data-allume="oui"] span {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.24em;
+}
+.etiquette-pays:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+[data-sur="rien"] > * {
+  visibility: hidden;
+}
+/* On the planet: a sharp edge of the colour of the sea stops the coasts and the threads around the letters. */
+[data-sur="terre"] > .etiquette-pays {
+  --m: var(--color-mer);
+  color: var(--color-sur-terre);
+  text-shadow:
+    1px 0 var(--m),
+    -1px 0 var(--m),
+    0 1px var(--m),
+    0 -1px var(--m),
+    1px 1px var(--m),
+    -1px -1px var(--m),
+    2px 0 var(--m),
+    -2px 0 var(--m);
+}
+[data-sur="terre"] > .etiquette-pays b {
+  color: #fff;
+}
+[data-sur="terre"][data-hors-ue="oui"] > .etiquette-pays b {
+  color: var(--color-accent-sur-terre);
+}
+[data-sur="terre"] > .etiquette-pays:focus-visible {
+  outline-color: var(--color-sur-terre);
+}
+[data-sur="terre"] > .etiquette-pays i {
+  display: none;
+}
+/* Its line, from the name to the country's place: an upright hairline, leant by its angle and widened by as much, so that it
+   is one pixel wide whatever it leans. Twice: in ink under the planet, light on it, cut by its outline. */
+.filet {
+  --h: calc(var(--py) - var(--hy) - var(--dy, 0px));
+  --a: atan2(var(--px) - var(--hx), var(--h));
+  position: absolute;
+  z-index: 0;
+  left: calc(var(--hx) - 0.5px);
+  top: calc(var(--hy) + var(--dy, 0px));
+  inline-size: calc(1px / cos(var(--a)));
+  block-size: var(--h);
+  background: color-mix(in srgb, var(--color-encre) 45%, transparent);
+  transform: skewX(var(--a));
+  transform-origin: 50% 0;
+}
+.sur-terre {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  clip-path: circle(var(--vr, var(--r)) at var(--vx, var(--cx)) var(--vy, var(--cy)));
+}
+.sur-terre .filet {
+  background: color-mix(in srgb, #fff 45%, transparent);
+}
+.filet-pied {
+  position: absolute;
+  left: calc(var(--px) - 1.5px);
+  top: calc(var(--py) - 1.5px);
+  inline-size: 3px;
+  block-size: 3px;
+  border-radius: 50%;
+  background: #fff;
+}
+/* No line to a place that is not seen: the country is out of the window, or behind the planet with all its thread; the image
+   that the previous page left is not the globe at rest. */
+[data-ligne="non"] > :is(.filet, .sur-terre),
+[data-sur="terre"] > :is(.filet, .sur-terre),
+.scene[data-reprise="oui"]:not([data-dessin="oui"]) :is(.filet, .sur-terre) {
+  display: none;
+}
+/* The sentence over the globe is written light where the planet, zoomed, comes under it (etiquettes.ts). */
+@media screen {
+  .scene + [data-sur="terre"] {
+    color: transparent;
+    background: radial-gradient(
+        circle var(--vr) at var(--vx) var(--vy),
+        var(--color-sur-terre) calc(100% - 1px),
+        var(--color-discret)
+      )
+      text;
+  }
 }
 /* What the pointer is over: the country, its figure, its side of the European border. */
 .scene-bulle {
   position: absolute;
+  z-index: 4;
   left: 0;
   top: 0;
   max-width: 16rem;
@@ -3171,7 +3891,6 @@ a.etiquette-pays:focus-visible {
   background: var(--color-surface);
   border: 1px solid var(--color-trait-fort);
   border-radius: var(--radius-trait);
-  box-shadow: inset 0 1px 0 var(--color-gravure);
   pointer-events: none;
   font-variant-numeric: tabular-nums;
 }
@@ -3181,59 +3900,9 @@ a.etiquette-pays:focus-visible {
 .scene-bulle[data-hors="oui"] {
   border-color: var(--color-accent);
 }
-/* The buttons sit just under the square of the globe, never over it; in the static scene its sentence takes their place. */
-/* Their own layer from the first paint: their letters are drawn the same way before and after the 3D is on the page. */
-.scene-outils {
-  will-change: transform;
-  position: absolute;
-  left: 0.25rem;
-  right: 0.25rem;
-  top: calc(100% + 0.25rem);
-  display: flex;
-  /* « − », « + », « Recentrer »: centred under the globe, on a computer and on a phone. */
-  justify-content: center;
-  gap: 0.5rem;
-  pointer-events: none;
-}
-.scene-outils .bouton {
-  pointer-events: auto;
-}
-/* The sentence of the static scene, two lines at most in the room of the buttons. */
-.scene-aide {
-  position: absolute;
-  inset-inline: 0.25rem;
-  top: calc(100% + 0.25rem);
-  margin: 0;
-  text-align: center;
-  font-size: var(--text-sm);
-  line-height: var(--ligne-sm);
-  color: var(--color-discret);
-}
 /* The globe's zoom signs are keys like the others (the size of `.bouton`, that comes after); only the map draws them larger. */
 .bouton-zoom {
   line-height: 1;
-}
-/* On a phone the globe can be narrower than the column (it keeps the height of the first screen): the buttons stay as wide
-   as the column, centred under it, and never shrink under their words. */
-@media (max-width: 61.99rem) {
-  .scene-outils,
-  .scene-aide {
-    left: 50%;
-    right: auto;
-    inline-size: calc(100vw - 2 * var(--marge));
-    translate: -50% 0;
-  }
-  .scene-outils .bouton {
-    flex: none;
-  }
-}
-@media (max-width: 24rem) {
-  .scene-outils {
-    gap: 0.25rem;
-  }
-  .scene-outils .bouton {
-    padding-inline: 0.5rem;
-  }
 }
 .bouton {
   display: inline-flex;
@@ -3267,6 +3936,27 @@ a.etiquette-pays:focus-visible {
   border-color: var(--color-encre);
   box-shadow: none;
 }
+/* The keys of a sort are joined, and the chosen one is ruled in ink: no word changes its weight nor its width. */
+.tris .bouton {
+  border-color: var(--color-controle);
+  border-radius: 0;
+  background: var(--color-touche);
+  font-weight: 500;
+  color: var(--color-discret);
+}
+.tris .bouton + .bouton {
+  border-left: 0;
+}
+.tris .bouton:first-of-type {
+  border-radius: var(--radius-touche) 0 0 var(--radius-touche);
+}
+.tris .bouton:last-of-type {
+  border-radius: 0 var(--radius-touche) var(--radius-touche) 0;
+}
+.tris [aria-pressed="true"] {
+  color: var(--color-encre);
+  box-shadow: inset 0 -2px 0 var(--color-encre);
+}
 /* Nothing moves under the pointer or the finger: a key only changes colour. */
 @media (hover: hover) and (pointer: fine) {
   .bouton:not([aria-pressed="true"]):hover {
@@ -3297,31 +3987,24 @@ a.etiquette-pays:focus-visible {
 }
 .part-0 {
   --part: var(--part-0);
-  --sur-part: var(--color-encre);
 }
 .part-1 {
   --part: var(--part-1);
-  --sur-part: var(--color-encre);
 }
 .part-2 {
   --part: var(--part-2);
-  --sur-part: var(--color-encre);
 }
 .part-3 {
   --part: var(--part-3);
-  --sur-part: var(--color-sur-accent);
 }
 .part-4 {
   --part: var(--part-4);
-  --sur-part: var(--color-sur-accent);
 }
 .part-peu {
   --part: var(--color-surface);
-  --sur-part: var(--color-encre);
 }
 .part-aucune {
   --part: var(--color-surface-2);
-  --sur-part: var(--color-encre);
 }
 .pastille {
   display: inline-block;
@@ -3378,11 +4061,6 @@ a.etiquette-pays:focus-visible {
   min-width: 0;
   padding: 1rem;
 }
-@media (max-width: 40rem) {
-  .carte-zone {
-    padding: 0.5rem;
-  }
-}
 /* The header's two parts are the frame's own rows: the legend and « How to read this map » on top, the credit at the very foot
    of the frame (the licence asks for it to be there, not that it be the first thing read: 50 px less above the map on a phone). */
 .carte-entete {
@@ -3408,12 +4086,12 @@ a.etiquette-pays:focus-visible {
   line-height: var(--ligne-xs);
   color: var(--color-discret);
 }
-/* The legend, compact (the territories' map): the five classes are one scale, the swatches side by side with
-   their words under them, then the hatched class on a line of its own. On a phone it took 245 px with the header around it. */
+/* The legend, compact (the territories' map): the five classes are one scale, the swatches joined, each bound under the joint
+   it names, then the hatched class on a line of its own. */
 .carte-entete .legende-classes {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.25rem 0;
+  gap: 0.5rem 0;
   font-size: var(--text-xs);
   line-height: var(--ligne-xs);
 }
@@ -3421,12 +4099,23 @@ a.etiquette-pays:focus-visible {
   flex-direction: column;
   align-items: stretch;
   gap: 0.25rem;
-  padding-right: 0.25rem;
+}
+.legende-classes li:nth-child(n + 2):nth-child(-n + 4) .legende-borne {
+  width: max-content;
+  transform: translateX(-50%);
+}
+/* On a narrow phone the last bound, longer than its swatch, starts a little before the joint, on one line. */
+.legende-classes li:nth-child(5) .legende-borne {
+  align-self: flex-end;
+  min-width: 100%;
+  white-space: nowrap;
 }
 .carte-entete .legende-classes .pastille {
   width: 100%;
-  height: 0.625rem;
-  border: 0;
+  height: 0.75rem;
+  border-width: 0;
+}
+.carte-entete .legende-classes li:first-child .pastille {
   box-shadow: inset 0 0 0 1px var(--color-trait);
 }
 .carte-entete .legende-classes li:last-child {
@@ -3438,7 +4127,7 @@ a.etiquette-pays:focus-visible {
 .carte-entete .legende-classes li:last-child .pastille {
   flex: none;
   width: 1.25rem;
-  height: 0.75rem;
+  border-width: 1px;
 }
 /* « How to read this map »: a native fold; opened, its text lies over the map and moves nothing. */
 .carte-lire {
@@ -3507,7 +4196,13 @@ a.etiquette-pays:focus-visible {
   user-select: none;
   -webkit-user-select: none;
 }
+/* Zoomed, the map goes to the edge of its frame, as a map cut by it, at every height of window: a low one makes the map
+   narrower than its frame, and the clip is the frame's. It stops above the medallions. */
+[data-zoom="oui"] .carte-vues {
+  clip-path: inset(-1rem -1rem 0 round var(--radius-touche) var(--radius-touche) 0 0);
+}
 [data-zoom="oui"] .carte-terr {
+  overflow: visible;
   cursor: grab;
   /* Zoomed, one finger moves the map (the page scrolls by everything outside it); at the starting scale it scrolls the page. */
   touch-action: none;
@@ -3804,27 +4499,42 @@ a.etiquette-pays:focus-visible {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--color-trait);
 }
 .carte-ligne {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  position: relative;
+  grid-template-columns: auto minmax(0, 1fr) auto 3rem;
   align-content: center;
   align-items: baseline;
   gap: 0.75rem;
   width: 100%;
-  /* A target of 44 px and its hairline; a name on two lines keeps the same space around it. */
+  /* A target of 44 px and its line; a name on two lines keeps the same space around it. */
   padding: calc((44px - var(--ligne-base)) / 2) 0;
   border: 0;
-  border-bottom: 1px solid var(--color-trait);
+  border-bottom: 1px solid transparent;
   background: none;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
+/* The swatch stands on the first line of the name, like its figures. */
 .carte-ligne > :first-child {
-  align-self: center;
+  align-self: start;
+  margin-top: calc((var(--ligne-base) - 1rem) / 2);
+}
+/* The line under a name is its share, on the scale written above the list, the same for all of them. */
+.carte-ligne::after {
+  content: "";
+  position: absolute;
+  inset: auto auto -1px 0;
+  width: var(--p, 0);
+  height: 2px;
+  background: var(--color-accent);
+}
+.carte-echelle {
+  display: flex;
+  justify-content: space-between;
 }
 .carte-ligne[aria-current="true"] {
   background: var(--color-surface-2);
@@ -3836,9 +4546,10 @@ a.etiquette-pays:focus-visible {
 .carte-ligne-lien > span:first-child {
   width: 1.5rem;
 }
+/* The title of a group keeps the space of the lines around it, their hairline included. */
 .carte-groupe {
   padding: calc((44px - var(--ligne-base)) / 2) 0;
-  border-bottom: 1px solid var(--color-trait);
+  border-bottom: 1px solid transparent;
   font-size: var(--text-sm);
   line-height: var(--ligne-sm);
   font-weight: 600;
@@ -3851,10 +4562,18 @@ a.etiquette-pays:focus-visible {
 .carte-ligne:hover .carte-ligne-nom {
   text-decoration: none;
 }
+.carte-echelle,
 .carte-ligne-chiffre {
   font-size: var(--text-sm);
   line-height: var(--ligne-sm);
   color: var(--color-discret);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.carte-ligne-part {
+  font-size: var(--text-sm);
+  line-height: var(--ligne-sm);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -3946,108 +4665,98 @@ a.etiquette-pays:focus-visible {
   height: 0.75rem;
   border: 1px solid var(--color-trait-fort);
 }
-.cellule-part {
-  white-space: nowrap;
-}
-.cellule-part .pastille {
+.fiche .pastille {
   margin-right: 0.5rem;
   vertical-align: -0.1rem;
 }
-/* On a phone a row of the lists is a small grid (name, count): the share goes under the name, never over the count. */
-@media (max-width: 40rem) {
-  .liste-releve .cellule-part,
-  .liste-releve th.colonne-part {
-    grid-column: 1;
-    grid-row: 2;
-    text-align: left;
-  }
+/* The room of the widest share: the swatches of a column stand one under the other. */
+.part-ecrite {
+  display: inline-block;
+  min-width: 3.5rem;
 }
 
-/* The figure's history, a section of the Quality page (nothing on the home page): one
-   colour, the accent, which in the data means « outside the EU »; no hatching, no legend, no table (DESIGN.md § 5). */
-.hist-d .hist-bloc {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-.hist-d .hist-nombre {
-  font-family: var(--font-titre);
-  font-size: var(--text-chiffre);
-  line-height: var(--ligne-chiffre);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-accent);
-}
-.hist-d .hist-date {
-  font-size: var(--text-sm);
-  line-height: var(--ligne-sm);
-  color: var(--color-discret);
-}
-.hist-d-bouts {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 1rem;
-}
-.hist-d-bouts .hist-bloc:last-child:not(:first-child) {
-  align-items: flex-end;
-  text-align: end;
-}
-/* The bars share one scale that starts at zero, with its graduations on the left and the dates under them: a fine line
-   for each graduation, zero a little stronger. */
+/* The figure's history, a section of the Quality page (nothing on the home page): one thin bar a day, a dot at its top, in
+   the accent, which in the data means « outside the EU »; one scale that starts at zero; no legend, no table
+   (DESIGN.md § 5). The days stand at equal steps, whose length is told by the width of the drawing itself. */
 .hist-graphe {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  column-gap: 0.5rem;
-  padding-top: 0.75rem;
+  gap: 1rem 2rem;
   font-size: var(--text-sm);
   line-height: var(--ligne-sm);
-  color: var(--color-discret);
   font-variant-numeric: tabular-nums;
+  color: var(--color-discret);
 }
-.hist-graduations {
-  position: relative;
-  min-width: 3.5ch;
+.hist-graphe p {
+  margin: 0;
 }
-.hist-graduations span {
-  position: absolute;
-  inset-inline-end: 0;
-  transform: translateY(50%);
-  white-space: nowrap;
-}
-.hist-barres {
-  display: block;
-  width: 100%;
-  height: 8rem;
-  overflow: visible;
-}
-.hist-barres line {
-  stroke: var(--color-trait);
-  stroke-width: 1px;
-}
-.hist-barres line:first-of-type {
-  stroke: var(--color-trait-fort);
-}
-.hist-barres rect {
-  fill: var(--color-accent);
+.hist-graphe .hist-nombre {
+  color: var(--color-accent);
 }
 .hist-jours {
-  grid-column: 2;
+  --pas: calc((100cqi - 3rem) / var(--n));
+  container-type: inline-size;
   position: relative;
-  height: 1.75rem;
+  height: 12rem;
+  margin: 1rem 0 2rem 3.5rem;
 }
-.hist-jours span {
+.hist-graduation {
   position: absolute;
-  top: 0.25rem;
+  inset-inline: 0;
+  border-bottom: 1px solid var(--color-trait);
+}
+.hist-graduation:first-child {
+  border-color: var(--color-trait-fort);
+}
+.hist-graduation > span {
+  position: absolute;
+  right: calc(100% + 0.5rem);
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.hist-jour,
+.hist-cran,
+.hist-date {
+  position: absolute;
+  left: calc(1.5rem + var(--i) * var(--pas));
+}
+.hist-jour {
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--color-accent);
+}
+/* The dot shrinks with the step, so that sixty days do not touch on a phone. */
+.hist-jour::before {
+  --d: clamp(4px, var(--pas) * 0.6, 12px);
+  top: calc(var(--d) / -2);
+  left: calc(1px - var(--d) / 2);
+  width: var(--d);
+  height: var(--d);
+  background: var(--color-accent);
+}
+.hist-cran {
+  width: min(16px, var(--pas) * 2);
+  height: 2px;
+  transform: translate(-50%, 50%);
+  background: var(--color-accent);
+}
+.hist-date {
+  top: calc(100% + 0.5rem);
   transform: translateX(-50%);
   white-space: nowrap;
 }
-.hist-jours span[data-bord="debut"] {
-  transform: none;
+@media (max-width: 40rem) {
+  .hist-date[data-large] {
+    display: none;
+  }
 }
-.hist-jours span[data-bord="fin"] {
-  inset-inline-end: 0;
-  transform: none;
+@media (min-width: 62rem) {
+  .hist-graphe {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+  }
+  .hist-dernier {
+    padding-top: 0.25rem;
+  }
 }
 
 /* The gesture (DESIGN.md §7): a soft light follows a fine pointer over the page. Nothing else moves:
@@ -4073,12 +4782,7 @@ a.etiquette-pays:focus-visible {
   visibility: hidden;
 }
 @media (hover: hover) and (pointer: fine) {
-  .releve-table tbody tr:hover {
-    background-color: var(--color-survol);
-  }
-  .releve-table tbody tr:hover > * {
-    background-color: transparent;
-  }
+  .fiche tbody tr:hover,
   .liste-societes li:hover,
   .paires > div:hover {
     background: var(--color-survol);
@@ -4104,7 +4808,7 @@ a.etiquette-pays:focus-visible {
   }
 }
 
-/* Territories' map, proposal A: the panel at the right of the frame, the list under the figures. The panel is as
+/* Territories' map: the panel at the right of the frame, the list under the figures. The panel is as
    tall as the frame, never taller: its list scrolls inside it, so that nothing hangs under the map. Régions' borders: a plain
    ink line; the medallions: framed squares in a row under the map. */
 @media (min-width: 62rem) {
@@ -4121,6 +4825,12 @@ a.etiquette-pays:focus-visible {
     /* Room between the end of the figures (the « % ») and the scrollbar, in Edge and in Firefox (at least 12 px, 18/12/2026).
        The bar sits outside the client area, so these 16 px are all gap. */
     padding-inline-end: 1rem;
+    /* When the list goes on under the edge, a shade says so there; it leaves with the last line (the first layer, drawn with
+       the list, covers it). */
+    --large: calc(100% - 1rem);
+    background:
+      linear-gradient(transparent, var(--color-fond) 1rem) 0 100% / 100% 3rem no-repeat local,
+      linear-gradient(transparent, var(--color-ombre)) 0 100% / var(--large) 2rem no-repeat;
   }
   /* The whole frame stays on a screen: the map is as high as 78 % of it at most, never letterboxed (its width follows). */
   .carte-terr {
@@ -4129,8 +4839,21 @@ a.etiquette-pays:focus-visible {
   }
 }
 
-/* Territories' map, proposal C « Champ »: the map lies in a hollow field of the plate (as a search field is
-   hollowed), with a small mark in two opposite corners; the overseas medallions are keys on that field; the legend's title is set
+/* Where the page has room beside it, the scrollbar and its room stand in the margin: the figures end with the page's own
+   edge. A line of the panel is as wide as its column (the page's 70 rem, less the gap, in 2.55 parts). */
+@media (min-width: 80rem) {
+  .carte-panneau {
+    --large: calc(100% - 2rem);
+    margin-inline-end: -2rem;
+    padding-inline-end: 0;
+  }
+  .carte-panneau > * {
+    width: calc(68.5rem / 2.55);
+  }
+}
+
+/* Territories' map: the map lies in a hollow field of the plate (as a search field is
+   hollowed); the overseas medallions are keys on that field; the legend's title is set
    in the titles' face; the panel keeps the page's tone, a heavy ink rule above its title. */
 .carte-cadre {
   padding: 1rem 1rem 0.75rem;
@@ -4139,24 +4862,13 @@ a.etiquette-pays:focus-visible {
   background-color: var(--color-champ);
   box-shadow: inset 0 1px 2px var(--color-ombre);
 }
-.carte-cadre::before,
-.carte-cadre::after {
-  content: "";
-  position: absolute;
-  width: 0.625rem;
-  height: 0.625rem;
-  border: 0 solid var(--color-trait-fort);
-  pointer-events: none;
-}
-.carte-cadre::before {
-  top: 0.375rem;
-  left: 0.375rem;
-  border-width: 1px 0 0 1px;
-}
-.carte-cadre::after {
-  right: 0.375rem;
-  bottom: 0.375rem;
-  border-width: 0 1px 1px 0;
+@media (max-width: 40rem) {
+  .carte-cadre {
+    padding-inline: 0.5rem;
+  }
+  [data-zoom="oui"] .carte-vues {
+    clip-path: inset(-1rem -0.5rem 0 round var(--radius-touche) var(--radius-touche) 0 0);
+  }
 }
 .carte-medaillon {
   background-color: var(--color-touche);
@@ -4178,7 +4890,6 @@ a.etiquette-pays:focus-visible {
   padding-top: 0.5rem;
   border-top: 2px solid var(--color-encre);
 }
-.carte-liste,
 .carte-communes {
-  border-top-color: var(--color-trait-fort);
+  border-top: 1px solid var(--color-trait-fort);
 }

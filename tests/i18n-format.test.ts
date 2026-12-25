@@ -9,8 +9,6 @@ import {
   formats,
   heureFrDite,
   heureUtc,
-  minutes,
-  minutesEn,
   nombre,
   nombreEn,
   pourcent,
@@ -26,7 +24,6 @@ describe("the English formats", () => {
     expect(nombreEn(0.054, 3)).toBe("0.054");
     expect(pourcentEn(7, 1)).toBe("7.0%");
     expect(pourcentEn(37.25)).toBe("37.25%");
-    expect(minutesEn(189)).toBe(`189${INSECABLE}min`);
   });
 
   it("writes the UTC day in words, never cut, and never an unreadable value", () => {
@@ -104,10 +101,9 @@ describe("the French formats", () => {
     expect(nombre(41720)).not.toMatch(/[  ]/);
   });
 
-  it("keeps « % » and a unit with their number", () => {
+  it("keeps « % » with its number", () => {
     expect(pourcent(1.11)).toBe(`1,11${FINE}%`);
     expect(pourcent(100, 0)).toBe(`100${FINE}%`);
-    expect(minutes(189)).toBe(`189${FINE}min`);
   });
 
   it("writes the UTC day in full words for a sentence, with « 1er », and the hour as French says it", () => {

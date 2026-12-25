@@ -45,9 +45,14 @@ describe("valeurs brutes", () => {
     for (const mot of ["141.101.90.96", "141.101.90.0/24", "2026-11-19", "00:18:12", "AS13335"]) expect(morceaux(mot)).toEqual([mot]);
   });
   it("coupe un nom de domaine après un point, une adresse web après une barre oblique, une IPv6 après un deux-points", () => {
-    expect(morceaux("www.univ-grenoble-alpes.fr")).toEqual(["www.", "univ-grenoble-alpes.", "fr"]);
-    expect(morceaux("https://example.org/a")).toEqual(["https://", "example.", "org/", "a"]);
+    expect(morceaux("www.univ-grenoble-alpes.fr")).toEqual(["www.", "univ-grenoble-alpes.fr"]);
+    expect(morceaux("https://www.example.org/a")).toEqual(["https://", "www.", "example.org/", "a"]);
     expect(morceaux("2606:4700::6810")).toEqual(["2606:", "4700:", ":", "6810"]);
+  });
+  it("ne laisse jamais la dernière terminaison d'un nom ou d'une adresse seule à la ligne", () => {
+    for (const nom of ["impots.fr", "exemple.com", "exemple.com,", "exemple.com."]) expect(morceaux(nom)).toEqual([nom]);
+    expect(morceaux("ns1.exemple.com.")).toEqual(["ns1.", "exemple.com."]);
+    expect(morceaux("https://www.data.gouv.fr")).toEqual(["https://", "www.", "data.", "gouv.fr"]);
   });
   it("coupe aussi après ses traits d'union un mot plus long que la ligne d'un téléphone", () => {
     expect(morceaux("concertation-strategie-energie-climat.gouv.fr")).toEqual([
@@ -55,8 +60,7 @@ describe("valeurs brutes", () => {
       "strategie-",
       "energie-",
       "climat.",
-      "gouv.",
-      "fr",
+      "gouv.fr",
     ]);
   });
   it("garde entier le nom d'un site dans une phrase, et laisse un nom très long passer à la ligne", () => {
@@ -84,7 +88,7 @@ describe("valeurs brutes", () => {
       createElement(Texte, { texte: "État publié, https://sovermap.com/donnees, licence." }),
     );
     expect(html).toBe(
-      'État publié, <span class="nb">https://</span><wbr/><span class="nb">sovermap.</span><wbr/><span class="nb">com/</span><wbr/><span class="nb">donnees</span>, licence.',
+      'État publié, <span class="nb">https://</span><wbr/><span class="nb">sovermap.com/</span><wbr/><span class="nb">donnees</span>, licence.',
     );
   });
 });

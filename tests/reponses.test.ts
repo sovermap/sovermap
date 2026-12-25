@@ -219,7 +219,7 @@ describe("the answers of the day (lib/donnees/reponses.ts)", () => {
       reference: "La référence à écrire paraît quand l’état du jour est publié.",
     });
     expect(reponsesDe("en", sans, ["reference"])).toEqual({
-      reference: "The reference to write appears once the day’s state is published.",
+      reference: "The reference to copy appears once the day’s data is published.",
     });
     // A figure the page does not name is not needed.
     expect(reponsesDe("fr", { date: "2026-12-04", ouvertes }, ["jour"])).toEqual({

@@ -3,15 +3,17 @@ import { expect, test, type Page } from "@playwright/test";
 import { en } from "../lib/i18n/en";
 import { fr } from "../lib/i18n/fr";
 import { classeDeTitre } from "../lib/titre";
-import { attendrePlaques } from "./plaques";
+import { attendreNoms } from "./scene";
 import { PAGES } from "./pages";
 import { telephone } from "./appareil";
 
 // The pages read at 360 px as on a computer: no serious or critical axe violation on every kind
-// of page at 360 px; a number never parted from its unit by a line; a long name in a title runs to three lines at most and
-// is never cut; the labels of the menu never run onto a second line. The made-up published state, the door open.
+// of page at 360 px; a number never parted from its unit by a line; a long name in a title is never cut, and runs to three
+// lines at most on a computer, six on a phone; the labels of the menu never run onto a second line. The made-up published state, the door open.
 
 const LARGEURS = [360, 1280] as const;
+/** The lines that the longest name of the State's ministries takes, at one size for all of them (lib/titre.ts). */
+const LIGNES = { 360: 6, 1280: 3 } as const;
 
 /** Where a number and its unit (« 88 % », « 3 min », « 12 Mo ») are written, and on which lines they fall. */
 async function nombresCoupes(page: Page): Promise<string[]> {
@@ -45,7 +47,7 @@ for (const [chemin] of PAGES) {
     await page.setViewportSize({ width: 360, height: 800 });
     const reponse = await page.goto(chemin);
     expect(reponse?.status()).toBe(200);
-    await attendrePlaques(page);
+    await attendreNoms(page);
     const resultats = await new AxeBuilder({ page }).analyze();
     expect(
       resultats.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id),
@@ -71,7 +73,9 @@ const NOMS = [
 ];
 
 for (const largeur of LARGEURS) {
-  test(`titres longs : trois lignes au plus à ${largeur} px, sans rien couper du nom`, async ({ page }, info) => {
+  test(`titres longs : ${LIGNES[largeur]} lignes au plus à ${largeur} px, sans rien couper du nom`, async ({
+    page,
+  }, info) => {
     test.skip(telephone(info), "la largeur est posée par le test : un seul projet suffit");
     await page.setViewportSize({ width: largeur, height: 800 });
     await page.goto("/ministeres/ministere-de-l-exemple");
@@ -86,7 +90,7 @@ for (const largeur of LARGEURS) {
             .pop();
           if (texte === undefined) throw new Error("pas de texte de titre");
           texte.textContent = nom;
-          h1.className = `titre-page titre-marque${(classes as string[])[i]}`;
+          h1.className = `titre-page titre-marque titre-long${(classes as string[])[i]}`;
           const style = getComputedStyle(h1);
           const interligne = parseFloat(style.lineHeight);
           return {
@@ -99,7 +103,7 @@ for (const largeur of LARGEURS) {
       [NOMS, NOMS.map(classeDeTitre)] as const,
     );
     for (const m of mesures) {
-      expect(m.lignes, `${m.nom} : ${m.lignes} lignes à ${m.taille}`).toBeLessThanOrEqual(3);
+      expect(m.lignes, `${m.nom} : ${m.lignes} lignes à ${m.taille}`).toBeLessThanOrEqual(LIGNES[largeur]);
       expect(m.coupe, `${m.nom} : coupé`).toBe(false);
     }
   });

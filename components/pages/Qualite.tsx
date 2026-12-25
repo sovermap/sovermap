@@ -1,18 +1,18 @@
 import { notFound } from "next/navigation";
+import { Cartouche } from "@/components/coque/Cartouche";
 import { Coque } from "@/components/coque/Coque";
 import { TitrePage } from "@/components/coque/TitrePage";
-import { FilAriane } from "@/components/coque/FilAriane";
+import { TetePage } from "@/components/coque/TetePage";
 import { HistoriqueBarres } from "@/components/historique/Barres";
-import { EnTete, Sources } from "@/components/qualite/Commun";
+import { JoursDeCollecte, Sources } from "@/components/qualite/Commun";
 import { Details } from "@/components/qualite/Details";
 import { Reglettes } from "@/components/qualite/Reglettes";
-import { Texte } from "@/components/texte/Texte";
 import { fraicheurDe } from "@/lib/donnees/fraicheur";
 import { effetsDesPreuves, lireRejeu, lireSerie, reglesDeLEtat, serieAvecRejeu } from "@/lib/donnees/historique";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { maintenant } from "@/lib/donnees/maintenant";
-import { phrasesDeLaQualite } from "@/lib/donnees/phrases";
+import { ouvertureDeLaQualite } from "@/lib/donnees/ouvertures";
 import { copiesDatees, qualiteDe } from "@/lib/donnees/qualite";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { chemin } from "@/lib/i18n/langue";
@@ -48,26 +48,24 @@ export async function PageQualite({ langue }: PropsPage) {
   const f = q === null ? null : fraicheurDe(q, heure);
   // The copies kept with a date (the lists, the files the site is made from): their age is said, with the build's time.
   const copies = lu.statut === "ok" ? copiesDatees(lu.donnees.brut) : [];
+  const ouverture = q === null ? { cases: [], phrases: [] } : ouvertureDeLaQualite(q, langue);
   return (
     <Coque
       langue={langue}
       entete={{ titre: titreDePage("/qualite", t.titre, langue), description: t.description, adresse: "/qualite" }}
     >
-      <FilAriane
+      <TetePage
         langue={langue}
         miettes={[{ nom: dictionnaire(langue).coque.navigation.qualite, chemin: chemin(langue, "/qualite") }]}
+        titre={<TitrePage>{t.titre}</TitrePage>}
+        cartouche={<Cartouche cases={ouverture.cases} />}
+        phrases={ouverture.phrases}
+        {...(q === null ? {} : { note: <JoursDeCollecte q={q} langue={langue} /> })}
       />
-      <TitrePage>{t.titre}</TitrePage>
-      {q === null ? null : (
-        <p className="chapo">
-          <Texte texte={phrasesDeLaQualite(q, langue).join(" ")} />
-        </p>
-      )}
       {q === null || f === null ? (
         <p className="note">{t.nonPublie}</p>
       ) : (
         <>
-          <EnTete q={q} f={f} langue={langue} />
           <Reglettes q={q} f={f} langue={langue} />
           <Details q={q} langue={langue} />
           <HistoriqueBarres

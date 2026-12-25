@@ -1,4 +1,4 @@
-import type { Fraicheur } from "@/lib/donnees/fraicheur";
+import { Case, Fiche, Nom } from "@/components/texte/Fiche";
 import { ageEnJours, type CopieDatee, estUneCopie, type Qualite } from "@/lib/donnees/qualite";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { donneesOuvertes as anglais } from "@/lib/i18n/en-donnees";
@@ -6,23 +6,15 @@ import { formats } from "@/lib/i18n/format";
 import { donneesOuvertes as francais } from "@/lib/i18n/fr-donnees";
 import type { Langue } from "@/lib/i18n/langue";
 
-/** The day of the published collection and the day it was published, its days in a row, and, past 36 hours, that the data are late (in words). */
-export function EnTete({ q, f, langue }: { q: Qualite; f: Fraicheur; langue: Langue }) {
-  const d = dictionnaire(langue);
-  const t = d.qualite;
+/** The day of the collection, the day it was published, and its days in a row: the note beside the page's first words. */
+export function JoursDeCollecte({ q, langue }: { q: Qualite; langue: Langue }) {
+  const t = dictionnaire(langue).qualite;
   const { dateDite, nombreDit } = formats(langue);
   const fin = q.collecte.fin;
   return (
     <>
-      {f.enRetard ? (
-        <p className="bulletin-retard">
-          <strong>{d.fraicheur.enRetard}</strong> {d.fraicheur.retard}
-        </p>
-      ) : null}
-      <p className="releve-note">
-        {fin === null ? `${t.nonPublie} ·` : t.entete(dateDite(q.date), dateDite(fin))}{" "}
-        {t.jours(q.jours, nombreDit(q.jours))}
-      </p>
+      {fin === null ? `${t.nonPublie} ·` : t.entete(dateDite(q.date), dateDite(fin))}{" "}
+      {t.jours(q.jours, nombreDit(q.jours))}
     </>
   );
 }
@@ -47,39 +39,45 @@ export function Sources({
   const t = dictionnaire(langue).qualite;
   const { date } = formats(langue);
   const noms: Readonly<Record<string, string>> = (langue === "en" ? anglais : francais).nomsDesSources;
-  /** « copie d’hier, 23/12/2026 », « copie du 20/11/2026, il y a 29 jours », or the bare date when its age does not read. */
-  const datee = (jour: string) => {
-    const age = ageEnJours(jour, maintenant);
-    return age === null ? date(jour) : t.sources.copie(date(jour), age);
+  /**
+   * A row: the source, its date, then one thing only. The age of a copy says more than « the day before », which the age
+   * could contradict; a failure is always said.
+   */
+  const ligne = (id: string, jour: string | null, etat: string | null, copie: boolean, echec = false) => {
+    const age = copie && jour !== null ? ageEnJours(jour, maintenant) : null;
+    const dits = [
+      age === null || echec ? etat : null,
+      age === null ? (copie && etat === null ? t.sources.copieEtat : null) : t.sources.age(age),
+    ];
+    return (
+      <tr key={id} role="row">
+        <Nom>{Object.hasOwn(noms, id) ? noms[id] : id}</Nom>
+        <Case sorte="n">{jour === null ? "" : date(jour)}</Case>
+        <Case sorte="d">{dits.filter((x) => x !== null).join(" · ")}</Case>
+      </tr>
+    );
   };
   return (
     <section className="releve" aria-labelledby="q-sources">
       <h2 id="q-sources">{t.sections.sources}</h2>
-      <table className="releve-table" aria-labelledby="q-sources">
-        <thead>
-          <tr>
-            <th scope="col">{t.sources.source}</th>
-            <th scope="col">{t.sources.date}</th>
-            <th scope="col">{t.sources.etat}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {q.sources.map((s) => (
-            <tr key={s.id}>
-              <td>{Object.hasOwn(noms, s.id) ? noms[s.id] : s.id}</td>
-              <td>{s.date === null ? "" : estUneCopie(s) ? datee(s.date) : date(s.date)}</td>
-              <td>{Object.hasOwn(t.sources.etats, s.etat) ? t.sources.etats[s.etat] : ""}</td>
-            </tr>
-          ))}
-          {copies.map((c) => (
-            <tr key={c.id}>
-              <td>{Object.hasOwn(noms, c.id) ? noms[c.id] : c.id}</td>
-              <td>{datee(c.date)}</td>
-              <td>{t.sources.copieEtat}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <Fiche
+        titre="q-sources"
+        genre="l"
+        colonnes="minmax(0,1fr) 10rem"
+        entetes={[{ nom: t.sources.source }, { nom: t.sources.date, sorte: "n" }, { nom: t.sources.etat, sorte: "d" }]}
+        place={langue === "en" ? "10rem" : "6.5rem"}
+      >
+        {q.sources.map((s) =>
+          ligne(
+            s.id,
+            s.date,
+            (Object.hasOwn(t.sources.etats, s.etat) ? t.sources.etats[s.etat] : undefined) ?? null,
+            estUneCopie(s),
+            s.etat === "en échec",
+          ),
+        )}
+        {copies.map((c) => ligne(c.id, c.date, null, true))}
+      </Fiche>
     </section>
   );
 }

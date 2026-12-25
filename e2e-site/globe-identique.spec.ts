@@ -1,18 +1,21 @@
-// The still image of the globe and the first image of the 3D are the same picture. The still one is what the
-// server and the early script draw (the light painted pixel by pixel with the shaders' formulas, the lines in SVG); the
-// 3D then takes the sphere's place and keeps those lines until the globe moves. Measured on the sphere's disc, in the
-// home page of each language, at the two desktop sizes and on the phone.
+// The still image of the globe and the live globe at rest are the same picture: the one the server writes in the page
+// (affiche.ts), the other drawn by the graphics card (rendu.ts), with the same shapes and the same colours. The still one stays
+// on the screen until the globe first moves: nothing at all may be seen to change when the live one is ready. Then the globe
+// turns and comes back, drawn by the card, and the gap that the eye could see is measured. On what the window shows of the
+// planet, in the home page of each language, at the desktop sizes and on the phone.
 import { expect, test, type Page } from "@playwright/test";
-import { ECRAN_A_150, TELEPHONE_DE_432 } from "./appareil";
-
-const telephone = (projet: string) => projet === "pixel-7";
+import { ECRAN_A_150, telephone, TELEPHONE_DE_432 } from "./appareil";
+import { attendreNoms, attendreScene, calerLaScene, lireVue, retenirLaCarte } from "./scene";
 
 type Ecart = { moyen: number; loin: number };
 
-/** The mean gap (over 255) and the share (%) of the disc's pixels more than 8 levels apart, between two screenshots. */
-async function ecart(page: Page, a: Buffer, b: Buffer, part: number): Promise<Ecart> {
+/** The planet in the picture: its centre and its radius, in parts of the width of the picture. */
+type Disque = { x: number; y: number; r: number };
+
+/** The mean gap (over 255) and the share (%) of the planet's pixels more than 8 levels apart, between two screenshots. */
+async function ecart(page: Page, a: Buffer, b: Buffer, disque: Disque): Promise<Ecart> {
   return page.evaluate(
-    async ({ images, part }) => {
+    async ({ images, disque }) => {
       const lire = async (d: string) => {
         // The site's own policy refuses to fetch a data: address: the bytes are decoded here.
         const bm = await createImageBitmap(
@@ -24,13 +27,13 @@ async function ecart(page: Page, a: Buffer, b: Buffer, part: number): Promise<Ec
         return g.getImageData(0, 0, bm.width, bm.height);
       };
       const [x, y] = await Promise.all(images.map(lire));
-      const rayon = (Math.min(x!.width, x!.height) * part) / 2;
+      const l = x!.width;
       let n = 0;
       let somme = 0;
       let loin = 0;
       for (let j = 0; j < x!.height; j += 1)
         for (let i = 0; i < x!.width; i += 1) {
-          if (Math.hypot(i + 0.5 - x!.width / 2, j + 0.5 - x!.height / 2) > rayon) continue;
+          if (Math.hypot((i + 0.5) / l - disque.x, (j + 0.5) / l - disque.y) > disque.r) continue;
           const o = (j * x!.width + i) * 4;
           const d =
             (Math.abs(x!.data[o]! - y!.data[o]!) +
@@ -43,65 +46,67 @@ async function ecart(page: Page, a: Buffer, b: Buffer, part: number): Promise<Ec
         }
       return { moyen: somme / n, loin: (100 * loin) / n };
     },
-    { images: [a, b].map((i) => i.toString("base64")), part },
+    { images: [a, b].map((i) => i.toString("base64")), disque },
   );
 }
 
 type Taille = { nom: string; largeur: number; hauteur: number };
 
 function essayer(langue: string, adresse: string, taille: Taille) {
-  test(`globe (${langue}, ${taille.nom}) : la première image de la 3D est l'image fixe`, async ({ page }, info) => {
-    test.skip((taille.largeur === 0) !== telephone(info.project.name), "une taille par appareil");
+  test(`globe (${langue}, ${taille.nom}) : la 3D arrive sans que rien ne change, et son globe au repos est l'image fixe`, async ({
+    page,
+  }, info) => {
+    test.skip((taille.largeur === 0) !== telephone(info), "une taille par appareil");
     if (taille.largeur > 0) await page.setViewportSize({ width: taille.largeur, height: taille.hauteur });
     await page.addInitScript(() => {
       // A fixed quality: the two images are compared, not the frame rate.
       window.__sovermapQualiteFixe = true;
     });
-    let lacher = () => {};
-    const tenue = new Promise<void>((fin) => (lacher = fin));
-    await page.route("**/globe/carte.json", async (route) => {
-      await tenue;
-      await route.continue();
-    });
+    const lacher = await retenirLaCarte(page);
     await page.goto(adresse);
     const scene = page.locator(".scene");
-    await expect(scene).toHaveAttribute("data-pose", "oui");
-    await expect(scene).toHaveAttribute("data-lumiere", "oui");
-    await page.evaluate(() => document.fonts.ready);
+    await attendreNoms(page);
+    await calerLaScene(page);
     await page.waitForTimeout(300);
     const b = (await scene.boundingBox())!;
-    const clip = { x: b.x, y: b.y, width: b.width, height: b.height };
+    const a = (await page.locator(".affiche").boundingBox())!;
+    const clip = { x: b.x, y: b.y, width: b.width, height: Math.min(b.height, page.viewportSize()!.height - b.y) };
+    const disque = {
+      x: (a.x - b.x + a.width / 2) / b.width,
+      y: (a.y - b.y + a.height / 2) / b.width,
+      r: a.width / 2 / b.width,
+    };
     const fixe = await page.screenshot({ clip });
     lacher();
-    await expect(scene).toHaveAttribute("data-dessin", "oui", { timeout: 20_000 });
-    await page.waitForTimeout(300);
-    const vivante = await page.screenshot({ clip });
-    // Nothing has moved: the lines shown are still the poster's.
-    await expect(scene).not.toHaveAttribute("data-mouvement", "oui");
-    const part = await scene.evaluate((e) => Number(getComputedStyle(e).getPropertyValue("--sphere")));
-    const e = await ecart(page, fixe, vivante, part);
+    await attendreScene(page, "pret");
+    await page.waitForTimeout(500);
+    await expect(scene).not.toHaveAttribute("data-dessin", "oui");
+    const e = await ecart(page, fixe, await page.screenshot({ clip }), disque);
     info.annotations.push({
       type: "écart",
-      description: `première image : ${e.moyen.toFixed(3)}/255, ${e.loin.toFixed(3)} % au-delà de 8`,
+      description: `à l'arrivée : ${e.moyen.toFixed(3)}/255, ${e.loin.toFixed(3)} % au-delà de 8`,
     });
-    expect(e.moyen).toBeLessThan(1);
-    expect(e.loin).toBeLessThan(1);
 
-    // Once the globe has moved and come back, the live lines have taken over: the gap the eye could see is measured too.
-    await scene.focus();
+    // Once the globe has moved and come back, the live one is what is seen, and it is the same picture.
+    const repos = await lireVue(page);
+    // The page stays where it is: the two pictures are of the same place.
+    await scene.evaluate((el) => (el as HTMLElement).focus({ preventScroll: true }));
     await page.keyboard.press("ArrowLeft");
-    await expect(scene).toHaveAttribute("data-mouvement", "oui", { timeout: 20_000 });
+    await expect.poll(async () => (await lireVue(page))?.lon).not.toBe(repos?.lon);
     await page.keyboard.press("Home");
-    await page.waitForTimeout(2500);
-    const relais = await page.screenshot({ clip });
-    const r = await ecart(page, fixe, relais, part);
-    info.annotations.push({
-      type: "écart",
-      description: `traits de la 3D : ${r.moyen.toFixed(3)}/255, ${r.loin.toFixed(3)} % au-delà de 8`,
-    });
+    await expect.poll(() => lireVue(page), { timeout: 20_000 }).toEqual(repos);
+    await scene.evaluate((el) => (el as HTMLElement).blur());
+    await page.waitForTimeout(300);
+    await expect(scene).toHaveAttribute("data-dessin", "oui");
+    const r = await ecart(page, fixe, await page.screenshot({ clip }), disque);
     console.log(
-      `${langue} ${taille.nom} : première image ${e.moyen.toFixed(3)}/255 (${e.loin.toFixed(2)} %), traits de la 3D ${r.moyen.toFixed(3)}/255 (${r.loin.toFixed(2)} %)`,
+      `${langue} ${taille.nom} : à l'arrivée ${e.moyen.toFixed(3)}/255 (${e.loin.toFixed(2)} %), au retour ${r.moyen.toFixed(3)}/255 (${r.loin.toFixed(2)} %)`,
     );
+    expect(e.moyen).toBeLessThan(0.2);
+    expect(e.loin).toBeLessThan(0.2);
+    // The edges of the lines, smoothed by the card and no longer by the browser: never a line in another place.
+    expect(r.moyen).toBeLessThan(1.5);
+    expect(r.loin).toBeLessThan(5);
   });
 }
 

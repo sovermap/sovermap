@@ -56,7 +56,7 @@ for (const [format, contexte] of FORMATS) {
       const [nom = "", selecteur = ""] = e.split(/=(.*)/s);
       boites[nom] = boite(document.querySelector(selecteur));
     }
-    const etiquettes = [...document.querySelectorAll<HTMLElement>(".etiquette-pays")].filter((e) => Number(getComputedStyle(e).opacity) > 0.5).map((e) => ({ code: e.dataset["code"] ?? "", r: e.getBoundingClientRect() }));
+    const etiquettes = [...document.querySelectorAll<HTMLElement>(".etiquette-pays")].filter((e) => getComputedStyle(e).visibility === "visible").map((e) => ({ code: e.closest("li")?.dataset["pays"] ?? "", r: e.getBoundingClientRect() }));
     const chevauchements: string[] = [];
     for (let i = 0; i < etiquettes.length; i += 1)
       for (let j = i + 1; j < etiquettes.length; j += 1) {
@@ -79,10 +79,8 @@ for (const [format, contexte] of FORMATS) {
   const controles: Record<string, boolean> = {};
   for (const [nom, b] of Object.entries(m.boites)) controles[nom] = tel && HORS_TELEPHONE.has(nom) ? true : dans(b);
   if (globe) {
-    // The globe is a disc of 0.89 × the height of the scene (camera at 3.7, fov 35°), plus its halo (× 1.06).
-    const s = m.scene;
-    const marge = s ? ((s.bas - s.haut) * (1 - 0.89 * 1.06)) / 2 : 0;
-    controles["globe entier"] = s !== null && dans({ haut: s.haut + marge, bas: s.bas - marge });
+    // The planet goes out of the window at the bottom: its scene ends with the screen, its keys are in it.
+    controles["scène"] = tel || dans(m.scene);
     controles["Recentrer"] = dans(m.recentrer);
     controles["étiquettes sans chevauchement"] = m.chevauchements.length === 0;
   }

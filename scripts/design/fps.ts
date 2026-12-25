@@ -28,8 +28,12 @@ for (const chemin of PAGES) {
     await attendreGlobe(page);
     // The scene stops drawing off screen (on a phone it starts below the first screen): bring it into view first.
     await page.locator(".scene").scrollIntoViewIfNeeded();
-    const b = (await page.locator(".scene-toile").boundingBox())!;
-    const y = b.y + b.height / 2;
+    // What the window shows of the planet: a drag beside it turns nothing.
+    const s = (await page.locator(".scene").boundingBox())!;
+    const a = (await page.locator(".affiche").boundingBox())!;
+    const gauche = Math.max(s.x, a.x);
+    const b = { x: gauche, width: Math.min(s.x + s.width, a.x + a.width) - gauche };
+    const y = a.y + (Math.min(a.y + a.height, s.y + s.height) - a.y) * 0.7;
     const doigt = (type: "touchStart" | "touchMove" | "touchEnd", x?: number) =>
       cdp?.send("Input.dispatchTouchEvent", { type, touchPoints: x === undefined ? [] : [{ x, y }] });
     const fin = Date.now() + 12000;

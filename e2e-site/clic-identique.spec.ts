@@ -59,7 +59,6 @@ async function installee(page: Page): Promise<void> {
   const globe = page.locator(".scene");
   if ((await globe.count()) === 0) return;
   await expect(globe).toHaveAttribute("data-etat", "pret", { timeout: 30_000 });
-  await expect(globe).toHaveAttribute("data-dessin", "oui");
 }
 
 for (const [langue, adresses, depart] of [

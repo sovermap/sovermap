@@ -182,7 +182,7 @@ export function periodeDite(periode: string, langue: Langue): string {
 }
 
 /**
- * The démarches' edition and its period, for its attribution (the open data's page, the Sources page):
+ * The démarches' edition and its period, for its attribution (the open data's page):
  * « ok » when their index is published and reads; « absent » when it is not published (no attribution); « indisponible »
  * when it is published but does not read (the page answers an error, never cached without the attribution).
  */

@@ -3,9 +3,8 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { EnTete, Sources } from "@/components/qualite/Commun";
+import { JoursDeCollecte, Sources } from "@/components/qualite/Commun";
 import { Details } from "@/components/qualite/Details";
-import { fraicheurDe } from "@/lib/donnees/fraicheur";
 import type { Qualite } from "@/lib/donnees/qualite";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
@@ -21,7 +20,6 @@ const qualite = (codes: Record<string, number>): Qualite => ({
   couverture: { nomsDeLaListe: 100, nomsMesures: 100, pourcent: 100, domaines: 80, domainesEtat: 50 },
   echecs: { noms: 12, pourcent: 0.1, parCode: codes, pannesConfirmees: 2, pannesPourcent: 0, nonConfirmesPourcent: 0 },
   temoinsConcordants: true,
-  debit: null,
   sources: [
     { id: "rir-ripencc", fiche: 21, etat: "du jour", date: "2026-12-10T23:12:00.000Z", ageJours: 0 },
     { id: "ripe-aut-num", fiche: 22, etat: "de la semaine", date: "2026-12-06T23:20:00.000Z", ageJours: 4 },
@@ -68,26 +66,27 @@ describe("the Quality page, in plain words", () => {
       );
 
     const NBSP = "\u00a0";
+    /** The end of a row: the date, level with the name, then the state and the age under it. */
+    const ligne = (date: string, etat: string) =>
+      `<td role="cell" class="n">${date}</td><td role="cell" class="d">${etat}</td>`;
 
     it("fr : dit la date et l'âge d'une copie, et laisse une source du jour avec sa seule date", () => {
       const html = sourcesRendues("fr");
-      expect(html).toContain(`copie du 20/11/2026, il y a 29${NBSP}jours`);
-      expect(html).toContain("copie d’hier, 18/12/2026");
-      expect(html).toContain("copie d’aujourd’hui, 19/12/2026");
-      expect(html).toContain(`copie du 24/11/2026, il y a 25${NBSP}jours`);
-      // A source downloaded that day keeps its bare date, and a source without a date an empty cell.
-      expect(html).toContain("<td>19/12/2026</td>");
-      expect(html).toContain("<td></td>");
-      expect(html).toContain("copie datée");
+      expect(html).toContain(ligne("20/11/2026", `copie datée, il y a 29${NBSP}jours`));
+      expect(html).toContain(ligne("18/12/2026", "copie d’hier"));
+      expect(html).toContain(ligne("19/12/2026", "copie d’aujourd’hui"));
+      expect(html).toContain(ligne("24/11/2026", `copie datée, il y a 25${NBSP}jours`));
+      // A source downloaded that day has its state alone, and a source without a date an empty cell.
+      expect(html).toContain(ligne("19/12/2026", "téléchargée pour cette collecte"));
+      expect(html).toContain(ligne("", "en échec"));
     });
 
     it("en : says the date and the age of a copy in English", () => {
       const html = sourcesRendues("en");
       const { date } = formats("en");
-      expect(html).toContain(`copy of ${date("2026-11-20")}, 29${NBSP}days old`);
-      expect(html).toContain(`yesterday’s copy, ${date("2026-12-18")}`);
-      expect(html).toContain(`today’s copy, ${date("2026-12-19")}`);
-      expect(html).toContain("dated copy");
+      expect(html).toContain(ligne(date("2026-11-20"), `dated copy, 29${NBSP}days old`));
+      expect(html).toMatch(new RegExp(`${date("2026-12-18")}</td><td[^>]*>yesterday’s copy<`));
+      expect(html).toContain(ligne(date("2026-12-19"), "today’s copy"));
       expect(html).not.toMatch(/il y a|copie/);
     });
 
@@ -100,7 +99,7 @@ describe("the Quality page, in plain words", () => {
           langue: "fr",
         }),
       );
-      expect(plusTard).toContain(`copie du 20/11/2026, il y a 394${NBSP}jours`);
+      expect(plusTard).toContain(ligne("20/11/2026", `copie datée, il y a 394${NBSP}jours`));
     });
   });
 
@@ -124,9 +123,7 @@ describe("the Quality page, in plain words", () => {
     });
     it(`${langue} : l'en-tête dit le jour de la collecte et celui de sa publication, sans heure`, () => {
       const q = qualite({});
-      const html = renderToStaticMarkup(
-        createElement(EnTete, { q, f: fraicheurDe(q, Date.parse("2026-12-11T10:00:00Z")), langue }),
-      );
+      const html = renderToStaticMarkup(createElement(JoursDeCollecte, { q, langue }));
       expect(html.replaceAll("\u00a0", " ")).toContain(
         langue === "fr"
           ? "La collecte du 11 décembre 2026 a été publiée le même jour. Cela fait trois jours publiés de suite."

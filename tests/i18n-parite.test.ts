@@ -117,7 +117,13 @@ function ecartsSegments(francais: readonly Segment[], anglais: readonly Segment[
       return [`${ou}[${i}] : la valeur « ${s.valeur} » devient « ${t.valeur} »`];
     if (typeof s === "object" && "donnee" in s && typeof t === "object" && "donnee" in t && s.donnee !== t.donnee)
       return [`${ou}[${i}] : la donnée « ${s.donnee} » devient « ${t.donnee} »`];
-    if (typeof s === "object" && "vers" in s && typeof t === "object" && "vers" in t && t.vers !== chemin("en", s.vers))
+    if (
+      typeof s === "object" &&
+      "vers" in s &&
+      typeof t === "object" &&
+      "vers" in t &&
+      t.vers !== (s.vers.startsWith("/") ? chemin("en", s.vers) : s.vers)
+    )
       return [`${ou}[${i}] : le lien vers ${s.vers} mène à ${t.vers}`];
     return [];
   });
@@ -144,7 +150,11 @@ function ecartsPage(francais: PageDeTexte, anglais: PageDeTexte): string[] {
   const ou = francais.chemin;
   const sortie: string[] = [];
   if (anglais.chemin !== chemin("en", francais.chemin)) sortie.push(`${ou} : adresse anglaise ${anglais.chemin}`);
-  if (anglais.revision !== francais.revision || anglais.datee !== francais.datee || anglais.horsIndex !== francais.horsIndex)
+  if (
+    anglais.revision !== francais.revision ||
+    anglais.datee !== francais.datee ||
+    anglais.horsIndex !== francais.horsIndex
+  )
     sortie.push(`${ou} : révision, date montrée ou hors index`);
   // The notice at the head of an English legal page leads to its French version, the one that counts, in French; a
   // French page has none.

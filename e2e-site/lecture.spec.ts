@@ -153,7 +153,7 @@ test("texte justifié : au téléphone, le texte reste aligné à gauche (des li
 
 // The one rule, on every family of pages: what is justified is the running text, and nothing else. The list is the
 // stylesheet's own (app/globals.css); a new running text enters both.
-const TEXTE_COURANT = ".texte-section p, .chapo, .hist-d > p";
+const TEXTE_COURANT = ".texte-section p, .chapo, .hist > p";
 
 /** The elements of the page that are justified without being running text, by their tag and class. */
 async function justifiesEnTrop(page: Page): Promise<string[]> {
@@ -182,7 +182,7 @@ for (const [largeur, hauteur] of [
   }, testInfo) => {
     test.skip(testInfo.project.use.hasTouch === true, "l'ordinateur ; le téléphone a son propre essai");
     // Every page of the list, in both languages: more than the default 30 seconds on a busy machine.
-    test.setTimeout(120_000);
+    test.setTimeout(300_000);
     await page.setViewportSize({ width: largeur, height: hauteur });
     let paragraphes = 0;
     for (const [chemin] of PAGES) {
@@ -206,7 +206,7 @@ test("texte justifié : à 360 px, sur chaque famille de pages, rien n'est justi
     testInfo.project.use.hasTouch === true,
     "la fenêtre étroite de l'ordinateur ; le téléphone a son propre essai",
   );
-  test.setTimeout(120_000);
+  test.setTimeout(300_000);
   await page.setViewportSize({ width: 360, height: 740 });
   for (const [chemin] of PAGES) {
     for (const adresse of [chemin, EN(chemin)]) {

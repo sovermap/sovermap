@@ -1,8 +1,7 @@
-// /plan-du-site, in French: a text page (part E), its words in lib/i18n/fr-textes.ts, shown by components/pages/Texte.tsx.
-import type { PropsRoute } from "@/components/pages/proprietes";
-import { PageDeTexteSimple } from "@/components/pages/Texte";
+// /plan-du-site, in French: a text page (part E), its words in lib/i18n/fr-textes.ts, shown by components/pages/PlanDuSite.tsx.
+import { PagePlanDuSite } from "@/components/pages/PlanDuSite";
 import { planDuSite as page } from "@/lib/i18n/fr-textes";
 
-export default function Page(props: PropsRoute) {
-  return <PageDeTexteSimple page={page} langue="fr" {...props} />;
+export default function Page() {
+  return <PagePlanDuSite page={page} langue="fr" />;
 }

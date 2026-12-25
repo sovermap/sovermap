@@ -78,13 +78,14 @@ test("téléphone : les liens du pied, des rangées et des listes font 44 px au 
     const trouves = await page.evaluate(() =>
       [
         ...document.querySelectorAll(
-          ".pied-liens a, .rangee-liens a, .paires a, .liste-societes a, .chaine-b a, .couche-liste a, .releve-table tbody th a",
+          ".pied-liens a, .rangee-liens a, .paires a, .liste-societes a, .couche-liste a, .fiche a",
         ),
       ]
         .map((e) => ({
           texte: (e.textContent ?? "").trim().slice(0, 24),
-          h: e.getBoundingClientRect().height,
-          l: e.getBoundingClientRect().width,
+          // The link of a name takes its whole row.
+          h: (e.closest(".fiche tbody th, .paires dt")?.parentElement ?? e).getBoundingClientRect().height,
+          l: (e.closest(".fiche tbody th, .paires dt")?.parentElement ?? e).getBoundingClientRect().width,
           // The spaces between the words survive: a flex box would drop them (« UnitedStates »).
           colle:
             ((e as HTMLElement).innerText ?? "").replace(/\s+/g, " ").trim() !==
