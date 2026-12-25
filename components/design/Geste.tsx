@@ -4,11 +4,12 @@ import { useEffect, useRef } from "react";
 
 // The gesture of the site (DESIGN.md §7): a soft light follows a fine pointer over the page, the fixed element drawn
 // below, moved by its transform; it shows from the pointer's first move only. Nothing else moves under the pointer. Nothing runs at rest. Nothing is
-// listened to without a fine pointer (a touch screen has none, and shows no light: E.3), and nothing moves for a visitor
+// listened to without a fine pointer (a touch screen has none, and shows no light), and nothing moves for a visitor
 // who asked for less motion. The styles are the end of app/globals.css.
 
 /** The pointer's light needs a mouse or a pen, and a visitor who did not ask for less motion. */
-const accepte = () => !matchMedia("(prefers-reduced-motion: reduce)").matches && matchMedia("(hover: hover) and (pointer: fine)").matches;
+const accepte = () =>
+  !matchMedia("(prefers-reduced-motion: reduce)").matches && matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 export function Geste() {
   const lueur = useRef<HTMLDivElement>(null);

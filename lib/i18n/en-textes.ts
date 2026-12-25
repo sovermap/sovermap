@@ -1,6 +1,6 @@
-// The words of the text pages in English (part E; plan K, step 2): lib/i18n/fr-textes.ts page for page, section for
+// The words of the text pages in English: lib/i18n/fr-textes.ts page for page, section for
 // section, block for block, segment for segment, in the same order and under the same exports. Each
-// address is the French one after /en (spec.md, EX-26). The three legal pages (Report an error, Privacy, Legal
+// address is the French one after /en. The three legal pages (Report an error, Privacy, Legal
 // notice) open on a notice, before their first section: the French version is authoritative, and a link leads
 // to it. British English, with the vocabulary of lib/i18n/en.ts; the names of French bodies and the titles of French
 // laws and decrees stay in French.
@@ -260,7 +260,7 @@ export const corrections: PageDeTexte = soignee({
   revision: REVISION,
 });
 
-/** The glossary: a section of the page of the questions since chantier 5, a page of its own before. */
+/** The glossary: a section of the page of the questions. */
 const SECTION_GLOSSAIRE: Section = {
   titre: "Glossary",
   ancre: "glossaire",
@@ -706,7 +706,7 @@ export const pourquoi: PageDeTexte = soignee({
   revision: REVISION,
 });
 
-/** The credits: sections of the page of the sources since chantier 5, a page of its own before. */
+/** The credits: sections of the page of the sources. */
 const SECTIONS_CREDITS: readonly Section[] = [
   {
     titre: "The code",
@@ -1223,8 +1223,8 @@ export const confidentialite: PageDeTexte = soignee({
     ],
   ],
   // 30/11/2026: as the French: what Vercel's documents say of the logs. 01/12/2026: as the
-  // French: the publisher named on the legal notice, Brevo. 03/12/2026: rule 0.7 (the firewall's settings and the plan's
-  // budget leave the page).
+  // French: the publisher named on the legal notice, Brevo. 03/12/2026: the firewall's settings and the plan's
+  // budget leave the page.
   revision: REVISION_LEGALE,
 });
 
@@ -1290,7 +1290,7 @@ export const sources: PageDeTexte = soignee({
  * The legal notice, as the French one: the publisher and
  * director of the publication, a private individual publishing as a non-professional, named here and on the French
  * page only (the name comes from the server's environment, lib/editeur-nom.ts, never from the repository); their
- * address and telephone private (LCEN, article 1-1, II), their identity held by the host (C.11, done); the host, the
+ * address and telephone private (LCEN, article 1-1, II), their identity held by the host; the host, the
  * other services, the right of reply. Without a name, the page says “a private individual”: the lists of pages (footer,
  * plan, sitemap) use that version, which names no one.
  */

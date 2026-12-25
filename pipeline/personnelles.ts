@@ -114,7 +114,7 @@ export function motifsPersonnels(texte: string, registre = false): MotifPersonne
 /**
  * The free text of an AS as published (index/as.json): its description and its holder's name, only for an AS of the
  * companies of referentiels/ (an AS held by an individual would name a person), each passing the control
- * (P13).
+ * of personal data.
  */
 export function textesAs(
   connu: boolean,

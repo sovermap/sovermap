@@ -370,7 +370,9 @@ async function entretiensEnEchec() {
   const runs = [];
   for (const fichier of ENTRETIENS_SANS_ALERTE) {
     try {
-      const lus = await api(`repos/${DEPOT}/actions/workflows/${fichier}/runs?branch=main&status=completed&per_page=20`);
+      const lus = await api(
+        `repos/${DEPOT}/actions/workflows/${fichier}/runs?branch=main&status=completed&per_page=20`,
+      );
       runs.push(...(lus.workflow_runs ?? []).filter((r) => r.head_repository?.full_name === DEPOT));
     } catch (erreur) {
       // A workflow that never ran, or that is gone.

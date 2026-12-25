@@ -12,10 +12,10 @@ export interface DnsClient {
   query(name: string, type: RecordType): Promise<DnsAnswer>;
 }
 
-/** Confidence levels of cahier §4.5. */
+/** Confidence levels (docs/methode.md § 5). */
 export type Niveau = "confirmé" | "probable" | "non déterminé";
 
-/** Country categories of cahier §4.4, from the nearest to the farthest. */
+/** Country categories, from the nearest to the farthest. */
 export type Categorie = "France" | "UE hors France" | "Europe hors UE" | "hors d'Europe" | "non déterminé";
 
 /**

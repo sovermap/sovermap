@@ -19,7 +19,7 @@ import { chemin } from "@/lib/i18n/langue";
 import { titreDePage } from "@/lib/referencement";
 import type { PropsPage } from "./proprietes";
 
-// The Quality page (D.2, EX-16): what the day's collection measured and how it was checked. Behind a closed door, no
+// The Quality page: what the day's collection measured and how it was checked. Behind a closed door, no
 // data is read: the page answers « not found ». Its form is the guards' scales,
 // then the figures of the day as term-value rows.
 export async function PageQualite({ langue }: PropsPage) {
@@ -36,7 +36,7 @@ export async function PageQualite({ langue }: PropsPage) {
   if (histoire?.statut === "indisponible") indisponible();
   const mesuree =
     histoire?.statut === "ok" ? lireSerie(histoire.donnees) : { jours: [], ecartes: false, autres: false };
-  // The days replayed with the rules of today (K.2), published apart and checked by their own sum: used only when they were
+  // The days replayed with the rules of today, published apart and checked by their own sum: used only when they were
   // replayed with the rules of this very state, else the measured days alone.
   const rejeu = lu.statut === "ok" ? await lecteur.fichierAPart("rejeu/historique-rejoue.json") : null;
   const serie = serieAvecRejeu(

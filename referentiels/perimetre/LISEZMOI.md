@@ -1,6 +1,6 @@
-# Périmètre « État » : copies nettoyées des listes ouvertes (C.5)
+# Périmètre « État » : copies nettoyées des listes ouvertes
 
-Le périmètre « État » (décision D1, a2 ; `docs/methode.md`, § 3) réunit les domaines en `.gouv.fr`, les sites du Référentiel de la DILA (lu chaque jour), et ceux de deux listes ouvertes, copiées ici à une date donnée. Une copie nouvelle entre par PR ; c'est un changement de règles, jamais un déménagement (B.7 bis). La collecte lit la copie la plus récente de chaque source (`sig-AAAA-MM-JJ.csv`, `mesr-AAAA-MM-JJ.csv`).
+Le périmètre « État » (`docs/methode.md`, § 3) réunit les domaines en `.gouv.fr`, les sites du Référentiel de la DILA (lu chaque jour), et ceux de deux listes ouvertes, copiées ici à une date donnée. Une copie nouvelle entre par PR ; c'est un changement de règles, jamais un déménagement. La collecte lit la copie la plus récente de chaque source (`sig-AAAA-MM-JJ.csv`, `mesr-AAAA-MM-JJ.csv`).
 
 | Fichier | Origine | Lignes lues | Lignes gardées |
 |---|---|---|---|

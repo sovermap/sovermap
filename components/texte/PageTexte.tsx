@@ -11,7 +11,7 @@ import { enTeteDeTexte, jsonLdQuestions } from "@/lib/referencement";
 import { type CleDonnee, type PageDeTexte, questionsEnTexte, type Segment, terme } from "@/lib/textes";
 import { TitrePage } from "@/components/coque/TitrePage";
 
-/** The number of titled sections from which a text page opens with its contents (F.9). */
+/** The number of titled sections from which a text page opens with its contents. */
 const SECTIONS_POUR_SOMMAIRE = 5;
 
 /** The figures of the day a page of answers writes into its sentences (lib/donnees/reponses.ts), by their keys. */
@@ -69,8 +69,8 @@ function chiffre(donnees: Donnees | undefined, cle: CleDonnee): string {
 }
 
 /**
- * A text page of the site (part E): its title, its sections, its sources and, on the two legal pages, the day of its
- * last revision. In its language (plan K), with the same page in the other one.
+ * A text page of the site: its title, its sections, its sources and, on the two legal pages, the day of its
+ * last revision. In its language, with the same page in the other one.
  */
 export function PageTexte({
   page,
@@ -83,7 +83,7 @@ export function PageTexte({
   donnees?: Donnees;
 }) {
   const t = dictionnaire(langue).textes;
-  // A long page (five titled sections or more) opens with its contents: each title leads to its section (F.9), by the
+  // A long page (five titled sections or more) opens with its contents: each title leads to its section, by the
   // section's own address when it has one (a question's: it can be shared).
   const titres = page.sections.flatMap((s, i) =>
     s.titre === undefined ? [] : [{ i, titre: s.titre, ancre: s.ancre ?? `section-${i}` }],
@@ -101,7 +101,7 @@ export function PageTexte({
         langue={langue}
         miettes={[{ nom: page.titre, chemin: page.chemin }]}
         titre={<TitrePage>{page.titre}</TitrePage>}
-        // A translated legal page's notice, at its head (plan K): the French version is authoritative.
+        // A translated legal page's notice, at its head: the French version is authoritative.
         precision={
           page.avis === undefined ? null : (
             <p className="releve-note">

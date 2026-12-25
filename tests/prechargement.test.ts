@@ -23,7 +23,16 @@ describe("aPrecharger", () => {
   });
 
   it("never loads a file, the page already shown, a query, or another site", () => {
-    for (const adresse of ["/sitemap.xml", "/llms.txt", "/recherche/index.json", "/societes", "/societes#haut", "/methode?x=1", "https://ailleurs.example/", "mailto:a"])
+    for (const adresse of [
+      "/sitemap.xml",
+      "/llms.txt",
+      "/recherche/index.json",
+      "/societes",
+      "/societes#haut",
+      "/methode?x=1",
+      "https://ailleurs.example/",
+      "mailto:a",
+    ])
       expect(aPrecharger(adresse, ICI), adresse).toBeNull();
   });
 });

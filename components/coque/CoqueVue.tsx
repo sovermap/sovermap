@@ -31,7 +31,7 @@ function ListeDeLiens({ liens }: { liens: readonly { vers: string; texte: string
 }
 
 /**
- * The language switch (plan K; DESIGN.md §9): each language is its flag and its code, « FR » and « EN »;
+ * The language switch (DESIGN.md §9): each language is its flag and its code, « FR » and « EN »;
  * the page's language is marked (bold and underlined, `aria-current`), the other is a plain link (it has its own root
  * layout: the browser loads the whole page anyway) to the same page in that language, with its language (lang, hreflang).
  * The flag is for the eye only; the code is the visible label, and the language's name follows it for a screen reader

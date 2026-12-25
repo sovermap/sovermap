@@ -84,7 +84,7 @@ describe("the reference list", () => {
     expect(avec.domaines.get("service.gouv.example")?.raisons).toEqual(
       sans.domaines.get("service.gouv.example")?.raisons,
     );
-    // A new unit on the State's suffix enters « État » by that suffix (D1), never by the Observatoire.
+    // A new unit on the State's suffix enters « État » by that suffix, never by the Observatoire.
     expect(avec.domaines.get("neuf.gouv.example")?.perimetre).toBe("État");
     expect(avec.domaines.get("neuf.gouv.example")?.raisons).toEqual(
       construireListe(
@@ -162,7 +162,7 @@ describe("the reference list", () => {
     expect(liste.domaines.get("club.createur.example")?.nomWeb).toBe("club.createur.example");
   });
 
-  it("puts the SIG's sites and the MESR's public institutions in the « État » perimeter (C.5), never a platform", () => {
+  it("puts the SIG's sites and the MESR's public institutions in the « État » perimeter, never a platform", () => {
     const avecPerimetre = construireListe(
       [{ date: "2026-11-19", csv: "name,type\nwww.universite.example,\nmairie.example,Commune\n" }],
       dila,
@@ -222,7 +222,7 @@ describe("the reference list", () => {
     expect(avecPerimetre.domaines.get("mairie.example")?.perimetre).toBe("hors État");
   });
 
-  it("gives a domain the DILA's ministries, else its SIG sites' on a day the Référentiel is read (C.5)", () => {
+  it("gives a domain the DILA's ministries, else its SIG sites' on a day the Référentiel is read", () => {
     expect(ministeresDuDomaine(["m1"], ["m2"], true)).toEqual(["m1"]);
     expect(ministeresDuDomaine([], ["m2"], true)).toEqual(["m2"]);
     // Without the Référentiel, no ministry has a name: the SIG's identifiers are not published alone.

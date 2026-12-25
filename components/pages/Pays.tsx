@@ -18,9 +18,9 @@ import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
 
-// A country's page (D.2, R7): the domains served from companies whose ultimate parent has its seat there, and those
+// A country's page: the domains served from companies whose ultimate parent has its seat there, and those
 // companies, each leading to its page. The country of a seat, never the place of the servers (DESIGN.md §8). Behind a
-// closed door, no data is read: « not found ». Its address keeps the French name in both languages (spec.md, EX-26).
+// closed door, no data is read: « not found ». Its address keeps the French name in both languages.
 export async function PagePays({ langue, params }: PropsPageA<"slug">) {
   const d = dictionnaire(langue);
   const t = d.pays;

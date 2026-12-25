@@ -670,7 +670,7 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
     };
     const surMolette = (e: WheelEvent) => {
       // A pinch on a trackpad (ctrl + wheel) zooms the page, as over the globe; a turn that cannot zoom the map further,
-      // or that is not vertical, is the page's: the map never traps its scroll (.claude/rules/ui.md).
+      // or that is not vertical, is the page's: the map never traps its scroll.
       if (e.ctrlKey) return;
       const k = e.deltaMode === 1 ? 16 : 1;
       const [dx, dy] = [e.deltaX * k, e.deltaY * k];

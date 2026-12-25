@@ -5,7 +5,7 @@
 // gentle pace, and prints one line with its verdict. Exit 0: the path is healthy; exit 2: it is degraded (more than
 // the threshold of the sample in failure: the job must not start the day on this machine); exit 1: an error (the
 // workflow reads it as « no verdict » and measures all the same: a broken probe never stops the collection).
-// Outside GitHub Actions, 200 names at most (CLAUDE.md: never a full collection from a personal computer).
+// Outside GitHub Actions, 200 names at most (never a full collection from a personal computer).
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";

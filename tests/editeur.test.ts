@@ -9,6 +9,7 @@ import { CONTACT, HEBERGEUR } from "@/lib/editeur";
 import { nomDeLEditeur } from "@/lib/editeur-nom";
 import { mentionsLegales, mentionsLegalesAvec } from "@/lib/i18n/fr-textes";
 import type { PageDeTexte, Segment } from "@/lib/textes";
+import { MOTS_DE_FABRICATION } from "./mots-hors-messages";
 
 /** The whole text of a page, its spaces made plain. */
 const texteDe = (p: PageDeTexte): string => {
@@ -137,9 +138,9 @@ describe("the legal notices", () => {
     expect(page).toContain("dans les trois jours de sa réception");
   });
 
-  it("stay out of the indexes, and say nothing on how a text was written", () => {
+  it("stay out of the indexes, and speak of the site only", () => {
     expect(mentionsLegales.datee).toBe(true);
     expect(mentionsLegales.horsIndex).toBe(true);
-    expect(page).not.toMatch(/intelligence artificielle|relecture/);
+    expect(page).not.toMatch(MOTS_DE_FABRICATION);
   });
 });

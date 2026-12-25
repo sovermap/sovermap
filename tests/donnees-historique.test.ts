@@ -120,7 +120,9 @@ describe("the replayed days", () => {
     expect(reglesDeLEtat({ versions: { regles: { ...regles, iptoasn: "2026-11-20" } } })).toEqual(regles);
     const { fournisseurs, ...sansLiens } = regles;
     expect(reglesDeLEtat({ versions: { regles: sansLiens } })).toEqual({ ...sansLiens, fournisseurs });
-    expect(reglesDeLEtat({ versions: { regles: { ...regles, fournisseurs: ["64500:b", "64496:a"] } } })?.fournisseurs).toEqual(["64496:a", "64500:b"]);
+    expect(
+      reglesDeLEtat({ versions: { regles: { ...regles, fournisseurs: ["64500:b", "64496:a"] } } })?.fournisseurs,
+    ).toEqual(["64496:a", "64500:b"]);
     expect(reglesDeLEtat({ versions: { regles: { ...regles, fournisseurs: "64496:a" } } })).toBeNull();
     // The marks of the weekly re-reading: none on the days before it existed, sorted, and nothing when one is not a mark.
     const { relecture, ...sansMarques } = regles;

@@ -1,4 +1,4 @@
-// Speed of pages (cahier §8.9, DESIGN.md §13): Pixel 7 profile, « Fast 4G », processor × 4, cold cache, median of
+// Speed of pages (DESIGN.md §13): Pixel 7 profile, « Fast 4G », processor × 4, cold cache, median of
 // 5 runs. LCP, CLS, INP (taps on the elements given by --toucher, in that order; without them, INP is not measured),
 // the JavaScript transferred before and after the load event; then the JavaScript of each page (one load, unthrottled).
 //   npx tsx scripts/design/vitesse.ts <chemin>... [--toucher <sélecteur>]... [--attente 9000] [--passages 5]
@@ -11,12 +11,20 @@ const TOUCHERS = valeursOption("toucher");
 const ATTENTE = Number(option("attente") ?? 9000);
 const PASSAGES = Number(option("passages") ?? 5);
 // The « Fast 4G » preset of Chrome DevTools: 9 Mbit/s down, 1.5 Mbit/s up (both × 0.9), 60 ms × 2.75 of latency.
-const FAST_4G = { offline: false, latency: 60 * 2.75, downloadThroughput: ((9 * 1000 * 1000) / 8) * 0.9, uploadThroughput: ((1.5 * 1000 * 1000) / 8) * 0.9 };
+const FAST_4G = {
+  offline: false,
+  latency: 60 * 2.75,
+  downloadThroughput: ((9 * 1000 * 1000) / 8) * 0.9,
+  uploadThroughput: ((1.5 * 1000 * 1000) / 8) * 0.9,
+};
 const mediane = (v: number[]) => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)] ?? 0;
 
 type Passage = { lcp: number; lcpElement: string; cls: number; inp: number; jsAvant: number; jsApres: number };
 const navigateur = await chromium.launch({ channel: "msedge" });
-const sortie: Record<string, { passages: Passage[]; median: { lcp: number; cls: number; inp: number | null; jsAvant: number; jsApres: number } }> = {};
+const sortie: Record<
+  string,
+  { passages: Passage[]; median: { lcp: number; cls: number; inp: number | null; jsAvant: number; jsApres: number } }
+> = {};
 
 for (const chemin of PAGES) {
   const passages: Passage[] = [];
@@ -28,14 +36,18 @@ for (const chemin of PAGES) {
       new PerformanceObserver((l) => {
         for (const e of l.getEntries() as (PerformanceEntry & { element?: Element; url?: string })[]) {
           v.lcp = e.startTime;
-          v.lcpElement = e.element ? `${e.element.tagName.toLowerCase()}.${(e.element.className || "").toString().split(" ")[0]}` : (e.url ?? "");
+          v.lcpElement = e.element
+            ? `${e.element.tagName.toLowerCase()}.${(e.element.className || "").toString().split(" ")[0]}`
+            : (e.url ?? "");
         }
       }).observe({ type: "largest-contentful-paint", buffered: true });
       new PerformanceObserver((l) => {
-        for (const e of l.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) if (!e.hadRecentInput) v.cls += e.value;
+        for (const e of l.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[])
+          if (!e.hadRecentInput) v.cls += e.value;
       }).observe({ type: "layout-shift", buffered: true });
       new PerformanceObserver((l) => {
-        for (const e of l.getEntries() as (PerformanceEntry & { interactionId?: number; duration: number })[]) if (e.interactionId) v.inp = Math.max(v.inp, e.duration);
+        for (const e of l.getEntries() as (PerformanceEntry & { interactionId?: number; duration: number })[])
+          if (e.interactionId) v.inp = Math.max(v.inp, e.duration);
       }).observe({ type: "event", buffered: true, durationThreshold: 16 } as PerformanceObserverInit);
     });
     const page = await ctx.newPage();
@@ -72,7 +84,9 @@ for (const chemin of PAGES) {
       jsAvant: liste.filter((s) => s.debut <= chargement).reduce((n, s) => n + s.octets, 0),
       jsApres: liste.filter((s) => s.debut > chargement).reduce((n, s) => n + s.octets, 0),
     });
-    console.log(`${chemin} passage ${i + 1} : LCP ${Math.round(v.lcp)} ms (${v.lcpElement}) ; CLS ${v.cls.toFixed(3)} ; INP ${TOUCHERS.length ? `${Math.round(v.inp)} ms` : "non mesuré"}`);
+    console.log(
+      `${chemin} passage ${i + 1} : LCP ${Math.round(v.lcp)} ms (${v.lcpElement}) ; CLS ${v.cls.toFixed(3)} ; INP ${TOUCHERS.length ? `${Math.round(v.inp)} ms` : "non mesuré"}`,
+    );
     await ctx.close();
   }
   const median = {
@@ -83,7 +97,9 @@ for (const chemin of PAGES) {
     jsApres: mediane(passages.map((p) => p.jsApres)),
   };
   sortie[chemin] = { passages, median };
-  console.log(`${chemin} MÉDIANE : LCP ${median.lcp} ms ; CLS ${median.cls} ; INP ${median.inp ?? "non mesuré"} ; JavaScript ${Math.round(median.jsAvant / 1024)} Ko avant le chargement, ${Math.round(median.jsApres / 1024)} Ko après`);
+  console.log(
+    `${chemin} MÉDIANE : LCP ${median.lcp} ms ; CLS ${median.cls} ; INP ${median.inp ?? "non mesuré"} ; JavaScript ${Math.round(median.jsAvant / 1024)} Ko avant le chargement, ${Math.round(median.jsApres / 1024)} Ko après`,
+  );
 }
 
 // JavaScript of each page (one load each, no throttling).
@@ -106,6 +122,14 @@ for (const chemin of PAGES) {
   poids[chemin] = total;
   await ctx.close();
 }
-console.log(`JavaScript transféré par page (compressé) : ${Object.entries(poids).map(([c, o]) => `${c} ${Math.round(o / 1024)} Ko`).join(" ; ")}`);
+console.log(
+  `JavaScript transféré par page (compressé) : ${Object.entries(poids)
+    .map(([c, o]) => `${c} ${Math.round(o / 1024)} Ko`)
+    .join(" ; ")}`,
+);
 await navigateur.close();
-ecrireMesures("vitesse.json", { conditions: { profil: "Pixel 7", reseau: FAST_4G, cpu: 4, cache: "froid", passages: PASSAGES, touchers: TOUCHERS }, resultats: sortie, poids });
+ecrireMesures("vitesse.json", {
+  conditions: { profil: "Pixel 7", reseau: FAST_4G, cpu: 4, cache: "froid", passages: PASSAGES, touchers: TOUCHERS },
+  resultats: sortie,
+  poids,
+});

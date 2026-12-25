@@ -1,10 +1,9 @@
-// What the phrase « fais le point des quotas » reads on the PC (docs/quotas.md): Brevo's plan and the
+// The reading of the quotas that a PC can do (docs/quotas.md): Brevo's plan and the
 // e-mails of the last 30 days, by the key already in .env.local (read-only; its name only « présent » or « absent »),
 // and the disk of the PC. Run with: node --env-file=.env.local scripts/entretien/quotas.mjs
 // It prints figures and labels only: never a value of the environment, an address, a path of a user's folder.
 // What a token cannot read stays by hand: Vercel's page of usage, in Edge (docs/quotas.md, « Qui lit quoi »).
 import { existsSync, readdirSync, statfsSync, statSync } from "node:fs";
-import { homedir } from "node:os";
 import path from "node:path";
 
 const GO = 1024 ** 3;
@@ -49,7 +48,6 @@ console.log(
 const dossiers = [
   ["le dépôt (node_modules et .next compris)", process.cwd(), 3],
   ["%LOCALAPPDATA%\\sovermap", path.join(process.env.LOCALAPPDATA ?? "", "sovermap"), 3],
-  ["Downloads\\Sovermap-C3", path.join(homedir(), "Downloads", "Sovermap-C3"), 1],
 ];
 for (const [nom, chemin, seuil] of dossiers) {
   if (!existsSync(chemin)) {

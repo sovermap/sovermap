@@ -1,4 +1,4 @@
-// The daily controls (plan § 9 and § 13): Quad9 gets, at 2 questions per second at most and alongside the
+// The daily controls: Quad9 gets, at 2 questions per second at most and alongside the
 // measurement, the web name and the MX of every domain of the « État » perimeter, the web names of 3 % of the other
 // domains (those whose turn it is in a cycle of 33 days), and the witnesses; Cloudflare 1.1.1.1 gets the witnesses here, and every web name in the pass after the publication (second-avis.ts). Their answers make the
 // address layer « confirmé » when they agree (methode § 5); the witnesses, whose behaviour is known and dated in
@@ -41,7 +41,7 @@ export class ClientCadence implements ClientDns {
 }
 
 /**
- * The control cycle of the other domains (3 % a day; methode § 5, B.6): each day, the web names of the
+ * The control cycle of the other domains (3 % a day; methode § 5): each day, the web names of the
  * domains whose turn it is, one domain in 33; each one is controlled once every 33 days, never drawn at random (a draw of
  * 3 % a day would leave 40 % of them without any control over 30 days: 0.97^30).
  */

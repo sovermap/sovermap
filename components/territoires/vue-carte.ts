@@ -1,4 +1,4 @@
-// The view of a map that is moved and zoomed (chantier 4): the part of the plane the SVG shows, written in its
+// The view of a map that is moved and zoomed: the part of the plane the SVG shows, written in its
 // `viewBox`. A view is its left, its top and its width; its height follows the box's shape. Pure: the arithmetic of the
 // wheel, the pinch, the buttons and the framing of a territory, tested apart from the browser.
 import type { BoiteCarte } from "@/lib/donnees/carte-territoires";
@@ -89,7 +89,13 @@ export function validerVue(valeur: unknown, plan: Plan): Vue | null {
   const marge = 2;
   if (w < plan.l / ZOOM_MAX - marge || w > plan.l + marge) return null;
   const [x0, y0] = origine(plan);
-  if (x < x0 - marge || x + w > x0 + plan.l + marge || y < y0 - marge || y + (w * plan.h) / plan.l > y0 + plan.h + marge) return null;
+  if (
+    x < x0 - marge ||
+    x + w > x0 + plan.l + marge ||
+    y < y0 - marge ||
+    y + (w * plan.h) / plan.l > y0 + plan.h + marge
+  )
+    return null;
   return borner({ x, y, w }, plan);
 }
 

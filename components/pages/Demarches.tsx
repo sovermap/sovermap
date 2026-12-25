@@ -73,8 +73,8 @@ function Servie({ d, societes, langue }: { d: DemarcheServie; societes: IndexSoc
   }
 }
 
-// The démarches (C.8, D.2): those the DINUM's Observatoire follows, the most used first (the volume of its edition:
-// what D.2 asks here, never a ranking of hosts), each with the name of its address and the companies that serve it that
+// The démarches: those the DINUM's Observatoire follows, the most used first (the volume of its edition:
+// the order of use, never a ranking of hosts), each with the name of its address and the companies that serve it that
 // day. Never a mark of the Observatoire. Behind a closed door, no data is read: « not found ».
 export async function PageDemarches({ langue }: PropsPage) {
   // Behind a closed door, never rendered (« not found »); behind an open door, prepared at build from the day's

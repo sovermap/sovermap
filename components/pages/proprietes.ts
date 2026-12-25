@@ -1,4 +1,4 @@
-// The properties of a page of the site in each language (plan K): every page is a component of components/pages/,
+// The properties of a page of the site in each language: every page is a component of components/pages/,
 // which receives its language; its two routes, app/(fr)/… and app/(en)/en/…, give it that and nothing else.
 import type { RequetePage } from "@/lib/adresse-propre";
 import type { Langue } from "@/lib/i18n/langue";

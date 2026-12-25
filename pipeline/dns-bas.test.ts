@@ -128,7 +128,7 @@ describe("the low-level DNS client", () => {
   });
 
   it("ends a TCP question when the server closes without a whole answer, well before the time limit", async () => {
-    // One port for UDP and TCP. Windows keeps some ports for TCP alone (listen: EACCES, 23/11/2026, trap 68): another
+    // One port for UDP and TCP. Windows keeps some ports for TCP alone (listen: EACCES, seen on 23/11/2026): another
     // port is tried, never a test left waiting.
     let udp: dgram.Socket | null = null;
     let tcp: net.Server | null = null;

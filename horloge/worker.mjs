@@ -391,8 +391,8 @@ async function signalerRetard(jeton, etape, c) {
 /**
  * The only e-mail: the clock can no longer act on GitHub for good, because GitHub refuses its application (its key, the
  * application or its installation on the repository), the key cannot be read, or the Worker has lost its secrets. Said as
- * facts, with the one gesture only the owner of the organisation can make (the key of an application is made in its
- * settings, with the owner's account, and pasted into the Worker's secrets).
+ * facts, with the one gesture that only the account of the organisation can make (the key of an application is made in its
+ * settings, then pasted into the Worker's secrets).
  */
 function courrielDuRefus() {
   return {

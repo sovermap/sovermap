@@ -1,4 +1,4 @@
-// Tests of the reading of the Observatoire (C.8, card 55): a made-up sheet in the shape of an ODS content.xml (names
+// Tests of the reading of the Observatoire (card 55): a made-up sheet in the shape of an ODS content.xml (names
 // under .example, RFC 2606), its repeated cells, entities and spaces; and a document type refused.
 import { describe, expect, it } from "vitest";
 import { demarchesDe, lignesOds } from "./observatoire";
@@ -61,7 +61,7 @@ const SUFFIXES = lireListeSuffixes(
   ].join("\n"),
 );
 
-describe("the reading of the Observatoire (C.8)", () => {
+describe("the reading of the Observatoire", () => {
   it("reads the sheet's rows and cells, entities, spaces and repeated cells, and leaves out empty rows", () => {
     const { feuille, lignes } = lignesOds(CONTENU);
     expect(feuille).toBe("T_VDE");

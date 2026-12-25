@@ -1,8 +1,8 @@
 // The second opinion of every name (methode § 5): after the day's publication, a pass of its own asks a
 // public resolver of another operator than Quad9 (Cloudflare 1.1.1.1, registry card 14) about the names the day's
-// controls did not reach: the web names, and since chantier 7 the hosts of name servers and mail exchangers. Its answers travel in the Actions cache, never published, to the next day's assembly, which
-// reads them as the control of the day they were made for: the names that agree carry an agreement (etat-du-jour.ts,
-// B.6), and their level can be « confirmé » without waiting for the 33-day cycle of Quad9. The pass can never block,
+// controls did not reach: the web names, and the hosts of name servers and mail exchangers. Its answers travel in the Actions cache, never published, to the next day's assembly, which
+// reads them as the control of the day they were made for: the names that agree carry an agreement (etat-du-jour.ts),
+// and their level can be « confirmé » without waiting for the 33-day cycle of Quad9. The pass can never block,
 // delay or change a day's publication: it starts when the day is published, and what it leaves undone stays « probable ».
 import { createHash } from "node:crypto";
 import { gunzipSync, gzipSync } from "node:zlib";

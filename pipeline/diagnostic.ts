@@ -1,7 +1,7 @@
 // The failures of a day, for the diagnosis of a degraded collection: each failing
 // domain with the layers that failed and their codes, whether Quad9 shared the failure, whether the domain was still
 // under way when the collection stopped, and the operators of its zone's authoritative name servers. A trial's written
-// state cannot tell them (its failed layers keep the published day's values: trap 65), and the run's summary names no
+// state cannot tell them (its failed layers keep the published day's values), and the run's summary names no
 // third party. The file is written beside the output, never in it (`travail/diagnostic.json`): it goes to the run's
 // artifact only, never to « donnees » nor to the « donnees-courant » release (both take « sortie »). It asks nothing:
 // it reads the day's state.

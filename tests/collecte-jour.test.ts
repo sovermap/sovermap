@@ -512,101 +512,97 @@ const SCENARIOS_DEPART: ScenarioDepart[] = [
   },
 ];
 
-describe(
-  "the « depart » step of the alerting job, run (no alert while a start remains)",
-  { timeout: 30_000 },
-  () => {
-    let dossier = "";
-    const script = scriptDe(
-      "  alerter:",
-      "for genre in collecte-veille collecte-commencee collecte-tranche-1-complete collecte-tranche-1; do",
-    ).replace(
-      "scripts/controle/depart-possible.mjs",
-      path.join(DEPOT, "scripts", "controle", "depart-possible.mjs").replace(/\\/g, "/"),
+describe("the « depart » step of the alerting job, run (no alert while a start remains)", { timeout: 30_000 }, () => {
+  let dossier = "";
+  const script = scriptDe(
+    "  alerter:",
+    "for genre in collecte-veille collecte-commencee collecte-tranche-1-complete collecte-tranche-1; do",
+  ).replace(
+    "scripts/controle/depart-possible.mjs",
+    path.join(DEPOT, "scripts", "controle", "depart-possible.mjs").replace(/\\/g, "/"),
+  );
+
+  beforeAll(() => {
+    dossier = mkdtempSync(path.join(tmpdir(), "depart-"));
+    for (const nom of ["gh", "date"]) {
+      const lanceur = path.join(dossier, nom);
+      writeFileSync(
+        lanceur,
+        `#!/usr/bin/env bash\nexec node "${path.join(FIXTURES, `${nom}.mjs`).replace(/\\/g, "/")}" "$@"\n`,
+      );
+      chmodSync(lanceur, 0o755);
+    }
+    writeFileSync(path.join(dossier, "depart.sh"), script);
+  });
+  afterAll(() => rmSync(dossier, { recursive: true, force: true }));
+
+  it.each(SCENARIOS_DEPART)("$nom", (s) => {
+    const sortie = path.join(dossier, "sortie.txt");
+    writeFileSync(sortie, "");
+    writeFileSync(path.join(dossier, "resume.md"), "");
+    writeFileSync(
+      path.join(dossier, "scenario.json"),
+      JSON.stringify({
+        publie: "2026-12-03",
+        caches: s.caches,
+        executions: s.executions.map((e) => ({
+          createdAt: `${JOUR}T${e.cree}:00Z`,
+          event: e.event ?? "workflow_dispatch",
+        })),
+      }),
     );
-
-    beforeAll(() => {
-      dossier = mkdtempSync(path.join(tmpdir(), "depart-"));
-      for (const nom of ["gh", "date"]) {
-        const lanceur = path.join(dossier, nom);
-        writeFileSync(
-          lanceur,
-          `#!/usr/bin/env bash\nexec node "${path.join(FIXTURES, `${nom}.mjs`).replace(/\\/g, "/")}" "$@"\n`,
-        );
-        chmodSync(lanceur, 0o755);
-      }
-      writeFileSync(path.join(dossier, "depart.sh"), script);
+    const r = spawnSync("bash", [path.join(dossier, "depart.sh").replace(/\\/g, "/")], {
+      cwd: dossier,
+      env: {
+        ...process.env,
+        PATH: `${dossier.replace(/\\/g, "/")}${path.delimiter}${process.env["PATH"] ?? ""}`,
+        SCENARIO: path.join(dossier, "scenario.json"),
+        MAINTENANT: `${JOUR}T${s.heure}:00Z`,
+        REPO: "sovermap/sovermap",
+        DATE: JOUR,
+        SHA,
+        GITHUB_OUTPUT: sortie.replace(/\\/g, "/"),
+        GITHUB_STEP_SUMMARY: path.join(dossier, "resume.md").replace(/\\/g, "/"),
+      },
+      encoding: "utf8",
     });
-    afterAll(() => rmSync(dossier, { recursive: true, force: true }));
+    expect(r.status, `${r.stdout}${r.stderr}`).toBe(0);
+    const sorties = Object.fromEntries(
+      readFileSync(sortie, "utf8")
+        .split("\n")
+        .filter((l) => l !== "")
+        .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)] as [string, string]),
+    );
+    expect(sorties["possible"]).toBe(String(s.possible));
+    expect(sorties["raison"]).toMatch(s.mot);
+    // The sentence is in the run's summary, under its own title; the work files are removed.
+    expect(readFileSync(path.join(dossier, "resume.md"), "utf8")).toContain("### Départ du jour");
+  });
 
-    it.each(SCENARIOS_DEPART)("$nom", (s) => {
-      const sortie = path.join(dossier, "sortie.txt");
-      writeFileSync(sortie, "");
-      writeFileSync(path.join(dossier, "resume.md"), "");
-      writeFileSync(
-        path.join(dossier, "scenario.json"),
-        JSON.stringify({
-          publie: "2026-12-03",
-          caches: s.caches,
-          executions: s.executions.map((e) => ({
-            createdAt: `${JOUR}T${e.cree}:00Z`,
-            event: e.event ?? "workflow_dispatch",
-          })),
-        }),
-      );
-      const r = spawnSync("bash", [path.join(dossier, "depart.sh").replace(/\\/g, "/")], {
-        cwd: dossier,
-        env: {
-          ...process.env,
-          PATH: `${dossier.replace(/\\/g, "/")}${path.delimiter}${process.env["PATH"] ?? ""}`,
-          SCENARIO: path.join(dossier, "scenario.json"),
-          MAINTENANT: `${JOUR}T${s.heure}:00Z`,
-          REPO: "sovermap/sovermap",
-          DATE: JOUR,
-          SHA,
-          GITHUB_OUTPUT: sortie.replace(/\\/g, "/"),
-          GITHUB_STEP_SUMMARY: path.join(dossier, "resume.md").replace(/\\/g, "/"),
-        },
-        encoding: "utf8",
-      });
-      expect(r.status, `${r.stdout}${r.stderr}`).toBe(0);
-      const sorties = Object.fromEntries(
-        readFileSync(sortie, "utf8")
-          .split("\n")
-          .filter((l) => l !== "")
-          .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)] as [string, string]),
-      );
-      expect(sorties["possible"]).toBe(String(s.possible));
-      expect(sorties["raison"]).toMatch(s.mot);
-      // The sentence is in the run's summary, under its own title; the work files are removed.
-      expect(readFileSync(path.join(dossier, "resume.md"), "utf8")).toContain("### Départ du jour");
+  it("goes on writing nothing to the outputs when its rule cannot be read (the alert then goes: the step is allowed to fail)", () => {
+    // A commit that is not one: the script refuses (exit 2), the step fails, `possible` is never « true ».
+    writeFileSync(
+      path.join(dossier, "scenario.json"),
+      JSON.stringify({ publie: "2026-12-03", caches: [], executions: [] }),
+    );
+    const sortie = path.join(dossier, "sortie2.txt");
+    writeFileSync(sortie, "");
+    const r = spawnSync("bash", [path.join(dossier, "depart.sh").replace(/\\/g, "/")], {
+      cwd: dossier,
+      env: {
+        ...process.env,
+        PATH: `${dossier.replace(/\\/g, "/")}${path.delimiter}${process.env["PATH"] ?? ""}`,
+        SCENARIO: path.join(dossier, "scenario.json"),
+        MAINTENANT: `${JOUR}T09:00:00Z`,
+        REPO: "sovermap/sovermap",
+        DATE: JOUR,
+        SHA: "pas-un-commit",
+        GITHUB_OUTPUT: sortie.replace(/\\/g, "/"),
+        GITHUB_STEP_SUMMARY: path.join(dossier, "resume.md").replace(/\\/g, "/"),
+      },
+      encoding: "utf8",
     });
-
-    it("goes on writing nothing to the outputs when its rule cannot be read (the alert then goes: the step is allowed to fail)", () => {
-      // A commit that is not one: the script refuses (exit 2), the step fails, `possible` is never « true ».
-      writeFileSync(
-        path.join(dossier, "scenario.json"),
-        JSON.stringify({ publie: "2026-12-03", caches: [], executions: [] }),
-      );
-      const sortie = path.join(dossier, "sortie2.txt");
-      writeFileSync(sortie, "");
-      const r = spawnSync("bash", [path.join(dossier, "depart.sh").replace(/\\/g, "/")], {
-        cwd: dossier,
-        env: {
-          ...process.env,
-          PATH: `${dossier.replace(/\\/g, "/")}${path.delimiter}${process.env["PATH"] ?? ""}`,
-          SCENARIO: path.join(dossier, "scenario.json"),
-          MAINTENANT: `${JOUR}T09:00:00Z`,
-          REPO: "sovermap/sovermap",
-          DATE: JOUR,
-          SHA: "pas-un-commit",
-          GITHUB_OUTPUT: sortie.replace(/\\/g, "/"),
-          GITHUB_STEP_SUMMARY: path.join(dossier, "resume.md").replace(/\\/g, "/"),
-        },
-        encoding: "utf8",
-      });
-      expect(r.status).not.toBe(0);
-      expect(readFileSync(sortie, "utf8")).not.toContain("possible=true");
-    });
-  },
-);
+    expect(r.status).not.toBe(0);
+    expect(readFileSync(sortie, "utf8")).not.toContain("possible=true");
+  });
+});

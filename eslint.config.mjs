@@ -22,7 +22,7 @@ export default defineConfig([
     "playwright-report/**",
     "test-results/**",
     "coverage/**",
-    // The working trees that the working tool makes for its sub-tasks: another copy of the repository, checked there.
-    ".claude/worktrees/**",
+    // The hidden folders at the root, of a computer's own tools; app/.well-known is the site's.
+    ".*/**",
   ]),
 ]);

@@ -1,5 +1,5 @@
 // Security headers of every response, in one pure module (next.config.ts imports it, so no "@/" alias here).
-// Policy: cahier §6. The browser talks to this site only: no third-party script, font, style, image or connection.
+// The browser talks to this site only: no third-party script, font, style, image or connection.
 
 export type HeaderEntry = { key: string; value: string };
 

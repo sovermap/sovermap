@@ -258,16 +258,19 @@ describe("the fallback by Quad9 in the first pass", { timeout: 60_000 }, () => {
       fermer: () => {},
     };
     const quad9 = new ClientCadence(noteur, 50);
+    const avant = performance.now();
     const r = await collecter(liste, new ResolveurSimule(zone, zoneDe, pannesDe(tous(12))), {
       ...OPTIONS(fausseHorloge()),
       repli: quad9,
     });
     expect(r.repli.zones).toBe(12);
     expect(instants.length).toBe(12 * 7);
-    // Every question of every domain waited for its slot: 20 ms between two starts, timer jitter allowed (unpaced, the gaps are nearly 0).
+    // Every question of every domain waited for its slot, 20 ms after the one before: the k-th never starts before k slots,
+    // and no ten slots in a row are a burst. A loaded machine only makes a question later (unpaced, all would start at once).
     const tries = [...instants].sort((a, b) => a - b);
-    const ecarts = tries.slice(1).map((t, i) => t - (tries[i] ?? 0));
-    expect(ecarts.filter((e) => e >= 10).length / ecarts.length).toBeGreaterThan(0.9);
+    expect(tries.filter((instant, k) => instant < avant + 20 * k - 5)).toEqual([]);
+    const dizaines = tries.slice(10).map((instant, k) => instant - (tries[k] ?? 0));
+    expect(Math.min(...dizaines)).toBeGreaterThan(100);
   });
 
   it("holds at most eight domains at once with Quad9, however many fail together", async () => {

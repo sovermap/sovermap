@@ -27,6 +27,7 @@ import {
 } from "../horloge/horaires.mjs";
 import { cleEnPkcs8, tour } from "../horloge/worker.mjs";
 import { refusDeploiement } from "../scripts/horloge/garde-main.mjs";
+import { MOTS_HORS_MESSAGE } from "./mots-hors-messages";
 
 const H = 3_600_000;
 const M = 60_000;
@@ -786,7 +787,7 @@ describe("one turn against a made-up GitHub", () => {
     APP_CLIENT_ID: "client-exemple",
     INSTALLATION_ID: "42",
     CLE_APPLICATION: cle,
-    ALERTE_DESTINATION: ["proprietaire", "example.com"].join("@"),
+    ALERTE_DESTINATION: ["alerte", "example.com"].join("@"),
     ALERTE: { send },
   });
   const gh = (id: number, event: string, created: string, extra: Record<string, unknown> = {}) => ({
@@ -872,7 +873,7 @@ describe("one turn against a made-up GitHub", () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const appels = github({}, "2026-12-01T10:00:00Z", { etatDate: "2026-12-01" });
     const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
-    const sansSecrets = { ALERTE_DESTINATION: ["proprietaire", "example.com"].join("@"), ALERTE: { send } };
+    const sansSecrets = { ALERTE_DESTINATION: ["alerte", "example.com"].join("@"), ALERTE: { send } };
     for (const t of [jour(2, 22, 0), jour(3, 22, 0), jour(5, 22, 0)]) await tour(t, sansSecrets);
     expect(send).not.toHaveBeenCalled();
     // Monday at 07:00 UTC: a Worker that lost its secrets can never act again, and says so, once, in its own words.
@@ -882,7 +883,8 @@ describe("one turn against a made-up GitHub", () => {
     const courriel = send.mock.calls[0]?.[0];
     expect(courriel?.subject).toBe("Sovermap : l'horloge ne peut plus agir sur GitHub");
     expect(courriel?.text).toContain("le Worker a perdu ses secrets");
-    expect(courriel?.text).not.toMatch(/âge des données|session|Claude|regarde l'issue|applique l'urgence|écris :/i);
+    expect(courriel?.text).not.toMatch(/âge des données/i);
+    expect(courriel?.text).not.toMatch(MOTS_HORS_MESSAGE);
     // Not at the second turn of the hour, nor on another day of the week.
     await tour(jour(7, 7, 15), sansSecrets);
     await tour(jour(8, 7, 0), sansSecrets);
@@ -1027,10 +1029,10 @@ describe("one turn against a made-up GitHub", () => {
       expect(send, String(statut)).toHaveBeenCalledTimes(1);
       const courriel = send.mock.calls[0]?.[0];
       expect(courriel?.subject).toBe("Sovermap : l'horloge ne peut plus agir sur GitHub");
-      // Facts and the one gesture, with no work-session phrase and no number of an issue to look at.
+      // Facts and the one gesture, with no internal word and no number of an issue to look at.
       expect(courriel?.text).toContain("Generate a private key");
       expect(courriel?.text).toContain("CLE_APPLICATION");
-      expect(courriel?.text).not.toMatch(/session|Claude|regarde l'issue|applique l'urgence|écris :/i);
+      expect(courriel?.text).not.toMatch(MOTS_HORS_MESSAGE);
       // Not at the second turn of the hour, nor on another day of the week.
       await tour(jour(7, 7, 15), env(send));
       await tour(jour(8, 7, 0), env(send));
@@ -1261,7 +1263,7 @@ describe("one turn against a made-up GitHub", () => {
   it("writes one trial e-mail in the turn of the hour its deployment names, and no other", async () => {
     github({}, "2026-12-02T05:00:00Z");
     const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
-    const base = { ALERTE_DESTINATION: ["proprietaire", "example.com"].join("@"), ALERTE: { send } };
+    const base = { ALERTE_DESTINATION: ["alerte", "example.com"].join("@"), ALERTE: { send } };
     await tour(jour(2, 1, 0), { ...base, ESSAI_COURRIEL: "2026-12-02T01" });
     await tour(jour(2, 1, 15), { ...base, ESSAI_COURRIEL: "2026-12-02T01" });
     await tour(jour(2, 2, 0), { ...base, ESSAI_COURRIEL: "2026-12-02T01" });

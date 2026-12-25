@@ -21,7 +21,11 @@ const jour = (date: string, pourcent = 5.3): JourSerie =>
     chiffreTitre: { ...figure, auMoinsPourcent: pourcent },
     sousChiffreGouvFr: null,
   }) as unknown as JourSerie;
-const regle = { methode: "0.5", referentiels: { cdn: "0.2", as: "0.4", societes: "0.15" }, fournisseurs: ["64496:plages-exemple"] };
+const regle = {
+  methode: "0.5",
+  referentiels: { cdn: "0.2", as: "0.4", societes: "0.15" },
+  fournisseurs: ["64496:plages-exemple"],
+};
 const corps = (jours: JourSerie[]): CorpsRejeu => ({
   ...regle,
   version: VERSION_REJEU,

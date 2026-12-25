@@ -1,4 +1,4 @@
-// Classification of one domain (docs/methode.md § 5 and § 6, decision D1 modified by C2-4 in method 0.3): who serves
+// Classification of one domain (docs/methode.md § 5 and § 6): who serves
 // it (« diffusé par » / « hébergé par »), the country category of their ultimate parents, the confidence, and whether it
 // depends on a company whose own seat, or whose ultimate parent's, is outside the EU.
 import { detecterCdn, type DetectionCdn, type PlagesOfficielles, type ReferentielCdn } from "./cdn";
@@ -36,7 +36,7 @@ export type Servant = {
   niveau: Niveau;
   /**
    * The level of « this company serves the site, and has its seat there »: the address layer, the link to the company
-   * (the CDN, or the AS) and the company's own sources, without its parents: what rule C2-4 needs when the company
+   * (the CDN, or the AS) and the company's own sources, without its parents: what the rule of the retained seat needs when the company
    * alone is outside the EU.
    */
   niveauSociete: Niveau;
@@ -161,7 +161,7 @@ export function classer(
   }));
 
   const determines = liste.filter((s) => categorieDuServant(s) !== "non déterminé");
-  // Rule C2-4 (method 0.3): a servant puts the site outside the EU when its ultimate parent's seat is, or
+  // The retained seat: a servant puts the site outside the EU when its ultimate parent's seat is, or
   // its own is (the Imperva case: an American subsidiary of a French group). Either proof is enough, so the servant
   // takes the best of the levels of its proofs: the whole chain for the parent's seat; the address layer, the link to
   // the company and the company's own sources for its own seat.
@@ -236,7 +236,7 @@ export type ChiffreTitre = {
   horsUEProbable: number;
   /** Undetermined for any reason but the one below. */
   nonDetermine: number;
-  /** The company is known, its parent was searched and not found: counted apart (D.2, method 0.4). */
+  /** The company is known, its parent was searched and not found: counted apart. */
   mereNonTrouvee: number;
   /** « au moins X % » : only the « confirmé » counts. */
   auMoinsPourcent: number;
@@ -245,7 +245,7 @@ export type ChiffreTitre = {
   mereNonTrouveePourcent: number;
 };
 
-/** The headline figure (decision D1) over the domains of the « État » perimeter that answer. */
+/** The headline figure over the domains of the « État » perimeter that answer. */
 export function chiffreTitre(
   resultats: readonly Classement[],
   filtre: (c: Classement) => boolean = () => true,

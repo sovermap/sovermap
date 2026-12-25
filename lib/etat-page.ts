@@ -24,7 +24,8 @@ const FRAGMENT_MAX = 2000;
 const PREFIXE = "#e=";
 
 /** The keys of an object, or null when it is no object. */
-const objet = (v: unknown): Record<string, unknown> | null => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
+const objet = (v: unknown): Record<string, unknown> | null =>
+  typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
 
 /** The state written in a fragment (« #e=… »), or null. */
 export function decoderFragment(fragment: string): Record<string, unknown> | null {
@@ -36,7 +37,8 @@ export function decoderFragment(fragment: string): Record<string, unknown> | nul
   }
 }
 /** A state as a fragment. */
-export const coderFragment = (etat: Record<string, unknown>): string => `${PREFIXE}${encodeURIComponent(JSON.stringify(etat))}`;
+export const coderFragment = (etat: Record<string, unknown>): string =>
+  `${PREFIXE}${encodeURIComponent(JSON.stringify(etat))}`;
 
 /**
  * What the page was given: the fragment of the address (read when the page was loaded, then removed from the address, and

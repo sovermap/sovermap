@@ -48,10 +48,14 @@ for (const largeur of [1366, 1920, 2560]) {
           colonneG: document.querySelector<HTMLElement>("main.contenu")!.getBoundingClientRect().left,
         };
       });
-      expect(Math.abs(bords.barreG - (bords.vue - bords.barreD)), `${chemin} : la barre, mêmes marges`).toBeLessThanOrEqual(
-        2,
-      );
-      expect(Math.abs(bords.piedG - (bords.vue - bords.piedD)), `${chemin} : le pied, mêmes marges`).toBeLessThanOrEqual(2);
+      expect(
+        Math.abs(bords.barreG - (bords.vue - bords.barreD)),
+        `${chemin} : la barre, mêmes marges`,
+      ).toBeLessThanOrEqual(2);
+      expect(
+        Math.abs(bords.piedG - (bords.vue - bords.piedD)),
+        `${chemin} : le pied, mêmes marges`,
+      ).toBeLessThanOrEqual(2);
       expect(bords.barreG, `${chemin} : la barre va plus loin que la colonne`).toBeLessThan(bords.colonneG);
       expect(bords.piedG, `${chemin} : le pied va plus loin que la colonne`).toBeLessThan(bords.colonneG);
       const m = await page.evaluate(() => {
@@ -102,8 +106,14 @@ for (const largeur of [1366, 1920, 2560]) {
         `${chemin} : la boîte du contenu`,
       ).toBeLessThanOrEqual(1);
       // The same edges as the ministries' page, on every page: 72 rem = 1152 px, the two margins included.
-      expect(Math.abs(m.contenu.g - reference.g), `${chemin} : le bord gauche, comme les ministères`).toBeLessThanOrEqual(1);
-      expect(Math.abs(m.contenu.d - reference.d), `${chemin} : le bord droit, comme les ministères`).toBeLessThanOrEqual(1);
+      expect(
+        Math.abs(m.contenu.g - reference.g),
+        `${chemin} : le bord gauche, comme les ministères`,
+      ).toBeLessThanOrEqual(1);
+      expect(
+        Math.abs(m.contenu.d - reference.d),
+        `${chemin} : le bord droit, comme les ministères`,
+      ).toBeLessThanOrEqual(1);
       // Never wider than the wide column.
       expect(m.droite - m.gauche, `${chemin} : la largeur de la colonne`).toBeLessThanOrEqual(1153);
       // The head keeps to the column, its trail, its title, its facts and its text: the page is not left of them nor they of it.

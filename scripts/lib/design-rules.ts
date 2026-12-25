@@ -1,4 +1,4 @@
-// Automated checks of the design bans (cahier §8.3 ; DESIGN.md §12). Line-based on purpose: fast, dependency-free, and
+// Automated checks of the design bans (DESIGN.md §12). Line-based on purpose: fast, dependency-free, and
 // every violation points to an exact line. Paths are POSIX, relative to the root.
 // No folder is ignored: the one stylesheet (app/globals.css) is checked like any other file, and its
 // only exemption is the one the charter writes (§3): a raw colour is allowed where the tokens are defined, in the @theme
@@ -16,60 +16,70 @@ const TOKEN_MIRROR = "lib/design/tokens.ts";
 const everywhere = () => true;
 
 const RULES: readonly Rule[] = [
-  { id: "no-emoji", ban: "§8.3 contenus : emojis", pattern: /\p{Extended_Pictographic}/u, appliesTo: isUiSource },
+  { id: "no-emoji", ban: "contenus : emojis", pattern: /\p{Extended_Pictographic}/u, appliesTo: isUiSource },
   {
     id: "no-raw-color",
-    ban: "§8.3 couleurs : une seule source de jetons",
+    ban: "couleurs : une seule source de jetons",
     pattern: /#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\b|\b(?:rgb|hsl)a?\(/,
     appliesTo: (p) => p !== TOKEN_MIRROR,
   },
   {
     id: "no-default-radius",
-    ban: "§8.3 formes : coins trop ronds",
+    ban: "formes : coins trop ronds",
     pattern: /\brounded-(?:sm|md|lg|xl|2xl|3xl|4xl)\b/,
     appliesTo: everywhere,
   },
   {
     id: "no-default-shadow",
-    ban: "§8.3 formes : ombres démesurées",
+    ban: "formes : ombres démesurées",
     pattern: /\bshadow-(?:sm|md|lg|xl|2xl)\b/,
     appliesTo: everywhere,
   },
   {
     id: "no-violet-family",
-    ban: "§8.3 couleurs : dégradé violet, néon",
+    ban: "couleurs : dégradé violet, néon",
     pattern: /\b(?:bg|text|border|from|via|to|ring|fill|stroke)-(?:purple|violet|fuchsia|indigo|pink)-\d{2,3}\b/,
     appliesTo: everywhere,
   },
-  { id: "no-clinical-white", ban: "§8.3 couleurs : blanc clinique pur", pattern: /\bbg-white\b(?!\/)/, appliesTo: everywhere },
+  {
+    id: "no-clinical-white",
+    ban: "couleurs : blanc clinique pur",
+    pattern: /\bbg-white\b(?!\/)/,
+    appliesTo: everywhere,
+  },
   {
     id: "no-generic-motion",
-    ban: "§8.3 formes : animations décoratives",
+    ban: "formes : animations décoratives",
     pattern: /\banimate-(?:pulse|bounce|ping)\b/,
     appliesTo: everywhere,
   },
   {
     id: "no-glass",
-    ban: "§8.3 formes : faux verre, orbes flous, flou de fond (DESIGN.md §4 : la lueur du globe est la seule ombre large)",
+    ban: "formes : faux verre, orbes flous, flou de fond (DESIGN.md §4 : la lueur du globe est la seule ombre large)",
     pattern: /\bbackdrop-blur(?:-\w+)?\b|\bbackdrop-filter\s*:|(?<![-\w])filter\s*:\s*blur\(/,
     appliesTo: everywhere,
   },
-  { id: "no-rainbow-text", ban: "§8.3 couleurs : texte arc-en-ciel", pattern: /\bbg-clip-text\b/, appliesTo: everywhere },
+  {
+    id: "no-rainbow-text",
+    ban: "couleurs : texte arc-en-ciel",
+    pattern: /\bbg-clip-text\b/,
+    appliesTo: everywhere,
+  },
   {
     id: "no-left-accent-border",
-    ban: "§8.3 couleurs : liseré de couleur à gauche",
+    ban: "couleurs : liseré de couleur à gauche",
     pattern: /\bborder-l-(?:2|4|8)\b/,
     appliesTo: everywhere,
   },
   {
     id: "banned-fonts",
-    ban: "§8.3 typographie : Inter, Geist ou Space Grotesk par défaut",
+    ban: "typographie : Inter, Geist ou Space Grotesk par défaut",
     pattern: /\b(?:Inter|Geist(?:_Mono)?|Space_Grotesk)\s*\(|\bfont-(?:inter|geist|grotesk)\b|["']Space Grotesk["']/,
     appliesTo: everywhere,
   },
   {
     id: "no-dash-series",
-    ban: "§8.3 contenus : tirets cadratins en série",
+    ban: "contenus : tirets cadratins en série",
     pattern: /—[^—\n]*—/,
     appliesTo: isDictionary,
   },

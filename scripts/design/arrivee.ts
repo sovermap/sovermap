@@ -18,7 +18,9 @@ const film = option("film");
 const images = option("images");
 const CADENCE = 30;
 const contexte =
-  appareil === "telephone" ? { ...devices["Pixel 7"]! } : { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 };
+  appareil === "telephone"
+    ? { ...devices["Pixel 7"]! }
+    : { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 };
 const echelle = contexte.deviceScaleFactor ?? 1;
 
 type Image = { t: number; data: string };
@@ -26,9 +28,7 @@ type Zone = { x: number; y: number; l: number; h: number };
 
 const navigateur = await lancerEdge();
 const page = await (await navigateur.newContext(contexte)).newPage();
-await page.addInitScript(
-  `${AIDE_TSX} window.__sovermapQualiteFixe = true;`,
-);
+await page.addInitScript(`${AIDE_TSX} window.__sovermapQualiteFixe = true;`);
 // On a phone the globe is under the first screen: scroll to it before anything shows, so that its arrival is filmed.
 if (appareil === "telephone")
   await page.addInitScript(
@@ -38,7 +38,12 @@ const cdp = await page.context().newCDPSession(page);
 // --lent: a slow mobile network (1.6 Mbit/s, 150 ms) and a processor four times slower.
 if (process.argv.includes("--lent")) {
   await cdp.send("Network.enable");
-  await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 200_000, uploadThroughput: 94_000 });
+  await cdp.send("Network.emulateNetworkConditions", {
+    offline: false,
+    latency: 150,
+    downloadThroughput: 200_000,
+    uploadThroughput: 94_000,
+  });
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
 }
 const recues: Image[] = [];
@@ -155,12 +160,24 @@ console.log(
     ? "globe jamais vu"
     : `luminosité du disque : première ${fr(reference, 1)}, min ${fr(Math.min(...apres), 1)}, max ${fr(Math.max(...apres), 1)}, écart maximal ${fr(ecart ?? 0, 1)} / 255`,
 );
-ecrireMesures(`arrivee-${appareil}.json`, { appareil, chemin, premierChiffre, premiere, reference, ecart, disque, mesures });
+ecrireMesures(`arrivee-${appareil}.json`, {
+  appareil,
+  chemin,
+  premierChiffre,
+  premiere,
+  reference,
+  ecart,
+  disque,
+  mesures,
+});
 
 const ecrireImages = (dossier: string, liste: Image[], prefixe: number) => {
   mkdirSync(dossier, { recursive: true });
   liste.forEach((im, i) =>
-    writeFileSync(path.join(dossier, `image-${String(prefixe + i).padStart(4, "0")}.png`), Buffer.from(im.data, "base64")),
+    writeFileSync(
+      path.join(dossier, `image-${String(prefixe + i).padStart(4, "0")}.png`),
+      Buffer.from(im.data, "base64"),
+    ),
   );
 };
 if (images) ecrireImages(images, suite, 0);
@@ -170,8 +187,25 @@ if (film) {
     ecrireImages(dossier, suite, 0);
     const r = spawnSync(
       "ffmpeg",
-      ["-hide_banner", "-loglevel", "error", "-y", "-framerate", String(CADENCE), "-i", path.join(dossier, "image-%04d.png"),
-        "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", film],
+      [
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-y",
+        "-framerate",
+        String(CADENCE),
+        "-i",
+        path.join(dossier, "image-%04d.png"),
+        "-vf",
+        "pad=ceil(iw/2)*2:ceil(ih/2)*2",
+        "-c:v",
+        "libx264",
+        "-pix_fmt",
+        "yuv420p",
+        "-crf",
+        "18",
+        film,
+      ],
       { stdio: "inherit" },
     );
     if (r.status !== 0) throw new Error(`ffmpeg ${r.status}`);

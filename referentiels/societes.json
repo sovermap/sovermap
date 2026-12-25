@@ -323,7 +323,7 @@
           "producteur": "elle-meme"
         }
       ],
-      "note": "Lot 11 (10/12/2026) : les comptes consolidés de la société, posés à la main, nomment sa mère directe, Claranet Holdings Limited (Jersey), et sa mère ultime, Claranet International Limited (Jersey). Ils remplacent le sommet « probable » du 04/12/2026, qui reposait sur la page « Private Equity » du groupe, non datée, et sur l'exception de GLEIF « NO_KNOWN_PERSON » (lue le 19/11/2026) : cette exception est la déclaration de l'entité elle-même, pas un second producteur ; un dépôt légal, plus récent, l'emporte (comme pour Radware). Un seul producteur, le groupe : « probable »."
+      "note": "Lecture du 10/12/2026 : les comptes consolidés de la société, posés à la main, nomment sa mère directe, Claranet Holdings Limited (Jersey), et sa mère ultime, Claranet International Limited (Jersey). Ils remplacent le sommet « probable » du 04/12/2026, qui reposait sur la page « Private Equity » du groupe, non datée, et sur l'exception de GLEIF « NO_KNOWN_PERSON » (lue le 19/11/2026) : cette exception est la déclaration de l'entité elle-même, pas un second producteur ; un dépôt légal, plus récent, l'emporte (comme pour Radware). Un seul producteur, le groupe : « probable »."
     },
     "f5-networks-sarl": {
       "nom": "F5 Networks SARL",
@@ -351,7 +351,7 @@
           "producteur": "elle-meme"
         }
       ],
-      "note": "Le lien vers F5, Inc. n'a qu'un producteur : son rapport fiscal et l'annexe 21.1 de son 10-K sont deux déclarations de F5 elle-même (« probable », la relecture neuve de la PR n° 18). L'annexe confirme l'identité et le pays de la société française."
+      "note": "Le lien vers F5, Inc. n'a qu'un producteur : son rapport fiscal et l'annexe 21.1 de son 10-K sont deux déclarations de F5 elle-même (« probable »). L'annexe confirme l'identité et le pays de la société française."
     },
     "f5-inc": {
       "nom": "F5, Inc.",
@@ -5407,7 +5407,7 @@
           "producteur": "elle-meme"
         }
       ],
-      "note": "Lot 11 (10/12/2026) : lien écrit à partir des comptes consolidés de Claranet Group Limited, posés à la main : Claranet SAS y figure parmi les filiales, détenue à 100 % de façon indirecte, par Claranet Holding SAS, une société française intermédiaire que la chaîne ne reprend pas : le lien va de Claranet SAS à Claranet Group Limited, sans effet sur le siège retenu (le sommet seul compte). Un seul producteur, le groupe lui-même : le lien est « probable ». Avant, au 04/12/2026, la maison mère n'était pas trouvée : Sirene (aucune société dirigeante ; une holding française de même nom, de SIREN 830488722, existe, sans lien lu avec la société) et GLEIF (parents en exception « NON_CONSOLIDATING », déclaration de l'entité ; Claranet SAS n'est pas parmi les enfants directs de Claranet Group Limited) ne disaient rien."
+      "note": "Lecture du 10/12/2026 : lien écrit à partir des comptes consolidés de Claranet Group Limited, posés à la main : Claranet SAS y figure parmi les filiales, détenue à 100 % de façon indirecte, par Claranet Holding SAS, une société française intermédiaire que la chaîne ne reprend pas : le lien va de Claranet SAS à Claranet Group Limited, sans effet sur le siège retenu (le sommet seul compte). Un seul producteur, le groupe lui-même : le lien est « probable ». Avant, au 04/12/2026, la maison mère n'était pas trouvée : Sirene (aucune société dirigeante ; une holding française de même nom, de SIREN 830488722, existe, sans lien lu avec la société) et GLEIF (parents en exception « NON_CONSOLIDATING », déclaration de l'entité ; Claranet SAS n'est pas parmi les enfants directs de Claranet Group Limited) ne disaient rien."
     },
     "hangzhou-alibaba-advertising": {
       "nom": "Hangzhou Alibaba Advertising Co.,Ltd.",
@@ -6112,7 +6112,7 @@
           "producteur": "registre-bulgare"
         }
       ],
-      "note": "Lot 11 (10/12/2026) : l'état du registre du commerce bulgare au 10/12/2026, posé à la main, donne trois associés, tous des personnes physiques de Bulgarie, pour un capital de 1 500 € ; aucune société n'est au-dessus : sommet « probable » (un seul producteur, le registre). Aucun nom de personne n'est écrit. Remplace « maison mère non trouvée » du 04/12/2026."
+      "note": "Lecture du 10/12/2026 : l'état du registre du commerce bulgare au 10/12/2026, posé à la main, donne trois associés, tous des personnes physiques de Bulgarie, pour un capital de 1 500 € ; aucune société n'est au-dessus : sommet « probable » (un seul producteur, le registre). Aucun nom de personne n'est écrit. Remplace « maison mère non trouvée » du 04/12/2026."
     },
     "cnaf": {
       "nom": "Caisse nationale des allocations familiales (CNAF)",
@@ -8000,7 +8000,7 @@
           "producteur": "elle-meme"
         }
       ],
-      "note": "Lot 11 (10/12/2026) : société intermédiaire du groupe Claranet, mère directe de Claranet Group Limited, connue par les seuls comptes de ce groupe, un seul producteur : « probable ». Les comptes n'écrivent pas son pays ; Jersey est retenu parce que sa propre mère ultime y est constituée : aucun document ne l'écrit. Sans effet sur le siège retenu : seul le sommet, Claranet International Limited, compte."
+      "note": "Lecture du 10/12/2026 : société intermédiaire du groupe Claranet, mère directe de Claranet Group Limited, connue par les seuls comptes de ce groupe, un seul producteur : « probable ». Les comptes n'écrivent pas son pays ; Jersey est retenu parce que sa propre mère ultime y est constituée : aucun document ne l'écrit. Sans effet sur le siège retenu : seul le sommet, Claranet International Limited, compte."
     },
     "claranet-international-limited": {
       "nom": "Claranet International Limited",

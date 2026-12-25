@@ -47,7 +47,9 @@ async function pret(page: Page) {
 
 for (const accueil of ACCUEILS) {
   for (const t of TAILLES) {
-    test(`finition : le premier écran de ${accueil} tient en entier à ${t.largeur} × ${t.hauteur} (${t.nom})`, async ({ page }, info) => {
+    test(`finition : le premier écran de ${accueil} tient en entier à ${t.largeur} × ${t.hauteur} (${t.nom})`, async ({
+      page,
+    }, info) => {
       // A phone project keeps its own touch screen; the sizes are set by the test, whatever the project.
       await page.setViewportSize({ width: t.largeur, height: t.hauteur });
       await page.goto(accueil);
@@ -68,18 +70,24 @@ for (const accueil of ACCUEILS) {
           bas: Object.fromEntries(
             [".atlas-definition", ".scene + .releve-note", ".scene-pied", ".scene-outils"].map((s) => [s, bas(s)]),
           ),
-          gauche: Object.fromEntries([".atlas-voisins", ".fraicheur", ".atlas-recherche", ".demarche"].map((s) => [s, bas(`.atlas-haut ${s}`)])),
+          gauche: Object.fromEntries(
+            [".atlas-voisins", ".fraicheur", ".atlas-recherche", ".demarche"].map((s) => [s, bas(`.atlas-haut ${s}`)]),
+          ),
           defile: document.documentElement.scrollWidth > document.documentElement.clientWidth,
           // The words of a button stay inside it.
           coupes: outils.filter((b) => b.scrollWidth > b.clientWidth + 1).length,
-          dehors: outils.filter((b) => b.getBoundingClientRect().left < 0 || b.getBoundingClientRect().right > innerWidth).length,
+          dehors: outils.filter(
+            (b) => b.getBoundingClientRect().left < 0 || b.getBoundingClientRect().right > innerWidth,
+          ).length,
         };
       });
       const ou = `${accueil} à ${t.largeur} × ${t.hauteur} (${info.project.name})`;
       expect(m.sceneHaut, ou).toBeGreaterThanOrEqual(0);
       for (const [quoi, y] of Object.entries(m.bas)) expect(y, `${ou} : ${quoi}`).toBeLessThanOrEqual(t.hauteur);
       // On a computer, everything on the left is in the first screen too: the other countries, the date, the search, the two ways in.
-      if (t.largeur >= 992) for (const [quoi, y] of Object.entries(m.gauche)) if (y !== Infinity) expect(y, `${ou} : ${quoi}`).toBeLessThanOrEqual(t.hauteur);
+      if (t.largeur >= 992)
+        for (const [quoi, y] of Object.entries(m.gauche))
+          if (y !== Infinity) expect(y, `${ou} : ${quoi}`).toBeLessThanOrEqual(t.hauteur);
       // A planet that is seen: its horizon in the upper two thirds of the screen, more than half the width of a phone.
       expect(m.terreHaut, `${ou} : l'horizon`).toBeLessThan(t.hauteur * 0.67);
       expect(m.terreLargeur, `${ou} : la planète`).toBeGreaterThan(Math.min(480, t.largeur * 0.5));
@@ -93,7 +101,10 @@ for (const accueil of ACCUEILS) {
 for (const chemin of FAMILLES) {
   for (const prefixe of ["", "/en"]) {
     const adresse = chemin === "/" ? prefixe || "/" : `${prefixe}${chemin}`;
-    test(`finition : ${adresse} ne montre ni « Chargement », ni fondu, ni animation au repos, et n'appelle aucun autre domaine`, async ({ page, baseURL }) => {
+    test(`finition : ${adresse} ne montre ni « Chargement », ni fondu, ni animation au repos, et n'appelle aucun autre domaine`, async ({
+      page,
+      baseURL,
+    }) => {
       const etrangeres: string[] = [];
       const origine = new URL(baseURL ?? "http://127.0.0.1:3101").origin;
       page.on("request", (r) => {
@@ -110,12 +121,22 @@ for (const chemin of FAMILLES) {
         document
           .getAnimations()
           .filter((a) => a.playState === "running")
-          .map((a) => `${(a.effect as KeyframeEffect | null)?.target?.className ?? "?"}:${(a as CSSTransition).transitionProperty ?? (a as CSSAnimation).animationName ?? "?"}`),
+          .map(
+            (a) =>
+              `${(a.effect as KeyframeEffect | null)?.target?.className ?? "?"}:${(a as CSSTransition).transitionProperty ?? (a as CSSAnimation).animationName ?? "?"}`,
+          ),
       );
       expect(mouvements, `${adresse} : rien ne bouge au repos`).toEqual([]);
       // Whole at once: the content is at its full opacity, with no ancestor that fades.
-      const opacites = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("main, .contenu, .entete, .pied")].map((e) => Number(getComputedStyle(e).opacity)));
-      expect(opacites.every((o) => o === 1), adresse).toBe(true);
+      const opacites = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>("main, .contenu, .entete, .pied")].map((e) =>
+          Number(getComputedStyle(e).opacity),
+        ),
+      );
+      expect(
+        opacites.every((o) => o === 1),
+        adresse,
+      ).toBe(true);
       expect(etrangeres, adresse).toEqual([]);
     });
   }
@@ -130,7 +151,10 @@ for (const accueil of ACCUEILS) {
     const css = await page.evaluate(() => {
       const scene = document.querySelector<HTMLElement>(".scene")!;
       const [avant, apres] = [getComputedStyle(scene, "::before"), getComputedStyle(scene, "::after")];
-      const [boite, terre] = [scene.getBoundingClientRect(), document.querySelector(".affiche")!.getBoundingClientRect()];
+      const [boite, terre] = [
+        scene.getBoundingClientRect(),
+        document.querySelector(".affiche")!.getBoundingClientRect(),
+      ];
       return {
         bordure: avant.borderTopWidth,
         voile: avant.maskImage,
@@ -155,7 +179,9 @@ for (const accueil of ACCUEILS) {
         // The site's own policy refuses to fetch a data: address: the bytes are decoded here.
         const octets = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
         const bm = await createImageBitmap(new Blob([octets], { type: "image/png" }));
-        const g = Object.assign(document.createElement("canvas"), { width: bm.width, height: bm.height }).getContext("2d")!;
+        const g = Object.assign(document.createElement("canvas"), { width: bm.width, height: bm.height }).getContext(
+          "2d",
+        )!;
         g.drawImage(bm, 0, 0);
         const lum = (px: number, py: number) => {
           const d = g.getImageData(Math.round(px), Math.round(py), 1, 1).data;
@@ -172,13 +198,16 @@ for (const accueil of ACCUEILS) {
     );
     const lu = profil.map((v) => Math.round(v)).join(" ");
     // From the edge outward the page only gets lighter (the glow fades into the ground), by at most a little noise.
-    for (let i = 1; i < profil.length; i += 1) expect(profil[i]! - profil[i - 1]!, `luminance ${lu}`).toBeGreaterThanOrEqual(-1.5);
+    for (let i = 1; i < profil.length; i += 1)
+      expect(profil[i]! - profil[i - 1]!, `luminance ${lu}`).toBeGreaterThanOrEqual(-1.5);
     // The glow is there: just outside the planet the page is darker than far from it; so there is no pale contour.
     expect(profil.at(-1)! - profil[0]!, `lueur : ${lu}`).toBeGreaterThanOrEqual(8);
   });
 }
 
-test("finition : la lueur du pointeur est petite et pâle, suit un pointeur fin, et n'existe ni au doigt ni en couleurs forcées", async ({ page }, info) => {
+test("finition : la lueur du pointeur est petite et pâle, suit un pointeur fin, et n'existe ni au doigt ni en couleurs forcées", async ({
+  page,
+}, info) => {
   await page.goto("/");
   await pret(page);
   const lueur = page.locator(".geste-lueur");
@@ -206,7 +235,11 @@ test("finition : la lueur du pointeur est petite et pâle, suit un pointeur fin,
   await expect(lueur).toBeHidden();
 });
 
-test("finition : en mouvement réduit, la page n'écoute pas le pointeur", async ({ browser, baseURL, browserName }, info) => {
+test("finition : en mouvement réduit, la page n'écoute pas le pointeur", async ({
+  browser,
+  baseURL,
+  browserName,
+}, info) => {
   test.skip(telephone(info), "le pointeur fin n'existe pas sur un téléphone");
   test.skip(browserName === "firefox", "Firefox n'émule pas la préférence de mouvement réduit");
   const contexte = await browser.newContext({ reducedMotion: "reduce", baseURL: baseURL ?? "http://127.0.0.1:3101" });
@@ -219,7 +252,9 @@ test("finition : en mouvement réduit, la page n'écoute pas le pointeur", async
   await contexte.close();
 });
 
-test("finition : la plaque de la carte des territoires change seulement de bord sous le pointeur", async ({ page }, info) => {
+test("finition : la plaque de la carte des territoires change seulement de bord sous le pointeur", async ({
+  page,
+}, info) => {
   test.skip(telephone(info), "le pointeur fin n'existe pas sur un téléphone");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/territoires");
@@ -237,12 +272,18 @@ test("finition : la plaque de la carte des territoires change seulement de bord 
 
 for (const chemin of FAMILLES) {
   test(`finition : ${chemin} ne défile pas de côté, de 360 à 1920 px`, async ({ page }, info) => {
-    test.skip(telephone(info), "la largeur est celle du téléphone : les autres largeurs sont essayées sur l'ordinateur");
+    test.skip(
+      telephone(info),
+      "la largeur est celle du téléphone : les autres largeurs sont essayées sur l'ordinateur",
+    );
     await page.goto(chemin);
     for (const largeur of [360, 412, 768, 1024, 1280, 1920]) {
       await page.setViewportSize({ width: largeur, height: 800 });
       await page.waitForTimeout(80);
-      const [total, visible] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+      const [total, visible] = await page.evaluate(() => [
+        document.documentElement.scrollWidth,
+        document.documentElement.clientWidth,
+      ]);
       expect(total, `${chemin} à ${largeur} px`).toBeLessThanOrEqual(visible ?? 0);
     }
   });

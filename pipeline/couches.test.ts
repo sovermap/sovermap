@@ -88,7 +88,7 @@ describe("the layers v1", () => {
     expect(fr).toMatchObject({ categorie: "France", horsUE: false });
   });
 
-  it("gives the reason of an undetermined layer, a network without a company first (D.2, D.7)", () => {
+  it("gives the reason of an undetermined layer, a network without a company first", () => {
     // 64999: a network in IPtoASN that no company of the table is linked to.
     const ctx = {
       ...contexte,
@@ -215,7 +215,7 @@ describe("the layers v1", () => {
     expect(c).toMatchObject({ horsUE: true, categorie: "non déterminé", raison: "mere-non-trouvee" });
   });
 
-  it("leaves a host that did not answer out of the verdict, and says so (D.2, method 0.4)", () => {
+  it("leaves a host that did not answer out of the verdict, and says so", () => {
     const muet: MesureNom = { ...mesure("ns2.muet.example", []), etat: "echec", echec: "TIMEOUT" };
     const mesures = new Map([
       ["ns1.hebergeur.example", mesure("ns1.hebergeur.example", ["192.0.2.53"])],

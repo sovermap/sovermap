@@ -16,7 +16,7 @@ import {
 
 // The reference to cite: the door of the site, not the code, decides when the data say they are
 // published.
-describe("the reference to cite (I.3)", () => {
+describe("the reference to cite", () => {
   it("says the data published only once the door of the site is open, and never for a trial", () => {
     expect(donneesPubliees({}, false)).toBe(false);
     expect(donneesPubliees({ PORTE: "" }, false)).toBe(false);

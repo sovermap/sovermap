@@ -28,7 +28,7 @@ export function FormulaireComparer({
   a?: string | undefined;
   b?: string | undefined;
   textes: Textes;
-  /** « fr » when the page is not in French: the ministries' official names stay in French (F.15). */
+  /** « fr » when the page is not in French: the ministries' official names stay in French. */
   langueDesNoms?: "fr" | undefined;
 }) {
   const routeur = useRouter();

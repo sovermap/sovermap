@@ -13,10 +13,10 @@ import { type AdressePlan, CACHE_PLANS, plan } from "@/lib/referencement";
 import { indexingOpen, origineDuSite } from "@/lib/site";
 import { reponseIndisponible } from "@/lib/donnees/indisponible";
 
-// The sitemap of the site's pages (D.7): the Atlas, the lists, every ministry, the companies that count, the countries
+// The sitemap of the site's pages: the Atlas, the lists, every ministry, the companies that count, the countries
 // that serve at least one domain, the régions and the départements; never a page that the index does not keep
 // (lib/a-l-index.ts, the rule of the pages themselves; docs/referencement.md). Each in the languages it is offered in,
-// with their alternates (plan K). Absent until indexing opens (behind a closed door, the door already answers 404); read
+// with their alternates. Absent until indexing opens (behind a closed door, the door already answers 404); read
 // from the day's data and shared an hour.
 // Prepared at build from the day's publication, then served by the CDN until the next one.
 export const dynamic = "force-static";
@@ -50,12 +50,12 @@ export async function GET(): Promise<Response> {
     }),
   );
   if (gardees.some((g) => g === null)) return reponseIndisponible();
-  // The territories (D.2), once their index is published: the map, the régions and the départements (the communes'
-  // and groups' pages stay out of the indexes, D.7). An index published but unreadable is an error.
+  // The territories, once their index is published: the map, the régions and the départements (the communes'
+  // and groups' pages stay out of the indexes). An index published but unreadable is an error.
   if (luTerritoires.statut !== "ok" && luTerritoires.statut !== "absent") return reponseIndisponible();
   const territoires = luTerritoires.statut === "ok" ? lireIndexTerritoires(luTerritoires.donnees) : null;
   if (luTerritoires.statut === "ok" && territoires === null) return reponseIndisponible();
-  // The démarches' page, once their index is published (C.8, D.2); an index published but unreadable, or that does not
+  // The démarches' page, once their index is published; an index published but unreadable, or that does not
   // read as one, is an error: never a page in the plan that answers an error.
   if (luDemarches.statut !== "ok" && luDemarches.statut !== "absent") return reponseIndisponible();
   if (luDemarches.statut === "ok" && lireIndexDemarches(luDemarches.donnees) === null) return reponseIndisponible();

@@ -16,10 +16,25 @@ const fiche = JSON.parse(readFileSync(`${film}.segments.json`, "utf8")) as {
   taille: string;
   segments: { nom: string; debut: number; fin: number; constante: boolean }[];
 };
-const sortie = spawnSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-i", film, "-vf", "tblend=all_mode=difference,signalstats,metadata=mode=print:key=lavfi.signalstats.YAVG:file=-", "-f", "null", "-"], {
-  encoding: "utf8",
-  maxBuffer: 64 * 1024 * 1024,
-});
+const sortie = spawnSync(
+  "ffmpeg",
+  [
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-i",
+    film,
+    "-vf",
+    "tblend=all_mode=difference,signalstats,metadata=mode=print:key=lavfi.signalstats.YAVG:file=-",
+    "-f",
+    "null",
+    "-",
+  ],
+  {
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  },
+);
 // diff[k] = difference between image k and image k + 1.
 const diff = [...sortie.stdout.matchAll(/lavfi\.signalstats\.YAVG=([\d.]+)/g)].map((m) => Number(m[1]));
 const REPETITION = 0.02;
@@ -43,6 +58,19 @@ for (const s of fiche.segments) {
   );
 }
 const nom = path.basename(film);
-ecrireMesures(`verification-${nom}.json`, { film: nom, parcours: fiche.parcours, appareil: fiche.appareil, images: fiche.images, taille: fiche.taille, mouvements: fiche.segments.length, defauts, details });
-console.log(defauts === 0 ? "vérification image par image : aucune image répétée ni sautée pendant les mouvements" : `vérification image par image : ${defauts} mouvement(s) en défaut`);
+ecrireMesures(`verification-${nom}.json`, {
+  film: nom,
+  parcours: fiche.parcours,
+  appareil: fiche.appareil,
+  images: fiche.images,
+  taille: fiche.taille,
+  mouvements: fiche.segments.length,
+  defauts,
+  details,
+});
+console.log(
+  defauts === 0
+    ? "vérification image par image : aucune image répétée ni sautée pendant les mouvements"
+    : `vérification image par image : ${defauts} mouvement(s) en défaut`,
+);
 process.exit(defauts === 0 ? 0 : 1);

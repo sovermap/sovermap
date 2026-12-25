@@ -1,9 +1,15 @@
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { compiler, lireListe } from "../scripts/lib/mots-interdits.mjs";
 import {
   DEPENDABOT_SIGNOFF,
   emailAllowed,
   etatListe,
+  argsFichiersPoses,
+  horsDeLaRacine,
   RENVOIS_INTERNES_PAS_ENCORE_NETTOYES,
   renvoisInternesLus,
   type ScanContext,
@@ -103,12 +109,12 @@ describe("scanText", () => {
     expect(scanText("exemplaire2", "x.md", ctx)).toEqual([]);
     expect(scanText("vu dans AUTRE   PROJET", "x.md", ctx)[0]?.kind).toBe("mot interdit n° 2");
   });
-  it("finds a hash of an archived repository by any prefix of 7 to 40 characters, and nothing shorter or longer", () => {
+  it("finds a forbidden hash by any prefix of 7 to 40 characters, and nothing shorter or longer", () => {
     for (const texte of [empreinte, empreinte.slice(0, 7), `commit ${empreinte.slice(0, 12).toUpperCase()}.`]) {
       expect(
         scanText(texte, "x.md", ctx).map((f) => f.kind),
         texte,
-      ).toEqual(["empreinte de l'ancien dépôt"]);
+      ).toEqual(["empreinte interdite"]);
     }
     expect(scanText(empreinte.slice(0, 6), "x.md", ctx)).toEqual([]);
     expect(scanText(`${empreinte}${"0".repeat(24)}`, "x.md", ctx)).toEqual([]);
@@ -202,7 +208,7 @@ describe("Dependabot's sign-off line", () => {
 });
 
 describe("etatListe", () => {
-  it("is closed by default on the PC: a missing list, or one without words or old hashes, fails; the CI says where the list is read", () => {
+  it("is closed by default on the PC: a missing list, or one without words or forbidden hashes, fails; the CI says where the list is read", () => {
     expect(etatListe(null, false).ok).toBe(false);
     expect(etatListe({ mots: 0, empreintes: 3 }, false)).toEqual({
       ok: false,
@@ -223,57 +229,53 @@ describe("etatListe", () => {
   });
 });
 
-// The references to private instructions and other projects (the discretion of the public files). The phrases are
+// The references to internal notes. The phrases are
 // assembled at run time, like the personal samples above: this file never holds one, and passes the control it tests.
 describe("scanRenvoisInternes", () => {
-  const phrases: [string, string][] = [
-    ["a brief of a working package", ["ME", "GA C3, B.2"].join("")],
-    ["a section of a working package", ["(ME", "GA § 0.2)"].join("")],
-    ["the owner's adviser", ["decision 3 of the owner's ", "advisor"].join("")],
-    ["the adviser, in French", ["décision 1 du conseil", "ler du propriétaire"].join("")],
-    ["another project, in French", ["le 3100 est à l'", "autre projet du ", "propriétaire"].join("")],
-    ["another project, in English", ["a tool of ", "another project of the owner"].join("")],
-    ["a numbered point, in French", ["(", "point 05 du ", "propriétaire", ")"].join("")],
-    ["a numbered point, in English", ["(the owner's ", "point 05)"].join("")],
-    ["a brief of a chantier", ["(br", "ief of chantier 3, B.2)"].join("")],
-    ["a brief section", ["(br", "ief B.8)"].join("")],
-    ["a numbered point of a brief", ["(point 13", ", § 10)"].join("")],
-    ["a numbered point with its question", ["(point 11", ", Q2 A)"].join("")],
-    ["a brief section, capitalised", ["// Br", "ief B.11: a trial"].join("")],
-    ["a numbered point with its question, capitalised", ["// Po", "int 02, Q2: every domain"].join("")],
-    ["a correction of the owner", ["the owner", "'s correction 7"].join("")],
-    ["a numbered authorisation", ["the rule of 09/12/2026, authori", "sation 45"].join("")],
+  const phrases: string[] = [
+    ["ME", "GA C3, B.2"].join(""),
+    ["(ME", "GA § 0.2)"].join(""),
+    ["decision 3 of the ow", "ner's ", "advisor"].join(""),
+    ["décision 1 du conseil", "ler du propri", "étaire"].join(""),
+    ["le 3100 est à l'", "autre projet du ", "propri", "étaire"].join(""),
+    ["a tool of ", "another project of the ow", "ner"].join(""),
+    ["(", "point 05 du ", "propri", "étaire", ")"].join(""),
+    ["(the ow", "ner's ", "point 05)"].join(""),
+    ["(br", "ief of chan", "tier 3, B.2)"].join(""),
+    ["(br", "ief B.8)"].join(""),
+    ["(point 13", ", § 10)"].join(""),
+    ["(point 11", ", Q2 A)"].join(""),
+    ["// Br", "ief B.11: a trial"].join(""),
+    ["// Po", "int 02, Q2: every domain"].join(""),
+    ["the ow", "ner's correction 7"].join(""),
+    ["the rule of 09/12/2026, authori", "sation 45"].join(""),
   ];
 
-  it.each(phrases)("refuses %s, by its kind and never by the phrase", (_nom, phrase) => {
-    const findings = scanRenvoisInternes(["ligne propre", `// ${phrase}`, "autre ligne"].join("\n"), "lib/x.ts");
-    expect(findings).toHaveLength(1);
-    expect(findings[0]?.where).toBe("lib/x.ts:2");
-    expect(findings[0]?.kind).not.toContain(phrase);
-  });
+  it.each(phrases.map((phrase, i) => [i + 1, phrase] as const))(
+    "refuses phrase %i, and never shows it",
+    (_n, phrase) => {
+      const findings = scanRenvoisInternes(["ligne propre", `// ${phrase}`, "autre ligne"].join("\n"), "lib/x.ts");
+      expect(findings).toHaveLength(1);
+      expect(findings[0]?.where).toBe("lib/x.ts:2");
+      expect(findings[0]?.kind).toBe("renvoi à une note interne");
+    },
+  );
 
   it("lets a clean file pass, the ordinary words of the project included", () => {
     const propre = [
-      "Sur décision du propriétaire, la porte est ouverte.",
+      ["Sur décision du propri", "étaire, la porte est ouverte."].join(""),
       "Un autre projet Vercel que sovermap est refusé.",
       "MEGA est un préfixe d'unité (mégaoctet).",
       "Voir le point 5 de la méthode.",
       "// Reads the index (point 5 of the method, § 9).",
-      "// According to a brief of November 2025 from a research institute.",
+      ["// According to a br", "ief of November 2025 from a research institute."].join(""),
     ].join("\n");
     expect(scanRenvoisInternes(propre, "docs/x.md")).toEqual([]);
   });
 
-  it("leaves the local working files and the control itself alone", () => {
+  it("leaves the control itself alone, and reads everything else", () => {
     const sale = ["ME", "GA C3"].join("");
-    for (const fichier of [
-      ".claude/rules/tests.md",
-      ".specify/memory/constitution.md",
-      "CLAUDE.md",
-      "AGENTS.md",
-      "scripts/lib/private-scan.ts",
-      "tests/private-scan.test.ts",
-    ]) {
+    for (const fichier of ["scripts/lib/private-scan.ts", "tests/private-scan.test.ts"]) {
       expect(renvoisInternesLus(fichier), fichier).toBe(false);
       expect(scanRenvoisInternes(sale, fichier), fichier).toEqual([]);
     }
@@ -288,6 +290,52 @@ describe("scanRenvoisInternes", () => {
       "scripts/scan-prive.ts",
     ]) {
       expect(renvoisInternesLus(fichier), fichier).toBe(true);
+    }
+  });
+
+  it("refuses a file or a folder that the root of the repository does not expect", () => {
+    for (const fichier of [
+      "NOTES.md",
+      ".outil/regles.md",
+      ".outil",
+      "notes/plan.md",
+      "docs/.brouillon.md",
+      "tests/.cache/x.json",
+      "readme.md",
+    ])
+      expect(horsDeLaRacine(fichier), fichier).toBe(true);
+    for (const fichier of ["README.md", ".github/workflows/ci.yml", "docs/methode.md", "lib/porte.ts", ".gitignore"])
+      expect(horsDeLaRacine(fichier), fichier).toBe(false);
+    const suivis = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" }).split("\0").filter(Boolean);
+    expect(suivis.length).toBeGreaterThan(300);
+    expect(suivis.filter(horsDeLaRacine)).toEqual([]);
+  });
+
+  it("sees such a file in the commit that adds it, even once a later commit removed it", () => {
+    const depot = mkdtempSync(path.join(tmpdir(), "sovermap-poses-"));
+    const git = (...args: string[]) =>
+      execFileSync("git", ["-c", "user.name=essai", "-c", "user.email=essai@service.example", ...args], {
+        cwd: depot,
+        encoding: "utf8",
+      }).trim();
+    const pose = (sha: string) =>
+      git(...argsFichiersPoses(sha))
+        .split("\0")
+        .filter((f) => f !== "" && horsDeLaRacine(f));
+    try {
+      git("init", "-q");
+      writeFileSync(path.join(depot, "README.md"), "a\n");
+      writeFileSync(path.join(depot, "NOTES.md"), "b\n");
+      git("add", "README.md", "NOTES.md");
+      git("commit", "-qm", "one");
+      const premier = git("rev-parse", "HEAD");
+      git("rm", "-q", "NOTES.md");
+      git("commit", "-qm", "two");
+      expect(pose(premier)).toEqual(["NOTES.md"]);
+      // Its removal is what is wanted: never refused.
+      expect(pose(git("rev-parse", "HEAD"))).toEqual([]);
+    } finally {
+      rmSync(depot, { recursive: true, force: true });
     }
   });
 

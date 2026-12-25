@@ -1,5 +1,5 @@
 // Phase 2 of the collection v0: classifies the observations of mesurer.ts with the network tables, the official CDN
-// range lists and the hand-kept tables of referentiels/, then computes the headline figure (decision D1).
+// range lists and the hand-kept tables of referentiels/, then computes the headline figure.
 //   npx tsx pipeline/cli/classer.ts --observations <obs.json> --iptoasn <ip2asn-combined.tsv.gz> --date-iptoasn <AAAA-MM-JJ>
 //     --ris4 <riswhoisdump.IPv4.gz> --ris6 <riswhoisdump.IPv6.gz> --plages <dossier> --sortie <classement.json>
 // The CDN range folder holds the relays' lists under the names the collection gives them (pipeline/plages-relais.ts).

@@ -11,7 +11,7 @@ export type DebitServeurs = {
   depassements: number;
   /**
    * Seconds in which the resolver asked at least one question (the seconds of the measurement, waits left out), and
-   * those in which at least one address got more than 10: the tolerance's figures (docs/methode.md, B.3).
+   * those in which at least one address got more than 10: the tolerance's figures (docs/methode.md).
    */
   secondes: number;
   secondesAuDela: number;

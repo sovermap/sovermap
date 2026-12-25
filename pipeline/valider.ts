@@ -13,7 +13,14 @@ export type FichierObservations = {
   resultats: { entree: EntreeListe; principale: ObservationDns; controle: ObservationDns }[];
 };
 
-const STATUTS: readonly string[] = ["NOERROR", "NXDOMAIN", "NODATA", "SERVFAIL", "TIMEOUT", "ERROR"] satisfies DnsStatus[];
+const STATUTS: readonly string[] = [
+  "NOERROR",
+  "NXDOMAIN",
+  "NODATA",
+  "SERVFAIL",
+  "TIMEOUT",
+  "ERROR",
+] satisfies DnsStatus[];
 /** A DNS name: labels of letters, digits and hyphens, a final label that is not all digits. */
 const NOM = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/i;
 
@@ -45,7 +52,11 @@ export function validerListe(v: unknown): EntreeListe[] {
 export function validerObservation(v: unknown, ou: string): ObservationDns {
   exiger(estObjet(v), ou, "un objet attendu");
   const { nom, resolveur, heure, statut, chaineCname, a, aaaa, zone, ns, adressesNs } = v;
-  exiger(estTexte(nom) && estTexte(resolveur) && estTexte(heure), ou, "un nom, un résolveur et une heure attendus (texte)");
+  exiger(
+    estTexte(nom) && estTexte(resolveur) && estTexte(heure),
+    ou,
+    "un nom, un résolveur et une heure attendus (texte)",
+  );
   exiger(estStatut(statut), `${ou}.statut`, "un statut DNS attendu");
   exiger(estTextes(chaineCname) && estTextes(ns), ou, "chaineCname et ns : des listes de noms attendues");
   exiger(estTextes(a) && a.every((x) => isIP(x) === 4), `${ou}.a`, "des adresses IPv4 attendues");
@@ -54,7 +65,11 @@ export function validerObservation(v: unknown, ou: string): ObservationDns {
   exiger(estObjet(adressesNs), `${ou}.adressesNs`, "un objet attendu");
   const serveurs: Record<string, string | null> = {};
   for (const [serveur, adresse] of Object.entries(adressesNs)) {
-    exiger(adresse === null || (estTexte(adresse) && isIP(adresse) !== 0), `${ou}.adressesNs.${serveur}`, "une adresse ou null attendue");
+    exiger(
+      adresse === null || (estTexte(adresse) && isIP(adresse) !== 0),
+      `${ou}.adressesNs.${serveur}`,
+      "une adresse ou null attendue",
+    );
     serveurs[serveur] = adresse;
   }
   return { nom, resolveur, heure, statut, chaineCname, a, aaaa, zone, ns, adressesNs: serveurs };
@@ -64,7 +79,11 @@ export function validerObservation(v: unknown, ou: string): ObservationDns {
 export function validerObservations(v: unknown): FichierObservations {
   exiger(estObjet(v), "observations", "un objet attendu");
   const { principal, controle, debut, resultats } = v;
-  exiger(estTexte(principal) && estTexte(controle) && estTexte(debut) && Array.isArray(resultats), "observations", "{ principal, controle, debut, resultats: [...] } attendu");
+  exiger(
+    estTexte(principal) && estTexte(controle) && estTexte(debut) && Array.isArray(resultats),
+    "observations",
+    "{ principal, controle, debut, resultats: [...] } attendu",
+  );
   return {
     principal,
     controle,
@@ -72,7 +91,11 @@ export function validerObservations(v: unknown): FichierObservations {
     resultats: resultats.map((r: unknown, i) => {
       const ou = `observations.resultats[${i}]`;
       exiger(estObjet(r), ou, "un objet attendu");
-      return { entree: validerEntree(r["entree"], `${ou}.entree`), principale: validerObservation(r["principale"], `${ou}.principale`), controle: validerObservation(r["controle"], `${ou}.controle`) };
+      return {
+        entree: validerEntree(r["entree"], `${ou}.entree`),
+        principale: validerObservation(r["principale"], `${ou}.principale`),
+        controle: validerObservation(r["controle"], `${ou}.controle`),
+      };
     }),
   };
 }
@@ -81,6 +104,10 @@ export function validerObservations(v: unknown): FichierObservations {
 export function validerListeFastly(v: unknown): string[] {
   exiger(estObjet(v), "liste de Fastly", "un objet attendu");
   const { addresses = [], ipv6_addresses: v6 = [] } = v;
-  exiger(estTextes(addresses) && estTextes(v6), "liste de Fastly", "addresses et ipv6_addresses : des listes de plages attendues");
+  exiger(
+    estTextes(addresses) && estTextes(v6),
+    "liste de Fastly",
+    "addresses et ipv6_addresses : des listes de plages attendues",
+  );
   return [...addresses, ...v6];
 }

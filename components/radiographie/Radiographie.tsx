@@ -199,7 +199,7 @@ function Societes({ liste, m }: { liste: readonly SocieteVue[]; m: Mots }) {
   );
 }
 
-/** What the web name answered. The DNS codes (NXDOMAIN, SERVFAIL…) are said in the expert mode only (E.2). */
+/** What the web name answered. The DNS codes (NXDOMAIN, SERVFAIL…) are said in the expert mode only. */
 function etatAdresses(r: NonNullable<Radiographie["web"]>, t: Dictionnaire["radiographie"], expert: boolean): string {
   const avecCode = (phrase: string, code: string) => (expert ? `${phrase} (${code})` : phrase);
   switch (r.etat) {

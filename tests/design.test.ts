@@ -42,7 +42,8 @@ describe("aucun texte en dur (DESIGN.md §9)", () => {
 
 describe("valeurs brutes", () => {
   it("ne coupe jamais une adresse IPv4, un préfixe, une date, une heure ni un numéro d'AS", () => {
-    for (const mot of ["141.101.90.96", "141.101.90.0/24", "2026-11-19", "00:18:12", "AS13335"]) expect(morceaux(mot)).toEqual([mot]);
+    for (const mot of ["141.101.90.96", "141.101.90.0/24", "2026-11-19", "00:18:12", "AS13335"])
+      expect(morceaux(mot)).toEqual([mot]);
   });
   it("coupe un nom de domaine après un point, une adresse web après une barre oblique, une IPv6 après un deux-points", () => {
     expect(morceaux("www.univ-grenoble-alpes.fr")).toEqual(["www.", "univ-grenoble-alpes.fr"]);
@@ -50,7 +51,8 @@ describe("valeurs brutes", () => {
     expect(morceaux("2606:4700::6810")).toEqual(["2606:", "4700:", ":", "6810"]);
   });
   it("ne laisse jamais la dernière terminaison d'un nom ou d'une adresse seule à la ligne", () => {
-    for (const nom of ["impots.fr", "exemple.com", "exemple.com,", "exemple.com."]) expect(morceaux(nom)).toEqual([nom]);
+    for (const nom of ["impots.fr", "exemple.com", "exemple.com,", "exemple.com."])
+      expect(morceaux(nom)).toEqual([nom]);
     expect(morceaux("ns1.exemple.com.")).toEqual(["ns1.", "exemple.com."]);
     expect(morceaux("https://www.data.gouv.fr")).toEqual(["https://", "www.", "data.", "gouv.fr"]);
   });
@@ -96,8 +98,11 @@ describe("valeurs brutes", () => {
 describe("appels de note et carte du globe", () => {
   it("keeps two calls in a row glued to their word, each linked to its note", () => {
     const appels = new Map<string, number>();
-    const html = renderToStaticMarkup(createElement(Fragment, null, texteAvecAppels("Siège aux États-Unis[1][2], hébergé en France [1].", appels)));
-    for (const ancre of ['id="appel-1"', 'id="appel-2"', 'id="appel-1-2"', 'href="#note-1"', 'href="#note-2"']) expect(html).toContain(ancre);
+    const html = renderToStaticMarkup(
+      createElement(Fragment, null, texteAvecAppels("Siège aux États-Unis[1][2], hébergé en France [1].", appels)),
+    );
+    for (const ancre of ['id="appel-1"', 'id="appel-2"', 'id="appel-1-2"', 'href="#note-1"', 'href="#note-2"'])
+      expect(html).toContain(ancre);
     expect(html).not.toContain("Unis[1]");
     expect(appels.get("1")).toBe(2);
   });

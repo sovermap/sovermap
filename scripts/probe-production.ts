@@ -2,7 +2,7 @@
 //                       [--alias <origin>]…
 // The deployed site as a stranger and a robot see it:
 //   1. it serves the expected commit (meta « sovermap-version »), waiting up to --wait seconds;
-//   2. the security headers of cahier §6, and a CSP without any third party;
+//   2. the security headers, and a CSP without any third party;
 //   3. until indexing opens (unless --indexation-ouverte): X-Robots-Tag and meta robots noindex, robots.txt that
 //      forbids everything, the empty sitemap; after: the robots policy of robots.txt (lib/robots-ia.ts);
 //   4. until the launch (unless --porte-ouverte): the closed production door at every address of lib/porte.ts: the waiting

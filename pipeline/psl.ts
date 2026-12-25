@@ -1,4 +1,4 @@
-// The registrable domain of a name (decision D1, b2), by the Public Suffix List: a dated, pinned copy in
+// The registrable domain of a name, by the Public Suffix List: a dated, pinned copy in
 // referentiels/psl/ (MPL 2.0, docs/sources.md). The algorithm of publicsuffix.org, both sections (ICANN and private):
 // the longest matching rule wins, a wildcard « *.x » matches one more label, an exception « !y.x » wins over both and
 // gives up its leftmost label; with no rule, the default rule is « * » (one label).

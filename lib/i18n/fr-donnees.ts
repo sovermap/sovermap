@@ -1,17 +1,17 @@
-// The open data's words (F.1), apart from the dictionary (lib/i18n/fr.ts): the globe, the atlas and the search take
+// The open data's words, apart from the dictionary (lib/i18n/fr.ts): the globe, the atlas and the search take
 // the dictionary to the browser, and these words name the day's files, a sign of data (« donnees-courant ») that the
 // browser's files never carry while the door is closed (scan:build). Only the server reads this module.
 import { COQUE_FR } from "./navigateur-coque";
 
 const NBSP = " ";
 
-/** The open data's page (F.1): the day's files, their licences, the dated sources, how to check a file. */
+/** The open data's page: the day's files, their licences, the dated sources, how to check a file. */
 export const donneesOuvertes = {
   titre: COQUE_FR.coque.navigation.donnees,
   description: `Les données de Sovermap se réutilisent librement${NBSP}: l’état du jour en CSV et en JSON, avec le schéma, les licences et les sommes de contrôle.`,
   chapo: "Les données de Sovermap se réutilisent librement, sauf quelques noms d’organisations signalés plus bas.",
   fichiers: "Les fichiers du jour",
-  /** While the data is not published by the project's organization (chantier 3): no link, no account's name. */
+  /** While the data is not published by the project's organization: no link, no account's name. */
   sansLiens: "Les liens de téléchargement ne sont pas disponibles pour le moment.",
   fichiersDate: (date: string) => `L’état publié du ${date}, remplacé chaque jour.`,
   /** « Citer Sovermap » on a day whose state is not published (a trial, a day « en préparation »): no reference to give. */

@@ -1,4 +1,4 @@
-// /en/confidentialite, in English: a text page (part E), its words in lib/i18n/en-textes.ts, shown by components/pages/Texte.tsx.
+// /en/confidentialite, in English: a text page, its words in lib/i18n/en-textes.ts, shown by components/pages/Texte.tsx.
 import type { PropsRoute } from "@/components/pages/proprietes";
 import { PageDeTexteSimple } from "@/components/pages/Texte";
 import { confidentialite as page } from "@/lib/i18n/en-textes";

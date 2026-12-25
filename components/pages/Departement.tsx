@@ -29,7 +29,7 @@ import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageStatique } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
 
-// A département (D.2; address: spec EX-26): where it lies in its région, its council's sites, then its communes and
+// A département: where it lies in its région, its council's sites, then its communes and
 // its groups of communes in the order of their names, each with its sites. The build prepares the right address of each
 // département only (generateStaticParams, dynamicParams = false): any other name answers « not found » before this page
 // runs.

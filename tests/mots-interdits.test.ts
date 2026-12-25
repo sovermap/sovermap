@@ -17,9 +17,16 @@ const empreinte = "0123456789abcdef0123456789abcdef01234567";
 describe("lireListe", () => {
   it("reads words, words marked « ~ » and hashes, and drops comments, blank lines and short entries", () => {
     const liste = lireListe(
-      ["# commentaire", "", "  Exemplaire  ", "~Prenomtest", "abc", "~ab", empreinte.toUpperCase(), "Autre Projet"].join(
-        "\r\n",
-      ),
+      [
+        "# commentaire",
+        "",
+        "  Exemplaire  ",
+        "~Prenomtest",
+        "abc",
+        "~ab",
+        empreinte.toUpperCase(),
+        "Autre Projet",
+      ].join("\r\n"),
     );
     expect(liste.mots).toEqual([
       { valeur: "Exemplaire", horsDonnees: false },
@@ -42,7 +49,7 @@ describe("chercher", () => {
     expect(chercher("vu c.d+e(f) ici", compilee).mots).toEqual([3]);
     expect(chercher("vu cxd+e(f) ici", compilee).mots).toEqual([]);
   });
-  it("counts every prefix of an old hash, from 7 characters, in measured data too", () => {
+  it("counts every prefix of a forbidden hash, from 7 characters, in measured data too", () => {
     expect(chercher(`${empreinte.slice(0, 7)} et ${empreinte}`, compilee, { donnees: true })).toEqual({
       mots: [],
       empreintes: 2,

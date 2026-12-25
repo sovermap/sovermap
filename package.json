@@ -19,13 +19,13 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "e2e:site": "playwright test --config playwright.site.config.ts",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run scan:prive",
+    "verifier": "npm run lint && npm run typecheck && npm run test",
+    "check": "npm run verifier && npm run scan:prive",
     "scan:prive": "tsx scripts/scan-prive.ts",
     "scan:build": "tsx scripts/scan-build.ts",
     "probe:prod": "tsx scripts/probe-production.ts",
     "format": "prettier --write .",
     "porte:navigateur": "tsx scripts/porte-navigateur.ts",
-    "globe:pose": "tsx scripts/globe-pose-precoce.ts",
     "i18n:empreintes": "node scripts/i18n-empreintes.mjs"
   },
   "dependencies": {

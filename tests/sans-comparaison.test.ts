@@ -1,6 +1,6 @@
 // The site never cites, links to or compares another site or observatory of the same subject: no
 // « contrairement à », no « le seul », no « le meilleur ». Made-up checks on the words of the pages, of the llms files
-// and of the README, in both languages; and, for the names only, the documents of docs/ and specs/ (every tracked
+// and of the README, in both languages; and, for the names only, the documents of docs/ (every tracked
 // Markdown file, but the register of the sources, which names what Sovermap reads). A source that Sovermap reads (the DINUM's Observatoire, a
 // register) is a source, never a rival: the words below are the words of a comparison, and the names are those of the
 // other sites and observatories of the same subject (assembled at run time, so that this file does not cite them).
@@ -63,9 +63,9 @@ const NOMS_D_AUTRES_SITES = new RegExp(
   "i",
 );
 
-/** The Markdown documents that Git tracks in docs/ and specs/, but the register of the sources. */
+/** The Markdown documents that Git tracks in docs/, but the register of the sources. */
 function documentsSuivis(): [string, string][] {
-  return execFileSync("git", ["ls-files", "-z", "--", "docs", "specs"], { cwd: process.cwd(), encoding: "utf8" })
+  return execFileSync("git", ["ls-files", "-z", "--", "docs"], { cwd: process.cwd(), encoding: "utf8" })
     .split("\0")
     .filter((f) => f.endsWith(".md") && f !== "docs/sources.md")
     .map((f): [string, string] => [f, readFileSync(join(process.cwd(), f), "utf8")]);
@@ -90,10 +90,10 @@ describe("no other site or observatory is cited or compared", () => {
     expect(texte.match(NOMS_D_AUTRES_SITES)?.[0]).toBeUndefined();
   });
 
-  it("reads the documents of docs/ and specs/", () => {
+  it("reads the documents of docs/", () => {
     const chemins = documentsSuivis().map(([f]) => f);
     expect(chemins).toContain("docs/methode.md");
-    expect(chemins).toContain("specs/001-sovermap/spec.md");
+    expect(chemins).toContain("docs/quotas.md");
     expect(chemins).not.toContain("docs/sources.md");
   });
 

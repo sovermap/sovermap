@@ -21,14 +21,18 @@ describe("the logo of the pages", () => {
 
   it("takes the tab icon's drawing under 40 px and the faithful one from 40 px, unless told", () => {
     const arc = (taille: number, forme?: "petit" | "fidele") =>
-      /<path[^>]* d="([^"]+)"/.exec(renderToStaticMarkup(createElement(Logo, forme === undefined ? { taille } : { taille, forme })))?.[1];
+      /<path[^>]* d="([^"]+)"/.exec(
+        renderToStaticMarkup(createElement(Logo, forme === undefined ? { taille } : { taille, forme })),
+      )?.[1];
     expect(TAILLE_DU_DESSIN_FIDELE).toBe(40);
     for (const taille of [16, 22, 26, 34, 39]) expect(arc(taille), `${taille}`).toBe(formesDuLogo(LOGO_PETIT).arc);
     for (const taille of [40, 56, 72]) expect(arc(taille), `${taille}`).toBe(formesDuLogo(LOGO_FIDELE).arc);
     expect(arc(72, "petit")).toBe(formesDuLogo(LOGO_PETIT).arc);
     expect(arc(22, "fidele")).toBe(formesDuLogo(LOGO_FIDELE).arc);
     // The landmark of a title is the tab icon's drawing at every width of the screen.
-    expect(/<path[^>]* d="([^"]+)"/.exec(renderToStaticMarkup(createElement(MarqueDeTitre)))?.[1]).toBe(formesDuLogo(LOGO_PETIT).arc);
+    expect(/<path[^>]* d="([^"]+)"/.exec(renderToStaticMarkup(createElement(MarqueDeTitre)))?.[1]).toBe(
+      formesDuLogo(LOGO_PETIT).arc,
+    );
   });
 
   it("is decorative, of fixed size, and takes the colour of the text around it", () => {

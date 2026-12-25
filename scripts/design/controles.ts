@@ -17,7 +17,14 @@ const NAVIGATEURS: [string, () => Promise<Browser>][] = [
   ["WebKit", () => webkit.launch()],
 ];
 
-type Resultat = { navigateur: string; page: string; debordements: number[]; axe: { largeur: number; graves: { id: string; impact: string; noeuds: number }[] }[]; console: string[]; etrangeres: string[] };
+type Resultat = {
+  navigateur: string;
+  page: string;
+  debordements: number[];
+  axe: { largeur: number; graves: { id: string; impact: string; noeuds: number }[] }[];
+  console: string[];
+  etrangeres: string[];
+};
 const resultats: Resultat[] = [];
 
 async function ouvrir(page: Page, chemin: string) {
@@ -26,7 +33,10 @@ async function ouvrir(page: Page, chemin: string) {
   if (nom) {
     // A button or a link: an early check looked for a button « Expert », which is a link.
     const bouton = page.getByRole("button", { name: nom, exact: true });
-    await bouton.or(page.getByRole("link", { name: nom, exact: true })).first().click();
+    await bouton
+      .or(page.getByRole("link", { name: nom, exact: true }))
+      .first()
+      .click();
     await page.waitForLoadState("load");
   }
   // Panels and layers unfold: measure once they have settled.
@@ -46,23 +56,31 @@ for (const [nom, lancer] of NAVIGATEURS) {
     });
     page.on("pageerror", (e) => r.console.push(String(e).slice(0, 200)));
     page.on("request", (q) => {
-      if (!q.url().startsWith(ORIGINE) && !q.url().startsWith("data:") && !q.url().startsWith("blob:")) r.etrangeres.push(q.url());
+      if (!q.url().startsWith(ORIGINE) && !q.url().startsWith("data:") && !q.url().startsWith("blob:"))
+        r.etrangeres.push(q.url());
     });
     for (const largeur of LARGEURS) {
       await page.setViewportSize({ width: largeur, height: largeur === 1707 ? 799 : largeur < 800 ? 844 : 900 });
       await ouvrir(page, chemin);
-      if (await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)) r.debordements.push(largeur);
+      if (await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth))
+        r.debordements.push(largeur);
       if (largeur === 390 || largeur === 1707) {
-        const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+        const axe = await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+          .analyze();
         r.axe.push({
           largeur,
-          graves: axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => ({ id: v.id, impact: v.impact ?? "", noeuds: v.nodes.length })),
+          graves: axe.violations
+            .filter((v) => v.impact === "serious" || v.impact === "critical")
+            .map((v) => ({ id: v.id, impact: v.impact ?? "", noeuds: v.nodes.length })),
         });
       }
     }
     resultats.push(r);
     const graves = r.axe.flatMap((a) => a.graves.map((g) => `${a.largeur}:${g.id}`));
-    console.log(`${nom.padEnd(8)} ${chemin.padEnd(44)} débordement ${r.debordements.length ? r.debordements.join(",") : "aucun"} ; axe ${graves.length ? graves.join(" ") : "0"} ; console ${r.console.length} ; étrangères ${r.etrangeres.length}`);
+    console.log(
+      `${nom.padEnd(8)} ${chemin.padEnd(44)} débordement ${r.debordements.length ? r.debordements.join(",") : "aucun"} ; axe ${graves.length ? graves.join(" ") : "0"} ; console ${r.console.length} ; étrangères ${r.etrangeres.length}`,
+    );
     await ctx.close();
   }
   await navigateur.close();
@@ -75,5 +93,7 @@ const bilan = {
   etrangeres: resultats.reduce((n, r) => n + r.etrangeres.length, 0),
 };
 ecrireMesures("controles.json", { bilan, resultats });
-console.log(`Bilan : ${bilan.pages} page(s) × navigateur ; débordements ${bilan.debordements} ; axe ${bilan.axe} ; console ${bilan.console} ; étrangères ${bilan.etrangeres}`);
+console.log(
+  `Bilan : ${bilan.pages} page(s) × navigateur ; débordements ${bilan.debordements} ; axe ${bilan.axe} ; console ${bilan.console} ; étrangères ${bilan.etrangeres}`,
+);
 process.exit(bilan.debordements + bilan.axe + bilan.console + bilan.etrangeres === 0 ? 0 : 1);

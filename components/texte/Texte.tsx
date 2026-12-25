@@ -50,7 +50,12 @@ export function texteAvecAppels(texte: string, appels: Map<string, number>): Rea
       const n = (appels.get(numero) ?? 0) + 1;
       appels.set(numero, n);
       return (
-        <a key={`r-${i}-${j}`} id={n === 1 ? `appel-${numero}` : `appel-${numero}-${n}`} className="renvoi" href={`#note-${numero}`}>
+        <a
+          key={`r-${i}-${j}`}
+          id={n === 1 ? `appel-${numero}` : `appel-${numero}-${n}`}
+          className="renvoi"
+          href={`#note-${numero}`}
+        >
           [{numero}]
         </a>
       );

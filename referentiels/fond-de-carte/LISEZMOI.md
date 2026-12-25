@@ -1,4 +1,4 @@
-# ADMIN EXPRESS COG CARTO PE, édition 2026 (IGN) : copie épinglée (C.6)
+# ADMIN EXPRESS COG CARTO PE, édition 2026 (IGN) : copie épinglée
 
 Le fond de carte des départements (`docs/sources.md`, fiche 53, décision « retenue »), lu le 23/11/2026 par le service WFS de la Géoplateforme, avec le téléchargeur poli du projet (`robots.txt` de data.geopf.fr lu d'abord : 404, rien d'interdit).
 

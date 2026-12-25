@@ -212,7 +212,7 @@ export function refuseeParLePareFeu(chemin: string, agent: string): boolean {
  * « RSC: 1 » that Next.js's own navigations send with it: Next.js 16.4.6 renders a request as RSC only for that exact
  * value (is-rsc-request.js), so « RSC: 0 » would render the page in full. An empty pair (« ?& »),
  * the prefixed keys (« nxtP… », « nxtI… ») and a made-up « _rsc » with « RSC: 1 » have no name or value to aim at:
- * they stay, said in plan.md (M4 bis), with the emergency rule (b) for an answer.
+ * they stay, with the emergency rule (b) for an answer.
  */
 export const GROUPES_ADRESSES_NETTOYEES = [
   { conditions: [{ type: "query", key: "__proto__", op: "ex" }] },
@@ -296,7 +296,7 @@ export const GROUPES_ROBOTS_GOURMANDS = [
 export const REGLE_PARE_FEU_ENTRAINEMENT = {
   name: "Robots d'entrainement et adresses nettoyees",
   description:
-    "C3-2 : robots d'entrainement des IA hors radiographies ; I.0 bis : refus des cles que Next.js retire (__proto__, nextInternalLocale, _rsc sans RSC: 1) et des methodes autres que GET et HEAD ; quota : Meta, ElevenLabs, MJ12bot, GoogleOther.",
+    "Robots d'entrainement des IA hors radiographies ; refus des cles que Next.js retire (__proto__, nextInternalLocale, _rsc sans RSC: 1) et des methodes autres que GET et HEAD ; quota : Meta, ElevenLabs, MJ12bot, GoogleOther.",
   conditionGroup: [
     ...CHEMINS_SANS_ENTRAINEMENT.map((chemin) => ({
       conditions: [

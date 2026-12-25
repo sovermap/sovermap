@@ -23,7 +23,7 @@ import { Texte } from "@/components/texte/Texte";
 /** The ministries a page of « Comparer » names: none (the form), one (chosen), or two (their pair, in the order of their page). */
 export type ParametresComparer = { a?: string | undefined; b?: string | undefined };
 
-// « Comparer deux ministères » (R13): a form of two closed lists (the day's ministries; no free input), then the
+// « Comparer deux ministères »: a form of two closed lists (the day's ministries; no free input), then the
 // two ministries side by side. Prepared at build, one page for each pair at its own address: nothing is computed
 // when it is asked. Behind a closed door, no data is read: « not found ».
 export async function PageComparer({ langue, a, b }: { langue: Langue } & ParametresComparer) {
@@ -161,7 +161,7 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
             {cotes.map((c) => (
               <section key={c.ministere.id} className="releve" aria-labelledby={`comparer-${c.ministere.slug}`}>
                 <h2 id={`comparer-${c.ministere.slug}`}>
-                  {/* The ministry's official name stays in French in the English sentence, marked as such (F.15). */}
+                  {/* The ministry's official name stays in French in the English sentence, marked as such. */}
                   <AvecValeurFrancaise langue={langue} phrase={t.exploitants} valeur={c.ministere.nom} />
                 </h2>
                 <Fiche

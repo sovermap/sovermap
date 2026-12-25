@@ -15,12 +15,7 @@
 import type { PlagesOfficielles, ReferentielCdn } from "../../pipeline/cdn";
 import { classer, type Classement, type Contexte } from "../../pipeline/classement";
 import type { ObservationDns } from "../../pipeline/dns";
-import {
-  chiffres,
-  type EnregistrementDomaine,
-  type EnregistrementNom,
-  type Etat,
-} from "../../pipeline/publication";
+import { chiffres, type EnregistrementDomaine, type EnregistrementNom, type Etat } from "../../pipeline/publication";
 import { type CoucheReseau, TableIpToAsn, TableRis } from "../../pipeline/reseau";
 import type { ReferentielAs, ReferentielSocietes } from "../../pipeline/societes";
 import { type Categorie, type Niveau, niveauMin, type Raison } from "../../pipeline/types";
@@ -37,7 +32,8 @@ export type Part = "hors-ue-confirme" | "hors-ue-probable" | "mere-non-trouvee" 
 export function partDe(v: Pick<Verdict, "horsUE" | "niveau" | "raison">): Part {
   if (v.horsUE === true && v.niveau === "confirmé") return "hors-ue-confirme";
   if (v.horsUE === true && v.niveau === "probable") return "hors-ue-probable";
-  if (v.horsUE === null || v.niveau === "non déterminé") return v.raison === "mere-non-trouvee" ? "mere-non-trouvee" : "non-determine";
+  if (v.horsUE === null || v.niveau === "non déterminé")
+    return v.raison === "mere-non-trouvee" ? "mere-non-trouvee" : "non-determine";
   return "autre";
 }
 
@@ -62,7 +58,8 @@ function plageDocumentation(i: number): { plage: string; adresse: string } {
   const a4 = ADRESSES_IPV4[i];
   if (v4 !== undefined && a4 !== undefined) return { plage: v4, adresse: a4 };
   const k = i - PLAGES_IPV4.length + 1;
-  if (k > 0xffff) throw new Error(`trop de fournisseurs de CDN avec une liste de plages (${i + 1}) pour les plages de documentation`);
+  if (k > 0xffff)
+    throw new Error(`trop de fournisseurs de CDN avec une liste de plages (${i + 1}) pour les plages de documentation`);
   return { plage: `2001:db8:${k.toString(16)}::/48`, adresse: `2001:db8:${k.toString(16)}::1` };
 }
 /** At most this many AS in a name: 3 ** 4 combinations of hidden levels, each replayed twice. */
@@ -108,7 +105,12 @@ function adresseDePlage(n: EnregistrementNom, r: Referentiels): string | null {
   return i < 0 ? null : plageDocumentation(i).adresse;
 }
 
-function observation(n: EnregistrementNom, niveaux: readonly Niveau[], ases: readonly number[], plage: string | null): ObservationDns {
+function observation(
+  n: EnregistrementNom,
+  niveaux: readonly Niveau[],
+  ases: readonly number[],
+  plage: string | null,
+): ObservationDns {
   return {
     nom: n.nom,
     resolveur: "publie",
@@ -137,7 +139,9 @@ const cleServant = (role: string, societe: string | null, preuve: string, niveau
 /** Does the classification give back the published record: its companies and their levels, and its verdict? */
 function redonne(c: Classement, n: EnregistrementNom): boolean {
   if (c.horsUE !== n.horsUE || c.niveau !== n.niveau || c.categorie !== n.categorie) return false;
-  const a = c.servants.map((s) => cleServant(s.role, s.chaine.societe?.cle ?? null, s.preuve, s.niveau, s.niveauSociete)).sort();
+  const a = c.servants
+    .map((s) => cleServant(s.role, s.chaine.societe?.cle ?? null, s.preuve, s.niveau, s.niveauSociete))
+    .sort();
   const b = n.exploitants.map((e) => cleServant(e.role, e.societe, e.preuve, e.niveau, e.niveauSociete)).sort();
   return a.length === b.length && a.every((x, i) => x === b[i]);
 }

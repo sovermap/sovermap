@@ -1,5 +1,5 @@
 // The rules of `npm run scan:prive`, as pure functions, tested in tests/. Nothing personal is ever written here: the
-// Windows user name comes from the system at run time, and the forbidden words and an archived repository's hashes
+// Windows user name comes from the system at run time, and the forbidden words and the forbidden hashes
 // from the local folder `.prive/`, which Git never versions (in the CI, the job « mots-interdits » reads them from a
 // secret). A finding never prints the private value it matched. The shared rules (paths, addresses, words,
 // identities) live in ./mots-interdits.mjs, without any dependency.
@@ -14,10 +14,12 @@ import {
 } from "./mots-interdits.mjs";
 import { SECRET_PATTERNS } from "./motifs-secrets";
 
+export { argsFichiersPoses, horsDeLaRacine } from "./mots-interdits.mjs";
+
 export type ScanContext = {
   /** Windows user name, read at run time; null outside Windows (the check is then skipped). */
   windowsUser: string | null;
-  /** The forbidden words and old hashes, compiled; null when the list is not on this machine (the CI). */
+  /** The forbidden words and forbidden hashes, compiled; null when the list is not on this machine (the CI). */
   liste: ListeCompilee | null;
 };
 
@@ -32,7 +34,7 @@ export const emailAllowed = adressePermise;
 /**
  * The private items found in one text (a file, a commit message, the lines a commit adds): a personal path, an e-mail
  * address that is not allowed, a private key or a token (the shapes of motifs-secrets.ts), the Windows user name, a
- * forbidden word or a hash of an archived repository. Line by line, so that a finding says where, never what. In
+ * forbidden word or a forbidden hash. Line by line, so that a finding says where, never what. In
  * public data (`donnees: true`: the copies of the referentials), the words marked « ~ » (a first name, a common word,
  * a word of the data) are not searched; a hash always is.
  */
@@ -60,7 +62,7 @@ export function scanText(
     if (context.liste !== null) {
       const trouves = chercher(line, context.liste, { donnees: options.donnees === true });
       for (const numero of trouves.mots) findings.push({ where: at, kind: `mot interdit n° ${numero}` });
-      if (trouves.empreintes > 0) findings.push({ where: at, kind: "empreinte de l'ancien dépôt" });
+      if (trouves.empreintes > 0) findings.push({ where: at, kind: "empreinte interdite" });
     }
   });
   return findings;
@@ -97,7 +99,7 @@ export function scanIdentity(identity: CommitIdentity, where: string): Finding[]
 
 /**
  * Closed by default: on a local machine, the scan refuses to pass when the
- * list is missing, has no word or no hash of an archived repository (without them, that history would pass in silence);
+ * list is missing, has no word or no forbidden hash (without them, a forbidden commit would pass in silence);
  * in the CI, where it never is, it passes and says that the job « mots-interdits » reads it.
  */
 export function etatListe(
@@ -115,43 +117,28 @@ export function etatListe(
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The references to private instructions and to other projects, which a public repository never holds
-// (« rien de privé ni d'interne dans le dépôt public »). The phrases are assembled at run time, so that this file does
-// not hold the words it refuses, and a finding names its kind, never the phrase.
+// The references to internal notes, which a public repository never holds. The phrases are assembled at run time, so that
+// this file does not hold the words it refuses, and a finding never shows the phrase.
 const assembler = (...morceaux: string[]) => morceaux.join("");
 
-const RENVOIS_INTERNES: readonly (readonly [string, RegExp])[] = [
-  ["renvoi aux consignes internes d'un chantier", new RegExp(assembler("ME", "GA (?:C", "\\d|§)"))],
-  [
-    "renvoi à un conseiller",
-    new RegExp(assembler("conseil", "ler du propri[ée]", "taire|owner's advis", "[eo]r"), "i"),
-  ],
-  [
-    "existence d'un autre projet",
-    new RegExp(assembler("autres? projets? du propri[ée]", "taire|another projects? of the ", "owner"), "i"),
-  ],
-  [
-    "renvoi à un point numéroté",
-    new RegExp(assembler("point \\d+ du propri[ée]", "taire|owner's (?:answer to )?", "point \\d+"), "i"),
-  ],
-  ["renvoi à un brief de chantier", new RegExp(assembler("\\bbr", "ief (?:of chantier \\d|[A-Z]\\.\\d|§)"), "i")],
-  ["renvoi à un point numéroté d'un brief", /\bpoint \d+(?:, § \d|, Q\d| of chantier \d)/i],
-  ["renvoi à une correction du propriétaire", /owner['’]s corrections?\b/i],
-  ["renvoi à une autorisation numérotée", /\b(?:authori[sz]ation|autorisation|permission) \d+\b/i],
+const RENVOI_INTERNE = "renvoi à une note interne";
+
+const RENVOIS_INTERNES: readonly RegExp[] = [
+  new RegExp(assembler("ME", "GA (?:C", "\\d|§)")),
+  new RegExp(assembler("conseil", "ler du propri[ée]", "taire|ow", "ner's advis", "[eo]r"), "i"),
+  new RegExp(assembler("autres? projets? du propri[ée]", "taire|another projects? of the ", "ow", "ner"), "i"),
+  new RegExp(assembler("point \\d+ du propri[ée]", "taire|ow", "ner's (?:answer to )?", "point \\d+"), "i"),
+  new RegExp(assembler("\\bbr", "ief (?:of chan", "tier \\d|[A-Z]\\.\\d|§)"), "i"),
+  new RegExp(assembler("\\bpoint \\d+(?:, § \\d|, Q\\d| of chan", "tier \\d)"), "i"),
+  new RegExp(assembler("ow", "ner['’]s corrections?\\b"), "i"),
+  new RegExp(assembler("\\b(?:authori[sz]", "ation|autori", "sation|permis", "sion) \\d+\\b"), "i"),
 ];
 
-/**
- * Files exempted from the control for the length of one batch of changes. The list is empty: every tracked file is
- * read. It never holds a file longer than the batch that cleans it.
- */
+/** Files exempted from the control for the time of one change. The list is empty: every tracked file is read. */
 export const RENVOIS_INTERNES_PAS_ENCORE_NETTOYES: readonly RegExp[] = [];
 
-/** Files that the control leaves alone: the local working files, and the control with its own tests. */
+/** Files that the control leaves alone: the control itself, with its own tests. */
 const RENVOIS_INTERNES_HORS_CONTROLE: readonly RegExp[] = [
-  /^\.claude\//,
-  /^\.specify\//,
-  /^CLAUDE\.md$/,
-  /^AGENTS\.md$/,
   /^scripts\/lib\/private-scan\.ts$/,
   /^tests\/private-scan\.test\.ts$/,
 ];
@@ -163,14 +150,13 @@ export function renvoisInternesLus(fichier: string): boolean {
   );
 }
 
-/** The lines of a tracked file that refer to private instructions or other projects; a finding says where and which kind. */
+/** The lines of a tracked file that refer to an internal note; a finding says where, never the phrase. */
 export function scanRenvoisInternes(text: string, fichier: string): Finding[] {
   if (!renvoisInternesLus(fichier)) return [];
   const findings: Finding[] = [];
   text.split(/\r?\n/).forEach((line, index) => {
-    for (const [kind, motif] of RENVOIS_INTERNES) {
-      if (motif.test(line)) findings.push({ where: `${fichier}:${index + 1}`, kind });
-    }
+    if (RENVOIS_INTERNES.some((motif) => motif.test(line)))
+      findings.push({ where: `${fichier}:${index + 1}`, kind: RENVOI_INTERNE });
   });
   return findings;
 }

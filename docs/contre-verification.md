@@ -68,7 +68,7 @@ RIPEstat n'a servi qu'au passage du 22/11/2026.
 
 ### Passage du 23/11/2026 : l'état du jour 3
 
-- **L'état vérifié** : la collecte du 23/11/2026 (publiée à 15:13 UTC), commit d'un dépôt archivé de la branche `donnees`. Vérification depuis un ordinateur, à 17:45 UTC, avec l'outil corrigé après sa relecture.
+- **L'état vérifié** : la collecte du 23/11/2026 (publiée à 15:13 UTC), dans la branche `donnees`. Vérification depuis un ordinateur, à 17:45 UTC, avec l'outil corrigé après sa relecture.
 - **Le tirage** : graine 20261123 ; 30 domaines : 10 de l'État, 5 opérateurs, 5 collectivités, 5 derrière un CDN (tous les cinq derrière Cloudflare ce jour-là), 5 pour la messagerie.
 - **Le résultat** : **121 contrôles concordent sur 121 faits (100 %)**, au-dessus de l'objectif de 95 % ; 8 contrôles non vérifiables. Questions à Team Cymru ce jour : 82 (au plus 100).
 - **Par couche** : chaîne CNAME 30 sur 30 ; serveurs de noms 30 sur 30 ; messagerie 23 sur 23 ; réseau (AS) 25 sur 25 ; CDN 8 sur 8 ; maison mère 5 sur 5 (Worldline, Cloudflare, SFR, Cegedim.cloud, OVH). Une fiche écourtée (mairie-sagnes-et-goudoulet.fr) : ses serveurs de noms et de messagerie sont tous trouvés.
@@ -81,7 +81,7 @@ RIPEstat n'a servi qu'au passage du 22/11/2026.
 
 ### Passage du 22/11/2026 : l'état du jour 2 (corrigé le 23/11/2026)
 
-- **L'état vérifié** : la collecte du 22/11/2026 (mesure de 11:26 à 15:05 UTC, publiée à 15:06), commit d'un dépôt archivé de la branche `donnees`, méthode 0.2.1, référentiels 0.2. Vérification depuis un ordinateur, à partir de 16:10 UTC.
+- **L'état vérifié** : la collecte du 22/11/2026 (mesure de 11:26 à 15:05 UTC, publiée à 15:06), dans la branche `donnees`, méthode 0.2.1, référentiels 0.2. Vérification depuis un ordinateur, à partir de 16:10 UTC.
 - **Le tirage** : graine 20261122 ; 30 domaines : 10 de l'État, 5 opérateurs, 5 collectivités, 5 derrière un CDN (tous les cinq derrière Cloudflare ce jour-là), 5 pour la messagerie.
 - **Le résultat annoncé**, « 160 couches concordent sur 162 vérifiées (98,8 %) », **ne tient pas**, d'après la relecture du 23/11/2026 :
   - les deux désaccords (les serveurs de noms d'emploi.gouv.fr et de ccomptes.fr) venaient de fiches écourtées, qui ne gardaient que leurs quatre premiers serveurs triés, et non d'un serveur ajouté depuis le jour 1 ;
@@ -94,9 +94,11 @@ RIPEstat n'a servi qu'au passage du 22/11/2026.
 ## 7. Refaire la contre-vérification
 
 ```
-git worktree add --detach ../donnees <commit de l'état>
+git -c core.autocrlf=false worktree add --detach ../donnees <commit de l'état>
 npx tsx pipeline/cli/contre-verifier.ts --donnees ../donnees --sortie <dossier>
 ```
+
+Sous Windows, `core.autocrlf=false` garde les fins de ligne des données : sans lui, leurs empreintes ne correspondent plus.
 
 Après l'ouverture, la même commande précédée de `PORTE=ouverte-indexee` (sous Git Bash) : l'agent utilisateur des téléchargements suit cette variable, et nomme alors la page Méthode au lieu du dépôt (`pipeline/sources.ts`). De même pour `pipeline/cli/fond-de-carte.ts`.
 

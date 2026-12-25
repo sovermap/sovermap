@@ -37,10 +37,7 @@ const hote = (h: string, societe: string | null, preuve: string): Hote => ({
   niveau: "probable",
 });
 
-const domaine = (
-  d: string,
-  o: { zone?: string; mx?: boolean; hotes?: Hote[] } = {},
-): EnregistrementDomaine => ({
+const domaine = (d: string, o: { zone?: string; mx?: boolean; hotes?: Hote[] } = {}): EnregistrementDomaine => ({
   domaine: d,
   nomWeb: `www.${d}`,
   perimetre: "État",
@@ -94,8 +91,24 @@ describe("diagnosticDesEchecs", () => {
     );
     const sans = { confirme: false, inacheve: false };
     expect(diagnosticDesEchecs(jour)).toEqual([
-      { domaine: "a.example", zone: "TIMEOUT", messagerie: false, nomWeb: "www.a.example", web: null, ...sans, serveursDeNoms: [] },
-      { domaine: "b.example", zone: null, messagerie: true, nomWeb: "www.b.example", web: null, ...sans, serveursDeNoms: [] },
+      {
+        domaine: "a.example",
+        zone: "TIMEOUT",
+        messagerie: false,
+        nomWeb: "www.a.example",
+        web: null,
+        ...sans,
+        serveursDeNoms: [],
+      },
+      {
+        domaine: "b.example",
+        zone: null,
+        messagerie: true,
+        nomWeb: "www.b.example",
+        web: null,
+        ...sans,
+        serveursDeNoms: [],
+      },
       {
         domaine: "c.example",
         zone: null,
@@ -110,11 +123,20 @@ describe("diagnosticDesEchecs", () => {
   });
 
   it("says which failures Quad9 shared, as the guard counts them, and which domains a stop left unfinished", () => {
-    const confirme = (n: EnregistrementNom): EnregistrementNom => ({ ...n, echec: { code: "SERVFAIL", confirmePar: "quad9" } });
+    const confirme = (n: EnregistrementNom): EnregistrementNom => ({
+      ...n,
+      echec: { code: "SERVFAIL", confirmePar: "quad9" },
+    });
     const zoneConfirmee = domaine("z.example", { zone: "SERVFAIL" });
     zoneConfirmee.zone.echec = { code: "SERVFAIL", confirmePar: "quad9" };
     const jour = etat(
-      [zoneConfirmee, domaine("w.example"), domaine("m.example", { mx: true }), domaine("i.example"), domaine("n.example")],
+      [
+        zoneConfirmee,
+        domaine("w.example"),
+        domaine("m.example", { mx: true }),
+        domaine("i.example"),
+        domaine("n.example"),
+      ],
       [
         nom("www.z.example", "z.example", null),
         confirme(nom("www.w.example", "w.example", "SERVFAIL")),

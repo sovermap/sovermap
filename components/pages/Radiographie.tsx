@@ -32,7 +32,7 @@ import { estNomDns } from "@/pipeline/schemas";
 import type { PropsPageA, PropsPageStatique } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
 
-/** The one key of a Radiographie's address: « mode=expert », the Expert view; the simple view has none (G.9). */
+/** The one key of a Radiographie's address: « mode=expert », the Expert view; the simple view has none. */
 export const REGLES: Regles = { mode: (valeur) => (valeur === "expert" ? valeur : null) };
 
 /** The domain of the address, lower case, if it is a DNS name; null otherwise (the page answers « not found »). */
@@ -46,12 +46,12 @@ export function domaineDe(brut: string): string | null {
   return estNomDns(d) ? d : null;
 }
 
-/** A record of the « État » perimeter: the only ones with an English Radiographie (plan K; plan § 11). */
+/** A record of the « État » perimeter: the only ones with an English Radiographie. */
 const deLEtat = (enregistrement: unknown): boolean => (enregistrement as EnregistrementDomaine).perimetre === "État";
 
 /**
  * What the Radiographie of a domain says of itself in its <head>, the same for its two views (the Expert view is the same
- * page for a search: its canonical address is the simple view's, G.9): the day's answer, in its description. The engines
+ * page for a search: its canonical address is the simple view's): the day's answer, in its description. The engines
  * are offered the sites that people look for, in French (lib/a-l-index.ts, docs/referencement.md): no page names its
  * version in the other language.
  */
@@ -70,17 +70,17 @@ export function enTeteDuDomaine(
   };
 }
 
-// The Radiographie of a domain (D.2; spec R2, R3, R5): its layers from the site to the country of a seat, each with
+// The Radiographie of a domain: its layers from the site to the country of a seat, each with
 // its source, its date and its level. Behind a closed door, no data is read: the page answers « not found » (the door's
 // rewrite already sends the address there in production). A domain the day's state does not publish: « not found »;
-// in English, a domain beyond the « État » perimeter too (plan K: its French Radiographie is the one there is).
+// in English, a domain beyond the « État » perimeter too (its French Radiographie is the one there is).
 // This page is the one computed at its first visit; the domains of lib/vues.ts (PREPAREES_EN_PARTIE) are prepared at
 // build, each at an address of its own that the routing sends their address to (PageRadiographiePreparee).
 export async function PageRadiographie({ langue, params, searchParams }: PropsPageA<"domaine">) {
   const brut = (await params).domaine;
   const domaine = domaineDe(brut);
   if (domaine === null) notFound();
-  // One address per domain and view (G.9): the domain in lower case (an encoded one never reaches the page: lib/porte.ts),
+  // One address per domain and view: the domain in lower case (an encoded one never reaches the page: lib/porte.ts),
   // then only « mode=expert ». Any other answers a 308 to it before any read: each would be a new entry of the CDN.
   const { adresse, propre, valeurs } = adressePropre(
     chemin(langue, `/radiographie/${domaine}`),

@@ -85,7 +85,7 @@ describe("robots.txt", () => {
 });
 
 describe("design rules", () => {
-  it("catch the bans of the cahier (§8.3)", () => {
+  it("catch the bans of the design", () => {
     const rules = (file: string, source: string) => findDesignViolations(file, source).map((v) => v.rule);
     expect(rules("app/page.tsx", `<div className="rounded-xl shadow-lg bg-white">`)).toEqual([
       "no-default-radius",
@@ -94,16 +94,31 @@ describe("design rules", () => {
     ]);
     expect(rules("app/page.tsx", `<p className="text-[#ff00aa]">`)).toEqual(["no-raw-color"]);
     // A raw colour is a token's definition inside the @theme block of the stylesheet, and a violation anywhere else in it.
-    expect(rules("app/globals.css", "@theme {\n  --color-x: #ff00aa;\n  --color-y: rgb(1 2 3 / 0.5);\n}\n.a { color: #ff00aa; }")).toEqual(["no-raw-color"]);
-    expect(rules("app/globals.css", "@theme {\n  --font-x: a;\n}\n.a { box-shadow: 0 1px 0 rgb(1 2 3 / 0.5); }")).toEqual(["no-raw-color"]);
+    expect(
+      rules(
+        "app/globals.css",
+        "@theme {\n  --color-x: #ff00aa;\n  --color-y: rgb(1 2 3 / 0.5);\n}\n.a { color: #ff00aa; }",
+      ),
+    ).toEqual(["no-raw-color"]);
+    expect(
+      rules("app/globals.css", "@theme {\n  --font-x: a;\n}\n.a { box-shadow: 0 1px 0 rgb(1 2 3 / 0.5); }"),
+    ).toEqual(["no-raw-color"]);
     expect(rules("app/globals.css", ".a { color: var(--color-encre); }")).toEqual([]);
     expect(rules("lib/design/tokens.ts", `fond: "#D7DADD",`)).toEqual([]);
     expect(rules("lib/i18n/fr.ts", `x: "un — deux — trois"`)).toEqual(["no-dash-series"]);
-    expect(rules("app/page.tsx", `<p className="backdrop-blur-md bg-clip-text">`)).toEqual(["no-glass", "no-rainbow-text"]);
+    expect(rules("app/page.tsx", `<p className="backdrop-blur-md bg-clip-text">`)).toEqual([
+      "no-glass",
+      "no-rainbow-text",
+    ]);
     // The stylesheet is checked too: a glass bar or a blurred layer in CSS is as banned as the Tailwind class.
     expect(rules("app/globals.css", `  backdrop-filter: blur(12px);`)).toEqual(["no-glass"]);
     expect(rules("app/globals.css", `  filter: blur(8px);`)).toEqual(["no-glass"]);
-    expect(rules("app/globals.css", `  box-shadow: 0 0 4rem 0.25rem color-mix(in srgb, var(--color-accent) 28%, transparent);`)).toEqual([]);
+    expect(
+      rules(
+        "app/globals.css",
+        `  box-shadow: 0 0 4rem 0.25rem color-mix(in srgb, var(--color-accent) 28%, transparent);`,
+      ),
+    ).toEqual([]);
     expect(rules("app/globals.css", `  color: #ff00aa;`)).toEqual(["no-raw-color"]);
   });
 });
@@ -111,7 +126,9 @@ describe("design rules", () => {
 describe("vercel-ignore", () => {
   it("always builds production, and skips a preview that only changed documents or tooling", () => {
     expect(decide({ branch: "main", vercelEnv: "production", changed: ["docs/a.md"] }).build).toBe(true);
-    expect(decide({ branch: "feat/x", vercelEnv: "preview", changed: ["docs/a.md", "tests/b.test.ts"] }).build).toBe(false);
+    expect(decide({ branch: "feat/x", vercelEnv: "preview", changed: ["docs/a.md", "tests/b.test.ts"] }).build).toBe(
+      false,
+    );
     expect(decide({ branch: "feat/x", vercelEnv: "preview", changed: ["docs/a.md", "app/page.tsx"] }).build).toBe(true);
     expect(decide({ branch: "feat/x", vercelEnv: "preview", changed: null }).build).toBe(true);
     expect(decide({ branch: null, vercelEnv: "preview", changed: [] }).build).toBe(true);

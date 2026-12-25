@@ -1,4 +1,4 @@
-# Knot Resolver 6, the collection's local validating resolver (plan § 9), in the official image pinned by its
+# Knot Resolver 6, the collection's local validating resolver, in the official image pinned by its
 # digest in .github/workflows/collecte.yml, mounted read-only at /etc/knot-resolver/config.yaml.
 # The container shares the runner's network (--network host) and listens on its loopback only, on port 5300 (the
 # runner's own resolver may hold port 53). DNSSEC validation is on by default; the answers carry the AD flag.

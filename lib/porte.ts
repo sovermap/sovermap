@@ -118,14 +118,7 @@ export function reecritures(env: Env = process.env): Reecriture[] {
  *   any 4xx, never an image, never data.
  */
 export type Attendu =
-  | "attente"
-  | "attente-rsc"
-  | "robots-ferme"
-  | "plan-vide"
-  | "fichier"
-  | "security-txt"
-  | "introuvable"
-  | "refusee";
+  "attente" | "attente-rsc" | "robots-ferme" | "plan-vide" | "fichier" | "security-txt" | "introuvable" | "refusee";
 
 export type AdressePorte = {
   chemin: string;
@@ -140,7 +133,11 @@ export type AdressePorte = {
 /** The headers of an internal navigation of Next.js 16 (App Router), and of its two kinds of prefetch. */
 const RSC = { RSC: "1" } as const;
 const PRECHARGEMENT = { RSC: "1", "Next-Router-Prefetch": "1" } as const;
-const PRECHARGEMENT_SEGMENTS = { RSC: "1", "Next-Router-Prefetch": "1", "Next-Router-Segment-Prefetch": "/_tree" } as const;
+const PRECHARGEMENT_SEGMENTS = {
+  RSC: "1",
+  "Next-Router-Prefetch": "1",
+  "Next-Router-Segment-Prefetch": "/_tree",
+} as const;
 
 /**
  * The addresses that `npm run probe:prod` and the e2e tests ask while the door is closed: at least one REAL address of
@@ -178,7 +175,11 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/journal", famille: "journal", attendu: "introuvable" },
   { chemin: "/recherche/index.json", famille: "index de recherche", attendu: "introuvable" },
   // The index of the communes of the territories' map, loaded by the browser at the first search.
-  { chemin: "/territoires/communes.json", famille: "index des communes de la carte des territoires", attendu: "introuvable" },
+  {
+    chemin: "/territoires/communes.json",
+    famille: "index des communes de la carte des territoires",
+    attendu: "introuvable",
+  },
   { chemin: "/plans/pages.xml", famille: "sous-plans du site", attendu: "introuvable" },
   { chemin: "/a-propos", famille: "pages de textes", attendu: "introuvable" },
   // The pages of answers: text pages that read the day's figures; one real address of each, and the
@@ -201,7 +202,12 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/pays/etats-unis", famille: "page d'un pays, navigation interne", attendu: "introuvable", entetes: RSC },
   { chemin: "/journal/2026-11-21", famille: "jours du journal", attendu: "introuvable" },
   { chemin: "/journal/flux.xml", famille: "flux Atom du journal", attendu: "introuvable" },
-  { chemin: "/journal/2026-11-21", famille: "jour du journal, navigation interne", attendu: "introuvable", entetes: RSC },
+  {
+    chemin: "/journal/2026-11-21",
+    famille: "jour du journal, navigation interne",
+    attendu: "introuvable",
+    entetes: RSC,
+  },
   { chemin: "/ministeres/ministere-de-la-culture", famille: "pages des ministères", attendu: "introuvable" },
   {
     // Two ministries of the published list (day 8, by slugMinistere), in the order of their page.
@@ -219,20 +225,52 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
     famille: "envoi de deux ministères vers leur comparaison, et ancienne adresse à paramètres",
     attendu: "introuvable",
   },
-  { chemin: "/ministeres/ministere-de-la-culture", famille: "page d'un ministère, navigation interne", attendu: "introuvable", entetes: RSC },
+  {
+    chemin: "/ministeres/ministere-de-la-culture",
+    famille: "page d'un ministère, navigation interne",
+    attendu: "introuvable",
+    entetes: RSC,
+  },
   { chemin: "/territoires", famille: "carte des territoires", attendu: "introuvable" },
   { chemin: "/regions/53-bretagne", famille: "pages des régions", attendu: "introuvable" },
   { chemin: "/departements/35-ille-et-vilaine", famille: "pages des départements", attendu: "introuvable" },
   { chemin: "/communes/35238-rennes", famille: "pages des communes", attendu: "introuvable" },
-  { chemin: "/communes/35238-rennes", famille: "page d'une commune, navigation interne", attendu: "introuvable", entetes: RSC },
-  { chemin: "/groupements/243500139-rennes-metropole", famille: "pages des groupements de communes", attendu: "introuvable" },
+  {
+    chemin: "/communes/35238-rennes",
+    famille: "page d'une commune, navigation interne",
+    attendu: "introuvable",
+    entetes: RSC,
+  },
+  {
+    chemin: "/groupements/243500139-rennes-metropole",
+    famille: "pages des groupements de communes",
+    attendu: "introuvable",
+  },
   { chemin: "/societes/celeste", famille: "pages des sociétés", attendu: "introuvable" },
-  { chemin: "/societes/celeste", famille: "page d'une société, navigation interne", attendu: "introuvable", entetes: RSC },
+  {
+    chemin: "/societes/celeste",
+    famille: "page d'une société, navigation interne",
+    attendu: "introuvable",
+    entetes: RSC,
+  },
   // The views a record page's query leads to (lib/vues.ts), computed on demand: the same address with its key, then the
   // view's own address, which the routing sends the first to.
-  { chemin: "/radiographie/impots.gouv.fr?mode=expert", famille: "vue experte d'une fiche de domaine", attendu: "introuvable" },
-  { chemin: "/vues/societes/celeste?page=2", famille: "vue d'une société, adresse propre de la vue", attendu: "introuvable" },
-  { chemin: "/radiographie/impots.gouv.fr", famille: "fiche d'un domaine, navigation interne", attendu: "introuvable", entetes: RSC },
+  {
+    chemin: "/radiographie/impots.gouv.fr?mode=expert",
+    famille: "vue experte d'une fiche de domaine",
+    attendu: "introuvable",
+  },
+  {
+    chemin: "/vues/societes/celeste?page=2",
+    famille: "vue d'une société, adresse propre de la vue",
+    attendu: "introuvable",
+  },
+  {
+    chemin: "/radiographie/impots.gouv.fr",
+    famille: "fiche d'un domaine, navigation interne",
+    attendu: "introuvable",
+    entetes: RSC,
+  },
   // The English pages: one real address of each English family, behind a closed door as every other.
   { chemin: "/en", famille: "accueil anglais", attendu: "introuvable" },
   { chemin: "/en", famille: "accueil anglais, navigation interne", attendu: "introuvable", entetes: RSC },
@@ -248,12 +286,20 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/en/methode", famille: "pages anglaises de textes", attendu: "introuvable" },
   { chemin: "/en/questions-frequentes", famille: "pages anglaises de réponses (questions)", attendu: "introuvable" },
   { chemin: "/en/citer", famille: "pages anglaises de réponses (citer)", attendu: "introuvable" },
-  { chemin: "/en/credits", famille: "ancienne adresse anglaise des crédits, fondus dans les sources", attendu: "introuvable" },
+  {
+    chemin: "/en/credits",
+    famille: "ancienne adresse anglaise des crédits, fondus dans les sources",
+    attendu: "introuvable",
+  },
   // The English pages made for each key (an operator, a ministry, a day, a territory, a comparison) and the English legal
   // notices, whose French twins have their own address above: one real address each. The
   // English lists and texts are sampled by « /en/ministeres » and « /en/methode ».
   { chemin: "/en/societes/celeste", famille: "pages anglaises des sociétés", attendu: "introuvable" },
-  { chemin: "/en/radiographie/impots.gouv.fr?mode=expert", famille: "vue experte anglaise d'une fiche", attendu: "introuvable" },
+  {
+    chemin: "/en/radiographie/impots.gouv.fr?mode=expert",
+    famille: "vue experte anglaise d'une fiche",
+    attendu: "introuvable",
+  },
   // The page prepared at build for a domain that ends in « .gouv.fr », at the address the routing sends its own to.
   {
     chemin: "/preparees/radiographie/impots.gouv.fr",
@@ -265,9 +311,17 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
     famille: "page préparée anglaise d'une fiche de domaine, adresse interne",
     attendu: "introuvable",
   },
-  { chemin: "/en/ministeres/ministere-de-la-culture", famille: "pages anglaises des ministères", attendu: "introuvable" },
+  {
+    chemin: "/en/ministeres/ministere-de-la-culture",
+    famille: "pages anglaises des ministères",
+    attendu: "introuvable",
+  },
   { chemin: "/en/regions/53-bretagne", famille: "pages anglaises des régions", attendu: "introuvable" },
-  { chemin: "/en/departements/35-ille-et-vilaine", famille: "pages anglaises des départements", attendu: "introuvable" },
+  {
+    chemin: "/en/departements/35-ille-et-vilaine",
+    famille: "pages anglaises des départements",
+    attendu: "introuvable",
+  },
   {
     chemin: "/en/groupements/243500139-rennes-metropole",
     famille: "pages anglaises des groupements de communes",

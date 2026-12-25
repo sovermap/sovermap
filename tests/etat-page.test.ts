@@ -56,7 +56,11 @@ describe("the language switch's link", () => {
     /** A page without a browser: what is added to the document and to the window, and what is taken away. */
     async function pageSansNavigateur() {
       vi.resetModules();
-      const journal = { ajoutes: [] as string[], retires: [] as string[], pourLien: null as ((e: Event) => void) | null };
+      const journal = {
+        ajoutes: [] as string[],
+        retires: [] as string[],
+        pourLien: null as ((e: Event) => void) | null,
+      };
       vi.stubGlobal("document", {
         addEventListener: (type: string, f: (e: Event) => void) => {
           journal.ajoutes.push(type);

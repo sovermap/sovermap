@@ -1,4 +1,4 @@
-// The CI's job « mots-interdits »: the forbidden words and an archived repository's hashes, read
+// The CI's job « mots-interdits »: the forbidden words and the forbidden hashes, read
 // from the secret PRIVE_MOTS, are searched in the tree, in the new commits (their hash, author, committer, message) and
 // in the pull request's title, text and branch. No dependency, no token: it prints numbers only, never a value nor a
 // place (the log of a public repository is public). Without the secret (a pull request of a fork), it
@@ -36,7 +36,7 @@ if (!listeLisible(secret)) {
 }
 const liste = lireListe(secret);
 if (liste.mots.length === 0 || liste.empreintes.length === 0) {
-  console.log("mots-interdits : ÉCHEC, la liste du secret n'a aucun mot ou aucune empreinte de l'ancien dépôt.");
+  console.log("mots-interdits : ÉCHEC, la liste du secret n'a aucun mot ou aucune empreinte interdite.");
   process.exit(1);
 }
 const compilee = compiler(liste);
@@ -90,7 +90,8 @@ for (const sha of commits) {
     sha,
   ).split("\0");
   if (!identitePermise(an, ae) || !identitePermise(cn, ce)) identites += 1;
-  if (!(deDependabot && an === "dependabot[bot]") && touche(chercher(message.join("\n"), compilee))) commitsTouches += 1;
+  if (!(deDependabot && an === "dependabot[bot]") && touche(chercher(message.join("\n"), compilee)))
+    commitsTouches += 1;
 }
 
 // The pull request's title, text and branch.
@@ -104,6 +105,6 @@ console.log(
   `mots-interdits : ${trouves === 0 ? "OK" : "ÉCHEC"} ; liste : ${liste.mots.length} mots, ${liste.empreintes.length} empreintes ; ` +
     `relus : ${fichiers.length} fichiers, ${commits.length} commit(s), ${deDependabot ? "ni le titre, ni le texte, ni la branche, ni les messages (PR de Dependabot : textes de tiers)" : "le titre, le texte et la branche"} ; ` +
     `trouvés : ${fichiersTouches} fichier(s), ${deDependabot ? "messages non relus" : `${commitsTouches} message(s) de commit`}, ${identites} identité(s) non permise(s), ` +
-    `${anciens} commit(s) de l'ancien dépôt, ${deDependabot ? "textes non relus" : `${textes} texte(s) de la PR`}.`,
+    `${anciens} commit(s) interdit(s), ${deDependabot ? "textes non relus" : `${textes} texte(s) de la PR`}.`,
 );
 process.exit(trouves === 0 ? 0 : 1);

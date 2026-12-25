@@ -1,4 +1,4 @@
-// The guards of the day's collection that a reader needs, with their limits (methode § 7, plan § 6): the failures and the
+// The guards of the day's collection that a reader needs, with their limits (methode § 7): the failures and the
 // freshness. A value not published gives null, and no verdict. The pace towards the servers is published in the data, never
 // on the page.
 import { type Fraicheur, RETARD_HEURES } from "@/lib/donnees/fraicheur";

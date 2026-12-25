@@ -7,7 +7,7 @@ import type { PropsRoute } from "./proprietes";
 
 type PropsTexte = PropsRoute & { page: PageDeTexte; langue: Langue };
 
-// A text page (part E; its words in lib/i18n/fr-textes.ts and lib/i18n/en-textes.ts): no data read. Behind a closed
+// A text page (its words in lib/i18n/fr-textes.ts and lib/i18n/en-textes.ts): no data read. Behind a closed
 // door, « not found », like every page but the waiting one (lib/porte.ts).
 export async function PageDeTexteSimple({ page, langue }: PropsTexte) {
   if (!sitePublic()) notFound();

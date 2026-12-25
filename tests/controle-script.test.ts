@@ -12,6 +12,7 @@ import { PAGES_CLES, PLANS } from "../scripts/controle/pages-cles";
 import { moisArchive, WORKFLOWS_PLANIFIES } from "../scripts/controle/regles.mjs";
 import { MINISTERES_CONNUS } from "@/lib/donnees/ministeres-connus";
 import { POIDS_MAX } from "../scripts/poids-deploiement";
+import { MOTS_HORS_MESSAGE, PHRASES_HORS_FICHIER } from "./mots-hors-messages";
 
 const DOSSIER = mkdtempSync(path.join(tmpdir(), "controle-script-"));
 afterAll(() => rmSync(DOSSIER, { recursive: true, force: true }));
@@ -283,8 +284,11 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(texte(avant)).toContain("Le robot réessaie");
     expect(texte(apres)).toContain("probe:prod la trouve en écart");
     expect(texte(apres)).not.toContain("sert encore le déploiement précédent");
-    // The words say facts: no session, no number to look at, no gesture to copy.
-    for (const t of [texte(avant), texte(apres)]) expect(t).not.toMatch(/session|Edge|I\.4|regarde|écris/i);
+    // The words say facts: no number to look at, no gesture to copy.
+    for (const t of [texte(avant), texte(apres)]) {
+      expect(t).not.toMatch(MOTS_HORS_MESSAGE);
+      expect(t).not.toMatch(/Edge|I\.4/i);
+    }
   });
 
   it("« deploiement » closes its own issue on a success, never a visitor's of the same title", () => {
@@ -314,7 +318,8 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     const creee = r.appels.find((a) => a.chemin === "repos/exemple/depot/issues" && a.methode === "POST");
     expect(creee?.corps?.["title"]).toBe("Production : contrôle non concluant");
     expect(String(creee?.corps?.["body"])).toContain("Security Checkpoint");
-    expect(String(creee?.corps?.["body"])).not.toMatch(/Edge|session|regarde|écris/i);
+    expect(String(creee?.corps?.["body"])).not.toMatch(MOTS_HORS_MESSAGE);
+    expect(String(creee?.corps?.["body"])).not.toMatch(/Edge/i);
     expect(r.sortie).toContain("alerte=false");
   });
 
@@ -504,7 +509,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
       "GHSA-aaaa-bbbb-cccc (high) : Denial of service in a route handler ; versions qui corrigent : 16.5.9",
     );
     expect(String(creee?.corps?.["body"])).toContain("Dependabot propose la version qui corrige");
-    expect(String(creee?.corps?.["body"])).not.toMatch(/session|propriétaire|regarde/i);
+    expect(String(creee?.corps?.["body"])).not.toMatch(MOTS_HORS_MESSAGE);
     expect(r.sortie).toContain("alerte=false");
     // A withdrawn advisory says nothing.
     const retire = lancer("quotidien", {
@@ -534,7 +539,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(String(creee?.corps?.["body"])).toContain("Le robot a supprimé 2 cache(s) de paquets npm");
     // No e-mail, no phrase to say: nobody can do more than the robot did.
     expect(plein.sortie).toContain("alerte=false");
-    expect(String(creee?.corps?.["body"])).not.toMatch(/session|urgence du quota|regarde/i);
+    expect(String(creee?.corps?.["body"])).not.toMatch(MOTS_HORS_MESSAGE);
     // No live figure in the sentence: a figure that moves would make each daily comment « new ».
     expect(String(creee?.corps?.["body"])).not.toContain("7,5");
     // Nothing disposable: nothing deleted, and the issue says so.
@@ -602,7 +607,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     const d2 = depotPlein.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
     expect(d2?.corps?.["title"]).toBe("La branche donnees grossit");
     expect(String(d2?.corps?.["body"])).toContain("dépassé 70 %");
-    expect(String(d2?.corps?.["body"])).not.toMatch(/session|urgence du quota|regarde/i);
+    expect(String(d2?.corps?.["body"])).not.toMatch(MOTS_HORS_MESSAGE);
     expect(depotPlein.sortie).toContain("alerte=false");
     // Under half: nothing.
     const calme = lancer("quotidien", { workflows: ACTIFS, taille: 400_000 });
@@ -807,7 +812,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(tard.sortie).toContain("objet=Domaine : l'échéance approche");
     expect(tard.sortie).toContain("son renouvellement automatique n'a pas eu lieu");
     expect(tard.sortie).toContain("tableau de bord de Cloudflare");
-    expect(tard.sortie).not.toMatch(/session|Claude|regarde|écris|propriétaire/i);
+    expect(tard.sortie).not.toMatch(MOTS_HORS_MESSAGE);
     // Renewed: the issue of the domain closes.
     const renouvele = lancer("quotidien", {
       workflows: ACTIFS,
@@ -826,7 +831,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(creee?.corps?.["title"]).toBe("Production : Vercel a mis le projet en pause");
     expect(String(creee?.corps?.["body"])).toContain("Resume Project");
     expect(pause.sortie).toContain("alerte=true");
-    expect(pause.sortie).not.toMatch(/session|Claude|regarde|écris|propriétaire/i);
+    expect(pause.sortie).not.toMatch(MOTS_HORS_MESSAGE);
     // A challenge or an ordinary 503 is not a pause.
     const defi = lancer("quotidien", {
       workflows: ACTIFS,
@@ -1420,7 +1425,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
         expect(r.sortie, jour).toContain(
           "sans un jeton neuf dans les secrets de l'environnement production, plus aucun déploiement",
         );
-        expect(r.sortie, jour).not.toMatch(/session|Claude|regarde|écris|propriétaire/i);
+        expect(r.sortie, jour).not.toMatch(MOTS_HORS_MESSAGE);
       }
       // Passed: said as passed, with the e-mail (the date went by), then dropped after a month.
       const passe = mensuelLe(PASSE);
@@ -1692,12 +1697,10 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     });
   });
 
-  it("writes no e-mail in any mode but for what the maintainer alone can do, and no phrase for a work session", () => {
+  it("writes no e-mail in any mode but for what the maintainer alone can do, and no internal phrase", () => {
     const code =
       readFileSync("scripts/controle/controle.mjs", "utf8") + readFileSync("scripts/controle/regles.mjs", "utf8");
-    expect(code).not.toMatch(
-      /session de travail|dans ta session|regarde l'issue|applique l'urgence|fais le point des quotas/i,
-    );
+    expect(code).not.toMatch(PHRASES_HORS_FICHIER);
     // Each call of the e-mail is a choice made on one line: the domain, the pause, a deployment that has failed for a
     // week, and the deadlines of the maintainer's (the token that deploys the site, from 45 days before its end).
     expect([...readFileSync("scripts/controle/controle.mjs", "utf8").matchAll(/courriel: /g)]).toHaveLength(4);

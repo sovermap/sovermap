@@ -27,7 +27,9 @@ describe("the replay's workflow", () => {
   it("has its own group, and writes « donnees » in the group of the other writers", () => {
     expect(workflow).toMatch(/^concurrency:\n {2}group: rejeu\n {2}cancel-in-progress: false$/m);
     expect(workflow).not.toContain("group: collecte-quotidienne");
-    expect(tache("publier")).toMatch(/concurrency:\n {6}group: donnees-ecriture\n {6}cancel-in-progress: false\n {6}queue: max/);
+    expect(tache("publier")).toMatch(
+      /concurrency:\n {6}group: donnees-ecriture\n {6}cancel-in-progress: false\n {6}queue: max/,
+    );
   });
 
   it("stays out of the collection's way, when it starts and again before it writes", () => {

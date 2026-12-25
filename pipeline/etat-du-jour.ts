@@ -66,12 +66,12 @@ export type Controles = {
   mx: ReadonlyMap<string, string[] | null>;
   /** The day of these controls (AAAA-MM-JJ; by default, the day of the state's hour). */
   jour?: string;
-  /** The agreements that a name not controlled today may carry, by name (B.6). */
+  /** The agreements that a name not controlled today may carry, by name. */
   reports?: ReadonlyMap<string, AccordReporte>;
 };
 
 /**
- * An agreement of the control resolver that a name not controlled today may carry (B.6; methode § 5): its last one,
+ * An agreement of the control resolver that a name not controlled today may carry (methode § 5): its last one,
  * while what serves the name is the same (its CDN and the AS numbers of its addresses), and for 40 days at most from
  * that control (a cycle of 33 days, and a week for a control missed); never a disagreement. The agreements travel from
  * day to day in the day's observations (the Actions cache), never in the published state: the day of a control would
@@ -105,7 +105,7 @@ function controleDe(controles: Controles, nom: string): { resolveur: string; mes
   return c === undefined || c.mesure.etat === "echec" ? null : c;
 }
 
-/** One name's address layer as a day reads it, what serves it, and the agreement it holds that day (B.6). */
+/** One name's address layer as a day reads it, what serves it, and the agreement it holds that day. */
 type Lecture = { couche: CoucheAdresses; sert: string; accord: AccordReporte | null };
 
 /**
@@ -148,7 +148,7 @@ function lireAvecAccord(
 }
 
 /**
- * The agreements a day's state lets the next day's names carry (B.6): each name whose control agreed that day (`jour`),
+ * The agreements a day's state lets the next day's names carry: each name whose control agreed that day (`jour`),
  * or that carried an agreement that day (with the day of its control), and what served it; never a disagreement, nor
  * an agreement on a name that failed or a reduced record. `servis`: what served each name, from its whole address layer
  * (construireEtat), as today compares it; without it, from the record, whose networks are bounded.
@@ -180,7 +180,7 @@ export function accordsDuJour(
 export type ObservationsDuJour = { date: string; mesures: Mesures; controles: Controles; pannes: Pannes };
 
 /**
- * Yesterday's state as today classifies it again (B.6, B.7 bis), and the agreements it lets today's names carry:
+ * Yesterday's state as today classifies it again, and the agreements it lets today's names carry:
  * today's rules (`contexte`), but its own day and the agreements it carried, so that it is the state it was. The
  * hysteresis compares today's records with it; null without yesterday's observations.
  */
@@ -197,7 +197,17 @@ export function veilleEtAccords(
   // while the state is built.
   const servis = new Map<string, string>();
   const hotes = new Map<string, AccordReporte>();
-  const etat = construireEtat(liste, veille.mesures, controles, contexte, heure, veille.pannes, undefined, servis, hotes);
+  const etat = construireEtat(
+    liste,
+    veille.mesures,
+    controles,
+    contexte,
+    heure,
+    veille.pannes,
+    undefined,
+    servis,
+    hotes,
+  );
   const accords = accordsDuJour(etat, controles, veille.date, servis);
   // A name that is also a web name keeps its record's agreement.
   for (const [hote, accord] of hotes) if (!etat.noms.has(hote)) accords.set(hote, accord);
@@ -217,7 +227,7 @@ export function construireEtat(
   heure: string,
   pannes: Pannes = AUCUNE_PANNE,
   rapport: RapportConstruction = { erreurs: 0, reduits: 0 },
-  /** Filled, when given, with what serves each name from its whole address layer (B.6: the agreements' base). */
+  /** Filled, when given, with what serves each name from its whole address layer (the agreements' base). */
   servis?: Map<string, string>,
   /** Filled, when given, with the agreement each host of a name server or of a mail exchanger holds that day. */
   accordsHotes?: Map<string, AccordReporte>,
@@ -264,7 +274,7 @@ export function construireEtat(
         cname: c.cname,
         dnssec: c.dnssec,
         familleEnEchec: m.echecFamille?.famille ?? null,
-        // Behind a CDN, the addresses turn every day: its networks are kept by their AS only, never by a range (B.6).
+        // Behind a CDN, the addresses turn every day: its networks are kept by their AS only, never by a range.
         reseaux: reseauxPublies(c.cdn !== null, c.reseaux),
         cdn: c.cdn ? { id: c.cdn.id, methode: c.cdn.methode } : null,
         exploitants: exploitantsDe(c),

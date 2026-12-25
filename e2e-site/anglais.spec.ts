@@ -213,7 +213,9 @@ test("anglais : les mots français des données sont dits en français, sur les 
 }) => {
   await page.goto("/en/qualite");
   // The Quality page's own words (the state of a source) and the period of an edition are English there.
-  await expect(page.locator('section[aria-labelledby="q-sources"] td', { hasText: "downloaded for this collection" }).first()).toBeVisible();
+  await expect(
+    page.locator('section[aria-labelledby="q-sources"] td', { hasText: "downloaded for this collection" }).first(),
+  ).toBeVisible();
   await expect(page.locator('section[aria-labelledby="q-sources"] td', { hasText: "téléchargée" })).toHaveCount(0);
   await page.goto("/en/demarches");
   await expect(page.locator("main")).toContainText("October 2026");

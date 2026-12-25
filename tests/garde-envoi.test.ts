@@ -114,12 +114,12 @@ describe("garde-envoi (the pre-push hook)", { timeout: 30_000 }, () => {
     empreintes(vieux);
     const r1 = garde(d, LOCAL, ligne(vieux));
     expect(r1.status).toBe(1);
-    expect(r1.stderr).toContain(" 1 commit(s) de l'ancien dépôt");
+    expect(r1.stderr).toContain(" 1 commit(s) interdit(s)");
     expect(r1.stderr).toContain(" 0 identité(s) non permise(s)");
     const dessus = commit("b.md", "y\n", "chore: initial public release");
     const r2 = garde(d, LOCAL, ligne(dessus));
     expect(r2.status).toBe(1);
-    expect(r2.stderr).toContain(" 1 commit(s) de l'ancien dépôt");
+    expect(r2.stderr).toContain(" 1 commit(s) interdit(s)");
   });
   it("never reads fewer commits because a remote-tracking reference knows them (another name, or the same renamed)", () => {
     const autre = depot();
@@ -142,7 +142,7 @@ describe("garde-envoi (the pre-push hook)", { timeout: 30_000 }, () => {
   });
   it("aims at the organization only through « https://github.com/sovermap/ », exactly, and the robot's helper, with one root", () => {
     const { d, git, commit, aideDuRobot } = depot();
-    const sha = commit("a.md", "x\n");
+    const sha = commit("README.md", "x\n");
     for (const adresse of [
       `git${at}github.com:sovermap/sovermap.git`,
       "https://github.com/Sovermap/sovermap.git",
@@ -165,10 +165,27 @@ describe("garde-envoi (the pre-push hook)", { timeout: 30_000 }, () => {
     // A second root (an unrelated history merged in) is refused.
     git(["checkout", "-q", "--orphan", "autre"]);
     git(["rm", "-q", "-rf", "."]);
-    const autre = commit("b.md", "y\n");
+    const autre = commit("SECURITY.md", "y\n");
     git(["checkout", "-q", "main"]);
     git(["merge", "-q", "--allow-unrelated-histories", "-m", "chore: deux racines", autre]);
     expect(garde(d, ["x", ORGA], ligne(git(["rev-parse", "HEAD"]))).status).toBe(1);
+  });
+  it("refuses, toward the organization, a file the root does not expect, even removed since, whatever branch is checked out", () => {
+    const { d, git, commit, aideDuRobot } = depot();
+    aideDuRobot();
+    const propre = commit("README.md", "x\n");
+    git(["checkout", "-q", "-b", "autre"]);
+    commit("NOTES.md", "y\n");
+    git(["rm", "-q", "NOTES.md"]);
+    git(["commit", "-q", "-m", "chore: retrait"]);
+    const autre = git(["rev-parse", "HEAD"]);
+    git(["checkout", "-q", "main"]);
+    expect(garde(d, ["x", ORGA], ligne(propre)).status).toBe(0);
+    const r = garde(d, ["x", ORGA], ligne(autre, "refs/heads/autre"));
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(" 1 commit(s) avec un fichier que la racine du dépôt n'attend pas");
+    // The branch of the data has a root of its own.
+    expect(garde(d, ["x", ORGA], ligne(autre, "refs/heads/donnees")).status).toBe(0);
   });
   it("refuses Git configuration given on the command line, and Git's object replacements", () => {
     const a = depot();
@@ -194,7 +211,7 @@ describe("garde-envoi (the pre-push hook)", { timeout: 30_000 }, () => {
     const blob = a.git(["rev-parse", "HEAD:a.md"]);
     expect(garde(a.d, LOCAL, ligne(blob, "refs/tags/b")).status).toBe(1);
   });
-  it("refuses a list it cannot read (UTF-16), or one without any old hash", () => {
+  it("refuses a list it cannot read (UTF-16), or one without any forbidden hash", () => {
     const a = depot();
     const sha = a.commit("a.md", "x\n");
     writeFileSync(path.join(a.d, ".prive", "mots-interdits.txt"), Buffer.from("Exemplaire\n", "utf16le"));
@@ -271,7 +288,7 @@ describe("mots-interdits-ci (the CI's job)", () => {
     // Only a pull request: a push by that name is read in full.
     expect(ci(textes.d, { ...dependabot, EVENEMENT: "push" }).status).toBe(1);
   });
-  it("reads a new branch's whole history, its identities and its old hashes, never its head alone", () => {
+  it("reads a new branch's whole history, its identities and its forbidden hashes, never its head alone", () => {
     const a = depot();
     a.commit("a.md", "x\n", "chore: x", PERSONNE);
     a.commit("b.md", "y\n");
@@ -281,9 +298,9 @@ describe("mots-interdits-ci (the CI's job)", () => {
     b.commit("b.md", "y\n");
     const r = ci(b.d, { PRIVE_MOTS: `${SECRET}\n${vieux}`, BASE: ZERO });
     expect(r.status).toBe(1);
-    expect(r.stdout).toContain("1 commit(s) de l'ancien dépôt");
+    expect(r.stdout).toContain("1 commit(s) interdit(s)");
   });
-  it("reads the referentials as data, and refuses a list it cannot read or without old hashes", () => {
+  it("reads the referentials as data, and refuses a list it cannot read or without forbidden hashes", () => {
     const { d, commit } = depot();
     commit("referentiels/x.csv", "Prenomtest\n");
     expect(ci(d, { PRIVE_MOTS: `${SECRET}\n~Prenomtest` }).status).toBe(0);
@@ -295,17 +312,17 @@ describe("mots-interdits-ci (the CI's job)", () => {
 const scan = (d: string) => spawnSync(process.execPath, [TSX, SCAN], { cwd: d, encoding: "utf8" });
 
 describe("scan:prive (on the PC)", () => {
-  it("refuses an old commit anywhere in HEAD's history, and a list it cannot read", () => {
+  it("refuses a forbidden commit anywhere in HEAD's history, and a list it cannot read", () => {
     const a = depot();
-    const vieux = a.commit("a.md", "x\n");
-    a.commit("b.md", "y\n");
+    const vieux = a.commit("docs/a.md", "x\n");
+    a.commit("docs/b.md", "y\n");
     expect(scan(a.d).status, scan(a.d).stderr).toBe(0);
     a.empreintes(vieux);
     const r = scan(a.d);
     expect(r.status).toBe(1);
-    expect(r.stderr).toContain("1 commit(s) de l'ancien dépôt dans l'historique");
+    expect(r.stderr).toContain("1 commit(s) interdit(s) dans l'historique");
     const b = depot();
-    b.commit("a.md", "x\n");
+    b.commit("docs/a.md", "x\n");
     writeFileSync(path.join(b.d, ".prive", "mots-interdits.txt"), Buffer.from("Exemplaire\n", "utf16le"));
     expect(scan(b.d).status).toBe(1);
   });

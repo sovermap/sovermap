@@ -12,7 +12,7 @@ Jour après jour, il répond à quatre questions :
 
 Le site est ouvert depuis le 02/12/2026, sur https://sovermap.com.
 
-Les données brutes de chaque jour sont publiées dans la branche `donnees` et dans les Releases du dépôt. La page [Données ouvertes](https://sovermap.com/donnees) donne la référence à citer. Les données publiées avant l’ouverture restent marquées « en préparation ». Le serveur du site lit ces données ([`lib/donnees/lecture.ts`](lib/donnees/lecture.ts)) tant que la porte du site est ouverte (`SITE_PUBLIC`, [`lib/porte.ts`](lib/porte.ts)). Porte fermée, il n’en lit rien.
+Les données brutes de chaque jour sont publiées dans la branche `donnees` et dans les Releases du dépôt. La page [Données ouvertes](https://sovermap.com/donnees) donne la référence à citer. Les données publiées avant l’ouverture restent marquées « en préparation ». Le serveur du site lit ces données ([`lib/donnees/lecture.ts`](lib/donnees/lecture.ts)) tant que la porte du site est ouverte. La porte est l’interrupteur qui ouvre ou ferme tout le site au public (`SITE_PUBLIC`, [`lib/porte.ts`](lib/porte.ts)). Porte fermée, il n’en lit rien.
 
 ## Principes
 
@@ -46,8 +46,9 @@ Chaque jour, GitHub Actions mesure par le DNS tous les noms de la liste de réf�
 - Un jour dont la mesure a été coupée, ou arrêtée par un garde-fou, se mesure de nouveau au départ suivant (trois au plus).
 
 **Un retard**
+- Chaque page montre la date de la dernière collecte. Quand les données ont plus de 36 heures, le site est refait pour le dire.
 - Toutes les 6 heures, [`fraicheur.yml`](.github/workflows/fraicheur.yml) ouvre une issue « Collecte en retard » si la dernière collecte a plus de 36 heures.
-- À 08:00 et à 12:00 UTC, quand l’horloge le demande et que le jour n’est pas publié, il écrit une ligne dans l’issue « Collecte du jour en retard ». Il n’envoie pas d’e-mail : l’horloge écrit le sien à 12:00.
+- À 08:00 et à 12:00 UTC, quand l’horloge le demande et que le jour n’est pas publié, il écrit une ligne dans l’issue « Collecte du jour en retard ». Aucun e-mail ne part pour un retard. L’horloge n’en écrit un que si elle ne peut plus agir sur GitHub : le lundi à 07:00 UTC, tant que cela dure.
 
 **Des workflows coupés par GitHub**
 - GitHub coupe les workflows planifiés après 60 jours sans activité du dépôt. L’horloge les réactive à son tour suivant, toutes les 15 minutes.
@@ -55,7 +56,7 @@ Chaque jour, GitHub Actions mesure par le DNS tous les noms de la liste de réf�
 - L’issue « Workflow planifié désactivé » le dit, sans e-mail.
 - Chaque collecte publiée pousse sur `donnees`, ce qui compte comme activité du dépôt. C’est notre hypothèse : GitHub ne définit pas « l’activité ».
 
-**La mise en production.** [`deploiement.yml`](.github/workflows/deploiement.yml) met le site en production une fois par jour, après la collecte. Une fusion attend ce moment.
+**La mise en production.** [`deploiement.yml`](.github/workflows/deploiement.yml) met le site en production une fois par jour, après la collecte. Une fusion attend ce moment. Chaque page porte la version servie dans sa balise `sovermap-version` : les sept premiers caractères du commit.
 
 **L’archive.** Le 1er de chaque mois, [`archives.yml`](.github/workflows/archives.yml) publie l’archive du mois écoulé.
 
@@ -84,14 +85,15 @@ Ouvrez une [issue](../../issues). Décrivez le domaine, la couche en cause et la
 
 - Node.js 26 (`.nvmrc`), npm.
 - `npm install`, puis `npm run dev` : le site local tourne sur le port 3101.
-- `npm run check` : lint, types, tests et contrôle des informations personnelles (`scan:prive`).
-- `npm run build`, `npm run e2e` : build de production et tests de bout en bout.
+- `npm run verifier` : lint, types et tests. La CI fait le reste sur chaque demande de fusion ([`CONTRIBUTING.md`](CONTRIBUTING.md)).
+- `npm run build`, `npm run e2e` : build de production et tests de bout en bout (dans Edge ; `PW_CHANNEL=chrome` pour Chrome).
 - `scripts/mesures/` : des outils de mesure en lecture seule (`npx tsx scripts/mesures/<outil>.ts`). Par exemple :
   - les avis de sécurité de Next.js et de React ;
   - les minutes des Actions ;
   - l’incertitude d’un jour publié ;
   - la part de chaque niveau de preuve, et le diagnostic des échecs d’une collecte (sur un état publié, ou sur le fichier joint d’une exécution) ;
   - la croissance de la branche `donnees` entre deux de ses commits.
+- `pipeline/cli/inventaire-as.ts` : la liste des réseaux (AS) vus dans un fichier d’observations, pour savoir quelles lignes des tables tenues à la main sont utiles. Son mode d’emploi est en tête de fichier.
 
 ## Licences
 

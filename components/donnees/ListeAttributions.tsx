@@ -5,7 +5,7 @@ import { donneesOuvertes as francais } from "@/lib/i18n/fr-donnees";
 import type { Langue } from "@/lib/i18n/langue";
 
 /**
- * The sources' attributions (F.1; docs/sources.md): those the licences or the conditions require, then those given by
+ * The sources' attributions (docs/sources.md): those the licences or the conditions require, then those given by
  * courtesy, each with the real date of its file. Two sections, titled like every section of the text pages.
  */
 export function ListeAttributions({ attributions, langue }: { attributions: Attributions; langue: Langue }) {

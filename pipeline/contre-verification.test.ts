@@ -1,4 +1,4 @@
-// Tests of the cross-check (C.9): the draw by strata on a made-up state (names under .example, RFC 2606; AS numbers
+// Tests of the cross-check: the draw by strata on a made-up state (names under .example, RFC 2606; AS numbers
 // for documentation, RFC 5398), and the comparisons. No network.
 import { describe, expect, it } from "vitest";
 import { comparerAs, comparerCategorie, comparerNoms, partConcordante, STRATES, tirer } from "./contre-verification";
@@ -74,7 +74,7 @@ function etat() {
   return { domaines, noms };
 }
 
-describe("the cross-check (C.9)", () => {
+describe("the cross-check", () => {
   it("draws 30 domains by strata, each once, the same for the same seed", () => {
     const { domaines, noms } = etat();
     const tires = tirer(domaines, noms, 20261122);

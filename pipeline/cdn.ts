@@ -108,7 +108,7 @@ export function detecterCdn(
   }
   for (const f of referentiel.fournisseurs) {
     const officielles = plages[f.id];
-    // The proof is the official range, never the address (a CDN's addresses change every day: plan § 4).
+    // The proof is the official range, never the address (a CDN's addresses change every day).
     const plage = officielles?.plages.find((p) => adresses.some((a) => dansPlage(a, p)));
     // No date in the proof: a record must stay the same from one day to the next (the hysteresis compares them);
     // the list's date is in etat.json, with its source.

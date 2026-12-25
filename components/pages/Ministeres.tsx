@@ -48,7 +48,7 @@ function NomDuMinistere({ m, langue }: { m: Ministere; langue: Langue }) {
   );
 }
 
-// The ministries (D.2, R8): those to which the DILA's Référentiel links measured sites, in alphabetical order (a list,
+// The ministries: those to which the DILA's Référentiel links measured sites, in alphabetical order (a list,
 // never a ranking), each with its number of sites and their split by
 // retained seat, in a table; then the institutions that no ministry holds.
 // Behind a closed door, no data is read: « not found ».
@@ -107,7 +107,7 @@ export async function PageMinisteres({ langue }: PropsPage) {
       </TetePage>
       <div className="tete-de-liste">
         <p id="ministeres-liste">{t.entete(nombre(ministeres.length))}</p>
-        {/* On the English page the official names stay in French, each with a short descriptive translation (F.15). */}
+        {/* On the English page the official names stay in French, each with a short descriptive translation. */}
         <p className="releve-note">
           {t.noteListe}
           {langue === "en" ? ` ${t.traductionNote}` : null}
