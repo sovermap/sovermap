@@ -182,7 +182,7 @@ Chaque couche donne sa valeur, sa source et, selon la couche, sa date ou son niv
   - un **actionnaire hors du groupe** est un bon témoin de sa propre part, dans la société où il la détient et dans des comptes de moins de deux ans ; jamais du sommet d'une chaîne ;
   - un **avis de franchissement de seuil** publié par l'Autorité des marchés financiers est la déclaration d'un actionnaire, que l'Autorité ne vérifie pas : il prouve une part à une date, et va dans la note d'une fiche, jamais dans les sources d'un lien.
 - **Un registre n'est pas une source extérieure parce qu'il héberge un document.** Il compte pour ce qu'il constate lui-même en l'inscrivant après contrôle : un associé que le greffe ou le juge inscrit, une forme juridique que Sirene attribue. Ce que la société y déclare ou y dépose (comptes, statuts, actes, annexes, déclarations de contrôle) reste sa déclaration, avec les copies de ces pièces sur un autre site. Dans un registre régional d'adresses, le titulaire d'un numéro d'AS dit qui détient le numéro (couche 5) ; il ne dit jamais qui détient la société. Le seul fait d'être inscrit dans un registre ne rend donc pas une information extérieure à la société : ce qui compte, c'est qui l'a constatée. La méthode ne change pas de version.
-- **Probable** : une seule source le dit, et aucune autre ne dit le contraire (une exception : le point suivant).
+- **Probable** : une seule source, cohérente.
 - **Non déterminé** : les sources manquent ou se contredisent. Le désaccord est montré. Une exception : un document déposé auprès d'un régulateur, explicite et récent, l'emporte sur une simple exception de déclaration de GLEIF (« NO_LEI ») ; la note dit alors le désaccord (§ 9, point 24).
 
 Règles de croisement :
