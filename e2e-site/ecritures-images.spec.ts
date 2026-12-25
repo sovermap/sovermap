@@ -37,6 +37,13 @@ for (const taille of TAILLES)
         await expect(scene).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 30_000 });
       // A scrollbar that fades in and out (Firefox, under a command line) is not writing: none is drawn.
       await page.addStyleTag({ content: "* { scrollbar-width: none !important; }" });
+      // The age of the made-up collection, in hours and minutes, moves between the two builds: the same value on both sides
+      // (three digits of hours at least, which no other time of a page has). Its place and its writing stay compared.
+      await page.evaluate(() => {
+        const textes = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let t = textes.nextNode(); t !== null; t = textes.nextNode())
+          t.nodeValue = (t.nodeValue ?? "").replace(/\d[\d\s]*\d{2}(\s)h\s\d{1,2}(?!\d)/g, "999$1h$155");
+      });
       const nom = chemin === "/" ? "accueil" : chemin.slice(1).replace(/[/.]/g, "-");
       // The globe is left out: its picture depends on the machine's graphics, not on the writing.
       await expect(page).toHaveScreenshot(`${nom}-${taille.width}.png`, {

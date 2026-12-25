@@ -62,9 +62,8 @@ export const PAUSE_ENTRE_FUSIONS_HEURES = 24;
  */
 export const ESSAI_RETENU_HEURES = 48;
 /**
- * When a merge that touches the collection may be made: from 12:00 UTC to 01:30 UTC, never from 02:00 to 12:00. Those
- * are the hours of the collection and of its trials; a merge moves main under them. An update that touches nothing of the
- * collection is merged at any hour.
+ * When a merge may be made: from 12:00 UTC to 01:30 UTC, never in the hours of the collection and of its trials, since a
+ * merge moves main under them. Only a security update that touches nothing of the collection is merged at any hour.
  */
 export const DEBUT_DE_LA_FENETRE_MINUTES = 12 * 60;
 export const FIN_DE_LA_FENETRE_MINUTES = 90;
@@ -76,7 +75,7 @@ const MINUTE_MS = 60_000;
 const minutesDuJour = (maintenant) => maintenant.getUTCHours() * 60 + maintenant.getUTCMinutes();
 const instant = (texte) => (typeof texte === "string" && texte !== "" ? Date.parse(texte) : 0);
 
-/** May a merge that touches the collection be made now? From 12:00 UTC to 01:30 UTC. */
+/** May a merge be made now? From 12:00 UTC to 01:30 UTC. */
 export function dansLaFenetreDeFusion(maintenant) {
   const minutes = minutesDuJour(maintenant);
   return minutes >= DEBUT_DE_LA_FENETRE_MINUTES || minutes < FIN_DE_LA_FENETRE_MINUTES;
@@ -829,7 +828,7 @@ export function corrigeUnAvis(avant, apres) {
  *   or null), securite (it fixes an advisory), controles (etatDesControles), relancesControles (ids), essai (etatDeLEssai,
  *   or null) }.
  * Returns { fusionner: [{ numero, sha, collecte, securite }] (`collecte`: it touches the collection, or is not known not
- * to, so its merge is made only in the window; `securite`: its merge starts the deployment), relancer: [{ id, mode: « echecs » | « tout », artefact }], fermer: [{ numero, jours }], desarmer: [numero]
+ * to, so its trial is asked for; every merge waits for the window, a security update that touches nothing of the collection aside; `securite`: its merge starts the deployment), relancer: [{ id, mode: « echecs » | « tout », artefact }], fermer: [{ numero, jours }], desarmer: [numero]
  * (every pull request whose GitHub automatic merge is on, except the one that this turn merges itself), notes: [text] }. Each `notes` line is public: numbers and states only, never a title or a text.
  */
 export function decider(donnees) {
@@ -931,14 +930,16 @@ export function decider(donnees) {
       continue;
     }
     if (pr.maj.collecte === false) {
-      // Nothing of the collection (only a report that says so, never one that does not say): merged here, any hour, once
-      // its checks have been green for two hours, and once nothing that touches the collection holds a trial that this
-      // merge would make older than main.
+      // Nothing of the collection (only a report that says so, never one that does not say): merged here, in the window of
+      // every merge (a security update takes no wait), once its checks have been green for two hours, and once nothing that
+      // touches the collection holds a trial that this merge would make older than main.
       if (!verteDepuisDeuxHeures(pr))
         note(
           pr,
           "contrôles verts depuis moins de deux heures ou date de fin illisible : la fusion attend le tour suivant",
         );
+      else if (!fenetre && pr.securite !== true)
+        note(pr, "contrôles verts ; la fusion attend 12:00 UTC (jamais de 01:30 à 12:00)");
       else if (collecteEnAttente && pr.securite !== true)
         note(
           pr,
@@ -954,7 +955,7 @@ export function decider(donnees) {
     // It touches what the collection runs on: a real trial of this exact version, then the window and the day.
     const essai = pr.essai ?? { etat: "absent" };
     if (essai.etat === "vert") {
-      if (!fenetre) note(pr, "essai vert ; la fusion attend 12:00 UTC (jamais de 02:00 à 12:00)");
+      if (!fenetre) note(pr, "essai vert ; la fusion attend 12:00 UTC (jamais de 01:30 à 12:00)");
       else if (!publie) note(pr, `essai vert ; la fusion attend la publication du ${attendu}`);
       else if (collectesEnCours > 0) note(pr, "essai vert ; une collecte du jour tourne ou attend");
       else if (!verteDepuisDeuxHeures(pr))

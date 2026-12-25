@@ -28,7 +28,8 @@ name: Fusion planifiée de Dependabot
 # A pull request that touches nothing of the collection:
 #   - The report of its files says so in plain words. One that does not say it is judged as if it touched the
 #     collection.
-#   - It is merged at any hour of the day.
+#   - It is merged from 12:00 to 01:30 UTC, like every merge. A security update is merged at any hour. The job that
+#     merges reads the hour again.
 #   - One exception: an update of the collection is ready, with a trial that is running or green for less than two days.
 #     Merging this one would change the lock file under that trial, which would be older than main from then on. So it
 #     waits.
@@ -52,8 +53,8 @@ name: Fusion planifiée de Dependabot
 #   - Every update merged here changes package-lock.json on main. So every other pull request that waits on a trial has
 #     a stale trial from then on, until Dependabot pushes a new commit to it (nothing here asks it to).
 #   - It is between 12:00 and 01:30 UTC, never from 02:00 to 12:00. Those are the hours of the collection and of its
-#     trials, and a merge moves main under them. This holds for what touches the collection only. The job that merges
-#     reads the hour again.
+#     trials, and a merge moves main under them. Here a security update waits too. The job that merges reads the hour
+#     again.
 #   - The day's collection is published (before 12:00 UTC: the day just ended).
 #   - No collection of the day runs or waits (asked for by status: in progress, queued, waiting, requested, pending).
 #     The trials, of the event « pull_request », are not collections.
@@ -181,13 +182,13 @@ jobs:
               echo "::error::fusion : une ligne du plan n'est pas un numéro, une empreinte et deux booléens."
               exit 1
             fi
-            # What touches the collection is merged from 12:00 to 01:30 UTC only, never from 02:00 to 12:00 (the hours of
-            # the collection and of its trials): the hour is read again here, the turn that made the plan may have
-            # started a long time ago. What touches nothing of it is merged at any hour.
-            if [ "$collecte" = true ]; then
+            # A merge is made from 12:00 to 01:30 UTC only, never in the hours of the collection and of its trials: the hour
+            # is read again here, the turn that made the plan may have started a long time ago. Only a security update that
+            # touches nothing of the collection is merged at any hour.
+            if [ "$collecte" = true ] || [ "$securite" != true ]; then
               minutes=$((10#$(date -u +%H) * 60 + 10#$(date -u +%M)))
               if [ "$minutes" -ge 90 ] && [ "$minutes" -lt 720 ]; then
-                echo "::error::fusion : la PR n° $numero touche la collecte et il n'est pas entre 12:00 et 01:30 UTC ; rien n'est fusionné."
+                echo "::error::fusion : la PR n° $numero attend la fenêtre des fusions, et il n'est pas entre 12:00 et 01:30 UTC ; rien n'est fusionné."
                 exit 1
               fi
             fi
