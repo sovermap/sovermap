@@ -422,6 +422,8 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       placement = 0;
       if (bubble.hidden) return;
       const r = cadre.getBoundingClientRect();
+      // The room inside the frame's border, where the bubble is placed from.
+      const place = Math.max(0, cadre.clientWidth - bubble.offsetWidth);
       if (touchees.length > 0) {
         const boites = touchees.map((f) => f.getBoundingClientRect());
         const [haut, bas] = [Math.min(...boites.map((b) => b.top)), Math.max(...boites.map((b) => b.bottom))];
@@ -432,12 +434,12 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
         const y = auDessus >= 0 ? auDessus : dessous <= fin ? dessous : null;
         // A territory that fills the frame leaves no room beside it: the bubble is then the pointer's.
         if (y !== null) {
-          const x = Math.min(Math.max(milieu - r.left - bubble.offsetWidth / 2, 0), r.width - bubble.offsetWidth);
+          const x = Math.min(Math.max(milieu - r.left - bubble.offsetWidth / 2, 0), place);
           bubble.style.transform = `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px)`;
           return;
         }
       }
-      const px = Math.min(Math.max(dernierPointeur.x - r.left + 14, 0), Math.max(0, r.width - bubble.offsetWidth));
+      const px = Math.min(Math.max(dernierPointeur.x - r.left + 14, 0), place);
       // Above the pointer, and above the row of medallions: the bubble never hides the ones beside.
       const rangee = zoneMedaillons?.getBoundingClientRect();
       const bas = rangee !== undefined && dernierPointeur.y >= rangee.top ? rangee.top - 4 : dernierPointeur.y - 12;
