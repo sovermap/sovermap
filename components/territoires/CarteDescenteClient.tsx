@@ -555,6 +555,11 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       else montrerBulle(texteDeLaBulle(info.x), e);
     };
     let dernierType = "mouse";
+    /**
+     * What made a click: the pointer that went down just before it. The click itself is not to be trusted (WebKit calls a
+     * tap's click a mouse's); without a detail, it comes from the keyboard.
+     */
+    const typeDuClic = (e: MouseEvent) => (e.detail === 0 ? "" : dernierType);
     const surPointeurBas = (e: PointerEvent) => {
       dernierType = e.pointerType;
       pointeurs.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -612,14 +617,14 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       const code = cible?.dataset["dep"];
       const dep = code === undefined ? undefined : depParCode.get(code);
       if (dep === undefined) return;
-      if ((e as PointerEvent).pointerType === "mouse") {
+      if (typeDuClic(e) === "mouse") {
         window.clearTimeout(clicEnAttente);
         clicEnAttente = window.setTimeout(() => choisirForme(dep), DELAI_DOUBLE_CLIC);
         return;
       }
       choisirForme(dep);
       // A tap shows the figure where it landed, for a moment, and goes nowhere.
-      if ((e as PointerEvent).pointerType === "touch") {
+      if (typeDuClic(e) === "touch") {
         const info = cible === null ? null : territoireDe(cible);
         if (info !== null) {
           // Under a finger, the name then its figures, on two short lines: the frame of a phone is narrow.
@@ -637,7 +642,7 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       const m = e.target instanceof Element ? e.target.closest<HTMLElement>(".carte-medaillon") : null;
       if (m?.dataset["medaillon"] === METROPOLE) {
         setChoix({ region: null, dep: null, ouvert: false }, true);
-        if ((e as PointerEvent).pointerType === "touch") {
+        if (typeDuClic(e) === "touch") {
           montrerBulle(t.carte.metropole, e as PointerEvent);
           window.clearTimeout(bulleEnAttente);
           bulleEnAttente = window.setTimeout(cacherBulle, 2600);
@@ -647,7 +652,7 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       const dep = depParCode.get(m?.dataset["medaillon"] ?? "");
       if (dep === undefined) return;
       choisirForme(dep);
-      if ((e as PointerEvent).pointerType === "touch") {
+      if (typeDuClic(e) === "touch") {
         montrerBulle(texteDeLaBulle(dep), e as PointerEvent);
         window.clearTimeout(bulleEnAttente);
         bulleEnAttente = window.setTimeout(cacherBulle, 2600);

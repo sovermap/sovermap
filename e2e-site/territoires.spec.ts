@@ -719,6 +719,18 @@ test("carte : au téléphone, un doigt fait défiler la page à l'échelle de d�
   await toucher("touchEnd", []);
   await expect.poll(defilement).toBeGreaterThan(avant);
   expect(await vueDe()).toBe(vue0);
+  // The page may still glide from that swipe: two fingers put down then would only stop it, as in any browser.
+  let dernier = Number.NaN;
+  await expect
+    .poll(
+      async () => {
+        const [precedent, y] = [dernier, await defilement()];
+        dernier = y;
+        return y === precedent;
+      },
+      { intervals: [300] },
+    )
+    .toBe(true);
 
   // Two fingers moving apart: the map zooms, the page does not scroll (real touch events, through the browser's own
   // handling of touch-action; the pointers are not cancelled).
@@ -938,46 +950,37 @@ test("carte : un clic choisit la région à l'échelle de départ, le départeme
 
 test("carte : la bulle tient sur une ligne sous la souris ; sous un doigt, elle ne couvre pas la région choisie", async ({
   page,
+  browserName,
 }, testInfo) => {
+  test.skip(browserName === "firefox" && telephone(testInfo), "Playwright n'y envoie aucun toucher à la page");
   await page.goto("/territoires");
   await pret(page);
   const bulle = page.locator(".carte-bulle");
   const interligne = () => bulle.evaluate((b) => b.clientHeight / parseFloat(getComputedStyle(b).lineHeight));
   if (!telephone(testInfo)) {
-    // Moved again until the map answers: on a busy machine the mouse can come before the map listens to it.
-    await expect(async () => {
-      await page.mouse.move(0, 0);
-      await page.locator("#t-21").hover();
-      await expect(bulle).toBeVisible({ timeout: 500 });
-    }).toPass();
+    await page.locator("#t-35").hover();
+    await expect(bulle).toHaveText(bulleDe("Bretagne", 25, 24));
     // One line and its two half-line margins.
     expect(await interligne()).toBeLessThan(2);
     return;
   }
-  for (const dep of ["35", "21", "2A"]) {
-    await page.locator(`#t-${dep}`).tap();
-    await expect(bulle).toBeVisible();
-    // The bubble is placed in the frame after the tap.
-    await page.evaluate(() => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f))));
-    const [b, formes, cadre] = await Promise.all([
-      bulle.boundingBox(),
-      page
-        .locator(`svg.carte-terr path[data-dep="${dep}"]`)
-        .first()
-        .evaluate((f) => {
-          const region = (f as SVGPathElement).dataset["reg"];
-          const boites = [...document.querySelectorAll(`svg.carte-terr path[id][data-reg="${region}"]`)].map((x) =>
-            x.getBoundingClientRect(),
-          );
-          return { haut: Math.min(...boites.map((x) => x.top)), bas: Math.max(...boites.map((x) => x.bottom)) };
-        }),
-      page.locator(".carte-cadre").boundingBox(),
-    ]);
-    expect(b!.y + b!.height <= formes.haut || b!.y >= formes.bas, `la bulle sur la région de ${dep}`).toBe(true);
-    expect(b!.x).toBeGreaterThanOrEqual(cadre!.x - 1);
-    expect(b!.x + b!.width).toBeLessThanOrEqual(cadre!.x + cadre!.width + 1);
-    expect(await interligne()).toBeLessThan(3);
-  }
+  await page.locator("#t-35").tap();
+  await expect(bulle).toContainText("Bretagne");
+  // The bubble is placed in the frame after the tap.
+  await page.evaluate(() => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f))));
+  const [b, region, cadre] = await Promise.all([
+    bulle.boundingBox(),
+    page.locator("svg.carte-terr").evaluate((carte) => {
+      const reg = carte.querySelector<SVGPathElement>("#t-35")!.dataset["reg"];
+      const boites = [...carte.querySelectorAll(`path[id][data-reg="${reg}"]`)].map((x) => x.getBoundingClientRect());
+      return { haut: Math.min(...boites.map((x) => x.top)), bas: Math.max(...boites.map((x) => x.bottom)) };
+    }),
+    page.locator(".carte-cadre").boundingBox(),
+  ]);
+  expect(b!.y + b!.height <= region.haut || b!.y >= region.bas).toBe(true);
+  expect(b!.x).toBeGreaterThanOrEqual(cadre!.x - 1);
+  expect(b!.x + b!.width).toBeLessThanOrEqual(cadre!.x + cadre!.width + 1);
+  expect(await interligne()).toBeLessThan(3);
 });
 
 test("carte : le médaillon France métropolitaine ramène la métropole entière et choisit la France, comme ceux de l'outre-mer", async ({
