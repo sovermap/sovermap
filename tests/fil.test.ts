@@ -436,9 +436,9 @@ describe("le texte sous le dessin répond d'une phrase entière, puis ne garde q
 });
 
 describe("la couche du siège dit ce que dit le fil", () => {
-  const couche7 = (servants: readonly Servant[], plus: Partial<Web>) => {
+  const page = (servants: readonly Servant[], plus: Partial<Web>, ris: string | null = null, iptoasn = ris) => {
     const r = site(servants, { adresses: [], reseaux: [], cnames: [], partiel: false, ...plus } as Partial<Web>);
-    const html = renderToStaticMarkup(
+    return renderToStaticMarkup(
       createElement(VueRadiographie, {
         r: {
           ...r,
@@ -467,8 +467,8 @@ describe("la couche du siège dit ce que dit le fil", () => {
           collecte: "2026-12-24",
           listes: [],
           dila: null,
-          iptoasn: null,
-          ris: null,
+          iptoasn,
+          ris,
           referentiels: { as: null, societes: null, cdn: null },
         },
         dates: { domaine: "2026-12-24", nom: "2026-12-24" },
@@ -477,6 +477,9 @@ describe("la couche du siège dit ce que dit le fil", () => {
         langue: "fr",
       }),
     );
+  };
+  const couche7 = (servants: readonly Servant[], plus: Partial<Web>) => {
+    const html = page(servants, plus);
     const debut = html.lastIndexOf("<li", html.indexOf("Le pays du siège"));
     return lisible(html.slice(debut, html.indexOf("Le CDN", debut)).replaceAll(/<[^>]+>/g, " "));
   };
@@ -493,6 +496,12 @@ describe("la couche du siège dit ce que dit le fil", () => {
     );
     expect(texte.match(/Niveau : confirmé/g)).toHaveLength(1);
     expect(texte).toMatch(/Royaume-Uni.*Niveau : confirmé.*États-Unis.*Niveau : probable/);
+  });
+  it("date chacune des deux sources du réseau : la copie d'IPtoASN n'a pas l'âge du RIS du jour", () => {
+    const texte = (ris: string | null, iptoasn: string | null) =>
+      lisible(page([[HEBERGE, proche, "confirmé"]], {}, ris, iptoasn).replaceAll(/<[^>]+>/g, " "));
+    expect(texte("2026-12-23", "2026-11-20")).toContain("23 décembre 2026 (RIS), 20 novembre 2026 (IPtoASN)");
+    expect(texte("2026-12-23", null)).not.toContain("(RIS)");
   });
   it("garde un seul niveau, en tête, quand tous les sièges ont celui du site", () => {
     const texte = couche7([[HEBERGE, proche, "confirmé"]], { niveau: "confirmé", horsUE: true });

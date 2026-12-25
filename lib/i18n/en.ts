@@ -130,9 +130,9 @@ export const en = {
       methode: "Method",
     },
     couverture: {
-      noms: "Names measured",
+      noms: "Names queried",
       domaines: "Domains",
-      dontEtat: "of which French government domains, with or without a website",
+      dontEtat: "including French government domains, with or without a website",
     },
     echecs: {
       noms: "Failed names",
@@ -279,7 +279,7 @@ export const en = {
       /** D.7: a sentence that explains, never a bare “answers not validated” (the glossary says what DNSSEC is). */
       dnssecOui: "DNSSEC: the zone’s answers could be verified.",
       dnssecNon:
-        "DNSSEC: the zone’s answers could not be verified. They are not signed, or their signature could not be checked. Sovermap does not judge this point.",
+        "DNSSEC: no verifiable signature guarantees that the zone’s answers were not altered on the way. Sovermap does not judge this point.",
       dnssecLien: "What is DNSSEC?",
       source: "DNS, the collection’s resolver",
     },
@@ -303,6 +303,7 @@ export const en = {
       aucun: "No network",
       enregistre: (pays: string) => `registered: ${pays}`,
       source: "IPtoASN and the RIPE NCC’s RIS",
+      dates: (ris: string, iptoasn: string) => `${ris} (RIS), ${iptoasn} (IPtoASN)`,
     },
     /** The same reasons in a few words, for a cell of a table (the territories' lists, the démarches). */
     raisonsCourtes: {
@@ -820,8 +821,8 @@ export const en = {
       } sites are confirmed by two sources. None of these sites changed operator: it is the evidence that ${monte ? "is new" : "was lost"}.`,
     avecLesRegles: (avant: string, apres: string) =>
       avant === apres
-        ? `With today’s rules, it would not have moved that day: ${apres}.`
-        : `With today’s rules, it would have gone that day from ${avant} to ${apres}.`,
+        ? `Under today’s rules, it would not have moved that day: ${apres}.`
+        : `Under today’s rules, it would have moved from ${avant} to ${apres} that day.`,
     barres: {
       date: (date: string) => `at least, on ${date}`,
       entre: (jours: string, bas: string, haut: string) =>

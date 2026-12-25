@@ -386,7 +386,7 @@ export function ouvertureDeLaCommune(
 
 /** The online services of the list. Each one counts once for each of its operators. */
 export function ouvertureDesDemarches(
-  demarches: readonly Pick<DemarcheServie, "mesure">[],
+  demarches: readonly (Pick<DemarcheServie, "mesure"> & Partial<Pick<DemarcheServie, "hote">>)[],
   societes: IndexSocietes,
   langue: Langue,
 ): Ouverture {
@@ -403,6 +403,7 @@ export function ouvertureDesDemarches(
   const z = zonesDe(mesurees.map(({ categorie, etat }) => ({ categorie, muet: etat !== "ok" })));
   const dedans = lieuxDe(z, langue).filter(({ lieu }) => lieu !== "horsUE");
   const nonMesurees = total - mesurees.length;
+  const sansAdresse = demarches.every(({ mesure: m, hote }) => m !== null || hote === null);
   return {
     cases: [
       mesure(mots(langue).demarches, total, langue),
@@ -417,7 +418,7 @@ export function ouvertureDesDemarches(
         : [sieges.phrase(dedans.map(({ ou, n }, i) => t.lieu(ou, compte(n, langue, total), i === 0)))]),
       ...(z.inconnus === 0 ? [] : [t.inconnues(compte(z.inconnus, langue), dedans.length === 0)]),
       ...(z.muets === 0 ? [] : [t.muettes(compte(z.muets, langue), dedans.length === 0 && z.inconnus === 0)]),
-      ...(nonMesurees === 0 ? [] : [t.nonMesurees(compte(nonMesurees, langue), nonMesurees === total)]),
+      ...(nonMesurees === 0 ? [] : [t.nonMesurees(compte(nonMesurees, langue), nonMesurees === total, sansAdresse)]),
     ],
   };
 }

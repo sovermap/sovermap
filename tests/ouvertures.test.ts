@@ -172,6 +172,7 @@ type Demarches = Parameters<typeof ouvertureDesDemarches>[0];
 const demarches = (n: number, categorie: Categorie, societes: readonly string[], etat = "ok"): Demarches =>
   Array.from({ length: n }, () => ({ mesure: { etat, categorie, societes } })) as unknown as Demarches;
 const NON_MESUREE: Demarches = [{ mesure: null }];
+const SANS_ADRESSE: Demarches = [{ mesure: null, hote: null }];
 const desDemarches =
   (...listes: readonly Demarches[]) =>
   (langue: Langue) =>
@@ -621,6 +622,12 @@ const CAS: readonly (readonly [string, (langue: Langue) => Ouverture, string, st
     "[Services in the list = 4] For three services, the DNS, the internet’s directory, gives no address. The last one is not measured.",
   ],
   [
+    "démarches · the list gives no address for the last ones",
+    desDemarches(demarches(3, "France", ["alpha"]), SANS_ADRESSE, SANS_ADRESSE),
+    "[Démarches de la liste = 5] [Premier exploitant = Alpha SAS (3 démarches)] [Siège hors de l’Union européenne = 0 démarche] Le siège retenu est en France pour trois démarches. Les deux autres ne sont pas mesurées : la liste ne donne pas d’adresse web utilisable.",
+    "[Services in the list = 5] [Main operator = Alpha SAS (3 services)] [Headquarters outside the European Union = 0 services] The reference headquarters is in France for three services. The other two are not measured: the list gives no usable web address.",
+  ],
+  [
     "démarches · none measured",
     desDemarches(NON_MESUREE, NON_MESUREE),
     "[Démarches de la liste = 2] Aucune n’est mesurée ce jour-là.",
@@ -769,8 +776,8 @@ const CAS: readonly (readonly [string, (langue: Langue) => Ouverture, string, st
   [
     "qualité · the whole list",
     deLaQualite(101986, 100, 1.69),
-    "[Noms interrogés, sous-domaines compris = 101 986] [Sans réponse = 1,69 %] Le 22 décembre 2026, Sovermap a interrogé toute sa liste. Voici comment cette collecte a été contrôlée, et l’âge de chacune de ses sources.",
-    "[Names queried, subdomains included = 101,986] [No answer = 1.69%] On 22 December 2026, Sovermap queried its whole list. Here is how this collection was checked, and the age of each of its sources.",
+    "[Noms interrogés, sous-domaines compris = 101 986] [Noms en échec = 1,69 %] Le 22 décembre 2026, Sovermap a interrogé toute sa liste. Voici comment cette collecte a été contrôlée, et l’âge de chacune de ses sources.",
+    "[Names queried, subdomains included = 101,986] [Failed names = 1.69%] On 22 December 2026, Sovermap queried its whole list. Here is how this collection was checked, and the age of each of its sources.",
   ],
   [
     "qualité · a part of the list, the failures not known",

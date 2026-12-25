@@ -2768,7 +2768,7 @@
   .liste-domaines {
     margin-block: -0.25rem;
     columns: 16rem auto;
-    column-gap: 2rem;
+    column-gap: 1.5rem;
     font-size: var(--text-sm);
     line-height: var(--ligne-sm);
   }
@@ -2781,7 +2781,7 @@
   /* A long name in one piece goes into the space between two columns, rather than leave its last letters on a second line. */
   @media (min-width: 62rem) {
     .liste-domaines li:has(.nb-long) {
-      margin-right: -1.5rem;
+      margin-right: -1rem;
     }
   }
 
@@ -3539,7 +3539,9 @@
     border-radius: var(--radius-plaque);
     font-size: var(--text-sm);
     line-height: var(--ligne-sm);
-    white-space: pre;
+    /* A long command goes to the next line, never past the edge where a phone hides it. */
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   /* The régions' borders of the territories' map (components/territoires/CarteDescente.tsx), marked more than the
@@ -4256,13 +4258,13 @@
   pointer-events: none;
 }
 .carte-choix-region .carte-trait {
-  stroke-width: 8px;
+  stroke-width: 6px;
 }
 .carte-terr[data-choix="dep"] .carte-choix-region .carte-trait {
   stroke-width: 4px;
 }
 .carte-choix-dep .carte-trait {
-  stroke-width: 9px;
+  stroke-width: 6px;
 }
 .carte-survol .carte-trait {
   stroke-width: 5px;

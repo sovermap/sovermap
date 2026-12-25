@@ -357,7 +357,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Le 17 mars 2026, la cour de surveillance du renseignement étranger, la FISC, avait permis à cette collecte de continuer un an de plus. Au 16 décembre, ses approbations devaient arriver à échéance le 17 mars 2027 (Nextgov, 16 décembre 2026).",
+            "Avant cette fin, le 17 mars 2026, la cour de surveillance du renseignement étranger, la FISC, avait permis à cette collecte de continuer un an de plus. Au 16 décembre, ses approbations devaient arriver à échéance le 17 mars 2027 (Nextgov, 16 décembre 2026).",
           ],
         },
         {
@@ -955,7 +955,7 @@ export const methode: PageDeTexte = soignee({
           liste: [
             ["Confirmé : pour chaque couche, au moins deux sources indépendantes concordent."],
             ["Indépendantes : deux sources qui ne viennent ni du même émetteur ni de la même base."],
-            ["Probable : une seule source, cohérente."],
+            ["Probable : une seule source le dit, et rien ne la contredit."],
             [
               "Non déterminé : les sources manquent ou se contredisent. Le désaccord est montré, et la raison aussi, quand la collecte la connaît. La part du « non déterminé » est publiée chaque jour.",
             ],
@@ -1627,7 +1627,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
           { lien: "la page d’accueil", vers: "/" },
           ", par exemple ",
           { valeur: "impots.gouv.fr" },
-          ". Chaque domaine mesuré a sa page, sa radiographie. Elle dit quel exploitant le sert, qui possède cet exploitant, et dans quels pays sont leurs sièges. Chaque fait y a sa source, sa date et son niveau de preuve. Un site absent des listes ouvertes que Sovermap utilise n’a pas de radiographie.",
+          ". Chaque domaine mesuré a sa page, sa radiographie. Elle dit quel exploitant le sert, qui possède cet exploitant, et dans quels pays sont leurs sièges. Chaque fait y a sa source, avec sa date ou son niveau de preuve. Un site absent des listes ouvertes que Sovermap utilise n’a pas de radiographie.",
         ],
       },
     ],
