@@ -39,7 +39,7 @@ export const NAVIGATEUR_FR = {
     collecte: (date: string) => `Collecte du ${date}`,
     tableau: "Les pays des sièges, en tableau",
     /** What the table's numbers count, above it: wider than the headline figure, which it must not be read as. */
-    tableauBase: `Un domaine compte ici dès que son site, ses serveurs de noms ou son courriel passent par un exploitant dont le siège retenu est dans ce pays. Il peut donc compter pour plusieurs pays. Un exploitant dont la maison mère n’est pas trouvée n’est rangé dans aucun pays, même si son propre siège est connu. Sa maison mère pourrait être ailleurs. Les résultats confirmés et probables sont réunis. Le chiffre du haut est plus strict${NBSP}: il ne compte que les sites, et seulement les résultats confirmés.`,
+    tableauBase: `Un domaine compte ici dès que son site, ses serveurs de noms ou son courriel passent par un exploitant dont le siège retenu est dans ce pays. Ce siège est le plus lointain des deux${NBSP}: celui de l’exploitant ou celui de sa maison mère. Un domaine peut donc compter pour plusieurs pays. Un exploitant dont la maison mère n’est pas trouvée n’est rangé dans aucun pays, même si son propre siège est connu. Sa maison mère pourrait être ailleurs. Les résultats confirmés et probables sont réunis. Le chiffre du haut est plus strict${NBSP}: il ne compte que les sites, et seulement les résultats confirmés.`,
     colonnes: {
       pays: "Pays du siège",
       domaines: "Domaines de l’État",
@@ -50,7 +50,7 @@ export const NAVIGATEUR_FR = {
     /** What the site shows and does not show (spec EX-25), in short; the whole text is the Method's first section. */
     limites: {
       titre: "Ce que Sovermap montre, et ce qu’il ne montre pas",
-      montre: `Pour chaque site de la liste, Sovermap montre qui le sert${NBSP}: son réseau, l’exploitant de ce réseau, sa maison mère et les pays de leurs sièges. Il montre aussi ses serveurs de noms et son courriel. Chaque fait a sa source, sa date et son niveau de preuve.`,
+      montre: `Pour chaque site de la liste, Sovermap montre qui le sert${NBSP}: son réseau, l’exploitant de ce réseau, sa maison mère et les pays de leurs sièges. Il montre aussi ses serveurs de noms et son courriel. Chaque fait a sa source et, selon le cas, sa date ou son niveau de preuve.`,
       neMontrePas:
         "Il ne montre pas où sont les serveurs, ni où sont gardées les données des usagers, ni si un site respecte la loi. Une dépendance n’est pas une faute (voir ",
       lien: "la méthode",
@@ -113,7 +113,7 @@ export const NAVIGATEUR_EN = {
     collecte: (date: string) => `Collection of ${date}`,
     tableau: "Countries of headquarters, as a table",
     tableauBase:
-      "A French government domain counts here if its site, its name servers or its email use an operator whose reference headquarters is in that country. It can therefore count for several countries. An operator whose parent company has not been found is placed in no country, even if its own headquarters is known. Its parent company could be elsewhere. Confirmed and probable results are counted together. The figure at the top is stricter: it counts websites only, and confirmed results only.",
+      "A French government domain counts here if its site, its name servers or its email use an operator whose reference headquarters is in that country. That is the farther from France of two: the operator’s or its parent company’s. A domain can therefore count for several countries. An operator whose parent company has not been found is placed in no country, even if its own headquarters is known. Its parent company could be elsewhere. Confirmed and probable results are counted together. The figure at the top is stricter: it counts websites only, and confirmed results only.",
     colonnes: {
       pays: "Country of headquarters",
       domaines: "Domains",
@@ -125,7 +125,7 @@ export const NAVIGATEUR_EN = {
     limites: {
       titre: "What Sovermap shows, and what it does not show",
       montre:
-        "For each site on the list, Sovermap shows who serves it: its network, the operator of that network, its parent company and the countries of their headquarters. It also shows its name servers and its email. Each fact has its source, its date and its level of proof.",
+        "For each site on the list, Sovermap shows who serves it: its network, the operator of that network, its parent company and the countries of their headquarters. It also shows its name servers and its email. Each fact has its source and, where it applies, its date or its level of proof.",
       neMontrePas:
         "It does not show where the servers are, where users’ data is kept, or whether a site complies with the law. A dependency is not a fault (see ",
       lien: "the method",

@@ -123,6 +123,8 @@ function Couche(props: {
   children: ReactNode;
   source: string;
   date: string | null;
+  /** The words of the date, when one day is not enough to say it. */
+  dateDite?: string;
   niveau: Niveau | null;
   m: Mots;
   /** Where the source is explained: its words become a link to it. */
@@ -155,7 +157,7 @@ function Couche(props: {
             </>
           )}
         </p>
-        {props.date === null ? null : <p>{t.champ(t.date, date(props.date))}</p>}
+        {props.date === null ? null : <p>{t.champ(t.date, props.dateDite ?? date(props.date))}</p>}
       </div>
     </li>
   );
@@ -389,7 +391,15 @@ export function VueRadiographie({
               </>
             )}
           </Couche>
-          <Couche m={mots} numero={4} titre={t.reseau.titre} source={t.reseau.source} date={s.ris} niveau={null}>
+          <Couche
+            m={mots}
+            numero={4}
+            titre={t.reseau.titre}
+            source={t.reseau.source}
+            date={s.ris ?? s.iptoasn}
+            dateDite={t.reseau.dates(s.ris && mots.date(s.ris), s.iptoasn && mots.date(s.iptoasn))}
+            niveau={null}
+          >
             {web === null || web.reseaux.length === 0 ? (
               <p>{t.reseau.aucun}</p>
             ) : (

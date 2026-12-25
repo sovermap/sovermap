@@ -17,7 +17,7 @@ Les données brutes de chaque jour sont publiées dans la branche `donnees` et d
 ## Principes
 
 - **Des faits, pas des jugements.** Le site décrit des dépendances, sans désigner de coupables. Il n’écrit jamais qu’un site est « conforme » ou non.
-- **Des preuves.** Chaque valeur a sa source, sa date et sa méthode. Quand les sources manquent ou se contredisent, le site écrit « non déterminé ».
+- **Des preuves.** Chaque valeur a sa source et sa méthode. Quand les sources manquent ou se contredisent, le site écrit « non déterminé ».
 - **Refaisable à la main.** La méthode donne les commandes (`Resolve-DnsName`, `nslookup`, `dig`) pour vérifier chaque mesure.
 - **Aucune géolocalisation.** Les pays sont ceux des sièges des sociétés, pas ceux des serveurs.
 - **Vie privée.** Aucun cookie, aucun traceur, aucun service tiers dans le navigateur.

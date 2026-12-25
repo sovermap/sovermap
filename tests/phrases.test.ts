@@ -181,7 +181,7 @@ describe("the first sentences of a site", () => {
       "a delivery network, and nothing seen behind it: the operator is then named again",
       site([[DIFFUSE, societe("Gamma Inc.", "US"), "confirmé"]], { niveau: "confirmé", horsUE: true }),
       "exemple.fr est diffusé par Gamma Inc., dont le siège est aux États-Unis. Ce réseau de diffusion (CDN) se place devant l’hébergeur d’origine, qui n’est pas visible. Gamma Inc. n’a pas de maison mère. Résultat confirmé : deux sources indépendantes donnent chaque fait.",
-      "exemple.fr is delivered by Gamma Inc., headquartered in the United States. This content delivery network (CDN) stands in front of the original host, which cannot be seen. Gamma Inc. has no parent company. Confirmed: two independent sources give each fact.",
+      "exemple.fr is delivered by Gamma Inc., headquartered in the United States. This content delivery network (CDN) stands in front of the origin host, which cannot be seen. Gamma Inc. has no parent company. Confirmed: two independent sources give each fact.",
     ],
     [
       "two operators of one country, nobody above them",

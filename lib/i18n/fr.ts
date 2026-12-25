@@ -128,7 +128,7 @@ export const fr = {
       methode: "Méthode",
     },
     couverture: {
-      noms: "Noms mesurés",
+      noms: "Noms interrogés",
       domaines: "Domaines",
       dontEtat: "dont domaines de l’État, avec ou sans site",
     },
@@ -158,7 +158,7 @@ export const fr = {
       etat: "État",
       /** What the collection says of a source's file, in words; a source it does not say is shown by its date alone. */
       etats: {
-        "du jour": "téléchargée pour cette collecte",
+        "du jour": "téléchargement de cette collecte",
         "de la semaine": "de la semaine",
         "de la veille": "de la veille",
         "en échec": "en échec",
@@ -286,7 +286,7 @@ export const fr = {
       valeur: (n: number) => (n === 1 ? "1 serveur de noms" : `${n}${NBSP}serveurs de noms`),
       /** D.7: a sentence that explains, never a bare « réponses non validées » (the glossary says what DNSSEC is). */
       dnssecOui: `DNSSEC${NBSP}: les réponses de la zone ont pu être vérifiées.`,
-      dnssecNon: `DNSSEC${NBSP}: les réponses de la zone n’ont pas pu être vérifiées. Elles ne sont pas signées, ou leur signature n’a pas pu être vérifiée. Sovermap ne juge pas ce point.`,
+      dnssecNon: `DNSSEC${NBSP}: aucune signature vérifiable ne garantit que les réponses de la zone n’ont pas été modifiées en route. Sovermap ne juge pas ce point.`,
       dnssecLien: `Qu’est-ce que DNSSEC${NBSP}?`,
       source: "DNS, résolveur de la collecte",
     },
@@ -312,6 +312,9 @@ export const fr = {
       aucun: "Aucun réseau",
       enregistre: (pays: string) => `enregistré${NBSP}: ${pays}`,
       source: "IPtoASN et RIS du RIPE\u00a0NCC",
+      /** The two sources have two dates: the day's RIS, and the last copy of IPtoASN, read by hand. */
+      dates: (ris: string | null, iptoasn: string | null) =>
+        [...(ris === null ? [] : [`${ris} (RIS)`]), ...(iptoasn === null ? [] : [`${iptoasn} (IPtoASN)`])].join(", "),
     },
     /** The same reasons in a few words, for a cell of a table (the territories' lists, the démarches). */
     raisonsCourtes: {

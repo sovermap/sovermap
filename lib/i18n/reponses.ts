@@ -190,7 +190,7 @@ export const REPONSES_FR = {
     domaines: "Domaines d’organismes publics servis",
     deLEtat: "Dont domaines de l’État",
     noms: "Noms interrogés, sous-domaines compris",
-    sansReponse: "Sans réponse",
+    sansReponse: "Noms en échec",
     /** The operator that serves the most, the only one, the two that come first together (or that are alone). */
     premier: "Premier exploitant",
     seul: "Seul exploitant",
@@ -213,7 +213,7 @@ export const REPONSES_FR = {
     /** Beside the number of those outside the Union: their share of all the measured sites, when it says something, and how well it is proven. */
     part: (pourcent: string) => `${pourcent} des sites mesurés`,
     preuve: {
-      sites: ["confirmé ou probable", "confirmés ou probables"],
+      sites: ["confirmé ou probable", `confirmés ou${NBSP}probables`],
       demarches: ["confirmée ou probable", "confirmées ou probables"],
     },
     /** A company alone in its cartouche, its parent not found; `horsUE`: its own headquarters is enough to say the zone. */
@@ -406,12 +406,13 @@ export const REPONSES_FR = {
       } n’est pas connu${NBSP}: les mesures et les sources ne suffisent pas à le dire.`,
     muettes: ({ n, texte }: Compte, debut: boolean) =>
       `Pour ${n === 1 ? (debut ? "une démarche" : "une autre") : `${texte}${NBSP}${debut ? "démarches" : "autres"}`}, le DNS, l’annuaire d’Internet, ne donne aucune adresse.`,
-    nonMesurees: ({ n, texte }: Compte, toutes: boolean) =>
+    /** `sansAdresse`: the list gives no usable web address for any of them, which is why they are not measured. */
+    nonMesurees: ({ n, texte }: Compte, toutes: boolean, sansAdresse: boolean) =>
       toutes
         ? "Aucune n’est mesurée ce jour-là."
-        : n === 1
-          ? "La dernière n’est pas mesurée."
-          : `Les ${texte} autres ne sont pas mesurées.`,
+        : `${n === 1 ? "La dernière n’est pas mesurée" : `Les ${texte} autres ne sont pas mesurées`}${
+            sansAdresse ? `${NBSP}: la liste ne donne pas d’adresse web utilisable` : ""
+          }.`,
   },
   societes: {
     role: "Tous servent des domaines d’organismes publics mesurés, pour leur site, leurs serveurs de noms ou leur courriel.",
@@ -486,7 +487,7 @@ const dontEtatEn = (total: Compte, etat: Compte): string =>
 export const REPONSES_EN: Dictionnaire["reponses"] = {
   morceaux: { servis: servisEn, dontEtat: dontEtatEn },
   siegeRetenu:
-    "The reference headquarters is the farther of two: the operator’s or its parent company’s. From nearest to farthest: France, the rest of the European Union, the rest of Europe, the rest of the world. A French company in a foreign group therefore counts as foreign. So does a foreign company in a French group.",
+    "The reference headquarters is the farther from France of two: the operator’s or its parent company’s. From nearest to farthest: France, the rest of the European Union, the rest of Europe, the rest of the world. A French company in a foreign group therefore counts as foreign. So does a foreign company in a French group.",
   natures: {
     administration: "a French government body",
     gip: "a French public consortium (groupement d’intérêt public, GIP)",
@@ -519,7 +520,7 @@ export const REPONSES_EN: Dictionnaire["reponses"] = {
       `The site also uses a network whose operator is not known yet${
         indetermine ? ", so the result stays undetermined" : ""
       }.`,
-    cdn: "This content delivery network (CDN) stands in front of the original host, which cannot be seen.",
+    cdn: "This content delivery network (CDN) stands in front of the origin host, which cannot be seen.",
     mereMemePays: (qui: string | null, mere: string, ou: string) =>
       `${qui ?? "This operator"} and its parent company, ${mere}, are both headquartered ${ou}.`,
     mereAilleurs: (qui: string | null, mere: string, ou: string) =>
@@ -583,7 +584,7 @@ export const REPONSES_EN: Dictionnaire["reponses"] = {
       controle: (qui: string, par: string) => `${qui}, controlled by ${par}`,
       sansMere: (qui: string) => `${qui}, whose parent company is not known`,
       mereNonTrouvee: (qui: string) => `${qui}, whose parent company, if there is one, has not been found`,
-      cdn: "The original host cannot be seen.",
+      cdn: "The origin host cannot be seen.",
       desaccord: (domaine: string) =>
         `For ${domaine}, two measurements of the same day do not give the same answer: Sovermap does not choose between them.`,
       plusieurs: "The page gives the parent company of each.",
@@ -604,7 +605,7 @@ export const REPONSES_EN: Dictionnaire["reponses"] = {
     domaines: "French public-sector domains served",
     deLEtat: "Of these, government domains",
     noms: "Names queried, subdomains included",
-    sansReponse: "No answer",
+    sansReponse: "Failed names",
     premier: "Main operator",
     seul: "Only operator",
     egalite: (seuls: boolean) => (seuls ? "Two operators, tied" : "Main operators, tied"),
@@ -781,10 +782,12 @@ export const REPONSES_EN: Dictionnaire["reponses"] = {
       } is not known: the measurements and the sources are not enough to tell.`,
     muettes: ({ n, texte }: Compte, debut: boolean) =>
       `For ${n === 1 ? (debut ? "one service" : "one other") : `${texte} ${debut ? "services" : "others"}`}, the DNS, the internet’s directory, gives no address.`,
-    nonMesurees: ({ n, texte }: Compte, toutes: boolean) =>
+    nonMesurees: ({ n, texte }: Compte, toutes: boolean, sansAdresse: boolean) =>
       toutes
         ? "None of them is measured that day."
-        : `The ${n === 1 ? "last one is" : `other ${texte} are`} not measured.`,
+        : `The ${n === 1 ? "last one is" : `other ${texte} are`} not measured${
+            sansAdresse ? ": the list gives no usable web address" : ""
+          }.`,
   },
   societes: {
     role: "All of them serve measured French public-sector domains, for their website, name servers or email.",

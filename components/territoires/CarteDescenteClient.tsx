@@ -416,20 +416,40 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
     // force the page's style and layout there, and the frame would do them again after the choice's own changes.
     let placement = 0;
     let dernierPointeur = { x: 0, y: 0 };
+    /** The shapes of the territory that a finger chose: the bubble stands beside them, never on them. */
+    let touchees: readonly Element[] = [];
     const placerBulle = () => {
       placement = 0;
       if (bubble.hidden) return;
       const r = cadre.getBoundingClientRect();
-      const px = Math.min(Math.max(dernierPointeur.x - r.left + 14, 0), Math.max(0, r.width - bubble.offsetWidth));
+      // The room inside the frame's border, where the bubble is placed from.
+      const place = Math.max(0, cadre.clientWidth - bubble.offsetWidth);
+      if (touchees.length > 0) {
+        const boites = touchees.map((f) => f.getBoundingClientRect());
+        const [haut, bas] = [Math.min(...boites.map((b) => b.top)), Math.max(...boites.map((b) => b.bottom))];
+        const milieu = (Math.min(...boites.map((b) => b.left)) + Math.max(...boites.map((b) => b.right))) / 2;
+        const auDessus = haut - r.top - bubble.offsetHeight - 6;
+        const dessous = bas - r.top + 6;
+        const fin = (zoneMedaillons?.getBoundingClientRect().top ?? r.bottom) - r.top - bubble.offsetHeight - 4;
+        const y = auDessus >= 0 ? auDessus : dessous <= fin ? dessous : null;
+        // A territory that fills the frame leaves no room beside it: the bubble is then the pointer's.
+        if (y !== null) {
+          const x = Math.min(Math.max(milieu - r.left - bubble.offsetWidth / 2, 0), place);
+          bubble.style.transform = `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px)`;
+          return;
+        }
+      }
+      const px = Math.min(Math.max(dernierPointeur.x - r.left + 14, 0), place);
       // Above the pointer, and above the row of medallions: the bubble never hides the ones beside.
       const rangee = zoneMedaillons?.getBoundingClientRect();
       const bas = rangee !== undefined && dernierPointeur.y >= rangee.top ? rangee.top - 4 : dernierPointeur.y - 12;
       const py = Math.max(0, bas - r.top - bubble.offsetHeight);
       bubble.style.transform = `translate(${px.toFixed(0)}px, ${py.toFixed(0)}px)`;
     };
-    const montrerBulle = (texte: string, e: PointerEvent) => {
+    const montrerBulle = (texte: string, e: PointerEvent, codes: readonly string[] = []) => {
       bubble.textContent = texte;
       bubble.hidden = false;
+      touchees = formes.filter((f) => codes.includes(f.dataset["dep"] ?? "") && svg.contains(f));
       dernierPointeur = { x: e.clientX, y: e.clientY };
       if (placement === 0) placement = window.requestAnimationFrame(placerBulle);
     };
@@ -537,6 +557,11 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       else montrerBulle(texteDeLaBulle(info.x), e);
     };
     let dernierType = "mouse";
+    /**
+     * What made a click: the pointer that went down just before it. The click itself is not to be trusted (WebKit calls a
+     * tap's click a mouse's); without a detail, it comes from the keyboard.
+     */
+    const typeDuClic = (e: MouseEvent) => (e.detail === 0 ? "" : dernierType);
     const surPointeurBas = (e: PointerEvent) => {
       dernierType = e.pointerType;
       pointeurs.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -594,17 +619,18 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       const code = cible?.dataset["dep"];
       const dep = code === undefined ? undefined : depParCode.get(code);
       if (dep === undefined) return;
-      if ((e as PointerEvent).pointerType === "mouse") {
+      if (typeDuClic(e) === "mouse") {
         window.clearTimeout(clicEnAttente);
         clicEnAttente = window.setTimeout(() => choisirForme(dep), DELAI_DOUBLE_CLIC);
         return;
       }
       choisirForme(dep);
       // A tap shows the figure where it landed, for a moment, and goes nowhere.
-      if ((e as PointerEvent).pointerType === "touch") {
+      if (typeDuClic(e) === "touch") {
         const info = cible === null ? null : territoireDe(cible);
         if (info !== null) {
-          montrerBulle(texteDeLaBulle(info.x), e as PointerEvent);
+          // Under a finger, the name then its figures, on two short lines: the frame of a phone is narrow.
+          montrerBulle(texteDeLaBulle(info.x).replace(": ", ":\n"), e as PointerEvent, info.codes);
           window.clearTimeout(bulleEnAttente);
           bulleEnAttente = window.setTimeout(cacherBulle, 2600);
         }
@@ -618,7 +644,7 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       const m = e.target instanceof Element ? e.target.closest<HTMLElement>(".carte-medaillon") : null;
       if (m?.dataset["medaillon"] === METROPOLE) {
         setChoix({ region: null, dep: null, ouvert: false }, true);
-        if ((e as PointerEvent).pointerType === "touch") {
+        if (typeDuClic(e) === "touch") {
           montrerBulle(t.carte.metropole, e as PointerEvent);
           window.clearTimeout(bulleEnAttente);
           bulleEnAttente = window.setTimeout(cacherBulle, 2600);
@@ -628,7 +654,7 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       const dep = depParCode.get(m?.dataset["medaillon"] ?? "");
       if (dep === undefined) return;
       choisirForme(dep);
-      if ((e as PointerEvent).pointerType === "touch") {
+      if (typeDuClic(e) === "touch") {
         montrerBulle(texteDeLaBulle(dep), e as PointerEvent);
         window.clearTimeout(bulleEnAttente);
         bulleEnAttente = window.setTimeout(cacherBulle, 2600);

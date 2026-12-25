@@ -86,7 +86,7 @@ Une dépendance n'est pas une faute, et Sovermap ne juge jamais la légalité d'
 
 ## 4. La chaîne des couches
 
-Chaque couche donne sa valeur, sa source, sa date et son niveau de preuve (§ 5).
+Chaque couche donne sa valeur, sa source et, selon la couche, sa date ou son niveau de preuve (§ 5).
 
 ### Couche 1 — Le domaine
 - Valeur : le nom, son type (commune, ministère…), son organisme et son ministère quand ils sont connus, la liste d'origine.

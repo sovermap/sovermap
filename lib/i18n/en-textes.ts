@@ -297,7 +297,7 @@ const SECTION_GLOSSAIRE: Section = {
           "Parent company not found: the operator is known, but Sovermap has not found its parent company. The site is then counted apart, because the operator’s country does not tell us the parent company’s. One exception: if the operator itself is headquartered outside the European Union, the site is counted as outside the EU. But this operator is placed in no country: its parent company could be elsewhere.",
         ],
         [
-          "Reference headquarters: the farther of two, the operator’s or its parent company’s. From nearest to farthest: France, the rest of the European Union, the rest of Europe, the rest of the world. It is never the location of the servers.",
+          "Reference headquarters: the farther from France of two, the operator’s or its parent company’s. From nearest to farthest: France, the rest of the European Union, the rest of Europe, the rest of the world. It is never the location of the servers.",
         ],
         [
           "CDN (content delivery network): a network placed in front of a site, which serves it to visitors from its own servers.",
@@ -307,7 +307,7 @@ const SECTION_GLOSSAIRE: Section = {
           "Delivered by: the site’s address leads to a CDN run by this company. From outside, the host behind it cannot be seen.",
         ],
         ["Confirmed: at least two independent sources say the same thing."],
-        ["Probable: only one source says it, and nothing contradicts it."],
+        ["Probable: only one source says it, and no other says the opposite."],
         [
           "Independent sources: two sources that share neither their author nor their database. To say who owns a company, the company and its group count as one source. Another one is then needed, from outside: an authority’s decision, another group’s accounts, or an official register that itself establishes the ownership. What the company declares to a register does not count. Nor do audited accounts: the auditor gives an opinion on the accounts as a whole, not on this link.",
         ],
@@ -367,12 +367,12 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "That section ended on 12 June 2026. It was due to end on 30 April, but a law had pushed that date back (Public Law 119-87 of 30 April 2026). Orders and authorisations already given still remain valid until they end, at most one year after they were issued. Providers that comply with them keep their legal protections (Congressional Research Service, 2026).",
+            "That section ended on 12 June 2026. It was due to end on 30 April, but a law had pushed that date back (Public Law 119-87 of 30 April 2026). Orders and authorisations already given remain valid until they end, at most one year after they were issued. Providers that comply with them keep their legal protections (Congressional Research Service, 2026).",
           ],
         },
         {
           paragraphe: [
-            "On 17 March 2026, the Foreign Intelligence Surveillance Court, or FISC, had allowed this collection to continue for another year. As of 16 December, its approvals were due to end on 17 March 2027 (Nextgov, 16 December 2026).",
+            "On 17 March 2026, before that section ended, the Foreign Intelligence Surveillance Court, or FISC, had allowed this collection to continue for another year. As of 16 December, its approvals were due to end on 17 March 2027 (Nextgov, 16 December 2026).",
           ],
         },
         {
@@ -432,7 +432,7 @@ export const pourquoi: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Article 31 of loi n° 2024-449, the French law of 21 May 2024, protects data of particular sensitivity. The state administration, its agencies and certain groupings must make sure that the cloud service protects it against any access by public authorities of third countries. The one exception is access that EU law or the law of a Member State allows (report 3054 of the National Assembly, 8 July 2026). The article does not cover local authorities. A bill would extend it to regions, départements and communes of more than 30,000 inhabitants, among others (report 2522 of the National Assembly, 25 February 2026).",
+            "Article 31 of loi n° 2024-449, the French law of 21 May 2024, protects data of particular sensitivity. The state administration, its agencies and certain public consortiums must make sure that the cloud service protects it against any access by public authorities of third countries. The one exception is access that EU law or the law of a Member State allows (report 3054 of the National Assembly, 8 July 2026). The article does not cover local authorities. A bill would extend it to regions, départements and communes of more than 30,000 inhabitants, among others (report 2522 of the National Assembly, 25 February 2026).",
           ],
         },
         {
@@ -447,7 +447,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "A SecNumCloud qualification from ANSSI, the French cybersecurity agency, covers a designated service, not a company. One decision finds, for an infrastructure service, that it offers, among other things, protection against non-European law (decision 3395/ANSSI/SDE/NP of 31 July 2026, SecNumCloud 3.2 framework).",
+            "A SecNumCloud qualification from ANSSI, the French cybersecurity agency, covers a designated service, not a company. One decision finds that an infrastructure service offers, among other things, protection against non-European law (decision 3395/ANSSI/SDE/NP of 31 July 2026, SecNumCloud 3.2 framework).",
           ],
         },
         {
@@ -866,7 +866,7 @@ export const methode: PageDeTexte = soignee({
             ["Where users’ data is stored."],
             ["The state’s internal systems."],
             ["Whether a site complies with the law."],
-            ["Which cloud service a site uses, nor whether it is SecNumCloud-qualified: the DNS does not show it."],
+            ["Which cloud service a site uses, or whether it is SecNumCloud-qualified: the DNS does not show it."],
             ["The origin host of a site placed behind a CDN. It is marked “not observable”."],
           ],
         },
@@ -946,13 +946,13 @@ export const methode: PageDeTexte = soignee({
               "Its ultimate parent company, at the very top of the chain of ownership. It is looked up with GLEIF, which manages the global identifiers of companies (LEI), then in an official register or the group’s annual report.",
             ],
             [
-              "The country of each one’s headquarters. A site depends on a headquarters outside the European Union as soon as the company that serves it, or its ultimate parent company, is based there. Its category follows the farther of the two: that is the reference headquarters.",
+              "The country of each one’s headquarters. A site depends on a headquarters outside the European Union if the company that serves it, or its ultimate parent company, is based there. Its category follows the farther of the two: that is the reference headquarters.",
             ],
             [
               "SecNumCloud: does the company have at least one qualified offering? This does not mean that the site uses it.",
             ],
             [
-              "The CDN in front of the site. It is recognised by an alias, by its official list of addresses or by its network. Its operator is the company its documents name. Here too, it takes a second source to confirm.",
+              "The CDN in front of the site. It is recognised by an alias, by its official list of addresses or by its network. Its operator is the company named in its documents. Here too, it takes a second source to confirm.",
             ],
             ["The domain’s email. It does not count in the figure on the home page."],
           ],
@@ -967,7 +967,7 @@ export const methode: PageDeTexte = soignee({
           liste: [
             ["Confirmed: for each layer, at least two independent sources agree."],
             ["Independent: two sources that come neither from the same issuer nor from the same database."],
-            ["Probable: a single source, consistent."],
+            ["Probable: only one source says it, and no other says the opposite."],
             [
               "Undetermined: the sources are missing or contradict each other. The disagreement is shown, and so is the reason, when the collection knows it. The share of “undetermined” is published every day.",
             ],
@@ -1511,7 +1511,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
       },
       {
         paragraphe: [
-          "The next questions count every French government site that answers, which is more. The ",
+          "The next questions count every French government site that answers, a larger number. The ",
           { lien: "Companies and public bodies", vers: "/en/societes" },
           " page lists every operator of the domains measured. The ",
           { lien: "Ministries", vers: "/en/ministeres" },
@@ -1529,7 +1529,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
         paragraphe: [
           "This count covers both the confirmed results and the probable ones. The page for the ",
           { lien: "United States", vers: "/en/pays/etats-unis" },
-          " also counts name servers and email, for all public bodies, so its totals are larger. It lists these operators. The page of each one gives its domains.",
+          " also counts name servers and email, for all public bodies, so its totals are larger. It lists these operators. Each operator’s page lists its domains.",
         ],
       },
     ],
@@ -1639,7 +1639,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
           { lien: "the home page", vers: "/en" },
           ", for example ",
           { valeur: "impots.gouv.fr" },
-          ". Every measured domain has its own page, its hosting profile: in English for French government sites, in French only for the others. It says which operator serves the site, who owns that operator, and where both have their headquarters. Each fact comes with its source, its date and its level of proof. A site that is not on the open lists Sovermap uses has no profile.",
+          ". Every measured domain has its own page, its hosting profile: in English for French government sites, in French only for the others. It says which operator serves the site, who owns that operator, and where both have their headquarters. Each fact comes with its source and, where it applies, its date or its level of proof. A site that is not on the open lists Sovermap uses has no profile.",
         ],
       },
     ],
