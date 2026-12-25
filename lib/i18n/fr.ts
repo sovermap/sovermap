@@ -158,7 +158,7 @@ export const fr = {
       etat: "État",
       /** What the collection says of a source's file, in words; a source it does not say is shown by its date alone. */
       etats: {
-        "du jour": "téléchargement du jour",
+        "du jour": "téléchargement de cette collecte",
         "de la semaine": "de la semaine",
         "de la veille": "de la veille",
         "en échec": "en échec",
@@ -313,7 +313,8 @@ export const fr = {
       enregistre: (pays: string) => `enregistré${NBSP}: ${pays}`,
       source: "IPtoASN et RIS du RIPE\u00a0NCC",
       /** The two sources have two dates: the day's RIS, and the last copy of IPtoASN, read by hand. */
-      dates: (ris: string, iptoasn: string) => `${ris} (RIS), ${iptoasn} (IPtoASN)`,
+      dates: (ris: string | null, iptoasn: string | null) =>
+        [...(ris === null ? [] : [`${ris} (RIS)`]), ...(iptoasn === null ? [] : [`${iptoasn} (IPtoASN)`])].join(", "),
     },
     /** The same reasons in a few words, for a cell of a table (the territories' lists, the démarches). */
     raisonsCourtes: {

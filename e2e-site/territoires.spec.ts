@@ -944,8 +944,12 @@ test("carte : la bulle tient sur une ligne sous la souris ; sous un doigt, elle 
   const bulle = page.locator(".carte-bulle");
   const interligne = () => bulle.evaluate((b) => b.clientHeight / parseFloat(getComputedStyle(b).lineHeight));
   if (!telephone(testInfo)) {
-    await page.locator("#t-21").hover();
-    await expect(bulle).toBeVisible();
+    // Moved again until the map answers: on a busy machine the mouse can come before the map listens to it.
+    await expect(async () => {
+      await page.mouse.move(0, 0);
+      await page.locator("#t-21").hover();
+      await expect(bulle).toBeVisible({ timeout: 500 });
+    }).toPass();
     // One line and its two half-line margins.
     expect(await interligne()).toBeLessThan(2);
     return;

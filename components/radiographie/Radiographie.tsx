@@ -396,10 +396,8 @@ export function VueRadiographie({
             numero={4}
             titre={t.reseau.titre}
             source={t.reseau.source}
-            date={s.ris}
-            {...(s.ris === null || s.iptoasn === null
-              ? {}
-              : { dateDite: t.reseau.dates(mots.date(s.ris), mots.date(s.iptoasn)) })}
+            date={s.ris ?? s.iptoasn}
+            dateDite={t.reseau.dates(s.ris && mots.date(s.ris), s.iptoasn && mots.date(s.iptoasn))}
             niveau={null}
           >
             {web === null || web.reseaux.length === 0 ? (

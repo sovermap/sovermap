@@ -294,7 +294,7 @@ const SECTION_GLOSSAIRE: Section = {
           "Diffusé par : l’adresse du site mène à un CDN, tenu par cette société. De l’extérieur, on ne voit pas l’hébergeur placé derrière.",
         ],
         ["Confirmé : au moins deux sources indépendantes disent la même chose."],
-        ["Probable : une seule source le dit, et rien ne la contredit."],
+        ["Probable : une seule source le dit, et aucune autre ne dit le contraire."],
         [
           "Sources indépendantes : deux sources qui n’ont ni le même auteur, ni la même base de données. Pour dire à qui appartient une société, elle et son groupe ne comptent que pour une source. Il en faut alors une autre, extérieure : la décision d’une autorité, les comptes d’un autre groupe, ou un registre officiel qui constate lui-même la détention. Ce que la société déclare à un registre ne compte pas. Des comptes certifiés non plus : l’auditeur juge les comptes dans leur ensemble, pas ce lien.",
         ],
@@ -357,7 +357,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Avant cette fin, le 17 mars 2026, la cour de surveillance du renseignement étranger, la FISC, avait permis à cette collecte de continuer un an de plus. Au 16 décembre, ses approbations devaient arriver à échéance le 17 mars 2027 (Nextgov, 16 décembre 2026).",
+            "Le 17 mars 2026, avant cette fin, la cour de surveillance du renseignement étranger, la FISC, avait permis à cette collecte de continuer un an de plus. Au 16 décembre, ses approbations devaient arriver à échéance le 17 mars 2027 (Nextgov, 16 décembre 2026).",
           ],
         },
         {
@@ -955,7 +955,7 @@ export const methode: PageDeTexte = soignee({
           liste: [
             ["Confirmé : pour chaque couche, au moins deux sources indépendantes concordent."],
             ["Indépendantes : deux sources qui ne viennent ni du même émetteur ni de la même base."],
-            ["Probable : une seule source le dit, et rien ne la contredit."],
+            ["Probable : une seule source le dit, et aucune autre ne dit le contraire."],
             [
               "Non déterminé : les sources manquent ou se contredisent. Le désaccord est montré, et la raison aussi, quand la collecte la connaît. La part du « non déterminé » est publiée chaque jour.",
             ],
@@ -1627,7 +1627,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
           { lien: "la page d’accueil", vers: "/" },
           ", par exemple ",
           { valeur: "impots.gouv.fr" },
-          ". Chaque domaine mesuré a sa page, sa radiographie. Elle dit quel exploitant le sert, qui possède cet exploitant, et dans quels pays sont leurs sièges. Chaque fait y a sa source, avec sa date ou son niveau de preuve. Un site absent des listes ouvertes que Sovermap utilise n’a pas de radiographie.",
+          ". Chaque domaine mesuré a sa page, sa radiographie. Elle dit quel exploitant le sert, qui possède cet exploitant, et dans quels pays sont leurs sièges. Chaque fait y a sa source et, selon le cas, sa date ou son niveau de preuve. Un site absent des listes ouvertes que Sovermap utilise n’a pas de radiographie.",
         ],
       },
     ],

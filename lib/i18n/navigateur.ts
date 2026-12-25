@@ -50,7 +50,7 @@ export const NAVIGATEUR_FR = {
     /** What the site shows and does not show (spec EX-25), in short; the whole text is the Method's first section. */
     limites: {
       titre: "Ce que Sovermap montre, et ce qu’il ne montre pas",
-      montre: `Pour chaque site de la liste, Sovermap montre qui le sert${NBSP}: son réseau, l’exploitant de ce réseau, sa maison mère et les pays de leurs sièges. Il montre aussi ses serveurs de noms et son courriel. Chaque fait a sa source, avec sa date ou son niveau de preuve.`,
+      montre: `Pour chaque site de la liste, Sovermap montre qui le sert${NBSP}: son réseau, l’exploitant de ce réseau, sa maison mère et les pays de leurs sièges. Il montre aussi ses serveurs de noms et son courriel. Chaque fait a sa source et, selon le cas, sa date ou son niveau de preuve.`,
       neMontrePas:
         "Il ne montre pas où sont les serveurs, ni où sont gardées les données des usagers, ni si un site respecte la loi. Une dépendance n’est pas une faute (voir ",
       lien: "la méthode",
@@ -125,7 +125,7 @@ export const NAVIGATEUR_EN = {
     limites: {
       titre: "What Sovermap shows, and what it does not show",
       montre:
-        "For each site on the list, Sovermap shows who serves it: its network, the operator of that network, its parent company and the countries of their headquarters. It also shows its name servers and its email. Each fact has its source, and its date or its level of proof.",
+        "For each site on the list, Sovermap shows who serves it: its network, the operator of that network, its parent company and the countries of their headquarters. It also shows its name servers and its email. Each fact has its source and, where it applies, its date or its level of proof.",
       neMontrePas:
         "It does not show where the servers are, where users’ data is kept, or whether a site complies with the law. A dependency is not a fault (see ",
       lien: "the method",

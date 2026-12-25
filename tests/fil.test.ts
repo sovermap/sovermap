@@ -501,7 +501,9 @@ describe("la couche du siège dit ce que dit le fil", () => {
     const texte = (ris: string | null, iptoasn: string | null) =>
       lisible(page([[HEBERGE, proche, "confirmé"]], {}, ris, iptoasn).replaceAll(/<[^>]+>/g, " "));
     expect(texte("2026-12-23", "2026-11-20")).toContain("23 décembre 2026 (RIS), 20 novembre 2026 (IPtoASN)");
-    expect(texte("2026-12-23", null)).not.toContain("(RIS)");
+    expect(texte("2026-12-23", null)).toContain("Date : 23 décembre 2026 (RIS)");
+    expect(texte(null, "2026-11-20")).toContain("Date : 20 novembre 2026 (IPtoASN)");
+    expect(texte(null, null)).not.toMatch(/\(RIS\)|\(IPtoASN\)/);
   });
   it("garde un seul niveau, en tête, quand tous les sièges ont celui du site", () => {
     const texte = couche7([[HEBERGE, proche, "confirmé"]], { niveau: "confirmé", horsUE: true });

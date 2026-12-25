@@ -303,7 +303,8 @@ export const en = {
       aucun: "No network",
       enregistre: (pays: string) => `registered: ${pays}`,
       source: "IPtoASN and the RIPE NCC’s RIS",
-      dates: (ris: string, iptoasn: string) => `${ris} (RIS), ${iptoasn} (IPtoASN)`,
+      dates: (ris: string | null, iptoasn: string | null) =>
+        [...(ris === null ? [] : [`${ris} (RIS)`]), ...(iptoasn === null ? [] : [`${iptoasn} (IPtoASN)`])].join(", "),
     },
     /** The same reasons in a few words, for a cell of a table (the territories' lists, the démarches). */
     raisonsCourtes: {

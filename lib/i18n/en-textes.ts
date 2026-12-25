@@ -307,7 +307,7 @@ const SECTION_GLOSSAIRE: Section = {
           "Delivered by: the site’s address leads to a CDN run by this company. From outside, the host behind it cannot be seen.",
         ],
         ["Confirmed: at least two independent sources say the same thing."],
-        ["Probable: only one source says it, and nothing contradicts it."],
+        ["Probable: only one source says it, and no other says the opposite."],
         [
           "Independent sources: two sources that share neither their author nor their database. To say who owns a company, the company and its group count as one source. Another one is then needed, from outside: an authority’s decision, another group’s accounts, or an official register that itself establishes the ownership. What the company declares to a register does not count. Nor do audited accounts: the auditor gives an opinion on the accounts as a whole, not on this link.",
         ],
@@ -372,7 +372,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Before it ended, on 17 March 2026, the Foreign Intelligence Surveillance Court, or FISC, had allowed this collection to continue for another year. As of 16 December, its approvals were due to end on 17 March 2027 (Nextgov, 16 December 2026).",
+            "On 17 March 2026, before that section ended, the Foreign Intelligence Surveillance Court, or FISC, had allowed this collection to continue for another year. As of 16 December, its approvals were due to end on 17 March 2027 (Nextgov, 16 December 2026).",
           ],
         },
         {
@@ -967,7 +967,7 @@ export const methode: PageDeTexte = soignee({
           liste: [
             ["Confirmed: for each layer, at least two independent sources agree."],
             ["Independent: two sources that come neither from the same issuer nor from the same database."],
-            ["Probable: only one source says so, and nothing contradicts it."],
+            ["Probable: only one source says it, and no other says the opposite."],
             [
               "Undetermined: the sources are missing or contradict each other. The disagreement is shown, and so is the reason, when the collection knows it. The share of “undetermined” is published every day.",
             ],
@@ -1639,7 +1639,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
           { lien: "the home page", vers: "/en" },
           ", for example ",
           { valeur: "impots.gouv.fr" },
-          ". Every measured domain has its own page, its hosting profile: in English for French government sites, in French only for the others. It says which operator serves the site, who owns that operator, and where both have their headquarters. Each fact comes with its source, and with its date or its level of proof. A site that is not on the open lists Sovermap uses has no profile.",
+          ". Every measured domain has its own page, its hosting profile: in English for French government sites, in French only for the others. It says which operator serves the site, who owns that operator, and where both have their headquarters. Each fact comes with its source and, where it applies, its date or its level of proof. A site that is not on the open lists Sovermap uses has no profile.",
         ],
       },
     ],
