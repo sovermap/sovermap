@@ -29,7 +29,7 @@ Un quota de Vercel Hobby se compte sur 30 jours glissants. À 100 %, le compte e
 Pour un autre service que Vercel (GitHub, Cloudflare, Brevo, une source, le disque du PC), la colonne « Ce qui rattrape » de `docs/quotas.md` et le tableau de `docs/robot.md` (« Quand quelque chose tombe en panne ») disent quoi faire. Les points 2 et 4 ci-dessous valent pour tous.
 
 **Ce qui se fait sans personne** (le contrôle quotidien, `docs/quotas.md`) :
-- à plus de 50 % d'une ligne que le jeton des Actions lit (la taille du dépôt, le cache des Actions) : une ligne dans l'issue de cette ligne ;
+- à plus de 50 % d'une ligne que le jeton des Actions lit (la taille du dépôt, le cache des Actions) : une ligne dans l'issue de cette ligne. Pour le cache, le robot supprime d'abord les vieilles bases de CodeQL, et garde les deux plus récentes ;
 - à plus de 70 % du cache des Actions : le robot supprime les caches de paquets npm (clé `node-cache-`, les moins lus d'abord, jusqu'à repasser sous la moitié). La prochaine exécution les refait. Jamais un témoin ni une moitié de la collecte. L'issue dit ce qu'il a fait ;
 - à plus de 70 % de la taille du dépôt : l'issue dit les faits, car rien ne s'y défait.
 

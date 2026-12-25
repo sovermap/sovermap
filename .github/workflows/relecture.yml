@@ -1,0 +1,166 @@
+name: Relecture des sources
+
+# Once a week: the open registers that support an identity, a link to a parent or a network of the hand-kept tables are
+# read again, record by record (scripts/relecture/relire.ts; docs/sources.md, « Ce qui est relu chaque semaine »). What
+# changed is published as marks in the « donnees » branch (relecture/sources.json); the next collection and the replay
+# apply them (pipeline/relecture.ts): a level falls when a source says something else, and only a source of the written
+# list (referentiels/relecture-sources.json) can raise one. When more than ten of the State's sites would change at once,
+# nothing is published and the issue says so.
+# The reading job has read-only rights; only the publishing job may write « donnees », in the same concurrency group as
+# the collection's publication: one writer at a time. No DNS question is asked here, and no measured site is read.
+
+on:
+  schedule:
+    # Wednesdays, far from the day's collection and after the replay's start (13:43 UTC).
+    - cron: "37 14 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: relecture
+  cancel-in-progress: false
+
+env:
+  # The door of the site (the variable set at the opening): the downloads' agent names the method page once it is open,
+  # the repository until then (pipeline/sources.ts). Read as an environment variable only, never written into a script.
+  PORTE: ${{ vars.PORTE }}
+
+jobs:
+  relire:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60 # several hundred records, 1.6 seconds apart in each register, and twice what seems to have changed: about ten minutes when every register answers
+    permissions:
+      contents: read
+    outputs:
+      publier: ${{ steps.relecture.outputs.publier }}
+      signaler: ${{ steps.relecture.outputs.signaler }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The last published day and the last re-reading: what the new marks change is counted on them.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: donnees
+          path: donnees-branche
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - id: relecture
+        run: |
+          set -o pipefail
+          npx tsx scripts/relecture/relire.ts --donnees donnees-branche --sortie sortie | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: relecture
+          path: sortie
+          retention-days: 7
+          if-no-files-found: error
+
+  publier:
+    needs: relire
+    # Only the code of « main » ever writes « donnees »: a run started on another branch reads, and writes nothing.
+    if: needs.relire.outputs.publier == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # pushes the marks to the « donnees » branch
+      actions: read # lists the collection's runs
+    concurrency:
+      group: donnees-ecriture
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: relecture
+          path: sortie
+      # The only job of this workflow that keeps a token in .git/config: it writes the « donnees » branch.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: donnees
+          path: depot
+          fetch-depth: 1 # zizmor: ignore[artipacked] the token is kept to push « donnees »; this job uploads no artifact
+      - name: Publier la relecture dans la branche donnees
+        working-directory: depot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # A collection that runs has read its marks already, and its publication must never lose its place in this group:
+          # nothing is lost, the next week's re-reading finds the same things.
+          en_cours=$(gh run list --workflow collecte.yml --limit 100 --json status,event \
+            --jq '[.[] | select(.status != "completed" and .event != "pull_request")] | length')
+          if [ "$en_cours" != "0" ]; then
+            echo "Relecture : une collecte tourne ou attend ; rien n'est publié cette fois." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          date=$(jq -r '.date' ../sortie/relecture/sources.json)
+          [[ "$date" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
+          # Never an older reading over a newer one (a re-run of an old job).
+          if [ -f relecture/sources.json ]; then
+            publiee=$(jq -r '.date' relecture/sources.json)
+            if [[ "$date" < "$publiee" ]]; then
+              echo "Relecture du $date plus ancienne que la relecture publiée ($publiee) : rien n'est publié." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p relecture
+          cp ../sortie/relecture/sources.json relecture/sources.json
+          git add -- relecture/sources.json
+          if git diff --cached --quiet; then
+            echo "Relecture : rien de changé ; rien n'est publié." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -q -m "donnees : relecture des sources du $date"
+          git push -q origin donnees
+          echo "Relecture publiée." >> "$GITHUB_STEP_SUMMARY"
+
+  # The only job that writes an issue: no checkout, no npm. It opens the issue, or comments it, with the report.
+  signaler:
+    needs: relire
+    if: needs.relire.outputs.signaler == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write # opens the issue « Relecture des sources : à regarder »
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: relecture
+          path: sortie
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          # The run's number, never its address (which names the account).
+          RUN: ${{ github.run_number }}
+        run: |
+          titre="Relecture des sources : à regarder"
+          { cat sortie/rapport.md; echo; echo "Exécution n° $RUN (Actions › Relecture des sources)."; } > corps.md
+          n=$(gh issue list --repo "$REPO" --state open --author app/github-actions --search "\"$titre\" in:title" --json number,title --jq "map(select(.title == \"$titre\")) | .[0].number // empty")
+          # A new issue is locked: only the robot comments it. An app cannot comment a locked issue: unlocked for the
+          # comment, locked again after. The lock is checked: one that fails twice ends the job in red.
+          verrouiller() {
+            for _ in 1 2; do
+              gh issue lock "$1" --repo "$REPO" --reason resolved > /dev/null 2>&1 || true
+              if [ "$(gh api "repos/$REPO/issues/$1" --jq .locked 2> /dev/null)" = true ]; then return 0; fi
+            done
+            echo "::error::L'issue n° $1 n'a pas pu être verrouillée : elle reste ouverte aux mots de chacun."
+            return 1
+          }
+          if [ -n "$n" ]; then
+            gh issue unlock "$n" --repo "$REPO" > /dev/null 2>&1 || true
+            gh issue comment "$n" --repo "$REPO" --body-file corps.md || echo "::warning::L'issue n° $n n'a pas pu être commentée."
+          else
+            adresse=$(gh issue create --repo "$REPO" --title "$titre" --body-file corps.md)
+            n="${adresse##*/}"
+          fi
+          verrouiller "$n"

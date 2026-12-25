@@ -93,7 +93,14 @@ describe("the days when the proofs moved the figure", () => {
 });
 
 describe("the replayed days", () => {
-  const regles: RegleDuJour = { cdn: "0.2", as: "0.4", societes: "0.15", methode: "0.5", fournisseurs: [] };
+  const regles: RegleDuJour = {
+    cdn: "0.2",
+    as: "0.4",
+    societes: "0.15",
+    methode: "0.5",
+    fournisseurs: [],
+    relecture: [],
+  };
   const jour = (date: string, pourcent: number, plus: Record<string, unknown> = {}) => ({
     date,
     methode: "0.5",
@@ -115,6 +122,15 @@ describe("the replayed days", () => {
     expect(reglesDeLEtat({ versions: { regles: sansLiens } })).toEqual({ ...sansLiens, fournisseurs });
     expect(reglesDeLEtat({ versions: { regles: { ...regles, fournisseurs: ["64500:b", "64496:a"] } } })?.fournisseurs).toEqual(["64496:a", "64500:b"]);
     expect(reglesDeLEtat({ versions: { regles: { ...regles, fournisseurs: "64496:a" } } })).toBeNull();
+    // The marks of the weekly re-reading: none on the days before it existed, sorted, and nothing when one is not a mark.
+    const { relecture, ...sansMarques } = regles;
+    expect(reglesDeLEtat({ versions: { regles: sansMarques } })).toEqual({ ...sansMarques, relecture });
+    const marques = ["-ripe:as64497", "+as:64496:gleif:gleif:00000000000000000001", "-ripe:as64496"];
+    expect(reglesDeLEtat({ versions: { regles: { ...regles, relecture: marques } } })?.relecture).toEqual(
+      marques.toSorted(),
+    );
+    for (const illisible of ["-ripe:as64496", ["ripe:as64496"], [7]])
+      expect(reglesDeLEtat({ versions: { regles: { ...regles, relecture: illisible } } })).toBeNull();
     expect(reglesDeLEtat({ versions: { regles: { cdn: "0.2", as: "0.4" } } })).toBeNull();
     expect(reglesDeLEtat({ versions: null })).toBeNull();
     expect(reglesDeLEtat(null)).toBeNull();
@@ -130,6 +146,8 @@ describe("the replayed days", () => {
       ["2026-12-03", true, false],
     ]);
     expect(lu?.exclus).toEqual(["2026-12-01"]);
+    const relecture = ["-ripe:as64496"];
+    expect(lireRejeu(fichier([jour("2026-12-02", 4.1)], [], { relecture }))?.regles).toEqual({ ...regles, relecture });
     expect(lireRejeu(null)).toBeNull();
     expect(lireRejeu({ jours: [jour("2026-12-02", 4.1)] })).toBeNull();
   });
@@ -164,6 +182,7 @@ describe("the replayed days", () => {
       { ...regles, cdn: "0.3" },
       { ...regles, as: "0.5" },
       { ...regles, fournisseurs: ["64496:plages-exemple"] },
+      { ...regles, relecture: ["-ripe:as64496"] },
     ]) {
       expect(serieAvecRejeu(mesuree, rejeu, autres)).toBe(mesuree);
     }

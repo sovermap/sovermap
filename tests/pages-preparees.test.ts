@@ -98,13 +98,32 @@ describe("the pages prepared at build", () => {
   });
 
   it("with a value, are prepared for every value of the day, any other answered « not found »", () => {
-    const aValeur = preparees().filter((f) => adresseDe(f).includes(":"));
+    const aValeur = preparees().filter((f) => adresseDe(f).includes(":") && adresseDe(f) !== "/journal/:date");
     expect(aValeur.length).toBeGreaterThanOrEqual(8);
     for (const fichier of aValeur) {
       const code = readFileSync(fichier, "utf8");
       expect(code, fichier).toContain("export const dynamicParams = false;");
       expect(code, fichier).toContain("export function generateStaticParams()");
     }
+  });
+
+  it("prepare the journal's last months; an older day is made at its first visit, any other date refused by the page", () => {
+    const jours = preparees().filter((f) => adresseDe(f) === "/journal/:date");
+    expect(jours).toHaveLength(2);
+    for (const fichier of jours) {
+      const code = readFileSync(fichier, "utf8");
+      expect(code, fichier).toContain("export const dynamicParams = true;");
+      expect(code, fichier).toMatch(/export function generateStaticParams\(\) \{\n  return parametresJournal\(\);/);
+    }
+    // The page refuses what is no day, then a day the state does not publish, before it reads anything of the day.
+    const page = codeDe(path.join("components", "pages", "JourDuJournal.tsx"), "PageJour");
+    const refus = [
+      "if (!estJour(date)) notFound();",
+      "if (!joursPublies(etat.donnees).includes(date)) notFound();",
+      "lecteur.fichier(",
+    ].map((x) => page.indexOf(x));
+    expect(refus.every((i) => i > -1)).toBe(true);
+    expect(refus).toEqual([...refus].sort((a, b) => a - b));
   });
 
   it("come with every route of the site's files, prepared at build too, but the ones computed when asked", () => {

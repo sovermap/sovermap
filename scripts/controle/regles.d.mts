@@ -18,6 +18,7 @@ export const TITRES: Readonly<
     | "pages"
     | "poids"
     | "mois"
+    | "source"
     | "deploiementGele",
     string
   >
@@ -77,6 +78,11 @@ export function cachesAVider(
   total: number,
   limite: number,
 ): { ids: number[]; octets: number };
+export const BASES_CODEQL: string;
+export const BASES_CODEQL_GARDEES: number;
+export function basesCodeqlASupprimer(
+  caches: readonly { id: number; key: string; size_in_bytes: number; created_at: string }[],
+): { id: number; octets: number }[];
 export const DEPENDABOT_FERMER_JOURS: number;
 export function dependabotAFermer(prs: readonly { numero: number; creee: string }[], maintenant: Date): number[];
 export function echeanceDuTitulaire(echeance: { id?: string; genre: string; note?: string; jours?: number }): boolean;
@@ -90,6 +96,8 @@ export function finDuJetonVercel(
   finDuFichier: string | null,
 ): { fin: string | null; source: "fichier" | "aucune" | "variable" | "illisible" };
 export function expirationRdap(reponse: unknown): string | null;
+export const SOURCE_AGEE_JOURS: number;
+export function sourcesPerdues(sources: unknown): { id: string; jours: number | null }[];
 export const DOMAINE_ISSUE_JOURS: number;
 export const DOMAINE_COURRIEL_JOURS: number;
 export const DOMAINE_DERNIER_COURRIEL_JOURS: number;

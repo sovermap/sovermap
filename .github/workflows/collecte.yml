@@ -225,7 +225,8 @@ jobs:
           cache: npm
       - run: npm ci
       # A trial waits for its slot (pipeline/creneau.ts): stopped, in red with a sentence, while a day's collection runs
-      # or waits, or within 100 minutes before 03:17, 09:47 and 15:17 UTC or 120 minutes after; it is then run again later.
+      # or waits, or within 100 minutes before 00:00, 03:17, 09:47 and 15:17 UTC or 120 minutes after; it is then run again
+      # later.
       - if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -411,7 +412,7 @@ jobs:
           if [ "$ESSAI" = "true" ]; then
             args+=(--essai --limite "$LIMITE_ESSAI" --delai-reprise-minutes 1 --echeance-minutes 10 --fin-reprises-minutes 18 --fin-controles-minutes 20)
           else
-            args+=(--echeance-minutes 130 --fin-reprises-minutes 145 --fin-controles-minutes 150)
+            args+=(--echeance-minutes 130 --fin-reprises-minutes 145 --fin-controles-minutes 150 --fin-utile-minutes 170)
           fi
           set +e
           npx tsx pipeline/cli/collecter.ts "${args[@]}"
@@ -499,13 +500,14 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # A trial's second half checks its slot again: it may have waited in the queue (pipeline/creneau.ts).
+      # A trial's second half checks its slot again: it may have waited in the queue (« suite »: only what is
+      # left of the trial must still fit, pipeline/creneau.ts).
       - if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           en_cours=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow collecte.yml --limit 50 --json event,status --jq '[.[] | select(.event != "pull_request" and .status != "completed")] | length')
-          npx tsx pipeline/cli/creneau-essai.ts "$en_cours"
+          npx tsx pipeline/cli/creneau-essai.ts "$en_cours" suite
       # A day's second half, like its first: never re-run after midnight (two days would mix).
       - if: env.ESSAI != 'true'
         env:
@@ -612,7 +614,7 @@ jobs:
           if [ "$ESSAI" = "true" ]; then
             args+=(--essai --limite "$LIMITE_ESSAI" --delai-reprise-minutes 1 --echeance-minutes 10 --fin-reprises-minutes 18 --fin-controles-minutes 20)
           else
-            args+=(--echeance-minutes 130 --fin-reprises-minutes 145 --fin-controles-minutes 150)
+            args+=(--echeance-minutes 130 --fin-reprises-minutes 145 --fin-controles-minutes 150 --fin-utile-minutes 170)
           fi
           set +e
           npx tsx pipeline/cli/collecter.ts "${args[@]}"
@@ -792,6 +794,7 @@ jobs:
     concurrency:
       group: donnees-ecriture
       cancel-in-progress: false
+      queue: max
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -871,9 +874,10 @@ jobs:
             fi
           fi
           # Everything is replaced by the day's state, but the journal, which keeps every day (journal/AAAA/MM/…), the
-          # territories, which annuaire.yml publishes at each new copy of the local directory, and the replayed history
-          # (rejeu/), which rejeu.yml writes apart from the day's state.
-          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name journal ! -name territoires ! -name rejeu -exec rm -rf {} +
+          # territories, which annuaire.yml publishes at each new copy of the local directory, the replayed history
+          # (rejeu/), which rejeu.yml writes apart from the day's state, and the weekly re-reading of the sources
+          # (relecture/), which relecture.yml writes.
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name journal ! -name territoires ! -name rejeu ! -name relecture -exec rm -rf {} +
           # The artifact is data only: a .git folder slipped into it must never reach this checkout, which can write.
           find ../collecte/sortie -name .git -prune -exec rm -rf {} +
           cp -a ../collecte/sortie/. ./

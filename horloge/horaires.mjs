@@ -23,6 +23,7 @@ export const HORAIRES = [
   { fichier: "fraicheur.yml", crons: ["41 */6 * * *"], relance: true },
   { fichier: "indexnow.yml", crons: ["47 23 * * *"], relance: true },
   { fichier: "rejeu.yml", crons: ["43 13 * * *"], relance: true },
+  { fichier: "relecture.yml", crons: ["37 14 * * 3"], relance: true },
   // A start by the clock does the real rotation (the dispatch default is a dry run); the workflow itself decides if it is due.
   // The Monday one only reads the key and its settings: a missed start of it is relaunched as the evening's decision, which
   // is harmless, and the next Monday reads again.
@@ -469,7 +470,7 @@ export function statutLu(statut, { retryAfter = null, restant = null, message = 
 
 /**
  * The free plan allows 50 subrequests a turn (Cloudflare, « Workers limits »). The reads (the published day, the token,
- * the runs: 26 at the very most with the eleven workflows the clock may start, a test counts them in HORAIRES) are
+ * the runs: 28 at the very most with the twelve workflows the clock may start, a test counts them in HORAIRES) are
  * never refused; the optional work (enabling again, starting, cancelling, the day's
  * delay) stops when this many are spent, so that a turn never goes past the limit and loses the rest.
  */
@@ -487,8 +488,8 @@ export function alerteDeLaSemaine(maintenant) {
 
 /** The state GitHub gives a workflow it turned off by itself after 60 days without activity (REST API, « List repository workflows »). */
 export const ETAT_INACTIVITE = "disabled_inactivity";
-/** At most this many workflows are enabled again in one turn: the free plan allows 50 subrequests a turn. */
-export const REACTIVATIONS_MAX = 12;
+/** At most this many workflows are enabled again in one turn (the others at the next one): the free plan allows 50 subrequests a turn. */
+export const REACTIVATIONS_MAX = 10;
 
 /**
  * The workflows to enable again, from the list GitHub gives (`id`, `path`, `state`): those GitHub turned off for

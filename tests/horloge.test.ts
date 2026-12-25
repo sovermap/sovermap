@@ -617,7 +617,7 @@ describe("its one e-mail and its enablings", () => {
   it("keeps the optional work of a turn under the free plan's limit of 50 subrequests", () => {
     expect(SOUS_REQUETES_PLAFOND).toBe(50);
     // The reads of a turn (the published day twice, the token and one list of runs for each workflow the clock may start,
-    // twice) are counted from the real table: 26 with eleven workflows.
+    // twice) are counted from the real table: 28 with twelve workflows.
     const lectures = 2 + 2 * (1 + HORAIRES.filter((h) => h.relance).length);
     expect(lectures).toBeLessThanOrEqual(SOUS_REQUETES_OPTIONNELLES);
     expect(SOUS_REQUETES_OPTIONNELLES + 1).toBeLessThan(SOUS_REQUETES_PLAFOND);
@@ -648,13 +648,13 @@ describe("its one e-mail and its enablings", () => {
     expect(aReactiver([])).toEqual([]);
   });
 
-  it("enables at most a dozen workflows in a turn: the free plan allows 50 subrequests", () => {
+  it("enables at most ten workflows in a turn: the free plan allows 50 subrequests", () => {
     const toutes = Array.from({ length: 30 }, (_, i) => ({
       id: i + 1,
       path: `.github/workflows/w${i}.yml`,
       state: "disabled_inactivity",
     }));
-    expect(REACTIVATIONS_MAX).toBe(12);
+    expect(REACTIVATIONS_MAX).toBe(10);
     expect(aReactiver(toutes)).toHaveLength(REACTIVATIONS_MAX);
   });
 
@@ -946,7 +946,7 @@ describe("one turn against a made-up GitHub", () => {
     }
   }, 30_000);
 
-  it("stays under 50 subrequests with twelve workflows to enable and every start and stage of the day's delay", async () => {
+  it("stays under 50 subrequests with ten workflows to enable and every start and stage of the day's delay", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const workflows = Array.from({ length: 20 }, (_, i) => ({
       id: 100 + i,
@@ -1125,7 +1125,7 @@ describe("one turn against a made-up GitHub", () => {
 
   it("counts every subrequest and stops the optional work at 40, never the reads: a worst turn ends at 40", async () => {
     const journal = vi.spyOn(console, "log").mockImplementation(() => {});
-    // The first reading of the runs lost (every list of the first try), twelve workflows to enable and a late scheduled run
+    // The first reading of the runs lost (every list of the first try), ten workflows to enable and a late scheduled run
     // to cancel for each workflow the clock replaced: more optional work than the subrequests left after the reads.
     const listes = HORAIRES.filter((h) => h.relance).length; // a list of runs for each workflow the clock may start
     // Spent before the first cancellation: the published day (1), the token and the lists twice, the list of workflows (1)
@@ -1183,7 +1183,7 @@ describe("one turn against a made-up GitHub", () => {
     const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
     await tour(jour(7, 8, 0), env(send));
     const lignes = journal.mock.calls.flat().map(String);
-    // The published day (1), the token and the lists twice, the list of workflows and its twelve enablings.
+    // The published day (1), the token and the lists twice, the list of workflows and its ten enablings.
     expect(appels.filter((a) => a.adresse.endsWith("/access_tokens"))).toHaveLength(2);
     expect(appels.filter((a) => /\/runs\?/.test(a.adresse))).toHaveLength(2 * listes);
     expect(appels.filter((a) => a.methode === "PUT")).toHaveLength(REACTIVATIONS_MAX);

@@ -14,7 +14,7 @@ name: Déploiement
 # the build reads the very commit of « donnees » that the run saw, in the prepared pages and in those rendered on
 # demand. A merge deploys nothing by itself: it leaves with the production of the day. So do the replay of the history
 # and the weekly copy of the directory of administrations, which rewrite their own files of « donnees » some hours
-# after the collection (rejeu.yml, annuaire.yml). The daily run, each freshness check and the clock's are there to
+# after the collection (rejeu.yml, annuaire.yml, relecture.yml). The daily run, each freshness check and the clock's are there to
 # catch up: they deploy only data that the production does not serve yet, late data that its pages do not say yet, or
 # « main » after a deployment that failed. A security update leaves at once (the planned merge starts this workflow by
 # hand: fusion-planifiee.yml), and so does any start by hand; the monthly check starts one when the last deployment is
@@ -112,13 +112,14 @@ jobs:
           age=0
           if [ -n "$collecte" ]; then age=$(( $(date -u +%s) - $(date -u -d "$collecte" +%s) )); fi
           # Some hours after the collection, the replay of the history (rejeu.yml) rewrites its file of « donnees », and once
-          # a week the directory of administrations its copy, which only the next collection reads (annuaire.yml): when nothing
+          # a week the directory of administrations its copy (annuaire.yml) and the re-reading of the sources its marks
+          # (relecture.yml), which only the next collection reads: when nothing
           # else changed since the pages served, they wait for the next day's production. Any doubt (a comparison that cannot
           # be read, a rewritten branch, no file, more than a page of files) deploys.
           attend=false
           if [ -n "$collecte" ] && [[ "$donnees" =~ ^[0-9a-f]{40}$ ]] && [ -n "$revision" ] && [ "$donnees" != "$revision" ]; then
             fichiers=$(gh api "repos/$DEPOT/compare/$donnees...$revision" --jq 'if .behind_by == 0 and (.files | length) < 300 then .files[].filename else "?" end' 2> /dev/null) || fichiers="?"
-            if [ -n "$fichiers" ] && ! grep -qvE '^(rejeu|territoires/annuaire)/' <<< "$fichiers"; then attend=true; fi
+            if [ -n "$fichiers" ] && ! grep -qvE '^(rejeu|relecture|territoires/annuaire)/' <<< "$fichiers"; then attend=true; fi
           fi
           # Did the last deployment fail? Its issue stays open until a success that probe:prod sees: a merge that was to leave
           # with it, or that repairs it, is then deployed without waiting for the next day. An unread list is « no ».

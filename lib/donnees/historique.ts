@@ -150,16 +150,30 @@ export const joursEntre = (de: string, a: string): number =>
   Math.round((Date.parse(`${a}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / 86_400_000);
 
 /**
- * The rules a series was measured or replayed with: the three tables of referentials, the method, and the links that the
- * providers' own published ranges raise (« 64496:plages-exemple », sorted; none when the state does not say any).
+ * The rules a series was measured or replayed with: the three tables of referentials, the method, the links that the
+ * providers' own published ranges raise (« 64496:plages-exemple »), and what the weekly re-reading of the registers says of
+ * the tables (« -ripe:as64496 », pipeline/relecture.ts). Both lists are sorted, and empty when the state does not say any.
  */
-export type RegleDuJour = { cdn: string; as: string; societes: string; methode: string; fournisseurs: readonly string[] };
+export type RegleDuJour = {
+  cdn: string;
+  as: string;
+  societes: string;
+  methode: string;
+  fournisseurs: readonly string[];
+  relecture: readonly string[];
+};
 
 const chaine = (v: unknown): string | null => (typeof v === "string" && v.length > 0 && v.length <= 40 ? v : null);
 
 /** One link raised by a provider's file, as a state writes it: the number of the AS, then the name of the file. */
 export const LIEN_RELEVE = /^([1-9]\d{0,9}):([a-z0-9][a-z0-9-]{0,39})$/;
 const estLienReleve = (v: unknown): v is string => typeof v === "string" && LIEN_RELEVE.test(v);
+/** One mark of the weekly re-reading, as a state writes it: pipeline/relecture.ts holds its strict form. */
+export const MARQUE_DE_RELECTURE = /^[-~+][a-z][a-z0-9:-]{8,120}$/;
+const estMarque = (v: unknown): v is string => typeof v === "string" && MARQUE_DE_RELECTURE.test(v);
+/** A list of a state's rules, sorted; null when an entry is not one. */
+const listeLue = (v: unknown, est: (x: unknown) => x is string): string[] | null =>
+  Array.isArray(v) && v.length <= 10_000 && v.every(est) ? v.toSorted() : null;
 
 /** The rules of a published state (etat.json, `versions.regles`), or null when it does not say them all. */
 export function reglesDeLEtat(brut: unknown): RegleDuJour | null {
@@ -172,11 +186,10 @@ function reglesLues(r: unknown): RegleDuJour | null {
   if (typeof r !== "object" || r === null) return null;
   const o = r as Record<string, unknown>;
   const [cdn, as, societes, methode] = [chaine(o["cdn"]), chaine(o["as"]), chaine(o["societes"]), chaine(o["methode"])];
-  const brut = o["fournisseurs"] ?? [];
-  const fournisseurs =
-    Array.isArray(brut) && brut.length <= 10_000 && brut.every(estLienReleve) ? brut.toSorted() : null;
-  if (cdn === null || as === null || societes === null || methode === null || fournisseurs === null) return null;
-  return { cdn, as, societes, methode, fournisseurs };
+  const fournisseurs = listeLue(o["fournisseurs"] ?? [], estLienReleve);
+  const relecture = listeLue(o["relecture"] ?? [], estMarque);
+  if (cdn === null || as === null || societes === null || methode === null) return null;
+  return fournisseurs === null || relecture === null ? null : { cdn, as, societes, methode, fournisseurs, relecture };
 }
 
 /**
@@ -185,10 +198,10 @@ function reglesLues(r: unknown): RegleDuJour | null {
  */
 export function lireRejeu(valeur: unknown): { regles: RegleDuJour; jours: JourPublie[]; exclus: string[] } | null {
   if (typeof valeur !== "object" || valeur === null) return null;
-  const o = valeur as { methode?: unknown; referentiels?: unknown; fournisseurs?: unknown; exclus?: unknown };
+  const o = valeur as Partial<Record<"methode" | "referentiels" | "fournisseurs" | "relecture" | "exclus", unknown>>;
   const ref =
     typeof o.referentiels === "object" && o.referentiels !== null ? (o.referentiels as Record<string, unknown>) : null;
-  const regles = reglesLues({ ...ref, methode: o.methode, fournisseurs: o.fournisseurs });
+  const regles = reglesLues({ ...ref, methode: o.methode, fournisseurs: o.fournisseurs, relecture: o.relecture });
   if (regles === null) return null;
   const jours = lireHistorique(valeur).map((j) => ({ ...j, rejoue: true as const, reglesChangees: false }));
   const exclus = (Array.isArray(o.exclus) ? o.exclus : []).flatMap((e: unknown) => {
@@ -215,7 +228,8 @@ export function serieAvecRejeu(
     rejeu.regles.as === reglesDuJour.as &&
     rejeu.regles.societes === reglesDuJour.societes &&
     rejeu.regles.methode === reglesDuJour.methode &&
-    rejeu.regles.fournisseurs.join() === reglesDuJour.fournisseurs.join();
+    rejeu.regles.fournisseurs.join() === reglesDuJour.fournisseurs.join() &&
+    rejeu.regles.relecture.join() === reglesDuJour.relecture.join();
   if (!memes) return mesure;
   const parDate = new Map<string, JourPublie>(rejeu.jours.map((j) => [j.date, j]));
   for (const j of mesure.jours) parDate.set(j.date, j);

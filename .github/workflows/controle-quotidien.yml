@@ -4,7 +4,7 @@ name: Contrôle quotidien
 # repository after 60 days without activity), the pull requests of Dependabot that need someone (the ones open for 80
 # days are closed, so that Dependabot never pauses), the certificates and the expiry date of the domain, a production
 # paused by Vercel, a deployment that has failed for a week, the size of the repository, the Actions cache (emptied of
-# npm's caches over 70 %), the security advisories of Next.js and React, then the production seen from outside
+# CodeQL's old databases over half, of npm's caches over 70 %), the security advisories of Next.js and React, then the production seen from outside
 # (probe:prod, in the door's mode given by the variable PORTE, set at the launch), then twenty key pages, read as a
 # search engine reads them (closed two days in a row, the site is deployed again, once). The freshness of the last
 # collection has its own workflow, every 6 hours (fraicheur.yml), and the weight of a deployment is read when it is made
@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      actions: write # enables again a scheduled workflow GitHub has turned off; empties npm's caches over 70 %
+      actions: write # enables again a scheduled workflow GitHub has turned off; deletes CodeQL's old databases and npm's caches
       checks: read # reads the CI of Dependabot's pull requests
       contents: read
       issues: write # opens or closes the issues of the daily checks

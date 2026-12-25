@@ -479,7 +479,7 @@ export async function rotation(options, deps = {}) {
     const enCours = await collecte();
     if (enCours === true) throw new RotationRefusee("une collecte tourne ou attend : rien n'est écrit");
     if (!creneauEssaiLibre(maintenant(), 0)) {
-      throw new RotationRefusee("on est dans l'heure d'une collecte (03:17, 09:47, 15:17 UTC) : rien n'est écrit");
+      throw new RotationRefusee("on est dans l'heure d'une collecte (00:00, 03:17, 09:47, 15:17 UTC) : rien n'est écrit");
     }
   };
   if (ecrire) await refuserSiCollecte();

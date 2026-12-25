@@ -17,6 +17,8 @@ export type RegleRejeu = {
   referentiels: { cdn: string; as: string; societes: string };
   /** The links the providers' own files raise, as the last published state says them (liens-releves.ts), sorted. */
   fournisseurs: string[];
+  /** What the weekly re-reading of the registers says of the tables (pipeline/relecture.ts), sorted; absent when it says nothing. */
+  relecture?: string[];
 };
 export type CorpsRejeu = RegleRejeu & { version: number; jours: JourSerie[]; exclus: Exclu[] };
 
@@ -52,7 +54,8 @@ export function lirePrecedent(texte: string, regle: RegleRejeu): { jours: JourSe
     ref["cdn"] !== regle.referentiels.cdn ||
     ref["as"] !== regle.referentiels.as ||
     ref["societes"] !== regle.referentiels.societes ||
-    jsonStable(reste["fournisseurs"] ?? null) !== jsonStable(regle.fournisseurs)
+    jsonStable(reste["fournisseurs"] ?? null) !== jsonStable(regle.fournisseurs) ||
+    jsonStable(reste["relecture"] ?? []) !== jsonStable(regle.relecture ?? [])
   ) {
     return null;
   }

@@ -98,6 +98,13 @@ export type OptionsCollecte = {
    */
   arret: { fenetre: number; part: number; pauseMs: number; depassements: number; pausesMax: number };
   /**
+   * The moment (`a`, milliseconds since 1970) after which the first pass's end is of no use: its job would be cut before its
+   * files are written. Read at a breach only: when the domains left could not all be measured before it, the pause
+   * included, even at the best pace a half has had (`parSeconde` domains), the stop comes at once instead of the pause.
+   * On 13/12 and 23/12/2026 a half went on for an hour after that point, until its job was cut at three hours.
+   */
+  finUtile?: { a: number; parSeconde: number };
+  /**
    * The emergency stop's counts already taken that day (B.8: the second half starts from the first's, so that the day
    * has `pausesMax` pauses and `depassements` breaches in a row, as one job had).
    */
@@ -866,7 +873,13 @@ export async function collecter(
     // After a trial's deadline the first pass only ends: no pause (it would outlast the job's limit), no stop.
     if (options.finPremierePasse !== undefined && Date.now() >= options.finPremierePasse) return;
     depassements += 1;
-    if (depassements < options.arret.depassements && pauses < options.arret.pausesMax) {
+    const { finUtile } = options;
+    const finAuMieux =
+      Date.now() +
+      options.arret.pauseMs +
+      (1000 * (unites.length - mesuresPremierePasse)) / (finUtile?.parSeconde ?? 1);
+    const finTropTard = finUtile !== undefined && finAuMieux > finUtile.a;
+    if (!finTropTard && depassements < options.arret.depassements && pauses < options.arret.pausesMax) {
       // A pause, then a new count.
       pauses += 1;
       epoque += 1;
@@ -880,8 +893,10 @@ export async function collecter(
       );
       return;
     }
-    resultat.arret =
-      depassements >= options.arret.depassements
+    resultat.arret = finTropTard
+      ? `arrêt d'urgence après ${mesuresPremierePasse} domaines : ${constat}, et les ` +
+        `${unites.length - mesuresPremierePasse} qui restent ne finiraient pas à temps, même au meilleur débit`
+      : depassements >= options.arret.depassements
         ? `arrêt d'urgence après ${mesuresPremierePasse} domaines : ${constat}, au dépassement ${depassements} de ` +
           `suite (une pause de ${minutesPause} min après chacun des précédents)`
         : `arrêt d'urgence après ${mesuresPremierePasse} domaines : ${constat}, toutes les pauses du jour prises ` +

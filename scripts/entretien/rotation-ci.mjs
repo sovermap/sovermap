@@ -31,7 +31,7 @@ export const DEPOT = "sovermap/sovermap";
 export const ADRESSES = { api: "https://api.github.com", envois: "https://uploads.github.com" };
 const DEPOT_GIT = `https://github.com/${DEPOT}.git`;
 /** The workflows that write « donnees »: none may run or wait while the rotation rewrites it. */
-export const ECRIVAINS = ["collecte.yml", "rejeu.yml", "annuaire.yml", "archives.yml"];
+export const ECRIVAINS = ["collecte.yml", "rejeu.yml", "annuaire.yml", "relecture.yml", "archives.yml"];
 /** What the token of a run may do, and nothing more (the App holds more; the token is made smaller). */
 export const DROITS_DU_JETON = { contents: "write", issues: "write", actions: "read" };
 const AGENT = "sovermap-rotation";
@@ -146,11 +146,11 @@ export async function decider({ contexte, jeton, maintenant, forcer = false }) {
     return {
       faire: false,
       tailleKo,
-      raison: "une collecte, un rejeu, la mise à jour de l'annuaire ou une archive tourne ou attend",
+      raison: "une collecte, un rejeu, la mise à jour de l'annuaire, la relecture des sources ou une archive tourne ou attend",
     };
   }
   if (!creneauEssaiLibre(maintenant, 0)) {
-    return { faire: false, tailleKo, raison: "l'heure d'une collecte (03:17, 09:47 ou 15:17 UTC) est trop proche" };
+    return { faire: false, tailleKo, raison: "l'heure d'une collecte (00:00, 03:17, 09:47 ou 15:17 UTC) est trop proche" };
   }
   if (!forcer) {
     const derniere = await derniereRotation(contexte, jeton);

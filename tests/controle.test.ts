@@ -5,6 +5,8 @@ import {
   alertesDependabot,
   alertesEcheances,
   alertesSecurite,
+  BASES_CODEQL,
+  basesCodeqlASupprimer,
   cachesAVider,
   CACHES_JETABLES,
   certificatAlerte,
@@ -436,6 +438,29 @@ describe("the security and size thresholds of the daily check", () => {
     ).toEqual({ ids: [], octets: 0 });
   });
 
+  it("deletes CodeQL's databases but the two latest made, and nothing else", () => {
+    const base = (id: number, creee: string, cle = `${BASES_CODEQL}2-c801-javascript-2.27.7-${id}`) => ({
+      id,
+      key: cle,
+      size_in_bytes: 130_000_000 + id,
+      created_at: creee,
+    });
+    const liste = [
+      base(1, "2026-12-23T18:33:04Z"),
+      base(2, "2026-12-24T16:18:42Z"),
+      base(3, "2026-12-23T20:18:52Z"),
+      base(4, "2026-12-24T01:05:50Z"),
+      base(5, "2026-12-01T00:00:00Z", "collecte-tranche-1-2026-12-01-9"), // never: a half of the collection
+      base(6, "pas une date"), // never: its age is not known
+    ];
+    expect(basesCodeqlASupprimer(liste)).toEqual([
+      { id: 3, octets: 130_000_003 },
+      { id: 1, octets: 130_000_001 },
+    ]);
+    expect(basesCodeqlASupprimer(liste.slice(0, 2))).toEqual([]);
+    expect(basesCodeqlASupprimer([null, { id: "x" }, {}] as never)).toEqual([]);
+  });
+
   it("reads a quota's level: under half, over half, over 70 % (docs/quotas.md)", () => {
     expect(niveauQuota(499_999_999, 1_000_000_000)).toBe("ok");
     expect(niveauQuota(500_000_000, 1_000_000_000)).toBe("moitie");
@@ -459,6 +484,7 @@ describe("the security and size thresholds of the daily check", () => {
     expect(TITRES.securite).toBe("Next.js ou React : une alerte de sécurité");
     expect(TITRES.domaine).toBe("Domaine : l'échéance approche");
     expect(TITRES.pause).toBe("Production : Vercel a mis le projet en pause");
+    expect(TITRES.source).toBe("Source de la collecte : une copie trop vieille");
     expect(TITRES.mois).toBe("Contrôle mensuel : points ouverts");
     expect(TITRES.deploiementGele).toBe("Déploiement en échec depuis plus d'une semaine");
     expect(new Set(Object.values(TITRES)).size).toBe(Object.values(TITRES).length);

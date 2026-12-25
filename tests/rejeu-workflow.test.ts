@@ -27,7 +27,7 @@ describe("the replay's workflow", () => {
   it("has its own group, and writes « donnees » in the group of the other writers", () => {
     expect(workflow).toMatch(/^concurrency:\n {2}group: rejeu\n {2}cancel-in-progress: false$/m);
     expect(workflow).not.toContain("group: collecte-quotidienne");
-    expect(tache("publier")).toMatch(/concurrency:\n {6}group: donnees-ecriture\n {6}cancel-in-progress: false/);
+    expect(tache("publier")).toMatch(/concurrency:\n {6}group: donnees-ecriture\n {6}cancel-in-progress: false\n {6}queue: max/);
   });
 
   it("stays out of the collection's way, when it starts and again before it writes", () => {
@@ -49,7 +49,13 @@ describe("the replay's workflow", () => {
     expect(workflow).toMatch(/^ {4}timeout-minutes: 330 /m);
   });
 
-  it("is kept by the collection: its publication replaces everything but the journal, the territories and this folder", () => {
-    expect(collecte).toContain("! -name journal ! -name territoires ! -name rejeu -exec rm -rf {} +");
+  it("reads and writes back the compact base of the days, beside the figures, and nothing else", () => {
+    expect(tache("rejouer")).toContain("--base donnees-branche/rejeu/base --sortie-base rejeu-sortie/base");
+    expect(tache("publier")).toContain("git add -- rejeu/historique-rejoue.json rejeu/base\n");
+    expect(workflow.match(/git add/g)).toHaveLength(1);
+  });
+
+  it("is kept by the collection: its publication replaces everything but the journal and the other workflows' folders", () => {
+    expect(collecte).toContain("! -name journal ! -name territoires ! -name rejeu ! -name relecture -exec rm -rf {} +");
   });
 });

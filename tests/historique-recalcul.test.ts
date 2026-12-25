@@ -9,7 +9,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { jsonStable, seau } from "../pipeline/publication";
 import { niveauSources, type ReferentielAs, type ReferentielSocietes } from "../pipeline/societes";
 import { avecProducteurs, JourIncomplet, lireEtatJour, lireJour, lireReferentiels } from "../scripts/historique/lire";
-import { recalculerJours } from "../scripts/historique/serie";
+import { ecrireMois, etatDeBase, jourDe, lireMois, reduire } from "../scripts/historique/base";
+import { recalculerJour, recalculerJours } from "../scripts/historique/serie";
 
 // The tables of those days named no producer: the collection counted the host names (avecProducteurs).
 const source = (hote: string) => ({ titre: hote, url: `https://${hote}/fiche`, lu_le: "2026-11-19" });
@@ -76,6 +77,8 @@ type Option = {
   sans?: string[];
   /** The first fragment of the names says it has this many parts (and only the first is written). */
   partiesDesNoms?: number;
+  /** Each network says its level, as from the schema 4. */
+  niveaux?: boolean;
   /** The fragment of the names does not hold the record. */
   sansLaFiche?: boolean;
 };
@@ -95,7 +98,10 @@ function ecrireJour(date: string, o: Option = {}): string {
   ecrire("index/domaines.json", { domaines: [["a.example", 1, date]] });
   ecrire(`domaines/${seau("a.example")}.json`, { domaines: [domaine] });
   ecrire(`noms/${seau(nomWeb)}.json`, {
-    noms: o.sansLaFiche === true ? [] : [fiche],
+    noms:
+      o.sansLaFiche === true
+        ? []
+        : [o.niveaux === true ? { ...fiche, reseaux: [{ as: 64496, plage: null, niveau: "confirmé" }] } : fiche],
     ...(o.partiesDesNoms === undefined ? {} : { parties: o.partiesDesNoms }),
   });
   return dossier;
@@ -104,6 +110,30 @@ function ecrireJour(date: string, o: Option = {}): string {
 // Read when a test runs: the referentials are written before the tests, not before the file is loaded.
 const jouer = (...dossiers: string[]) =>
   recalculerJours(dossiers, { aujourdhui: lireReferentiels(refAujourdhui), duJour: refDuJour, commeLeJour: false, methode: "0.4" });
+
+describe("recalculerJour : un jour gardé dans la base", () => {
+  it("donne le même chiffre, au même détail, que les fichiers du jour (schémas 3 et 4)", () => {
+    const options = {
+      aujourdhui: lireReferentiels(refAujourdhui),
+      duJour: refDuJour,
+      commeLeJour: false,
+      methode: "0.4",
+    };
+    for (const schema of [3, 4]) {
+      const date = "2026-12-04";
+      const etat = { date, schema, versions: { regles: VERSIONS } };
+      const dossier = ecrireJour(date, { etat, niveaux: schema === 4 });
+      const direct = recalculerJour(lireEtatJour(dossier), () => lireJour(dossier), options);
+      expect("jour" in direct && direct.jour, `schéma ${schema}`).toMatchObject({ date });
+      const [garde] = lireMois(ecrireMois([reduire(date, "a".repeat(40), etat, lireJour(dossier))]));
+      if (garde === undefined) throw new Error("la base ne garde pas le jour");
+      expect(
+        recalculerJour(etatDeBase(garde), () => jourDe(garde), options),
+        `schéma ${schema}`,
+      ).toEqual(direct);
+    }
+  });
+});
 
 describe("recalculerJours : un jour complet est rejoué", () => {
   it("écrit son chiffre-titre, sa méthode de rejeu et aucune règle nouvelle, sans rien exclure", () => {

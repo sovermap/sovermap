@@ -1,15 +1,16 @@
-// The pages with a value that are prepared at build: every ministry and journal day the day's publication holds,
-// every country of the referential, and the record pages the search engines may index: each company, région and
-// département (every one of them: their routes answer « not found » to any other value, with nothing computed), and
-// the Radiographies of the domains that end in « .gouv.fr », in both languages, and of the other sites that people look
-// for, in French (lib/vues.ts). The other domains, the communes and the groups of communes are rendered at their first
-// visit and kept by the CDN (docs/quotas.md). Behind a closed door, nothing is read, so nothing is prepared
-// (lib/porte.ts). The keys are those of the day's indexes, written as the pages write their own addresses.
+// The pages with a value that are prepared at build: every ministry the day's publication holds, the journal's days of
+// the last four months (an older one is made at its first visit: lib/donnees/journal.ts, joursPrepares), every country
+// of the referential, and the record pages the search engines may index: each company, région and département (every one
+// of them: their routes answer « not found » to any other value, with nothing computed), and the Radiographies of the
+// domains that end in « .gouv.fr », in both languages, and of the other sites that people look for, in French
+// (lib/vues.ts). The other domains, the communes and the groups of communes are rendered at their first visit and kept by
+// the CDN (docs/quotas.md). Behind a closed door, nothing is read, so nothing is prepared (lib/porte.ts). The keys are
+// those of the day's indexes, written as the pages write their own addresses.
 import "server-only";
 import { toutesLesPaires } from "@/lib/comparer-adresse";
 import { lireIndexDomaines } from "@/lib/donnees/domaines";
 import { indisponible } from "@/lib/donnees/indisponible";
-import { joursPublies } from "@/lib/donnees/journal";
+import { joursPrepares } from "@/lib/donnees/journal";
 import { lecteur } from "@/lib/donnees/lecture";
 import { listeMinisteres } from "@/lib/donnees/ministere-lecture";
 import { SLUGS_PAYS } from "@/lib/donnees/pays";
@@ -42,7 +43,7 @@ export async function parametresJournal(): Promise<{ date: string }[]> {
   if (!sitePublic()) return [];
   const etat = await lecteur.etat();
   if (etat.statut === "indisponible") indisponible();
-  return etat.statut === "ok" ? joursPublies(etat.donnees).map((date) => ({ date })) : [];
+  return etat.statut === "ok" ? joursPrepares(etat.donnees).map((date) => ({ date })) : [];
 }
 
 // « Comparer deux ministères »: one page for the form with a ministry chosen, and one for each pair of the

@@ -304,6 +304,7 @@ describe("the production's workflow", () => {
   // What other workflows write in « donnees » after the collection.
   const REJEU = "rejeu/historique-rejoue.json";
   const ANNUAIRE = ["territoires/annuaire/copie.json", "territoires/annuaire/guichets.jsonl"];
+  const RELECTURE = "relecture/sources.json";
 
   essaiReel(
     "deploys the day's publication, with whatever main holds by then",
@@ -322,13 +323,13 @@ describe("the production's workflow", () => {
   );
 
   essaiReel(
-    "deploys nothing for a merge, the replay or the directory's copy alone: they leave with the day's production",
+    "deploys nothing for a merge, the replay, the directory's copy or the re-reading alone: they leave with the day's production",
     () => {
       for (const evenement of ["schedule", "workflow_run"] as const) {
         const fusion = decision({ evenement, donnees: A_JOUR, servi: "0000000" });
         expect(fusion.deployer).toBe("false");
         expect(fusion.dit).toContain("part avec la mise en production du jour");
-        for (const fichiers of [[REJEU], ANNUAIRE, [REJEU, ...ANNUAIRE]]) {
+        for (const fichiers of [[REJEU], ANNUAIRE, [RELECTURE], [REJEU, RELECTURE, ...ANNUAIRE]]) {
           expect(decision({ evenement, fichiers }).deployer).toBe("false");
           expect(decision({ evenement, fichiers, servi: "0000000" }).deployer).toBe("false");
         }
@@ -423,9 +424,10 @@ describe("the production's workflow", () => {
     // Only the files that the other workflows write, on a descendant of the served data, in less than a page of files.
     expect(decider).toContain("compare/$donnees...$revision");
     expect(decider).toContain(".behind_by == 0 and (.files | length) < 300");
-    expect(decider).toContain("'^(rejeu|territoires/annuaire)/'");
-    expect(readFileSync(".github/workflows/rejeu.yml", "utf8")).toContain(`git add -- ${REJEU}\n`);
+    expect(decider).toContain("'^(rejeu|relecture|territoires/annuaire)/'");
+    expect(readFileSync(".github/workflows/rejeu.yml", "utf8")).toContain(`git add -- ${REJEU} rejeu/base\n`);
     expect(readFileSync(".github/workflows/annuaire.yml", "utf8")).toContain("git add --all -- territoires/annuaire\n");
+    expect(readFileSync(".github/workflows/relecture.yml", "utf8")).toContain(`git add -- ${RELECTURE}\n`);
     // The issue is read by the title that the deployment gives it, opened by the Actions' own account.
     expect(decider).toContain(`select(.title == "${TITRES.deploiement}")`);
     expect(decider).toContain('-f creator="github-actions[bot]"');

@@ -46,7 +46,12 @@ describe("the replayed history's file", () => {
     const { somme, ...reste } = JSON.parse(texte) as Record<string, unknown>;
     expect(sha256(jsonStable(reste))).toBe(somme);
     const lu = lireRejeu(reste);
-    expect(lu?.regles).toEqual({ ...regle.referentiels, methode: "0.5", fournisseurs: regle.fournisseurs });
+    expect(lu?.regles).toEqual({
+      ...regle.referentiels,
+      methode: "0.5",
+      fournisseurs: regle.fournisseurs,
+      relecture: [],
+    });
     expect(lu?.jours.map((j) => [j.date, j.rejoue, j.chiffreTitre.auMoinsPourcent])).toEqual([
       ["2026-12-02", true, 4.1],
     ]);
@@ -61,6 +66,13 @@ describe("the replayed history's file", () => {
     // A link raised or no longer raised by a provider's own file is a change of rules too.
     for (const fournisseurs of [[], ["64496:plages-exemple", "64500:plages-exemple"]])
       expect(lirePrecedent(texte, { ...regle, fournisseurs })).toBeNull();
+    // So is what the weekly re-reading says of the tables; saying nothing and not saying it are the same thing.
+    const relecture = ["-ripe:as64496"];
+    expect(lirePrecedent(texte, { ...regle, relecture })).toBeNull();
+    expect(lirePrecedent(texte, { ...regle, relecture: [] })).not.toBeNull();
+    const marque = ecrireFichier({ ...corps([jour("2026-12-02")]), relecture });
+    expect(lirePrecedent(marque, { ...regle, relecture })?.jours).toHaveLength(1);
+    expect(lirePrecedent(marque, regle)).toBeNull();
     for (const t of ["cdn", "as", "societes"] as const) {
       expect(lirePrecedent(texte, { ...regle, referentiels: { ...regle.referentiels, [t]: "9.9" } })).toBeNull();
     }

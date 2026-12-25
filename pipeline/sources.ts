@@ -129,6 +129,7 @@ export class Telechargeur {
 
   readonly #tailleMax: number;
   readonly #delaiMs: number;
+  readonly #espacementMs: number;
 
   constructor(options: {
     agent: string;
@@ -138,10 +139,13 @@ export class Telechargeur {
     tailleMax?: number;
     /** Time limit of one request (5 minutes by default). */
     delaiMs?: number;
+    /** Time between two requests to one host: a second at least. */
+    espacementMs?: number;
   }) {
     this.#agent = options.agent;
     this.#tailleMax = options.tailleMax ?? 300 * 1024 * 1024;
     this.#delaiMs = options.delaiMs ?? 5 * 60 * 1000;
+    this.#espacementMs = Math.max(1000, options.espacementMs ?? 0);
     this.#fetch = options.fetch ?? fetch;
     this.#dormir = options.dormir ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
   }
@@ -152,7 +156,7 @@ export class Telechargeur {
    * apart, never the same.
    */
   async #attendre(hote: string, delaiSecondes: number | null): Promise<void> {
-    const espacement = Math.max(1000, (delaiSecondes ?? 0) * 1000);
+    const espacement = Math.max(this.#espacementMs, (delaiSecondes ?? 0) * 1000);
     const prevue = Math.max(Date.now(), (this.#derniere.get(hote) ?? 0) + espacement);
     this.#derniere.set(hote, prevue);
     const attente = prevue - Date.now();

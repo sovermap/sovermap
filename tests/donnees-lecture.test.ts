@@ -92,6 +92,7 @@ type Options = {
   horloge?: { t: number };
   fichiers?: number;
   exiger?: boolean;
+  revision?: string;
 };
 
 function lecteur(g: GitHub, options: Options = {}) {
@@ -105,6 +106,7 @@ function lecteur(g: GitHub, options: Options = {}) {
     memoriser: options.memoriser ?? direct,
     ...(options.fichiers === undefined ? {} : { fichiersEnMemoire: options.fichiers }),
     ...(options.exiger === undefined ? {} : { exiger: options.exiger }),
+    ...(options.revision === undefined ? {} : { revision: options.revision }),
   });
   return { l, journal, horloge };
 }
@@ -193,6 +195,38 @@ describe("the site's reading of the data", () => {
     await l.etat();
     expect(g.combien("etat.json")).toBe(2);
     expect(g.agents[0]).toMatch(/^Sovermap-bot\/\d+\.\d+\.\d+ \(\+https:\/\/sovermap\.com\/methode\)$/);
+  });
+
+  // A page made at its first visit took the shortest lifetime of what it read: five minutes, though a deployment reads
+  // one commit of « donnees », which never changes. Next made it anew every five minutes for as long as it was visited.
+  it("never reads again what it read at a commit: a page made at a visit is kept until the next deployment", async () => {
+    const g = github();
+    publier(g, "2026-11-22");
+    const revision = "a".repeat(40);
+    const auCommit = ((entree: string | URL | Request, init?: RequestInit) => {
+      expect(String(entree)).toContain(`/sovermap/${revision}/`);
+      return g.fetch(String(entree).replace(`/${revision}/`, "/donnees/"), init);
+    }) as typeof fetch;
+    const horloge = { t: DEBUT };
+    const { memoriser } = partage(horloge);
+    const durees: (number | false)[] = [];
+    const releve: Memoriser = (f, cle, options) => {
+      durees.push(options.revalidate);
+      return memoriser(f, cle, options);
+    };
+    const { l } = lecteur({ ...g, fetch: auCommit }, { memoriser: releve, horloge, revision });
+    expect(durees).toEqual([false, false, false, false]);
+    expect(await l.etat()).toMatchObject({ statut: "ok", date: "2026-11-22" });
+    horloge.t += 30 * 24 * 3600 * 1000;
+    expect(await l.etat()).toMatchObject({ statut: "ok", date: "2026-11-22" });
+    // Another instance of the function, with nothing in memory: the shared copy is enough.
+    const autre = lecteur({ ...g, fetch: auCommit }, { memoriser, horloge, revision });
+    expect(await autre.l.etat()).toMatchObject({ statut: "ok", date: "2026-11-22" });
+    expect(g.combien("etat.json")).toBe(1);
+    // Without a whole commit, the branch: read again after five minutes.
+    durees.length = 0;
+    lecteur(g, { memoriser: releve, horloge, revision: "abc1234" });
+    expect(durees[0]).toBe(DUREE_ETAT_S);
   });
 
   // A page rendered after a publication carried the day before's collection, because the
@@ -293,6 +327,31 @@ describe("the site's reading of the data", () => {
       const lu = l.etat();
       await vi.runAllTimersAsync();
       expect(await lu).toMatchObject({ statut: "ok" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("while the pages are prepared, never takes the day before's file for one of the day that cannot be read", async () => {
+    // The two days are in the shared cache (memory, here); the day's fragment is then broken at GitHub.
+    const g = github();
+    publier(g, "2026-11-21");
+    const horloge = { t: DEBUT };
+    const visite = lecteur(g, { horloge });
+    const prepare = lecteur(g, { horloge, exiger: true });
+    for (const { l } of [visite, prepare])
+      expect(await l.fichier("noms/ab/cd.json")).toMatchObject({ statut: "ok", date: "2026-11-21" });
+    publier(g, "2026-11-22", { nom: "www.d1.example" }, { jours: 2 });
+    g.fichiers.set("noms/ab/cd.json", "abîmé");
+    horloge.t += DUREE_ETAT_MS;
+    expect(await visite.l.fichier("noms/ab/cd.json")).toMatchObject({ statut: "ok", date: "2026-11-21" });
+    vi.useFakeTimers();
+    try {
+      const fin = expect(prepare.l.fichier("noms/ab/cd.json")).rejects.toThrow(
+        "données indisponibles à la construction : noms/ab/cd.json",
+      );
+      await vi.runAllTimersAsync();
+      await fin;
     } finally {
       vi.useRealTimers();
     }

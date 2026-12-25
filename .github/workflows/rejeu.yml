@@ -3,7 +3,9 @@ name: Rejeu
 # Every day at 13:43 UTC, after the day's collection: the days published before today's rules, replayed with them
 # (scripts/historique/rejeu.ts), so that the figure's history is comparable from the first day. Offline: no DNS, no HTTP, only
 # git. The result is one file, rejeu/historique-rejoue.json in the « donnees » branch, replaced as a whole when it changes, with
-# its own checksum; no file of a published day is ever touched (the collection keeps this folder, collecte.yml).
+# its own checksum, and beside it the compact base of the days already read (rejeu/base/, scripts/historique/base.ts): a
+# change of rules replays them all without reading the branch's history again, and the days before a rotation stay
+# replayable. No file of a published day is ever touched (the collection keeps this folder, collecte.yml).
 # It runs only from 12:00 UTC to midnight, the collection's hours (the clock starts it at 00:00 UTC, about 05:00 when all goes
 # well, later after a failure) being left alone (never able to block, delay or cancel a collection), and
 # never while a collection runs or waits (checked when it starts and again before it writes): it has its own group, so that it can never take
@@ -61,7 +63,7 @@ jobs:
     needs: fenetre
     if: needs.fenetre.outputs.dans == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 330 # a full replay (new rules) reads every published day: about 30 seconds each, so a year is about 3 hours (GitHub allows 360 minutes at most)
+    timeout-minutes: 330 # a day not yet in the base takes about 30 seconds, a day of the base about two (GitHub allows 360 minutes at most)
     permissions:
       contents: read
     outputs:
@@ -89,13 +91,14 @@ jobs:
           precedent=donnees-branche/rejeu/historique-rejoue.json
           npx tsx scripts/historique/rejeu.ts --sortie rejeu-sortie/historique-rejoue.json \
             --depot . --depot-ref HEAD --donnees donnees-branche --ref HEAD --precedent "$precedent" \
+            --base donnees-branche/rejeu/base --sortie-base rejeu-sortie/base \
             | tee -a "$GITHUB_STEP_SUMMARY"
           if [ -f rejeu-sortie/historique-rejoue.json ]; then echo "fichier=true" >> "$GITHUB_OUTPUT"; else echo "fichier=false" >> "$GITHUB_OUTPUT"; fi
       - if: steps.rejeu.outputs.fichier == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rejeu
-          path: rejeu-sortie/historique-rejoue.json
+          path: rejeu-sortie
           retention-days: 1
           if-no-files-found: error
 
@@ -110,6 +113,7 @@ jobs:
     concurrency:
       group: donnees-ecriture
       cancel-in-progress: false
+      queue: max
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -137,9 +141,10 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p rejeu
+          mkdir -p rejeu/base
           cp ../rejeu-sortie/historique-rejoue.json rejeu/historique-rejoue.json
-          git add -- rejeu/historique-rejoue.json
+          cp ../rejeu-sortie/base/*.jsonl rejeu/base/
+          git add -- rejeu/historique-rejoue.json rejeu/base
           if git diff --cached --quiet; then
             echo "Rejeu : rien de changé ; rien n'est publié." >> "$GITHUB_STEP_SUMMARY"
             exit 0

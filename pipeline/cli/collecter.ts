@@ -97,6 +97,7 @@ import {
   siegeRetenu,
   validerReferentiels,
 } from "../societes";
+import { avecRelecture, CHEMIN_RELECTURE, lireRelecture, marquesLues } from "../relecture";
 import { fusionnerSecondAvis, lireSecondAvis, type SecondAvis } from "../second-avis";
 import { agentUtilisateur, Telechargeur } from "../sources";
 import type { ResultatSpf } from "../spf";
@@ -142,6 +143,8 @@ const { values: o } = parseArgs({
     "echeance-minutes": { type: "string", default: "255" },
     "fin-reprises-minutes": { type: "string", default: "290" },
     "fin-controles-minutes": { type: "string", default: "300" },
+    // Past it the first pass's end is of no use: ten minutes before the job's own limit, for its files (collecte.yml).
+    "fin-utile-minutes": { type: "string", default: "320" },
     // The start of the job, when its time limits count from there rather than from this process (collecte.yml: the
     // wait for a trial and the preparation come first).
     "debut-tache": { type: "string" },
@@ -201,9 +204,9 @@ function lireJourTranche1(travail: string): JourTranche1 {
  * The time limits, in whole minutes, checked as soon as they are read: a wrong value stops the
  * run before any download, any question and the mark « measurement started ».
  */
-const LIMITES = ((): readonly [number, number, number] => {
-  const [echeance = 0, finReprises = 0, finControles = 0] = (
-    ["echeance-minutes", "fin-reprises-minutes", "fin-controles-minutes"] as const
+const LIMITES = ((): readonly [number, number, number, number] => {
+  const [echeance = 0, finReprises = 0, finControles = 0, finUtile = 0] = (
+    ["echeance-minutes", "fin-reprises-minutes", "fin-controles-minutes", "fin-utile-minutes"] as const
   ).map((nom) => {
     const minutes = Number(o[nom]);
     if (!Number.isInteger(minutes) || minutes < 1) {
@@ -214,8 +217,12 @@ const LIMITES = ((): readonly [number, number, number] => {
   if (!(echeance <= finReprises && finReprises <= finControles)) {
     throw new Error("--echeance-minutes, --fin-reprises-minutes et --fin-controles-minutes doivent aller croissant");
   }
-  return [echeance, finReprises, finControles];
+  if (finUtile < finControles) throw new Error("--fin-utile-minutes ne peut pas venir avant --fin-controles-minutes");
+  return [echeance, finReprises, finControles, finUtile];
 })();
+
+/** The best pace a half has kept over its whole first pass, in domains a second (3.3 on 20/12/2026), rounded up. */
+const MEILLEUR_DEBIT = 3.5;
 
 const lire = (...morceaux: string[]) => readFileSync(path.join(...morceaux), "utf8");
 const json = <T>(...morceaux: string[]) => JSON.parse(lire(...morceaux)) as T;
@@ -312,6 +319,29 @@ function referentiels() {
   };
 }
 type Referentiels = ReturnType<typeof referentiels>;
+
+/**
+ * The tables of the day as the weekly re-reading of the registers leaves them (pipeline/relecture.ts), and its marks among
+ * the rules of the day: a change of them is a day of new rules, never a move. A file that does not read changes no level:
+ * the marks of the last published state stay.
+ */
+function relues(
+  ref: Referentiels,
+  donnees: string | undefined,
+  reglesPubliees: Record<string, unknown> | undefined,
+  date: string,
+): Referentiels {
+  const fichier = donnees === undefined ? null : path.join(donnees, CHEMIN_RELECTURE);
+  if (fichier === null || !existsSync(fichier)) return ref;
+  const lue = lireRelecture(readFileSync(fichier, "utf8"));
+  if (lue === null) console.log(`::warning::${CHEMIN_RELECTURE} ne se lit pas : les marques du dernier jour restent`);
+  const { cdn, societes, tableAs } = ref;
+  const { tables, utiles } = avecRelecture(
+    { cdn, societes, tableAs },
+    lue ?? { date, marques: marquesLues(reglesPubliees?.["relecture"]) ?? [] },
+  );
+  return { ...ref, ...tables, regles: { ...ref.regles, ...(utiles.length > 0 ? { relecture: utiles } : {}) } };
+}
 
 // ---------------------------------------------------------------------------------------------------------------
 // The classification context, from a folder of downloaded sources (today's or yesterday's).
@@ -522,7 +552,7 @@ async function principal(): Promise<number> {
   mkdirSync(path.join(travail, "sortie"), { recursive: true });
   const version = json<{ version: string }>(RACINE, "package.json").version;
   const agent = agentUtilisateur(version);
-  const ref = referentiels();
+  let ref = referentiels();
 
   // Downloads (once a day: the second half and the assembly read the first half's files), then the reference list.
   const sources: EtatSource[] =
@@ -539,7 +569,7 @@ async function principal(): Promise<number> {
   } else if (o.iptoasn !== undefined) {
     sources.push(releverManuel(travail, "iptoasn", 18, o.iptoasn, maintenant));
   } else if (copieVeille !== null && existsSync(copieVeille) && existsSync(`${copieVeille}.meta.json`)) {
-    const meta = json<{ date: string; octets: number; sha256: string }>(`${copieVeille}.meta.json`);
+    const meta = json<{ date: string; telecharge: string; octets: number; sha256: string }>(`${copieVeille}.meta.json`);
     if (path.resolve(copieVeille) !== path.resolve(travail, "sources", "iptoasn")) {
       copyFileSync(copieVeille, path.join(travail, "sources", "iptoasn"));
       copyFileSync(`${copieVeille}.meta.json`, path.join(travail, "sources", "iptoasn.meta.json"));
@@ -550,6 +580,7 @@ async function principal(): Promise<number> {
       url: "relevé manuel",
       etat: "de la veille",
       date: meta.date,
+      lue: meta.telecharge,
       octets: meta.octets,
       sha256: meta.sha256,
     });
@@ -560,6 +591,7 @@ async function principal(): Promise<number> {
       url: "relevé manuel",
       etat: "en échec",
       date: null,
+      lue: null,
       octets: 0,
       sha256: null,
     });
@@ -700,7 +732,7 @@ async function principal(): Promise<number> {
     // first pass took 216 minutes on a slow network, and its retries were dropped: the margins leave room for them. A
     // retry starts until 255 minutes, and none of its tasks is taken after 290 (one already taken may still end); the
     // options were checked as soon as they were read (LIMITES).
-    const [echeanceMinutes, finReprisesMinutes, finControlesMinutes] = LIMITES;
+    const [echeanceMinutes, finReprisesMinutes, finControlesMinutes, finUtileMinutes] = LIMITES;
     // A day's time limits are its job's own (each half has its job's, collecte.yml: --debut-tache). A trial's count from
     // the start of its measurement, so that the first half's downloads never eat its first pass; its job keeps room
     // for them.
@@ -729,7 +761,10 @@ async function principal(): Promise<number> {
         finReprises: minutesDe(finReprisesMinutes),
         // A trial's first pass ends at its deadline too, so that the trial always writes its diagnosis within its job's
         // 60 minutes (23/11/2026, 07:07); a day's collection keeps its whole first pass.
-        ...(o.essai ? { finPremierePasse: minutesDe(echeanceMinutes) } : {}),
+        // A day's half stops at a breach once it could not end before its job's limit (OptionsCollecte.finUtile).
+        ...(o.essai
+          ? { finPremierePasse: minutesDe(echeanceMinutes) }
+          : { finUtile: { a: minutesDe(finUtileMinutes), parSeconde: MEILLEUR_DEBIT } }),
         zoneDe,
         suivi,
         nomWebDe: (domaine) => nomsWeb.get(domaine),
@@ -896,6 +931,9 @@ async function principal(): Promise<number> {
   };
   // The published state (yesterday's, as a rule): the base of the hysteresis and of the journal.
   const publie = lirePublie(o.donnees);
+  // From here on, the tables as the weekly re-reading of the registers leaves them: today and yesterday are classified with
+  // the same ones.
+  ref = relues(ref, o.donnees, publie?.meta.versions.regles, date);
   // Yesterday's observations, classified again with today's rules, with their own day and the agreements they carried
   // (B.6): the hysteresis compares today with them, and the agreements they hold may be carried today by the names not
   // controlled today, while what serves them is the same.
@@ -1370,6 +1408,8 @@ async function principal(): Promise<number> {
       etat: s.etat,
       date: s.date,
       ageJours: ageJours(s.date),
+      // How long it has not read: a producer may leave a file as it is for months, and it still reads every day.
+      nonLueDepuisJours: ageJours(s.lue ?? null),
       octets: s.octets,
       sha256: s.sha256,
     })),

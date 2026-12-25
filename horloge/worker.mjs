@@ -16,7 +16,7 @@
 // gives it, PKCS#1 or PKCS#8), ALERTE_DESTINATION (the maintainer's verified address); its binding ALERTE (send_email, without
 // destination_address). It logs counts and names of workflows only, never a secret, never an address.
 // Free plan: 50 subrequests and 10 ms of processor a turn. Every subrequest is counted (creerCompteur): the reads (the
-// published day, the token, the runs: 26 at the very most with the eleven workflows the clock may start, two tries each)
+// published day, the token, the runs: 28 at the very most with the twelve workflows the clock may start, two tries each)
 // always go; the optional work (the list of
 // workflows and its enablings, the cancellations, the starts, the day's delay) stops at SOUS_REQUETES_OPTIONNELLES (40) and
 // says so in the log; the e-mail is a binding, never refused. 41 at the very most.

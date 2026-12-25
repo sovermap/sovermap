@@ -3,8 +3,9 @@ import { PageJour } from "@/components/pages/JourDuJournal";
 import type { PropsRouteA } from "@/components/pages/proprietes";
 import { parametresJournal } from "@/lib/donnees/pre-rendu";
 
-// Prepared at build, one page a day of the journal (lib/donnees/pre-rendu.ts); any other address: « not found ».
-export const dynamicParams = false;
+// Prepared at build, one page a day, for the journal's last four months (lib/donnees/pre-rendu.ts). An older day is made
+// at its first visit, then kept until the next deployment; a day the state does not publish: « not found » (the page).
+export const dynamicParams = true;
 
 export function generateStaticParams() {
   return parametresJournal();

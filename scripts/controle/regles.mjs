@@ -19,6 +19,7 @@ export const WORKFLOWS_PLANIFIES = [
   "scorecard.yml",
   "indexnow.yml",
   "rejeu.yml",
+  "relecture.yml",
   "rotation.yml",
   "fusion-planifiee.yml",
 ];
@@ -59,6 +60,8 @@ export const TITRES = {
   pages: "Pages clés fermées aux moteurs de recherche",
   poids: "Le poids du déploiement",
   mois: "Contrôle mensuel : points ouverts",
+  source: "Source de la collecte : une copie trop vieille",
+  entretiens: "Un entretien automatique a échoué",
 };
 
 const JOUR = 86_400_000;
@@ -165,6 +168,12 @@ export function workflowsEnEchec(runs) {
     .map((r) => ({ nom: String(r.name), date: String(r.created_at) }))
     .sort((a, b) => (a.nom < b.nom ? -1 : a.nom > b.nom ? 1 : 0));
 }
+
+/**
+ * The workflows whose failure nothing else says before the monthly check: the collection and the deployment have their own
+ * issues. Each repairs itself at its next turn, unless what it reads is damaged: it would then stop there every time.
+ */
+export const ENTRETIENS_SANS_ALERTE = ["rejeu.yml", "relecture.yml", "annuaire.yml"];
 
 /**
  * The workflows that failed again and again, even repaired each time (a check that fails every other day): at least
@@ -275,6 +284,26 @@ export function deploiementDe(expires) {
   return new Date(Date.parse(expires) - DUREE_SECURITY_TXT_JOURS * 86_400_000).toISOString();
 }
 
+/**
+ * A source of the collection that no longer reads: the day's measurement then keeps its last copy (« de la veille »), and
+ * the Quality page says its age. For good (a closed or moved address), nobody else would say it. Unread for this many
+ * days, or as soon as no copy is left at all, an issue; it closes by itself when the source reads again. The date of the
+ * file itself says nothing here: a producer may leave it as it is for months.
+ */
+export const SOURCE_NON_LUE_JOURS = 30;
+
+/** The sources of a published state (etat.json, `sources`) that no longer read, each with the days since its last reading or null. */
+export function sourcesPerdues(sources) {
+  if (!Array.isArray(sources)) return [];
+  return sources
+    .filter(
+      (s) =>
+        /^[a-z0-9-]{1,40}$/.test(String(s?.id)) &&
+        (s.etat === "en échec" || (s.etat === "de la veille" && Number(s.nonLueDepuisJours) >= SOURCE_NON_LUE_JOURS)),
+    )
+    .map((s) => ({ id: s.id, jours: s.etat === "en échec" ? null : Number(s.nonLueDepuisJours) }));
+}
+
 /** The month a monthly archive holds on the day of a check: the month before (archives.yml, the 1st at 00:13). */
 export function moisArchive(maintenant) {
   const d = new Date(Date.UTC(maintenant.getUTCFullYear(), maintenant.getUTCMonth(), 0));
@@ -326,6 +355,32 @@ export const LIMITE_DEPOT_OCTETS = 1_000_000_000;
  * resolver's image (« knot-resolver- »): a deleted marker would make a day start again.
  */
 export const CACHES_JETABLES = ["node-cache-"];
+
+/**
+ * CodeQL keeps one database of the code (100 to 140 MB) for each merge on main, and reads only the latest ones: five
+ * merges in a day are half a gigabyte. The daily check deletes the older ones as soon as the cache is over half.
+ */
+export const BASES_CODEQL = "codeql-overlay-base-database-";
+export const BASES_CODEQL_GARDEES = 2;
+
+/**
+ * The databases of CodeQL to delete: all but the latest made (BASES_CODEQL_GARDEES of them). `caches`:
+ * { id, key, size_in_bytes, created_at } as the API lists them; an entry whose date cannot be read is never deleted.
+ * @returns {{ id: number, octets: number }[]}
+ */
+export function basesCodeqlASupprimer(caches) {
+  return caches
+    .filter(
+      (c) =>
+        Number.isInteger(c?.id) &&
+        typeof c.size_in_bytes === "number" &&
+        String(c.key).startsWith(BASES_CODEQL) &&
+        !Number.isNaN(Date.parse(c.created_at)),
+    )
+    .sort((x, y) => Date.parse(y.created_at) - Date.parse(x.created_at) || y.id - x.id)
+    .slice(BASES_CODEQL_GARDEES)
+    .map((c) => ({ id: c.id, octets: c.size_in_bytes }));
+}
 
 /**
  * The caches to delete when the Actions cache holds `total` bytes of its `limite`: the ones listed as disposable

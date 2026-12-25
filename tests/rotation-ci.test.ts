@@ -1111,7 +1111,7 @@ describe("the workflow Rotation", () => {
     const t = tache("reecrire");
     expect(t).toContain("environment: rotation");
     expect(t).toContain("secrets.CLE_ROBOT");
-    expect(t).toMatch(/concurrency:\n {6}group: donnees-ecriture\n {6}cancel-in-progress: false/);
+    expect(t).toMatch(/concurrency:\n {6}group: donnees-ecriture\n {6}cancel-in-progress: false\n {6}queue: max/);
     expect(t).toMatch(/permissions:\n {6}contents: read/);
     expect(t).not.toMatch(/(actions|issues|contents): write/);
     expect(workflow.match(/environment: /g)).toHaveLength(2);
