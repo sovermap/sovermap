@@ -74,7 +74,7 @@ function attributs(brut: string): ReadonlyMap<string, string> {
 }
 
 /** A page without its scripts and its styles, as React writes them: they are no part of what it says. */
-function sansCode(html: string): string {
+export function sansCode(html: string): string {
   const gardes: string[] = [];
   let place = 0;
   for (;;) {
@@ -87,6 +87,13 @@ function sansCode(html: string): string {
     place = html.indexOf(">", fin) + 1;
   }
 }
+
+/** The words of a piece of page: what is left once every tag is out. */
+export const texteSeul = (html: string): string =>
+  html
+    .split("<")
+    .map((morceau, i) => (i === 0 ? morceau : morceau.slice(morceau.indexOf(">") + 1)))
+    .join("");
 
 export function lirePage(chemin: string, html: string): PageLue {
   const blocs = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(

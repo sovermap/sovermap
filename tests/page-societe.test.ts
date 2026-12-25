@@ -4,6 +4,7 @@
 // navigation functions are replaced; nothing is read from the network.
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PageMinistere } from "@/components/pages/Ministere";
 import { enTeteDeSociete, PageSociete } from "@/components/pages/Societe";
 import { PageSocieteVue } from "@/components/pages/SocieteVue";
 import type { IndexSocietes, SocieteIndex } from "@/lib/donnees/radiographie";
@@ -261,6 +262,20 @@ describe("the page of an operator that the day names differently", () => {
       expect(Object.keys(referentiel.societes), vers).toContain(vers);
       expect(REMPLACEES.has(vers), cle).toBe(false);
     }
+  });
+});
+
+describe("the page of a ministry whose name changed", () => {
+  it("leads to the page of its new name, in its language, and stays « not found » for an address never held", async () => {
+    donnees.fichiers.set("index/ministeres.json", {
+      "da1d6275-6710-485d-a249-282cac69dfe7": { nom: "Ministère de la Culture et du Patrimoine", domaines: [] },
+    });
+    const ministere = (langue: "fr" | "en", slug: string) =>
+      PageMinistere({ langue, params: Promise.resolve({ slug }), searchParams: Promise.resolve({}) });
+    const vers = "/ministeres/ministere-de-la-culture-et-du-patrimoine";
+    await expect(ministere("fr", "ministere-de-la-culture")).rejects.toThrow(`REDIRECT 308 ${vers}`);
+    await expect(ministere("en", "ministere-de-la-culture")).rejects.toThrow(`REDIRECT 308 /en${vers}`);
+    await expect(ministere("fr", "ministere-de-la-mer")).rejects.toThrow("NOT_FOUND");
   });
 });
 

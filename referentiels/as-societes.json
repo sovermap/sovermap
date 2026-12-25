@@ -1,7 +1,7 @@
 {
-  "version": "0.15",
-  "date": "2026-12-23",
-  "statut": "Provisoire : les AS vus dans l'échantillon du chantier T1 (adresses servies, et serveurs de noms les plus fréquents), puis dans les collectes des jours 1 à 3 (version 0.4) ; version 0.5 (04/12/2026) : six AS du « non déterminé » de la fin du chantier 4, reliés à leur société d'après le titulaire du registre du RIPE (lu par RDAP, la même base que les fichiers « split ») et un second producteur (Sirene, la société elle-même) : AS209453 (Gandi), AS1921 et AS207021 (ipcom GmbH, service RcodeZero), AS39444 (Owentis), AS25091 (IP-Max), AS25394 (MK Netzdienste) ; l'identité de DRI (AS6738) est établie ; la note d'AS50954 (Eyona) est corrigée avec le lot 4 de la recherche (la société est identifiée). Version 0.6 (04/12/2026) : dix-huit AS de l'État qui n'avaient pas de société reliée (lot 5 de la recherche), d'après le titulaire du registre (le RIPE, lu par RDAP comme en 0.5 ; IPtoASN, fiche 18, pour trois AS hors RIPE) et un second producteur quand il concorde (Sirene, GLEIF, un document de la société) : AS8723, AS44407, AS30238, AS1307, AS16347, AS196763, AS16552, AS15418, AS2486, AS8362, AS39729, AS197816, AS8839, AS39588, AS52129, AS12008, AS206002, AS197033. Version 0.7 (04/12/2026) : vingt-neuf AS de l'État qui n'avaient pas de société reliée (lot 6 de la recherche), d'après le titulaire du registre (le RIPE, lu par RDAP ; IPtoASN, fiche 18, pour les six AS d'ARIN et d'AFRINIC, dont le registre n'est lu qu'en contrôle) et un second producteur quand il concorde (Sirene, GLEIF, un document de la société) : AS137, AS174, AS789, AS1241, AS1257, AS1303, AS1942, AS2088, AS2199, AS2471, AS2635, AS3257, AS6821, AS8399, AS12337, AS12566, AS12844, AS13223, AS15967, AS20473, AS22612, AS36864, AS36924, AS43249, AS44136, AS44297, AS49434, AS49544 et AS210403 ; six sont reliés à renater, un à sfr, un à bouygues-telecom, un à sewan, qui étaient déjà au référentiel. L'AS777 n'est pas écrit : aucune organisation ne le détient au RIPE (fiche 23). Version 0.8 (04/12/2026) : trente et un AS de l'État qui n'avaient pas de société reliée (lot 7 de la recherche : les AS à deux couples, et l'AS42), d'après le titulaire du registre (le RIPE, lu par RDAP, un seul appel par AS puisque l'objet autnum donne déjà l'organisation ; IPtoASN, fiche 18, pour les quatre AS hors RIPE, sans aucun RDAP) et un second producteur quand il concorde (Sirene, GLEIF, ARES, un document de la société) : AS42, AS16101, AS16128, AS20738, AS20900, AS21342, AS24961, AS28768, AS34235, AS34948, AS37963, AS39104, AS39790, AS42655, AS42848, AS43128, AS44273, AS47300, AS48854, AS50446, AS50897, AS60781, AS62371, AS198610, AS202933, AS203391, AS204818, AS204835, AS209136, AS328126 et AS328411 ; l'AS21342 est relié à akamai-international-bv, qui était déjà au référentiel. L'AS777 n'est toujours pas écrit : aucune organisation ne le détient au RIPE (fiche 23). Version 0.9 (04/12/2026) : quarante-six AS de l'État qui n'avaient pas de société reliée (lot 8 de la recherche : les AS restants de la liste, de AS766 à AS42929), d'après le titulaire du registre (le RIPE, lu par RDAP, un seul appel par AS puisque l'objet autnum donne déjà l'organisation ; IPtoASN, fiche 18, pour les seize AS hors RIPE, sans aucun RDAP) et un second producteur quand il concorde (Sirene, GLEIF, ARES, un document de la société) : AS766, AS1759, AS2187, AS2263, AS2450, AS3303, AS3356, AS4713, AS5538, AS7215, AS7393, AS7643, AS8218, AS8953, AS9036, AS9050, AS9180, AS9471, AS12025, AS12301, AS12417, AS12637, AS16633, AS19905, AS21351, AS22808, AS24679, AS25234, AS25248, AS29550, AS29605, AS30475, AS31034, AS31898, AS33763, AS34306, AS34762, AS34949, AS36351, AS38505, AS40934, AS42427, AS42612, AS42708, AS42845 et AS42929 ; six sont reliés à des sociétés déjà au référentiel (renater : AS2187, AS2263 et AS2450 ; vercara-llc : AS19905 ; combell-nv : AS34762 ; mimecast-services-limited : AS42427). L'AS777 (toujours) et l'AS1273 ne sont pas écrits : aucune organisation ne les détient au RIPE (fiche 23). Le titulaire d'un AS dit qui exploite le réseau, non qui édite le service qui s'y trouve. La table complète est établie en T3. Version 0.10 (08/12/2026, méthode 0.5) : sept réseaux de plus (AS48328, AS51013, AS51167, AS51955, AS63949, AS199524, AS205111), par le registre et une seconde source : les adresses que la société publie comme les siennes, vérifiées dans IPtoASN et RIS, ou la liste des membres d'un point d'échange (BIX, NaMeX). Version 0.11 (11/12/2026, méthode 0.5.1) : soixante-trois réseaux de France de plus (parties C.1 et C.2 du chantier 6), reliés à leur société après une relecture en direct du RIPE et de Sirene : « confirmé » quand le titulaire du RIPE et Sirene concordent, « probable » quand le titulaire du RIPE est seul. Version 0.12 (12/12/2026, méthode 0.5.1) : vingt-six réseaux étrangers de plus (hors RIPE : la copie d'IPtoASN du 20/11/2026 ; RIPE : le RDAP), « confirmé » quand GLEIF donne la même société (One.com A/S, STRATO GmbH, Wix.com Ltd., Squarespace, Inc.), « probable » quand le titulaire du registre est seul. Version 0.13 (14/12/2026, méthode 0.5.2) : trente-neuf réseaux de plus (lot 16) : des réseaux de sociétés déjà là (« probable », un seul producteur), NSONE, les deux réseaux de Rackspace et dix-sept réseaux de sociétés et d'organismes entrés au référentiel ; « confirmé » quand le registre et Sirene ou GLEIF concordent. Version 0.14 (lot 17) : une seconde source pour le réseau d'Infomaniak, les plages d'adresses qu'elle publie (le registre seul auparavant). Version 0.15 (23/12/2026, méthode 0.7) : chaque source porte son producteur ; une seconde source pour cinquante-sept réseaux, dont la société est aussi inscrite à un registre d'entreprises, ou écrit elle-même son numéro de réseau ou ses adresses ; les fiches LEI échues sont retirées. Le titulaire de trois réseaux a changé depuis la copie d'IPtoASN du 20/11/2026 (AS19905, AS62597, AS131965) ; la ligne de l'AS7215 est retirée.",
+  "version": "0.16",
+  "date": "2026-12-25",
+  "statut": "Les réseaux (AS) vus dans les collectes, chacun relié à la société ou à l'organisme qui l'exploite. Un réseau sans société sûre n'y entre pas : le site qu'il sert reste « non déterminé ». Ce que chaque version a changé est dans docs/methode.md, § 9.",
   "regle": "Une ligne relie un AS à la société qui l'exploite. Première source : le titulaire inscrit au registre régional (lu dans IPtoASN, vérifiable par le RDAP du registre). Seconde source : l'identité de la société dans un registre d'entreprises (Sirene, GLEIF) ou une liste officielle. Les deux concordent : « confirmé ». Une seule : « probable ». Quand le nom inscrit ne suffit pas à dire quelle société exploite le réseau (méthode 0.5), la seconde source nomme la société pour ce réseau : ses pages, les adresses qu'elle publie comme les siennes, ou un point d'échange Internet.",
   "as": {
     "13335": {
@@ -1685,7 +1685,7 @@
           "producteur": "elle-meme"
         }
       ],
-      "note": "La société ne cite pas son numéro d'AS ; l'organisation du RIPE est titulaire de neuf AS. L'AS dit qui exploite le réseau, pas qui édite le service de messagerie qui s'y trouve (hôtes `*.hornetsecurity.com` et `*.vadesecure.com` vus dans les données)."
+      "note": "La société ne cite pas son numéro d'AS ; l'organisation du RIPE est titulaire de neuf AS. L'AS dit qui exploite le réseau, pas qui édite le service de messagerie qui s'y trouve. Relu le 25/12/2026 : les hôtes de courriel vus ici sont ceux de Hornetsecurity (`*.hornetsecurity.com`, `*.vadesecure.com`), et sa page « Onboarding information » (https://www.hornetsecurity.com/en/onboarding-information/) donne la plage 94.100.128.0/20 comme celle de son filtre. Sovermap nomme l'exploitant du réseau, comme pour toute adresse : le siège d'IP-Max, en Suisse, met déjà ces domaines hors de l'Union."
     },
     "25394": {
       "societe": "mk-netzdienste",
@@ -3920,7 +3920,7 @@
           "producteur": "gleif"
         }
       ],
-      "note": "L'organisation du RIPE (Mimecast Services Limited, Londres) est la même société que celle de mimecast-services-limited, déjà au référentiel (lot 5). Hôtes vus dans les données : eu-smtp-inbound-1.mimecast.com, eu-smtp-inbound-2.mimecast.com. Le domaine des hôtes est celui du titulaire."
+      "note": "L'organisation du RIPE (Mimecast Services Limited, Londres) est la même société que celle de mimecast-services-limited, déjà dans la table. Hôtes vus dans les données : eu-smtp-inbound-1.mimecast.com, eu-smtp-inbound-2.mimecast.com. Le domaine des hôtes est celui du titulaire."
     },
     "42612": {
       "societe": "dinahosting-sl",
@@ -6428,6 +6428,3021 @@
         }
       ],
       "note": "Deux producteurs : le registre des réseaux et GLEIF. L'organisation (ORG-HOA1-RIPE) est la même que celle de l'AS24940. Le titulaire exploite le réseau ; il n'édite pas forcément le service qui s'y trouve."
+    },
+    "513": {
+      "societe": "cern",
+      "titulaire_registre": "CERN - European Organization for Nuclear Research",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS513 CERN, organisation ORG-CEOf1-RIPE « CERN - European Organization for Nuclear Research », Genève, Suisse",
+          "url": "https://rdap.db.ripe.net/autnum/513",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "CERN, page « Our Governance » : le Conseil, formé des États membres, est l'autorité suprême de l'organisation",
+          "url": "https://home.cern/about/who-we-are/our-governance",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et l'organisation."
+    },
+    "777": {
+      "societe": "renater",
+      "titulaire_registre": "RENATER",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS777 UNSPECIFIED, organisation ORG-RA1300-RIPE « RENATER », Paris, France",
+          "url": "https://rdap.db.ripe.net/autnum/777",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : RESEAU NATIONAL DE TELECOMMUNICATION POUR LA TECHNOLOGIE D ENSEIGNEMENT ET LA RECHERCHE, groupement d'intérêt public, SIREN 180089476, siège à Paris (75013), active, activité 72.19Z, créée le 03/02/1993",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=180089476",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme."
+    },
+    "1299": {
+      "societe": "arelion-sweden-ab",
+      "titulaire_registre": "Arelion Sweden AB",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS1299 TWELVE99, organisation ORG-TCA32-RIPE « Arelion Sweden AB », Solna, Suède",
+          "url": "https://rdap.db.ripe.net/autnum/1299",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "GLEIF : Arelion Sweden AB, siège à Solna, n° 556583-2226, LEI actif, mis à jour le 15/10/2026",
+          "url": "https://api.gleif.org/api/v1/lei-records/213800OCUJ42QG69LF51",
+          "lu_le": "2026-12-24",
+          "producteur": "gleif"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et GLEIF."
+    },
+    "2165": {
+      "societe": "hp-inc",
+      "titulaire_registre": "HP Inc.",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS2165 « HPINC - HP Inc. », US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-24",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "GLEIF : HP Inc., siège à Wilmington (Delaware, États-Unis), n° 2858384, LEI actif, mis à jour le 24/02/2026",
+          "url": "https://api.gleif.org/api/v1/lei-records/WHKXQACZ14C5XRO8LW03",
+          "lu_le": "2026-12-24",
+          "producteur": "gleif"
+        }
+      ],
+      "note": "Deux producteurs : IPtoASN et GLEIF."
+    },
+    "2376": {
+      "societe": "bleu",
+      "titulaire_registre": "Bleu SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS2376 BLEU-AS, organisation ORG-BS653-RIPE « Bleu SAS », Courbevoie, France",
+          "url": "https://rdap.db.ripe.net/autnum/2376",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : BLEU, SAS, SIREN 953440591, siège à Courbevoie (92400), active, activité 63.11Z, créée le 23/05/2023",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=953440591",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "2439": {
+      "societe": "renater",
+      "titulaire_registre": "RENATER",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS2439 FR-REMUS, organisation ORG-RA1300-RIPE « RENATER », Paris, France",
+          "url": "https://rdap.db.ripe.net/autnum/2439",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : RESEAU NATIONAL DE TELECOMMUNICATION POUR LA TECHNOLOGIE D ENSEIGNEMENT ET LA RECHERCHE, groupement d'intérêt public, SIREN 180089476, siège à Paris (75013), active, activité 72.19Z, créée le 03/02/1993",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=180089476",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme."
+    },
+    "2914": {
+      "societe": "ntt-america-inc",
+      "titulaire_registre": "NTT America, Inc.",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS2914 « NTT-DATA-2914 - NTT America, Inc. », US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-24",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "GLEIF : NTT America, Inc., siège à Wilmington (Delaware, États-Unis), n° 2687013, LEI actif, mis à jour le 05/08/2026",
+          "url": "https://api.gleif.org/api/v1/lei-records/213800HPZO68KAP66E66",
+          "lu_le": "2026-12-24",
+          "producteur": "gleif"
+        }
+      ],
+      "note": "Deux producteurs : IPtoASN et GLEIF."
+    },
+    "3301": {
+      "societe": "telia-company-ab",
+      "titulaire_registre": "Telia Company AB",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS3301 TELIANET-SWEDEN, organisation ORG-TA45-RIPE « Telia Company AB », Solna, Suède",
+          "url": "https://rdap.db.ripe.net/autnum/3301",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Telia Company AB, rapport annuel 2025 (au 31/12/2025) : liste des participations de la société mère et répartition de son capital",
+          "url": "https://www.teliacompany.com/assets/u5c1v3pt22v8/6k3Bc8r3HOseJ8GuWT4DI6/a6e1ac6cd5797a156a487a83a7ceb36b/Telia_Annual_report_2025.pdf",
+          "lu_le": "2026-12-04",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et la société."
+    },
+    "3695": {
+      "societe": "spm-telecom",
+      "titulaire_registre": "SPM TELECOM",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS3695 « SPM-TELECOM-1 - SPM TELECOM », PM",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-24",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "Sirene : SAS SPM TELECOM, SAS, SIREN 423583640, siège à Saint-Pierre (Saint-Pierre-et-Miquelon), active, activité 61.90Z, créée le 30/09/1999",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=423583640",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : IPtoASN et Sirene donnent la même société."
+    },
+    "5436": {
+      "societe": "computacenter-france",
+      "titulaire_registre": "Computacenter France SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS5436 COMPUTACENTER-FRANCE, organisation ORG-CNS49-RIPE « Computacenter France SAS », Roissy CDG, France",
+          "url": "https://rdap.db.ripe.net/autnum/5436",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : COMPUTACENTER FRANCE, SAS, SIREN 388734568, siège à Roissy-en-France (95700), active, activité 46.51Z, créée le 01/10/1992",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=388734568",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "6758": {
+      "societe": "monaco-telecom",
+      "titulaire_registre": "Monaco Telecom S.A.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS6758 AS6758, organisation ORG-MT2-RIPE « Monaco Telecom S.A. », Monaco",
+          "url": "https://rdap.db.ripe.net/autnum/6758",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "GLEIF : Monaco Telecom S.A.M., siège à Monaco, n° 97S03277, LEI actif, mis à jour le 24/09/2026",
+          "url": "https://api.gleif.org/api/v1/lei-records/2138008LCKQCQ56B3N22",
+          "lu_le": "2026-12-24",
+          "producteur": "gleif"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et GLEIF."
+    },
+    "8068": {
+      "societe": "microsoft-corporation",
+      "titulaire_registre": "Microsoft Corporation",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS8068 « MICROSOFT-CORP-MSN-AS-BLOCK - Microsoft Corporation », US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-24",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "GLEIF : MICROSOFT CORPORATION, société de l'État de Washington, bureaux à Redmond (États-Unis)",
+          "url": "https://search.gleif.org/#/record/INR2EJN1ERAN0W5ZP974",
+          "lu_le": "2026-11-22",
+          "producteur": "gleif"
+        }
+      ],
+      "note": "Deux producteurs : IPtoASN et GLEIF donnent la même société."
+    },
+    "8255": {
+      "societe": "euro-information",
+      "titulaire_registre": "Euro-Information-Europeenne de Traitement de l'Information SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS8255 EURO-INFORMATION, organisation ORG-EdTd1-RIPE « Euro-Information-Europeenne de Traitement de l'Information SAS », Strasbourg, France",
+          "url": "https://rdap.db.ripe.net/autnum/8255",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : EURO-INFORMATION EUROPEENNE DE TRAITEMENT DE L'INFORMATION, SAS, SIREN 312730674, siège à Strasbourg (67000), active, activité 62.03Z, créée le 01/01/1978",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=312730674",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "8565": {
+      "societe": "wan-again",
+      "titulaire_registre": "Wan Again SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS8565 WAN_AGAIN, organisation ORG-WAS1-RIPE « Wan Again SARL », Caumont-sur-Durance, France",
+          "url": "https://rdap.db.ripe.net/autnum/8565",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : WAN AGAIN, SARL, SIREN 413738089, siège à Caumont-sur-Durance (84510), active, activité 61.90Z, créée le 01/09/1997",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=413738089",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "8739": {
+      "societe": "icdsoft-ltd",
+      "titulaire_registre": "ICDSoft Ltd.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS8739 ICDSoft, organisation ORG-IA649-RIPE « ICDSoft Ltd. », Sofia, Bulgarie",
+          "url": "https://rdap.db.ripe.net/autnum/8739",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "ICDSoft, page de contact : ICDSOFT LTD., 39-41 Tsvetna Gradina, Sofia",
+          "url": "https://www.icdsoft.com/en/company/contacts",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et la société."
+    },
+    "8921": {
+      "societe": "oc3-network",
+      "titulaire_registre": "OC3 NETWORK SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS8921 FR-OC3NETWORK, organisation ORG-II3-RIPE « OC3 NETWORK SAS », Perols, France",
+          "url": "https://rdap.db.ripe.net/autnum/8921",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : OC3 NETWORK, SAS, SIREN 493021885, siège à Perols (34470), active, activité 63.11Z, créée le 28/11/2006",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=493021885",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "9008": {
+      "societe": "visual-online-sa",
+      "titulaire_registre": "Visual Online S.A.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS9008 ASN-VO, organisation ORG-VOS1-RIPE « Visual Online S.A. », Luxembourg",
+          "url": "https://rdap.db.ripe.net/autnum/9008",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Visual Online, page de la société : Visual Online S.A., Luxembourg, 563 500 euros de capital",
+          "url": "https://corporate.vo.lu/en/about-us/our-company/",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et la société."
+    },
+    "12850": {
+      "societe": "retelit-digital-services-spa",
+      "titulaire_registre": "Retelit Digital Services S.p.A.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS12850 ASN-ENTER, organisation ORG-TM2-RIPE « Retelit Digital Services S.p.A. », Milan, Italie",
+          "url": "https://rdap.db.ripe.net/autnum/12850",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "GLEIF : Retelit Digital Services S.p.A., siège à Milan, n° 12862140154, LEI actif, mis à jour le 14/03/2026",
+          "url": "https://api.gleif.org/api/v1/lei-records/815600D2235FF5850784",
+          "lu_le": "2026-12-24",
+          "producteur": "gleif"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et GLEIF."
+    },
+    "15456": {
+      "societe": "internetx-gmbh",
+      "titulaire_registre": "InterNetX GmbH",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS15456 INTERNETX-AS, organisation ORG-IG16-RIPE « InterNetX GmbH », Ratisbonne, Allemagne",
+          "url": "https://rdap.db.ripe.net/autnum/15456",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "InterNetX, mentions légales : InterNetX GmbH, Regensburg, registre du commerce HRB 7142",
+          "url": "https://www.internetx.com/en/imprint/",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et la société."
+    },
+    "15598": {
+      "societe": "northc-deutschland-gmbh",
+      "titulaire_registre": "NorthC Deutschland GmbH",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS15598 IPX-AS15598, organisation ORG-IEG12-RIPE « NorthC Deutschland GmbH », Nuremberg, Allemagne",
+          "url": "https://rdap.db.ripe.net/autnum/15598",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "GLEIF : NorthC Deutschland GmbH, siège à Nuremberg, n° HRB 38059, LEI actif, mis à jour le 18/12/2026",
+          "url": "https://api.gleif.org/api/v1/lei-records/894500F1OA33TSEFEF81",
+          "lu_le": "2026-12-24",
+          "producteur": "gleif"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et GLEIF."
+    },
+    "16125": {
+      "societe": "cherry-servers-uab",
+      "titulaire_registre": "UAB \"Cherry Servers\"",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS16125 CHERRYSERVERS1-AS, organisation ORG-UDC69-RIPE « UAB \"Cherry Servers\" », Siauliai, Lituanie",
+          "url": "https://rdap.db.ripe.net/autnum/16125",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Cherry Servers, conditions du service : n° 145747029, siège au 74 de la rue Tilžės, à Šiauliai",
+          "url": "https://www.cherryservers.com/legal/terms-of-service",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et la société."
+    },
+    "16189": {
+      "societe": "klee",
+      "titulaire_registre": "KLEE SA",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS16189 AS-KleeGroup, organisation ORG-KDS1-RIPE « KLEE SA », Le Plessis Robinson, France",
+          "url": "https://rdap.db.ripe.net/autnum/16189",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : KLEE, SA, SIREN 339787277, siège à Le Plessis Robinson (92350), active, activité 62.01Z, créée le 22/12/1986",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=339787277",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "17480": {
+      "societe": "canl",
+      "titulaire_registre": "CANL",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS17480 « CANL - CANL », NC",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-24",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "Can'L, mentions légales : Can'L, 34 rue Gallieni, 98845 Nouméa",
+          "url": "https://canl.nc/mentions-legales/",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : IPtoASN et la société."
+    },
+    "18200": {
+      "societe": "opt-nouvelle-caledonie",
+      "titulaire_registre": "Office des Postes et Telecommunications New-Caledonia",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS18200 « OPT-NC-AS-AP - Office des Postes et Telecommunications New-Caledonia », NC",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-24",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "OPT-NC, mentions légales : Office des postes et télécommunications de Nouvelle-Calédonie, RCS Nouméa B 132 720, Nouméa",
+          "url": "https://office.opt.nc/fr/mentions-legales",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : IPtoASN et l'office lui-même."
+    },
+    "20776": {
+      "societe": "outremer-telecom",
+      "titulaire_registre": "Outremer Telecom SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS20776 OUTREMER-AS, organisation ORG-OT1-RIPE « Outremer Telecom SAS », Paris, France",
+          "url": "https://rdap.db.ripe.net/autnum/20776",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : OUTREMER TELECOM, SAS, SIREN 383678760, siège à Fort-de-France (97200), active, activité 61.20Z, créée le 28/10/1991",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=383678760",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société. Le registre des réseaux donne l'adresse du groupe à Paris, Sirene le siège à Fort-de-France."
+    },
+    "20860": {
+      "societe": "iomart-cloud-services",
+      "titulaire_registre": "IOMART CLOUD SERVICES LIMITED",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS20860 IOMART-AS, organisation ORG-IA70-RIPE « IOMART CLOUD SERVICES LIMITED », Glasgow, Royaume-Uni",
+          "url": "https://rdap.db.ripe.net/autnum/20860",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Companies House (fiche 37) : IOMART CLOUD SERVICES LIMITED, n° SC187413, siège à Glasgow, société active",
+          "url": "https://find-and-update.company-information.service.gov.uk/company/SC187413",
+          "lu_le": "2026-12-24",
+          "producteur": "companies-house"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et le registre britannique."
+    },
+    "21217": {
+      "societe": "infrastructure-switzerland-colo-sarl",
+      "titulaire_registre": "Infrastructure Switzerland Colo Sarl",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS21217 SAFEHOSTNET, organisation ORG-ISCS6-RIPE « Infrastructure Switzerland Colo Sarl », Plan-les-Ouates, Suisse",
+          "url": "https://rdap.db.ripe.net/autnum/21217",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "GLEIF : Infrastructure Switzerland Colo Sàrl, siège à Plan-les-Ouates, n° CHE-153.102.906, LEI actif, mis à jour le 10/12/2026",
+          "url": "https://api.gleif.org/api/v1/lei-records/529900XRFHT2P9Q1Z489",
+          "lu_le": "2026-12-24",
+          "producteur": "gleif"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et GLEIF."
+    },
+    "24611": {
+      "societe": "datacenter-luxembourg-sa",
+      "titulaire_registre": "Datacenter Luxembourg S.A.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS24611 DCLUX-AS, organisation ORG-DP1-RIPE « Datacenter Luxembourg S.A. », Bettembourg, Luxembourg",
+          "url": "https://rdap.db.ripe.net/autnum/24611",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "GLEIF : Datacenter Luxembourg S.A., siège à Bettembourg, n° B77200, LEI actif, mis à jour le 18/12/2026",
+          "url": "https://api.gleif.org/api/v1/lei-records/894500YKKF2CXAP6DM40",
+          "lu_le": "2026-12-24",
+          "producteur": "gleif"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et GLEIF."
+    },
+    "24904": {
+      "societe": "k-net",
+      "titulaire_registre": "K-Net SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS24904 KWAOO, organisation ORG-KE6-RIPE « K-Net SAS », Lyon, France",
+          "url": "https://rdap.db.ripe.net/autnum/24904",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : K-NET, SAS, SIREN 437849631, siège à Lyon (69003), active, activité 61.10Z, créée le 15/05/2001",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=437849631",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "26496": {
+      "societe": "godaddy-com-llc",
+      "titulaire_registre": "GoDaddy.com, LLC",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS26496 « AS-26496-GO-DADDY-COM-LLC - GoDaddy.com, LLC », US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-24",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "GLEIF : GoDaddy.com, LLC, siège à Wilmington (Delaware, États-Unis), n° 5074703, LEI actif, mis à jour le 25/09/2026",
+          "url": "https://api.gleif.org/api/v1/lei-records/54930014QNWWH8OAC930",
+          "lu_le": "2026-12-24",
+          "producteur": "gleif"
+        }
+      ],
+      "note": "Deux producteurs : IPtoASN et GLEIF."
+    },
+    "29873": {
+      "societe": "newfold-digital-inc",
+      "titulaire_registre": "Newfold Digital, Inc.",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS29873 « BIZLAND-SD - Newfold Digital, Inc. », US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-24",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "GLEIF : Newfold Digital, Inc., siège à Wilmington (Delaware, États-Unis), n° 2739803, LEI actif, mis à jour le 28/04/2026",
+          "url": "https://api.gleif.org/api/v1/lei-records/549300HM3JRB5OXHOC77",
+          "lu_le": "2026-12-24",
+          "producteur": "gleif"
+        }
+      ],
+      "note": "Deux producteurs : IPtoASN et GLEIF."
+    },
+    "30801": {
+      "societe": "nomotech",
+      "titulaire_registre": "Nomotech SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS30801 STELOGY, organisation ORG-OA8-RIPE « Nomotech SAS », Poilley, France",
+          "url": "https://rdap.db.ripe.net/autnum/30801",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : NOMOTECH, SAS, SIREN 393819636, siège à Poilley (50220), active, activité 61.90Z, créée le 05/01/1994",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=393819636",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "31167": {
+      "societe": "axione",
+      "titulaire_registre": "AXIONE S.A.S.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS31167 Axione-AS, organisation ORG-AA30-RIPE « AXIONE S.A.S. », Malakoff, France",
+          "url": "https://rdap.db.ripe.net/autnum/31167",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : AXIONE, SAS, SIREN 449586544, siège à Malakoff (92240), active, activité 61.90Z, créée le 15/07/2003",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=449586544",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "31242": {
+      "societe": "p4-sp-zoo",
+      "titulaire_registre": "P4 Sp. z o.o.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS31242 TKPSA-AS, organisation ORG-PSZO7-RIPE « P4 Sp. z o.o. », Varsovie, Pologne",
+          "url": "https://rdap.db.ripe.net/autnum/31242",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "iliad Holding, rapport financier annuel 2025 (page 92), liste des sociétés consolidées : P4 Sp. z o.o., Wynalazek 1, Varsovie",
+          "url": "https://www.iliad.fr/media/iliad_Holding_2025_Annual_Financial_Report_bc9ea07ccc.pdf",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et le rapport de son groupe."
+    },
+    "32244": {
+      "societe": "liquid-web-llc",
+      "titulaire_registre": "Liquid Web, L.L.C",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS32244 « LIQUIDWEB - Liquid Web, L.L.C », US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-24",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "Colorado, registre des sociétés (secrétaire d'État, fiche 96) : Liquid Web LLC, n° 20228009206, constituée au Delaware, siège à Lansing (Michigan), en règle",
+          "url": "https://data.colorado.gov/resource/4ykn-tg5h.json?entityid=20228009206&$select=entityid,entityname,entitystatus,jurisdictonofformation,principalcity,principalstate,principalcountry",
+          "lu_le": "2026-12-24",
+          "producteur": "colorado"
+        }
+      ],
+      "note": "Deux producteurs : IPtoASN et le registre du Colorado."
+    },
+    "32613": {
+      "societe": "leaseweb-canada-inc",
+      "titulaire_registre": "Leaseweb Canada Inc.",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS32613 « IWEB-AS - Leaseweb Canada Inc. », CA",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-24",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "Leaseweb, contrats de vente : Leaseweb Canada, Inc., adresse enregistrée au 20 Place du Commerce, Montréal (Canada)",
+          "url": "https://www.leaseweb.com/en/about-us/legal/sales-contract",
+          "lu_le": "2026-12-25",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : IPtoASN et la société."
+    },
+    "32934": {
+      "societe": "meta-platforms-inc",
+      "titulaire_registre": "Facebook, Inc.",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS32934 « FACEBOOK - Facebook, Inc. », US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-24",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "GLEIF : Meta Platforms, Inc., siège à Wilmington (Delaware, États-Unis), n° 3835815, LEI actif, mis à jour le 14/10/2026",
+          "url": "https://api.gleif.org/api/v1/lei-records/BQ4BKCS1HXDV9HN80Z93",
+          "lu_le": "2026-12-24",
+          "producteur": "gleif"
+        }
+      ],
+      "note": "Deux producteurs : IPtoASN et GLEIF. IPtoASN garde l'ancien nom de la société, Facebook, Inc."
+    },
+    "33322": {
+      "societe": "network-data-center-host-inc",
+      "titulaire_registre": "Network Data Center Host, Inc.",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS33322 « NDCHOST - Network Data Center Host, Inc. », US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-24",
+          "producteur": "iptoasn"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur, IPtoASN. Le site ndchost.com (lu le 25/12/2026) porte ce nom, mais ne donne ni numéro ni ville pour écarter une société de même nom."
+    },
+    "33392": {
+      "societe": "dauphin-telecom",
+      "titulaire_registre": "Dauphin Telecom",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS33392 « DAUPHIN-TELECOM - Dauphin Telecom », FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-24",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "Sirene : DAUPHIN TELECOM, SAS, SIREN 419964010, siège à Saint-Martin, active, activité 61.90Z, créée le 31/07/1998",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=419964010",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : IPtoASN et Sirene donnent la même société."
+    },
+    "34000": {
+      "societe": "departement-des-bouches-du-rhone",
+      "titulaire_registre": "Conseil General des Bouches-du-Rhone",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS34000 FR-RR-CG13, organisation ORG-CA79-RIPE « Conseil General des Bouches-du-Rhone », Marseille, France",
+          "url": "https://rdap.db.ripe.net/autnum/34000",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : DEPARTEMENT DES BOUCHES DU RHONE, département (catégorie juridique 7220), SIREN 221300015, siège à Marseille (13004), active, activité 84.11Z, créée le 01/09/1968",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=221300015",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme. Le registre des réseaux garde l'ancien nom, « Conseil Général », à la même adresse de Marseille."
+    },
+    "34659": {
+      "societe": "keyyo",
+      "titulaire_registre": "Keyyo SA",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS34659 KEYYO, organisation ORG-PSN1-RIPE « Keyyo SA », Clichy, France",
+          "url": "https://rdap.db.ripe.net/autnum/34659",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : KEYYO, SA, SIREN 390081156, siège à Clichy (92110), active, activité 61.10Z, créée le 25/01/1993",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=390081156",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "35009": {
+      "societe": "sowilo-network",
+      "titulaire_registre": "SOWILO NETWORK SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS35009 SOWILO, organisation ORG-SNS43-RIPE « SOWILO NETWORK SARL », Clermont-Ferrand, France",
+          "url": "https://rdap.db.ripe.net/autnum/35009",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : SOWILO-NETWORK, SARL, SIREN 483720561, siège à Clermont-Ferrand (63000), active, activité 47.41Z, créée le 11/09/2005",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=483720561",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "35101": {
+      "societe": "teicee",
+      "titulaire_registre": "Teicee SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS35101 PROXY-AS, organisation ORG-TS159-RIPE « Teicee SARL », Caen, France",
+          "url": "https://rdap.db.ripe.net/autnum/35101",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : TEICEE, SARL, SIREN 500145156, siège à Bretteville-sur-Odon (14760), active, activité 62.01Z, créée le 01/10/2007",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=500145156",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société. Le registre des réseaux donne Caen, Sirene une commune voisine, Bretteville-sur-Odon."
+    },
+    "35334": {
+      "societe": "unitel-france",
+      "titulaire_registre": "Unitel France SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS35334 RDMEDIAS-AS, organisation ORG-UFS2-RIPE « Unitel France SAS », Marseille, France",
+          "url": "https://rdap.db.ripe.net/autnum/35334",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : UNITEL FRANCE, SAS, SIREN 851451179, siège à Marseille (13016), active, activité 82.11Z, créée le 15/05/2019",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=851451179",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "35344": {
+      "societe": "heliaq-solutions",
+      "titulaire_registre": "Heliaq Solutions SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS35344 SYNTEN-AS, organisation ORG-SS185-RIPE « Heliaq Solutions SAS », Le Haillan, France",
+          "url": "https://rdap.db.ripe.net/autnum/35344",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : HELIAQ SOLUTIONS, SAS, SIREN 424278182, siège à Le Haillan (33185), active, activité 62.02A, créée le 13/09/1999",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=424278182",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "35540": {
+      "societe": "ovh-sas",
+      "titulaire_registre": "OVH SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS35540 OVH-TELECOM, organisation ORG-OS3-RIPE « OVH SAS », Roubaix, France",
+          "url": "https://rdap.db.ripe.net/autnum/35540",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : OVH, SAS, SIREN 424761419, siège à Roubaix (59100), active, activité 63.11Z, créée le 15/10/1999",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=424761419",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "35661": {
+      "societe": "virtua-systems",
+      "titulaire_registre": "VIRTUA SYSTEMS SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS35661 VIRTUASYS-EU, organisation ORG-VSS29-RIPE « VIRTUA SYSTEMS SAS », Paris, France",
+          "url": "https://rdap.db.ripe.net/autnum/35661",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : VIRTUA SYSTEMS, SAS, SIREN 810613638, siège à Paris (75008), active, activité 62.01Z, créée le 30/03/2015",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=810613638",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "35665": {
+      "societe": "netensia",
+      "titulaire_registre": "Netensia SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS35665 Netensia, organisation ORG-NS98-RIPE « Netensia SARL », Vannes, France",
+          "url": "https://rdap.db.ripe.net/autnum/35665",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : NETENSIA, SARL, SIREN 478890510, siège à Vannes (56000), active, activité 62.02A, créée le 01/10/2004",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=478890510",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "37002": {
+      "societe": "reunicable",
+      "titulaire_registre": "Reunicable SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS37002 « Reunicable SAS - Reunicable SAS », RE",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-24",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "Sirene : REUNICABLE, SAS, SIREN 531379303, siège à Le Port (La Réunion), active, activité 61.10Z, créée le 01/04/2011",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=531379303",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : IPtoASN et Sirene donnent la même société."
+    },
+    "39162": {
+      "societe": "federation-agirc-arrco",
+      "titulaire_registre": "Federation Agirc-Arrco",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS39162 AgircArrco-AS, organisation ORG-FA1222-RIPE « Federation Agirc-Arrco », Paris, France",
+          "url": "https://rdap.db.ripe.net/autnum/39162",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : FEDERATION AGIRC-ARRCO, fédération d'institutions de retraite complémentaire (catégorie juridique 8130), SIREN 775661069, siège à Paris (75012), active, activité 84.30B",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=775661069",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme."
+    },
+    "39180": {
+      "societe": "ielo-liazo-services",
+      "titulaire_registre": "IELO-LIAZO SERVICES SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS39180 LASOTEL, organisation ORG-LS56-RIPE « IELO-LIAZO SERVICES SAS », Paris, France",
+          "url": "https://rdap.db.ripe.net/autnum/39180",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : IELO-LIAZO SERVICES, SAS, SIREN 517541983, siège à Paris (75011), active, activité 61.10Z, créée le 15/10/2009",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=517541983",
+          "lu_le": "2026-12-11",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene. Le réseau garde le nom de son ancien titulaire, Lasotel."
+    },
+    "39271": {
+      "societe": "c-chartres-innovations-numeriques",
+      "titulaire_registre": "C'Chartres Innovations Numeriques SEM",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS39271 CMIN, organisation ORG-RA104-RIPE « C'Chartres Innovations Numeriques SEM », Le Coudray, France",
+          "url": "https://rdap.db.ripe.net/autnum/39271",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : C'CHARTRES INNOVATIONS NUMERIQUES, SA, SIREN 815389481, siège à Chartres (28000), active, activité 61.10Z, créée le 01/01/2016",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=815389481",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "39506": {
+      "societe": "syntis",
+      "titulaire_registre": "SYNTIS SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS39506 MFX-AS, organisation ORG-SS215-RIPE « SYNTIS SARL », Bordeaux, France",
+          "url": "https://rdap.db.ripe.net/autnum/39506",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : SYNTIS, SARL, SIREN 419356068, siège à Bordeaux (33000), active, activité 62.02A, créée le 01/07/1998",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=419356068",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "39509": {
+      "societe": "nganalytics",
+      "titulaire_registre": "NGANALYTICS SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS39509 EUROCONNECT-FR, organisation ORG-ECS1-RIPE « NGANALYTICS SAS », Ruaudin, France",
+          "url": "https://rdap.db.ripe.net/autnum/39509",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : NGANALYTICS, SAS, SIREN 412960130, siège à Ruaudin (72230), active, activité 62.02A, créée le 08/07/1997",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=412960130",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "39542": {
+      "societe": "sigma-informatique",
+      "titulaire_registre": "SIGMA INFORMATIQUE SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS39542 SIGMA-INFORMATIQUE, organisation ORG-SIS58-RIPE « SIGMA INFORMATIQUE SAS », La Chapelle-sur-Erdre, France",
+          "url": "https://rdap.db.ripe.net/autnum/39542",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : SIGMA INFORMATIQUE, SAS, SIREN 872803390, siège à La Chapelle-sur-Erdre (44240), active, activité 62.03Z, créée le 01/01/1972",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=872803390",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "39583": {
+      "societe": "pertineo",
+      "titulaire_registre": "Pertineo SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS39583 PERTINEO, organisation ORG-PS87-RIPE « Pertineo SAS », Saint-Maur-des-Fosses, France",
+          "url": "https://rdap.db.ripe.net/autnum/39583",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : PERTINEO, SAS, SIREN 445121213, siège à Saint-Maur-des-Fosses (94100), active, activité 70.22Z, créée le 16/01/2003",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=445121213",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "39642": {
+      "societe": "sinal-as",
+      "titulaire_registre": "Sinal A/S",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS39642 Sinal-AS, organisation ORG-EA200-RIPE « Sinal A/S », Silkeborg, Danemark",
+          "url": "https://rdap.db.ripe.net/autnum/39642",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "GLEIF : Sinal A/S, siège à Silkeborg, n° 36423544, LEI actif, mis à jour le 30/03/2026",
+          "url": "https://api.gleif.org/api/v1/lei-records/636700RDHQG4STPP2741",
+          "lu_le": "2026-12-24",
+          "producteur": "gleif"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et GLEIF."
+    },
+    "39704": {
+      "societe": "cj2-hosting-bv",
+      "titulaire_registre": "CJ2 Hosting B.V.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS39704 CJ2-AS, organisation ORG-CH8-RIPE « CJ2 Hosting B.V. », Groningue, Pays-Bas",
+          "url": "https://rdap.db.ripe.net/autnum/39704",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "CJ2, page « Over CJ2 » : CJ2 Hosting B.V., De Deimten 11, Groningen, registre du commerce n° 58383808",
+          "url": "https://www.cj2.nl/over-cj2",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et la société."
+    },
+    "39886": {
+      "societe": "nomotech",
+      "titulaire_registre": "Nomotech SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS39886 STELOGY-INFRASTRUCTURE, organisation ORG-OA8-RIPE « Nomotech SAS », Poilley, France",
+          "url": "https://rdap.db.ripe.net/autnum/39886",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : NOMOTECH, SAS, SIREN 393819636, siège à Poilley (50220), active, activité 61.90Z, créée le 05/01/1994",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=393819636",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "41044": {
+      "societe": "l-ile-aux-surfers",
+      "titulaire_registre": "L'ile aux surfers s.a.r.l.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS41044 GALAXYHUB-AS, organisation ORG-CL1-RIPE « L'ile aux surfers s.a.r.l. », Calmont, France",
+          "url": "https://rdap.db.ripe.net/autnum/41044",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : L'ILE AUX SURFERS, SARL, SIREN 479733784, siège à Calmont (12450), active, activité 47.91B, créée le 01/12/2004",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=479733784",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "41090": {
+      "societe": "equation",
+      "titulaire_registre": "Equation SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS41090 E-LIANCE, organisation ORG-EA355-RIPE « Equation SAS », Saint-Etienne, France",
+          "url": "https://rdap.db.ripe.net/autnum/41090",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : EQUATION, SAS, SIREN 332184639, siège à Saint-Etienne (42000), active, activité 61.10Z, créée le 07/03/1985",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=332184639",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "41652": {
+      "societe": "shpv-france",
+      "titulaire_registre": "SHPV FRANCE SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS41652 SAS-SHPV-FRANCE, organisation ORG-SFS15-RIPE « SHPV FRANCE SAS », Saint-Vallier, France",
+          "url": "https://rdap.db.ripe.net/autnum/41652",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : SHPV FRANCE, SAS, SIREN 808862874, siège à Saint-Vallier (71230), active, activité 63.11Z, créée le 01/12/2014",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=808862874",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "41913": {
+      "societe": "computerline-gmbh",
+      "titulaire_registre": "Computerline GmbH",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS41913 COMPUTERLINE, organisation ORG-CG25-RIPE « Computerline GmbH », Triengen, Suisse",
+          "url": "https://rdap.db.ripe.net/autnum/41913",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Computerline, page de contact : Computerline GmbH, Steinbärenstrasse 2, 6234 Triengen, Suisse",
+          "url": "https://www.computerline.com/index.php/",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et la société."
+    },
+    "42687": {
+      "societe": "izarlink",
+      "titulaire_registre": "Izarlink SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS42687 IzarLink1, organisation ORG-IS369-RIPE « Izarlink SAS », Bidart, France",
+          "url": "https://rdap.db.ripe.net/autnum/42687",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : IZARLINK, SAS, SIREN 805258969, siège à Bidart (64210), active, activité 61.10Z, créée le 13/10/2014",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=805258969",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "43350": {
+      "societe": "nforce-entertainment-bv",
+      "titulaire_registre": "NForce Entertainment B.V.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS43350 NFORCE, organisation ORG-NE3-RIPE « NForce Entertainment B.V. », Roosendaal, Pays-Bas",
+          "url": "https://rdap.db.ripe.net/autnum/43350",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "NForce, contrat-cadre : NForce Entertainment BV, société néerlandaise, Postbus 1142, 4700 BC Roosendaal",
+          "url": "https://www.nforce.com/policies/Agreement.pdf",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et la société."
+    },
+    "44850": {
+      "societe": "ird",
+      "titulaire_registre": "EPA Institut de Recherche pour le Developpement",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS44850 IRD-AS, organisation ORG-EIdR1-RIPE « EPA Institut de Recherche pour le Developpement », Marseille, France",
+          "url": "https://rdap.db.ripe.net/autnum/44850",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : INSTITUT DE RECHERCHE POUR LE DEVELOPPEMENT (IRD), établissement public national (catégorie juridique 7389), SIREN 180006025, siège à Marseille (13002), active, activité 72.19Z, créée le 01/01/1983",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=180006025",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme."
+    },
+    "44976": {
+      "societe": "aznet",
+      "titulaire_registre": "AZNET s.a.r.l.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS44976 HIWIT_AS, organisation ORG-As157-RIPE « AZNET s.a.r.l. », La Fleche, France",
+          "url": "https://rdap.db.ripe.net/autnum/44976",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : AZNET, SARL, SIREN 444818215, siège à La Fleche (72200), active, activité 62.01Z, créée le 22/01/2003",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=444818215",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "45879": {
+      "societe": "orange-wallis-et-futuna",
+      "titulaire_registre": "Orange Wallis & Futuna",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS45879 « OWF-AS-AP - Orange Wallis & Futuna », WF",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-24",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "Sirene : ORANGE WALLIS ET FUTUNA, SAS, SIREN 824500607, siège à Issy-les-Moulineaux (92130), active, activité 61.10Z, créée le 08/12/2016",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=824500607",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : IPtoASN et Sirene donnent la même société."
+    },
+    "46475": {
+      "societe": "limestone-networks-inc",
+      "titulaire_registre": "Limestone Networks, Inc.",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS46475 « LIMESTONENETWORKS - Limestone Networks, Inc. », US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-24",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "Limestone Networks, page de contact : « Limestone Networks, Inc. », Arlington (Texas, États-Unis)",
+          "url": "https://limestonenetworks.com/contact",
+          "lu_le": "2026-12-25",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : IPtoASN et la société."
+    },
+    "47160": {
+      "societe": "moji",
+      "titulaire_registre": "MOJI SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS47160 MOJI, organisation ORG-MS374-RIPE « MOJI SAS », Nanterre, France",
+          "url": "https://rdap.db.ripe.net/autnum/47160",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : MOJI, SAS, SIREN 812379527, siège à Nanterre (92000), active, activité 62.01Z, créée le 02/06/2015",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=812379527",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "47543": {
+      "societe": "atom86-bv",
+      "titulaire_registre": "atom86 BV",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS47543 ATOM86-AS, organisation ORG-AB370-RIPE « atom86 BV », Amsterdam, Pays-Bas",
+          "url": "https://rdap.db.ripe.net/autnum/47543",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "atom86, note de confidentialité (mars 2025) : Atom86 B.V., siège à Zwijndrecht",
+          "url": "https://www.atom86.net/assets/documents/Privacy%20Notice.pdf",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et la société. La société donne son siège à Zwijndrecht, et son site l'adresse d'Amsterdam du registre."
+    },
+    "47600": {
+      "societe": "rubix-datacenter",
+      "titulaire_registre": "RUBIX DATACENTER SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS47600 RUBIXDATACENTER, organisation ORG-RDS20-RIPE « RUBIX DATACENTER SAS », Le Creusot, France",
+          "url": "https://rdap.db.ripe.net/autnum/47600",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : RUBIX DATACENTER, SAS, SIREN 910198704, siège à Le Creusot (71200), active, activité 63.11Z, créée le 31/01/2022",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=910198704",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "48072": {
+      "societe": "alsatis",
+      "titulaire_registre": "Alsatis SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS48072 ALSATIS-AS, organisation ORG-sa578-RIPE « Alsatis SAS », Toulouse, France",
+          "url": "https://rdap.db.ripe.net/autnum/48072",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : ALSATIS, SAS, SIREN 479858235, siège à Toulouse (31100), active, activité 62.01Z, créée le 06/12/2004",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=479858235",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "48254": {
+      "societe": "20i-limited",
+      "titulaire_registre": "20i Limited",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS48254 TWENTYI, organisation ORG-LA982-RIPE « 20i Limited », Mansfield, Royaume-Uni",
+          "url": "https://rdap.db.ripe.net/autnum/48254",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Companies House (fiche 37) : 20I LIMITED, n° 09775671, siège à Mansfield, société active",
+          "url": "https://find-and-update.company-information.service.gov.uk/company/09775671",
+          "lu_le": "2026-12-24",
+          "producteur": "companies-house"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et le registre britannique."
+    },
+    "49152": {
+      "societe": "kardol",
+      "titulaire_registre": "KARDOL SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS49152 FR-PLATINE-COMMUNICATIONS, organisation ORG-KS205-RIPE « KARDOL SAS », Saint-Cyr-au-Mont-d'Or, France",
+          "url": "https://rdap.db.ripe.net/autnum/49152",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : KARDOL SA, SAS, SIREN 322376906, siège à Saint-Cyr-au-Mont-d'Or (69450), active, activité 62.02A, créée le 15/07/1981",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=322376906",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "49566": {
+      "societe": "ville-de-paris",
+      "titulaire_registre": "Ville de Paris",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS49566 VILLE-DE-PARIS, organisation ORG-MDP1-RIPE « Ville de Paris », Paris, France",
+          "url": "https://rdap.db.ripe.net/autnum/49566",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : VILLE DE PARIS, collectivité territoriale (catégorie juridique 7229), SIREN 217500016, siège à Paris (75004), active, activité 84.11Z, créée le 01/03/1983",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=217500016",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme."
+    },
+    "50547": {
+      "societe": "regie-du-reseau-cable-du-haut-sundgau",
+      "titulaire_registre": "Regie du reseau cable du haut sundgau",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS50547 REGIE-DU-RESEAU-CABLE-DU-HAUT-SNNDGAU, organisation ORG-RDRC2-RIPE « Regie du reseau cable du haut sundgau », Vieux-Ferrette, France",
+          "url": "https://rdap.db.ripe.net/autnum/50547",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : REGIE DU RESEAU CABLE DU HAUT SUNDGAU, régie d'une collectivité locale (catégorie juridique 4150), SIREN 448733030, siège à Ferrette (68480), active, activité 61.10Z, créée le 02/11/1992",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=448733030",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme."
+    },
+    "50583": {
+      "societe": "index-education",
+      "titulaire_registre": "Index Education SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS50583 INDEX-EDUCATION, organisation ORG-IES4-RIPE « Index Education SAS », Marseille, France",
+          "url": "https://rdap.db.ripe.net/autnum/50583",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : INDEX EDUCATION, SAS, SIREN 384351599, siège à Ivry-sur-Seine (94200), active, activité 58.29C, créée le 14/01/1992",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=384351599",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société. Le registre des réseaux donne le site de Marseille, Sirene le siège à Ivry-sur-Seine."
+    },
+    "50620": {
+      "societe": "blue-networks-technologies",
+      "titulaire_registre": "Blue Networks Technologies SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS50620 BLUENET-TECH-AS, organisation ORG-BNT2-RIPE « Blue Networks Technologies SARL », Montpellier, France",
+          "url": "https://rdap.db.ripe.net/autnum/50620",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : BLUE NETWORKS TECHNOLOGIES, SARL, SIREN 509072500, siège à Montpellier (34080), active, activité 47.19B, créée le 01/11/2008",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=509072500",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "50903": {
+      "societe": "trinaps",
+      "titulaire_registre": "TRINAPS SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS50903 TRINAPS, organisation ORG-TA410-RIPE « TRINAPS SAS », Belfort, France",
+          "url": "https://rdap.db.ripe.net/autnum/50903",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : TRINAPS SAS, SAS, SIREN 499445906, siège à Belfort (90000), active, activité 61.10Z, créée le 27/07/2007",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=499445906",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "51083": {
+      "societe": "grenode",
+      "titulaire_registre": "Association Grenode",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS51083 Grenode, organisation ORG-GND1-RIPE « Association Grenode », Grenoble, France",
+          "url": "https://rdap.db.ripe.net/autnum/51083",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : GRENODE, association déclarée (catégorie juridique 9220), SIREN 848572384, siège à Grenoble (38100), active, activité 94.99Z, créée le 21/10/2008",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=848572384",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme."
+    },
+    "52039": {
+      "societe": "sib-gip",
+      "titulaire_registre": "SIB",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS52039 AS_SIB-RNS, organisation ORG-SIB88-RIPE « SIB », Rennes, France",
+          "url": "https://rdap.db.ripe.net/autnum/52039",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : SIB, groupement d'intérêt public (catégorie juridique 7410), SIREN 263505794, siège à Rennes (35000), active, activité 84.11Z, créée le 01/04/1993",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=263505794",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme."
+    },
+    "52126": {
+      "societe": "digdeo",
+      "titulaire_registre": "DIGDEO SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS52126 DigDeo-Cloud, organisation ORG-Ds106-RIPE « DIGDEO SAS », Chatou, France",
+          "url": "https://rdap.db.ripe.net/autnum/52126",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : DIGDEO, SAS, SIREN 521582833, siège à Chatou, active, activité 62.02A, créée le 01/04/2010",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=521582833",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "52148": {
+      "societe": "enix-limited",
+      "titulaire_registre": "Enix Ltd",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS52148 ENIXLTD, organisation ORG-EL433-RIPE « Enix Ltd », Fareham, Royaume-Uni",
+          "url": "https://rdap.db.ripe.net/autnum/52148",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Companies House (fiche 37) : ENIX LIMITED, n° 05861377, siège à Fareham, société active",
+          "url": "https://find-and-update.company-information.service.gov.uk/company/05861377",
+          "lu_le": "2026-12-24",
+          "producteur": "companies-house"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et le registre britannique. Le registre des réseaux écrit « Enix Ltd », la forme courte du même nom."
+    },
+    "52270": {
+      "societe": "el-server-srl",
+      "titulaire_registre": "ELSERVER S.R.L",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS52270 « AS52270 - ELSERVER S.R.L », AR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-24",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "Latincloud, conditions du service : EL SERVER S.R.L., CUIT 30-70744750-4, Buenos Aires",
+          "url": "https://latincloud.com/terminos-condiciones-politicas-privacidad/",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : IPtoASN et la société. IPtoASN écrit le nom en un seul mot."
+    },
+    "53850": {
+      "societe": "gorillaservers-inc",
+      "titulaire_registre": "GorillaServers, Inc.",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS53850 « GORILLASERVERS - GorillaServers, Inc. », US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-24",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "GorillaServers, conditions du service : GorillaServers, Inc., Ogden (Utah)",
+          "url": "https://www.gorillaservers.com/legal/terms",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : IPtoASN et la société."
+    },
+    "56089": {
+      "societe": "offratel",
+      "titulaire_registre": "OFFRATEL",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS56089 « OFFRATEL-AS-AP - OFFRATEL », NC",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-24",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "Sirene : OFFRATEL, société (catégorie juridique 3120), SIREN 521262592, siège à Noumea (98800), active, activité 61.90Z, créée le 07/03/1997",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=521262592",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : IPtoASN et Sirene donnent la même société."
+    },
+    "56798": {
+      "societe": "hidora-sa",
+      "titulaire_registre": "HIDORA SA",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS56798 Hidora, organisation ORG-HS234-RIPE « HIDORA SA », Petit-Lancy, Suisse",
+          "url": "https://rdap.db.ripe.net/autnum/56798",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Hidora, mentions légales : HIDORA SA, avenue des Morgines 12, Petit-Lancy, CHE-286.910.173",
+          "url": "https://hidora.io/fr/legal",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et la société."
+    },
+    "57043": {
+      "societe": "hostkey-bv",
+      "titulaire_registre": "HOSTKEY B.V.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS57043 HOSTKEY-AS, organisation ORG-HB14-RIPE « HOSTKEY B.V. », Amsterdam, Pays-Bas",
+          "url": "https://rdap.db.ripe.net/autnum/57043",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "GLEIF : Hostkey B.V., siège à Amsterdam, n° 52751554, LEI actif, mis à jour le 10/11/2026",
+          "url": "https://api.gleif.org/api/v1/lei-records/724500Q2SE4BKVOKFE47",
+          "lu_le": "2026-12-24",
+          "producteur": "gleif"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et GLEIF."
+    },
+    "57468": {
+      "societe": "crypteo-telecom",
+      "titulaire_registre": "Crypteo Telecom SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS57468 AZA-TELECOM, organisation ORG-ATS38-RIPE « Crypteo Telecom SAS », Labastide-de-Lévis, France",
+          "url": "https://rdap.db.ripe.net/autnum/57468",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : CRYPTEO TELECOM, SAS, SIREN 531151470, siège à Marssac-sur-Tarn (81150), active, activité 61.10Z, créée le 01/03/2011",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=531151470",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société. Le registre des réseaux et Sirene donnent deux communes voisines du Tarn."
+    },
+    "57752": {
+      "societe": "voip-telecom",
+      "titulaire_registre": "VOIP Telecom SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS57752 NORMHOST-ASN, organisation ORG-NS85-RIPE « VOIP Telecom SAS », Paris, France",
+          "url": "https://rdap.db.ripe.net/autnum/57752",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : VOIP TELECOM, SAS, SIREN 504189366, siège à Paris (75020), active, activité 43.21A, créée le 15/05/2008",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=504189366",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "59253": {
+      "societe": "leaseweb-singapore-pte-ltd",
+      "titulaire_registre": "LEASEWEB SINGAPORE PTE. LTD.",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS59253 « LEASEWEB-APAC-SIN-11 - LEASEWEB SINGAPORE PTE. LTD. », SG",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-24",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "Leaseweb, conditions de vente de Leaseweb Singapore Pte. Ltd. (2026) : numéro 201332642C, siège au 1 Tai Seng Avenue, Singapour",
+          "url": "https://a.storyblok.com/f/294754123306010/8298c14943/sales-terms-and-conditions-leaseweb-singapore-pte-ltd.pdf",
+          "lu_le": "2026-12-25",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : IPtoASN et la société."
+    },
+    "60046": {
+      "societe": "collectivite-territoriale-de-martinique",
+      "titulaire_registre": "Collectivite Territoriale de Martinique",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS60046 CT_Martinique, organisation ORG-RDM4-RIPE « Collectivite Territoriale de Martinique », Fort-de-France, France",
+          "url": "https://rdap.db.ripe.net/autnum/60046",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : COLLECTIVITE TERRITORIALE DE MARTINIQUE, collectivité territoriale (catégorie juridique 7229), SIREN 200055507, siège à Fort-de-France (97200), active, activité 84.11Z, créée le 01/01/2016",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=200055507",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme."
+    },
+    "60592": {
+      "societe": "gransy-sro",
+      "titulaire_registre": "Gransy s.r.o.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS60592 GRANSY, organisation ORG-GS113-RIPE « Gransy s.r.o. », Prague, Tchéquie",
+          "url": "https://rdap.db.ripe.net/autnum/60592",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Gransy, page de contact : Gransy s.r.o., Borivojova 878/35, Prague, TVA CZ28087755",
+          "url": "https://gransy.com/contact",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et la société."
+    },
+    "60595": {
+      "societe": "neptune-internet-services",
+      "titulaire_registre": "Neptune Internet Services SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS60595 Neptune, organisation ORG-NISs2-RIPE « Neptune Internet Services SAS », Grenoble, France",
+          "url": "https://rdap.db.ripe.net/autnum/60595",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : NEPTUNE INTERNET SERVICES, SAS, SIREN 402822282, siège à Grenoble (38000), active, activité 62.03Z, créée le 13/11/1995",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=402822282",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "60718": {
+      "societe": "oelis",
+      "titulaire_registre": "OELIS SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS60718 OELIS, organisation ORG-OS105-RIPE « OELIS SARL », Saint-Etienne, France",
+          "url": "https://rdap.db.ripe.net/autnum/60718",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : OELIS, SAS, SIREN 510082514, siège à Saint-Etienne (42000), active, activité 62.02A, créée le 15/01/2009",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=510082514",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "60819": {
+      "societe": "safenames-ltd",
+      "titulaire_registre": "Safenames Ltd.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS60819 SAFENAMES-AS, organisation ORG-SL27-RIPE « Safenames Ltd. », Milton Keynes, Royaume-Uni",
+          "url": "https://rdap.db.ripe.net/autnum/60819",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Companies House (fiche 37) : SAFENAMES LTD, n° 03802179, siège à Milton Keynes, société active",
+          "url": "https://find-and-update.company-information.service.gov.uk/company/03802179",
+          "lu_le": "2026-12-24",
+          "producteur": "companies-house"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et le registre britannique."
+    },
+    "61047": {
+      "societe": "kalanda",
+      "titulaire_registre": "SAS KALANDA",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS61047 KALANDA, organisation ORG-SK346-RIPE « SAS KALANDA », La Ciotat, France",
+          "url": "https://rdap.db.ripe.net/autnum/61047",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : KALANDA, SAS, SIREN 951341379, siège à La Ciotat (13600), active, activité 62.01Z, créée le 28/03/2023",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=951341379",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "61168": {
+      "societe": "planet-service",
+      "titulaire_registre": "Planet Service SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS61168 PLANET-SERVICE, organisation ORG-PSS23-RIPE « Planet Service SARL », Paris, France",
+          "url": "https://rdap.db.ripe.net/autnum/61168",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : PLANET SERVICE, SARL, SIREN 430031351, siège à Paris (75012), active, activité 62.02A, créée le 01/04/2000",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=430031351",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "61984": {
+      "societe": "reseau-concept",
+      "titulaire_registre": "Reseau Concept SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS61984 RC-AS, organisation ORG-RCS16-RIPE « Reseau Concept SARL », Dijon, France",
+          "url": "https://rdap.db.ripe.net/autnum/61984",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : RESEAU CONCEPT, SAS, SIREN 402325674, siège à Dijon (21000), active, activité 62.02A, créée le 01/10/1995",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=402325674",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "62000": {
+      "societe": "serverd",
+      "titulaire_registre": "SERVERD SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS62000 AS62000, organisation ORG-NS396-RIPE « SERVERD SAS », Paris, France",
+          "url": "https://rdap.db.ripe.net/autnum/62000",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : SERVERD, SAS, SIREN 830885307, siège à Paris (75008), active, activité 70.22Z, créée le 15/07/2017",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=830885307",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "62119": {
+      "societe": "root-lille",
+      "titulaire_registre": "Root SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS62119 ROOT-FR, organisation ORG-RS423-RIPE « Root SAS », Lille, France",
+          "url": "https://rdap.db.ripe.net/autnum/62119",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : ROOT, SAS, SIREN 907784292, siège à Lille (59000), active, activité 63.11Z, créée le 29/11/2021",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=907784292",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "197036": {
+      "societe": "destiny-france-entreprises",
+      "titulaire_registre": "Destiny France Entreprises SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS197036 DSTNY-FRANCE, organisation ORG-IS122-RIPE « Destiny France Entreprises SAS », Caluire-et-Cuire, France",
+          "url": "https://rdap.db.ripe.net/autnum/197036",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : DESTINY FRANCE ENTREPRISES, SAS, SIREN 453075848, siège à Caluire-et-Cuire (69300), active, activité 63.11Z, créée le 09/04/2004",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=453075848",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "197161": {
+      "societe": "ciril-group",
+      "titulaire_registre": "Ciril Group SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS197161 BusinessGeographic, organisation ORG-BGS5-RIPE « Ciril Group SAS », Villeurbanne, France",
+          "url": "https://rdap.db.ripe.net/autnum/197161",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : CIRIL GROUP, SAS, SIREN 305163040, siège à Villeurbanne (69100), active, activité 62.02A, créée le 22/12/1986",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=305163040",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "197383": {
+      "societe": "activium-information-design",
+      "titulaire_registre": "ACTIVIUM INFORMATION DESIGN SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS197383 FREECOM-AS, organisation ORG-FS50-RIPE « ACTIVIUM INFORMATION DESIGN SAS », Nanterre, France",
+          "url": "https://rdap.db.ripe.net/autnum/197383",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : ACTIVIUM INFORMATION DESIGN, SAS, SIREN 339013591, siège à Nanterre (92000), active, activité 46.51Z, créée le 08/10/1986",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=339013591",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "198281": {
+      "societe": "websas-hu-kft",
+      "titulaire_registre": "Websas.hu Kft.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS198281 WEBSAS-AS, organisation ORG-WK2-RIPE « Websas.hu Kft. », Budapest, Hongrie",
+          "url": "https://rdap.db.ripe.net/autnum/198281",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Websas.hu, page d'accueil : « Websas.hu kft », qui vend l'hébergement du site",
+          "url": "https://websas.hu/",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et la société. Nos relevés montrent sur ce réseau un serveur à son nom, ns1.websas.hu."
+    },
+    "198575": {
+      "societe": "departement-de-la-manche",
+      "titulaire_registre": "Departement de la Manche",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS198575 MANCHE-AS, organisation ORG-DdlM1-RIPE « Departement de la Manche », Saint-Lo, France",
+          "url": "https://rdap.db.ripe.net/autnum/198575",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : DEPARTEMENT DE LA MANCHE, département (catégorie juridique 7220), SIREN 225005024, siège à Saint-Lo (50000), active, activité 84.11Z, créée le 07/10/1972",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=225005024",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme."
+    },
+    "198831": {
+      "societe": "geniusweer",
+      "titulaire_registre": "GENIUSWEER SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS198831 HOLYCLOUD, organisation ORG-SG463-RIPE « GENIUSWEER SAS », Paris, France",
+          "url": "https://rdap.db.ripe.net/autnum/198831",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : GENIUSWEER, SAS, SIREN 983165820, siège à Paris (75008), active, activité 63.11Z, créée le 29/12/2023",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=983165820",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "199653": {
+      "societe": "aruba-spa",
+      "titulaire_registre": "Aruba S.p.A.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS199653 ARUBAFR-AS, organisation ORG-Ts9-RIPE « Aruba S.p.A. », Ponte San Pietro, Italie",
+          "url": "https://rdap.db.ripe.net/autnum/199653",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "GLEIF : ARUBA S.P.A., siège à Ponte San Pietro (Italie), n° 04552920482, LEI actif, mis à jour le 11/11/2026",
+          "url": "https://api.gleif.org/api/v1/lei-records/81560069E326FF3BE121",
+          "lu_le": "2026-12-04",
+          "producteur": "gleif"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et GLEIF donnent la même société."
+    },
+    "199677": {
+      "societe": "criann-gip",
+      "titulaire_registre": "CRIANN Association declaree",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS199677 SYVIK, organisation ORG-CDRI17-RIPE « CRIANN Association declaree », Saint-Etienne-du-Rouvray, France",
+          "url": "https://rdap.db.ripe.net/autnum/199677",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : CENTRE REGIONAL INFORMATIQUE ET D'APPLICATIONS NUMERIQUES DE NORMANDIE (CRIANN), groupement d'intérêt public (catégorie juridique 7410), SIREN 383599990, siège à Saint-Etienne-du-Rouvray (76800), active, activité 72.19Z, créée le 17/09/1991",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=383599990",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme. Le registre des réseaux garde son ancienne forme, une association."
+    },
+    "200083": {
+      "societe": "sub-6-limited",
+      "titulaire_registre": "Sub 6 Limited",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS200083 SUB6, organisation ORG-CIL10-RIPE « Sub 6 Limited », Chorley, Royaume-Uni",
+          "url": "https://rdap.db.ripe.net/autnum/200083",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Companies House (fiche 37) : SUB 6 LIMITED, n° 04439133, siège à Chorley, société active",
+          "url": "https://find-and-update.company-information.service.gov.uk/company/04439133",
+          "lu_le": "2026-12-24",
+          "producteur": "companies-house"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et le registre britannique."
+    },
+    "200102": {
+      "societe": "be-ys-cloud-france",
+      "titulaire_registre": "BE YS Cloud France SASU",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS200102 BE-YS-CLOUD, organisation ORG-BYCF1-RIPE « BE YS Cloud France SASU », Clermont-Ferrand, France",
+          "url": "https://rdap.db.ripe.net/autnum/200102",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : BE YS CLOUD FRANCE, SAS, SIREN 838375780, siège à Clermont-Ferrand (63100), active, activité 62.09Z, créée le 21/03/2018",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=838375780",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "200185": {
+      "societe": "aruba-spa",
+      "titulaire_registre": "Aruba S.p.A.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS200185 XANDMAIL-ASN, organisation ORG-Ts9-RIPE « Aruba S.p.A. », Ponte San Pietro, Italie",
+          "url": "https://rdap.db.ripe.net/autnum/200185",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "GLEIF : ARUBA S.P.A., siège à Ponte San Pietro (Italie), n° 04552920482, LEI actif, mis à jour le 11/11/2026",
+          "url": "https://api.gleif.org/api/v1/lei-records/81560069E326FF3BE121",
+          "lu_le": "2026-12-04",
+          "producteur": "gleif"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et GLEIF donnent la même société."
+    },
+    "200325": {
+      "societe": "bunnyway",
+      "titulaire_registre": "BUNNYWAY, informacijske storitve d.o.o.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS200325 BunnyCDN, organisation ORG-BISD2-RIPE « BUNNYWAY, informacijske storitve d.o.o. », Ljubljana, Slovénie",
+          "url": "https://rdap.db.ripe.net/autnum/200325",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "bunny.net, conditions du service (version qui prend effet le 09/01/2027) : BunnyWay d.o.o., Ljubljana (Slovénie)",
+          "url": "https://bunny.net/tos/",
+          "lu_le": "2026-12-23",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et la société."
+    },
+    "200484": {
+      "societe": "brevo",
+      "titulaire_registre": "Brevo SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS200484 SENDINBLUE-ASN, organisation ORG-DTSS1-RIPE « Brevo SAS », Paris, France",
+          "url": "https://rdap.db.ripe.net/autnum/200484",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : BREVO, SAS, SIREN 498019298, siège à Paris (75017), active, activité 62.02A, créée le 05/05/2007",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=498019298",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "201659": {
+      "societe": "ap-hm",
+      "titulaire_registre": "Centre Hospitalier Regional de Marseille",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS201659 APHM, organisation ORG-CHRD5-RIPE « Centre Hospitalier Regional de Marseille », Marseille, France",
+          "url": "https://rdap.db.ripe.net/autnum/201659",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : CENTRE HOSPITALIER REGIONAL DE MARSEILLE, établissement public de santé (catégorie juridique 7364), SIREN 261300081, siège à Marseille (13005), active, activité 86.10Z, créée le 01/01/1901",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=261300081",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme. L'hôpital s'appelle « Centre Hospitalier Régional de Marseille » dans les deux registres."
+    },
+    "201841": {
+      "societe": "petit-press-as",
+      "titulaire_registre": "Petit Press, a.s.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS201841 SK-PETITPRESS-ASN, organisation ORG-PPA28-RIPE « Petit Press, a.s. », Bratislava, Slovaquie",
+          "url": "https://rdap.db.ripe.net/autnum/201841",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "GLEIF : Petit Press, a.s., siège à Bratislava, n° 35790253, LEI actif, mis à jour le 17/03/2026",
+          "url": "https://api.gleif.org/api/v1/lei-records/097900CAKA0000067972",
+          "lu_le": "2026-12-24",
+          "producteur": "gleif"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et GLEIF."
+    },
+    "201942": {
+      "societe": "soltia-consulting-sl",
+      "titulaire_registre": "Soltia Consulting SL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS201942 SOLTIA, organisation ORG-SCS53-RIPE « Soltia Consulting SL », Madrid, Espagne",
+          "url": "https://rdap.db.ripe.net/autnum/201942",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Soltia, pied de page : Soltia Consulting SL, CIF B86633401, Calle Zurbano 45, Madrid",
+          "url": "https://soltia.net/",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et la société."
+    },
+    "201961": {
+      "societe": "wan-again",
+      "titulaire_registre": "Wan Again SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS201961 WANAGAIN-NET, organisation ORG-WAS1-RIPE « Wan Again SARL », Caumont-sur-Durance, France",
+          "url": "https://rdap.db.ripe.net/autnum/201961",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : WAN AGAIN, SARL, SIREN 413738089, siège à Caumont-sur-Durance (84510), active, activité 61.90Z, créée le 01/09/1997",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=413738089",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "202448": {
+      "societe": "mvps-ltd",
+      "titulaire_registre": "MVPS LTD",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS202448 mvps, organisation ORG-ML501-RIPE « MVPS LTD », Larnaca, Chypre",
+          "url": "https://rdap.db.ripe.net/autnum/202448",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "MVPS, page « About » : MVPS LTD, Medousis 26, Larnaca, n° HE382004",
+          "url": "https://www.mvps.net/about",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et la société."
+    },
+    "202569": {
+      "societe": "pexys",
+      "titulaire_registre": "Pexys SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS202569 PEXYS-AS, organisation ORG-PS251-RIPE « Pexys SARL », Thyez, France",
+          "url": "https://rdap.db.ripe.net/autnum/202569",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : PEXYS, SARL, SIREN 492939715, siège à Thyez (74300), active, activité 62.02A, créée le 15/11/2006",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=492939715",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "202628": {
+      "societe": "agora-vita",
+      "titulaire_registre": "AGORA VITA SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS202628 agoravita-as, organisation ORG-EAV1-RIPE « AGORA VITA SAS », Toulouse, France",
+          "url": "https://rdap.db.ripe.net/autnum/202628",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : AGORA VITA, SAS, SIREN 424097525, siège à Toulouse (31100), active, activité 62.03Z, créée le 01/09/1999",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=424097525",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "202834": {
+      "societe": "commune-d-echirolles",
+      "titulaire_registre": "Commune de Echirolles",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS202834 Echirolles, organisation ORG-ECH1-RIPE « Commune de Echirolles », Echirolles, France",
+          "url": "https://rdap.db.ripe.net/autnum/202834",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : COMMUNE D ECHIROLLES, commune (catégorie juridique 7210), SIREN 213801517, siège à Echirolles (38130), active, activité 84.11Z, créée le 01/09/1974",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=213801517",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme."
+    },
+    "203020": {
+      "societe": "hostroyale-technologies",
+      "titulaire_registre": "HostRoyale Technologies Pvt Ltd",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS203020 HostRoyale, organisation ORG-HTPL1-RIPE « HostRoyale Technologies Pvt Ltd », Pune, Inde",
+          "url": "https://rdap.db.ripe.net/autnum/203020",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "HostRoyale, page « About » : HostRoyale Technologies, à Pune, avec son numéro d'immatriculation",
+          "url": "https://hostroyale.com/hosting/about-hostroyale/",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et la société."
+    },
+    "203058": {
+      "societe": "tims-systemes",
+      "titulaire_registre": "TIMS Systemes SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS203058 TIMS, organisation ORG-TSS40-RIPE « TIMS Systemes SAS », Limonest, France",
+          "url": "https://rdap.db.ripe.net/autnum/203058",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : TIMS SYSTEMES, SAS, SIREN 343864195, siège à Limonest (69760), active, activité 63.11Z, créée le 01/01/1988",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=343864195",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "203315": {
+      "societe": "web-wiz-ltd",
+      "titulaire_registre": "Web Wiz Ltd",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS203315 WebWiz, organisation ORG-WWL3-RIPE « Web Wiz Ltd », Poole, Royaume-Uni",
+          "url": "https://rdap.db.ripe.net/autnum/203315",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Companies House (fiche 37) : WEB WIZ LTD, n° 05977755, siège à Poole, société active",
+          "url": "https://find-and-update.company-information.service.gov.uk/company/05977755",
+          "lu_le": "2026-12-24",
+          "producteur": "companies-house"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et le registre britannique."
+    },
+    "203352": {
+      "societe": "neyrial-centre-france",
+      "titulaire_registre": "NEYRIAL CENTRE FRANCE SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS203352 NEYRIAL-AS, organisation ORG-NCFS1-RIPE « NEYRIAL CENTRE FRANCE SAS », Clermont-Ferrand, France",
+          "url": "https://rdap.db.ripe.net/autnum/203352",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : NEYRIAL CENTRE FRANCE, SAS, SIREN 319722054, siège à Clermont-Ferrand (63000), active, activité 46.51Z, créée le 01/08/1980",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=319722054",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "203984": {
+      "societe": "pro-btp",
+      "titulaire_registre": "Association de Protection Sociale du Batiment et des Travaux Publics Pro BTP",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS203984 PROBTP, organisation ORG-ADMP1-RIPE « Association de Protection Sociale du Batiment et des Travaux Publics Pro BTP », Paris, France",
+          "url": "https://rdap.db.ripe.net/autnum/203984",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : ASSOCIATION DE PROTECTION SOCIALE DU BATIMENT ET DES TRAVAUX PUBLICS PRO BTP, association déclarée (catégorie juridique 9220), SIREN 394164966, siège à Paris (75006), active, activité 65.30Z, créée le 28/05/1993",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=394164966",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme."
+    },
+    "204046": {
+      "societe": "skera",
+      "titulaire_registre": "SKERA SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS204046 IILYO, organisation ORG-IS330-RIPE « SKERA SAS », Rillieux-la-Pape, France",
+          "url": "https://rdap.db.ripe.net/autnum/204046",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : SKERA, SAS, SIREN 952593747, siège à Rillieux-la-Pape (69140), active, activité 63.11Z, créée le 10/05/2023",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=952593747",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "204238": {
+      "societe": "com-network",
+      "titulaire_registre": "Com Network SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS204238 REELIT, organisation ORG-CNS42-RIPE « Com Network SAS », Aix-en-Provence, France",
+          "url": "https://rdap.db.ripe.net/autnum/204238",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : COM NETWORK, SAS, SIREN 480937366, siège à Aix-en-Provence (13290), active, activité 46.51Z, créée le 02/02/2005",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=480937366",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "204658": {
+      "societe": "assemblee-nationale",
+      "titulaire_registre": "ASSEMBLEE NATIONALE EPA",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS204658 Assemblee-Nationale, organisation ORG-ANE1-RIPE « ASSEMBLEE NATIONALE EPA », Paris, France",
+          "url": "https://rdap.db.ripe.net/autnum/204658",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : ASSEMBLEE NATIONALE, autorité constitutionnelle (catégorie juridique 7111), SIREN 110000015, siège à Paris (75007), active, activité 84.11Z, créée le 08/01/1959",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=110000015",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme."
+    },
+    "204800": {
+      "societe": "whg-hosting-services-ltd",
+      "titulaire_registre": "WHG Hosting Services Ltd",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS204800 WHG-SGP, organisation ORG-WHSL1-RIPE « WHG Hosting Services Ltd », Norwich, Royaume-Uni",
+          "url": "https://rdap.db.ripe.net/autnum/204800",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Companies House (fiche 37) : WHG HOSTING SERVICES LTD, n° 14644356, siège à Norwich, société active",
+          "url": "https://find-and-update.company-information.service.gov.uk/company/14644356",
+          "lu_le": "2026-12-24",
+          "producteur": "companies-house"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et le registre britannique."
+    },
+    "205787": {
+      "societe": "public-cloud-ltd",
+      "titulaire_registre": "Public Cloud Ltd.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS205787 Publicloud, organisation ORG-PCL28-RIPE « Public Cloud Ltd. », Sofia, Bulgarie",
+          "url": "https://rdap.db.ripe.net/autnum/205787",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "CloudPrima, page « À propos » : Public Cloud Ltd, Sofia, n° 204514677",
+          "url": "https://www.cloudprima.com/about-us/",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et la société."
+    },
+    "206059": {
+      "societe": "association-viviers-fibre",
+      "titulaire_registre": "Association Viviers Fibre",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS206059 VIVIERS-FIBRE, organisation ORG-VVFB1-RIPE « Association Viviers Fibre », Viviers-les-Lavaur, France",
+          "url": "https://rdap.db.ripe.net/autnum/206059",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : ASSOCIATION VIVIERS FIBRE, association déclarée (catégorie juridique 9220), SIREN 793161530, siège à Viviers-les-Lavaur (81500), active, activité 94.99Z, créée le 01/05/2013",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=793161530",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme."
+    },
+    "206525": {
+      "societe": "aerlink",
+      "titulaire_registre": "AERLINK SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS206525 AERLINK, organisation ORG-AS567-RIPE « AERLINK SARL », Frossay, France",
+          "url": "https://rdap.db.ripe.net/autnum/206525",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : AERLINK, SARL, SIREN 813847910, siège à Frossay (44320), active, activité 62.03Z, créée le 01/10/2015",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=813847910",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "206865": {
+      "societe": "coaxis-asp",
+      "titulaire_registre": "COAXIS ASP SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS206865 COAXIS-AS, organisation ORG-CAS14-RIPE « COAXIS ASP SAS », Fauguerolles, France",
+          "url": "https://rdap.db.ripe.net/autnum/206865",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : COAXIS ASP, SAS, SIREN 432577898, siège à Fauguerolles (47400), active, activité 63.11Z, créée le 01/07/2000",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=432577898",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "206944": {
+      "societe": "value-it",
+      "titulaire_registre": "Value IT SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS206944 valueit-as, organisation ORG-SMS45-RIPE « Value IT SAS », Saint-Etienne, France",
+          "url": "https://rdap.db.ripe.net/autnum/206944",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : VALUE IT, SAS, SIREN 820750040, siège à Saint-Etienne (42000), active, activité 62.02A, créée le 01/05/2016",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=820750040",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "206979": {
+      "societe": "tenexa-cloud",
+      "titulaire_registre": "Prolival SA",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS206979 PROLIVAL, organisation ORG-PS267-RIPE « Prolival SA », Colombes, France",
+          "url": "https://rdap.db.ripe.net/autnum/206979",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : TENEXA CLOUD (PROLIVAL), SA, SIREN 950328419, siège à Colombes (92700), active, activité 62.03Z, créée le 28/10/1982",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=950328419",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société. Le registre des réseaux garde l'ancien nom de la société, Prolival, à la même adresse de Colombes."
+    },
+    "206996": {
+      "societe": "zap-hosting-gmbh",
+      "titulaire_registre": "ZAP-Hosting GmbH",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS206996 zap-hosting, organisation ORG-ZHG2-RIPE « ZAP-Hosting GmbH », Münster, Allemagne",
+          "url": "https://rdap.db.ripe.net/autnum/206996",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "GLEIF : ZAP-Hosting GmbH, siège à Münster, n° HRB 15672, LEI actif, mis à jour le 30/10/2026",
+          "url": "https://api.gleif.org/api/v1/lei-records/391200Z9G6E2H1YFNF72",
+          "lu_le": "2026-12-24",
+          "producteur": "gleif"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et GLEIF."
+    },
+    "208574": {
+      "societe": "cc-du-pays-de-bitche",
+      "titulaire_registre": "Communaute de Communes du Pays de Bitche",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS208574 Tubeo, organisation ORG-CDCD16-RIPE « Communaute de Communes du Pays de Bitche », Bitche, France",
+          "url": "https://rdap.db.ripe.net/autnum/208574",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : CC DU PAYS DE BITCHE, communauté de communes (catégorie juridique 7346), SIREN 200069441, siège à Bitche (57230), active, activité 84.11Z, créée le 01/01/2017",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=200069441",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme."
+    },
+    "209027": {
+      "societe": "ppi-group",
+      "titulaire_registre": "PPI GROUP SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS209027 DATAOUEST, organisation ORG-PG182-RIPE « PPI GROUP SAS », Saint-Lo, France",
+          "url": "https://rdap.db.ripe.net/autnum/209027",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : PPI GROUP, SARL, SIREN 820662112, siège à Saint-Lo (50000), active, activité 64.20Z, créée le 01/06/2016",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=820662112",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "209097": {
+      "societe": "netsyst",
+      "titulaire_registre": "NETSYST SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS209097 NETSYST, organisation ORG-NS480-RIPE « NETSYST SAS », Lyon, France",
+          "url": "https://rdap.db.ripe.net/autnum/209097",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : NETSYST, SAS, SIREN 535089254, siège à Lyon (69002), active, activité 62.03Z, créée le 01/10/2011",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=535089254",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "209341": {
+      "societe": "whg-hosting-services-ltd",
+      "titulaire_registre": "WHG Hosting Services Ltd",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS209341 WHG-FRA, organisation ORG-WHSL1-RIPE « WHG Hosting Services Ltd », Norwich, Royaume-Uni",
+          "url": "https://rdap.db.ripe.net/autnum/209341",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Companies House (fiche 37) : WHG HOSTING SERVICES LTD, n° 14644356, siège à Norwich, société active",
+          "url": "https://find-and-update.company-information.service.gov.uk/company/14644356",
+          "lu_le": "2026-12-24",
+          "producteur": "companies-house"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et le registre britannique."
+    },
+    "210664": {
+      "societe": "virtua-networks",
+      "titulaire_registre": "Virtua-Networks SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS210664 VNETX, organisation ORG-VS170-RIPE « Virtua-Networks SARL », Auxerre, France",
+          "url": "https://rdap.db.ripe.net/autnum/210664",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : VIRTUA-NETWORKS, SAS, SIREN 522168533, siège à Auxerre (89000), active, activité 62.02A, créée le 03/05/2010",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=522168533",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "210666": {
+      "societe": "mixtrio",
+      "titulaire_registre": "MIXTRIO SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS210666 MIXTRIO-AS, organisation ORG-MA2299-RIPE « MIXTRIO SAS », Saint-Pavace, France",
+          "url": "https://rdap.db.ripe.net/autnum/210666",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : MIXTRIO, SAS, SIREN 432827384, siège à Saint-Pavace (72190), active, activité 70.10Z, créée le 01/09/2000",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=432827384",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "211073": {
+      "societe": "onf",
+      "titulaire_registre": "Office National des Forets",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS211073 ONF-AS, organisation ORG-ONdF1-RIPE « Office National des Forets », Paris, France",
+          "url": "https://rdap.db.ripe.net/autnum/211073",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : OFFICE NATIONAL DES FORETS (ONF), établissement public national à caractère industriel et commercial (catégorie juridique 4110), SIREN 662043116, siège à Maisons-Alfort (94700), active, activité 02.40Z, créée le 01/01/1966",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=662043116",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme."
+    },
+    "211127": {
+      "societe": "sitpi",
+      "titulaire_registre": "SYNDICAT INTERCOMMUNAL POUR LES TELECOMMUNICATIONS ET LES PRESTATIONS INFORMATIQUES",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS211127 sitpi, organisation ORG-SIPL4-RIPE « SYNDICAT INTERCOMMUNAL POUR LES TELECOMMUNICATIONS ET LES PRESTATIONS INFORMATIQUES », Fontaine, France",
+          "url": "https://rdap.db.ripe.net/autnum/211127",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : SYNDICAT INTERCOMMUNAL POUR LES TELECOMMUNICATIONS ET LES PRESTATIONS INFORMATIQUES - SITPI, syndicat intercommunal (catégorie juridique 7345), SIREN 253800700, siège à Fontaine (38600), active, activité 84.11Z, créée le 01/03/1983",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=253800700",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme."
+    },
+    "211448": {
+      "societe": "webconex",
+      "titulaire_registre": "WEBCONEX SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS211448 WEBCONEX-SAS, organisation ORG-SW98-RIPE « WEBCONEX SAS », Bordeaux, France",
+          "url": "https://rdap.db.ripe.net/autnum/211448",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : WEBCONEX, SAS, SIREN 824026710, siège à Bordeaux (33000), active, activité 62.02A, créée le 01/12/2016",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=824026710",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "212140": {
+      "societe": "grenoble-alpes-metropole",
+      "titulaire_registre": "Grenoble-Alpes Metropole EPCI",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS212140 METROPOLE-GRENOBLE-AS, organisation ORG-GME6-RIPE « Grenoble-Alpes Metropole EPCI », Grenoble, France",
+          "url": "https://rdap.db.ripe.net/autnum/212140",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : METROPOLE GRENOBLE-ALPES-METROPOLE, métropole (catégorie juridique 7344), SIREN 200040715, siège à Grenoble (38000), active, activité 84.11Z, créée le 01/01/2014",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=200040715",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme."
+    },
+    "212208": {
+      "societe": "gcs-e-sante-bretagne",
+      "titulaire_registre": "GCS E-SANTE BRETAGNE",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS212208 GCS_RTB-AS, organisation ORG-GRTB1-RIPE « GCS E-SANTE BRETAGNE », Rennes, France",
+          "url": "https://rdap.db.ripe.net/autnum/212208",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : GCS E-SANTE BRETAGNE, groupement de coopération sanitaire (catégorie juridique 9900), SIREN 503017113, siège à Rennes (35700), active, activité 63.11Z, créée le 20/07/2007",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=503017113",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent le même organisme."
+    },
+    "212298": {
+      "societe": "oxiwi",
+      "titulaire_registre": "SASU OXIWI",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS212298 OXIWI, organisation ORG-OA1396-RIPE « SASU OXIWI », FR",
+          "url": "https://rdap.db.ripe.net/autnum/212298",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : OXIWI, SAS, SIREN 942159633, siège à Neuilly-sur-Seine (92200), active, activité 61.90Z, créée le 17/03/2025",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=942159633",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société. Le registre des réseaux ne donne pas de ville : la société est la seule de ce nom à Sirene."
+    },
+    "212321": {
+      "societe": "pc-a-la-carte",
+      "titulaire_registre": "PC A LA CARTE SASU",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS212321 pcalacarte, organisation ORG-PALC1-RIPE « PC A LA CARTE SASU », Frepillon, France",
+          "url": "https://rdap.db.ripe.net/autnum/212321",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : PC A LA CARTE, SAS, SIREN 522552447, siège à Frepillon (95740), active, activité 95.11Z, créée le 01/05/2010",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=522552447",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "212547": {
+      "societe": "webu",
+      "titulaire_registre": "Webu SARL-SCOP",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS212547 WEBU, organisation ORG-WS165-RIPE « Webu SARL-SCOP », Grenoble, France",
+          "url": "https://rdap.db.ripe.net/autnum/212547",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : WEBU, SARL coopérative, SIREN 483169645, siège à Grenoble (38000), active, activité 62.01Z, créée le 01/07/2005",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=483169645",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "213533": {
+      "societe": "beget-llc",
+      "titulaire_registre": "Beget LLC",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS213533 BEGET-REGION, organisation ORG-BL131-RIPE « Beget LLC », Saint-Pétersbourg, Russie",
+          "url": "https://rdap.db.ripe.net/autnum/213533",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Beget, page « À propos » (en anglais) : « © 2007–2026 Beget LLC », « Beget is a Russian cloud provider »",
+          "url": "https://beget.com/en/about",
+          "lu_le": "2026-12-23",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et la société. Nos relevés montrent sur ce réseau des serveurs à son nom, dont ns1.beget.com."
+    },
+    "214232": {
+      "societe": "ip-star",
+      "titulaire_registre": "IP-STAR SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS214232 NEOEDGE-AS, organisation ORG-NA1535-RIPE « IP-STAR SAS », Marseille, France",
+          "url": "https://rdap.db.ripe.net/autnum/214232",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : IP-STAR, SAS, SIREN 500315262, siège à Marseille (13016), active, activité 62.02A, créée le 01/10/2007",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=500315262",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "215435": {
+      "societe": "netinvent",
+      "titulaire_registre": "NETINVENT SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS215435 NETINVENT, organisation ORG-NA1475-RIPE « NETINVENT SAS », Villeneuve-de-la-Raho, France",
+          "url": "https://rdap.db.ripe.net/autnum/215435",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Sirene : NETINVENT, SAS, SIREN 912857752, siège à Villeneuve-de-la-Raho (66180), active, activité 62.02A, créée le 23/04/2022",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=912857752",
+          "lu_le": "2026-12-24",
+          "producteur": "insee"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et Sirene donnent la même société."
+    },
+    "216302": {
+      "societe": "kaminot-limited",
+      "titulaire_registre": "Kaminot Limited",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS216302 kaminot, organisation ORG-KL380-RIPE « Kaminot Limited », Austin, États-Unis",
+          "url": "https://rdap.db.ripe.net/autnum/216302",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Kaminot, politique de confidentialité : Kaminot Limited, 6 Fern Road, Dublin 18, Irlande",
+          "url": "https://kaminot.com/privacy/",
+          "lu_le": "2026-12-24",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et la société. Le registre des réseaux donne l'adresse de son bureau américain ; la société se dit à Dublin."
+    },
+    "219469": {
+      "societe": "privatebyte-ltd",
+      "titulaire_registre": "PrivateByte Ltd",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS219469 PRIVATEBYTE-MNT, organisation ORG-PL620-RIPE « PrivateByte Ltd », Londres, Royaume-Uni",
+          "url": "https://rdap.db.ripe.net/autnum/219469",
+          "lu_le": "2026-12-24",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "Companies House (fiche 37) : PRIVATEBYTE LTD, n° 15834803, siège à Londres, société active",
+          "url": "https://find-and-update.company-information.service.gov.uk/company/15834803",
+          "lu_le": "2026-12-24",
+          "producteur": "companies-house"
+        }
+      ],
+      "note": "Deux producteurs : le registre des réseaux et le registre britannique."
+    },
+    "400619": {
+      "societe": "arosscloud-inc",
+      "titulaire_registre": "AROSSCLOUD INC.",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS400619 « AROSS-AS - AROSSCLOUD INC. », US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-24",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "Colorado, registre des sociétés (secrétaire d'État, fiche 96) : AROSSCLOUD INC., n° 20221114248, constituée au Colorado, en règle",
+          "url": "https://data.colorado.gov/resource/4ykn-tg5h.json?entityid=20221114248&$select=entityid,entityname,entitystatus,jurisdictonofformation,principalcity,principalstate,principalcountry",
+          "lu_le": "2026-12-24",
+          "producteur": "colorado"
+        }
+      ],
+      "note": "Deux producteurs : IPtoASN et le registre du Colorado."
     }
   }
 }

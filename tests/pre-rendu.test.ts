@@ -125,6 +125,20 @@ describe("the companies prepared at build", () => {
   });
 });
 
+describe("the ministries prepared at build", () => {
+  it("are one for each of the day, and the old address of one renamed, which « Comparer » never prepares", async () => {
+    donnees.fichiers.set("index/ministeres.json", {
+      "da1d6275-6710-485d-a249-282cac69dfe7": { nom: "Ministère de la Culture et du Patrimoine", domaines: [] },
+      "11111111-2222-4333-8444-555555555555": { nom: "Ministère de la Mer", domaines: [] },
+    });
+    const { parametresMinisteres, parametresComparerA, parametresComparerPaires } = await pretes();
+    const duJour = ["ministere-de-la-culture-et-du-patrimoine", "ministere-de-la-mer"];
+    expect((await parametresMinisteres()).map((p) => p.slug)).toEqual([...duJour, "ministere-de-la-culture"]);
+    expect((await parametresComparerA()).map((p) => p.a)).toEqual(duJour);
+    expect(await parametresComparerPaires()).toEqual([{ a: duJour[0], b: duJour[1] }]);
+  });
+});
+
 describe("the territories prepared at build", () => {
   function territoires() {
     donnees.fichiers.set("index/territoires.json", {

@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { FilAriane, jsonLdFilAriane } from "@/components/coque/FilAriane";
 import type { Langue } from "@/lib/i18n/langue";
+import { sansCode, texteSeul } from "@/scripts/lib/audit-pages";
 
 describe("the breadcrumb's structured data", () => {
   it("lists the steps with absolute addresses, in order", () => {
@@ -38,12 +39,11 @@ describe("the breadcrumb's structured data", () => {
 describe("the breadcrumb of a page", () => {
   type Proprietes = Parameters<typeof FilAriane>[0];
   const html = (langue: Langue, miettes: Proprietes["miettes"], nature?: string) =>
-    renderToStaticMarkup(
-      createElement(FilAriane, { langue, miettes, ...(nature === undefined ? {} : { nature }) }),
-    ).replace(/<script[\s\S]*<\/script>/, "");
+    sansCode(
+      renderToStaticMarkup(createElement(FilAriane, { langue, miettes, ...(nature === undefined ? {} : { nature }) })),
+    );
   /** What the eye reads: every step but the page's own name, which is the title just under it. */
-  const vus = (texte: string) =>
-    [...texte.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => (m[1] ?? "").replace(/<[^>]+>/g, ""));
+  const vus = (texte: string) => [...texte.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => texteSeul(m[1] ?? ""));
 
   it("ends with the family of the page in the menu, or with what the page is", () => {
     expect(vus(html("fr", [{ nom: "Ministères", chemin: "/ministeres" }]))).toEqual(["Accueil", "Explorer"]);

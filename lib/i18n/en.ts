@@ -522,7 +522,7 @@ export const en = {
       "The list is alphabetical. The state’s directory, DILA’s Référentiel, shows which sites belong to which ministry or office. A site linked to several of them counts only once in the page’s total.",
     entete: (n: string) => `${n} ministries and government offices`,
     /** On the English page only (F.15): the official names stay in French, each with a short descriptive translation. */
-    traductionNote: "Official names stay in French. The translation under each name is ours, not an official name.",
+    traductionNote: "Official names stay in French. A translation under a name is ours, not an official name.",
     traduction: (en: string) => `In English: ${en} (our translation, not an official name).`,
     domaines: (n: number, texte: string) => (n === 1 ? "1 site" : `${texte} sites`),
     /** The table's columns. */

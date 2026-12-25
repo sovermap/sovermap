@@ -546,7 +546,7 @@ export const fr = {
     entete: (n: string) => `${n}${NBSP}ministères et services`,
     /** On the English page only (F.15): the official names stay in French, each with a short descriptive translation. */
     traductionNote:
-      "Les noms officiels restent en français. La traduction sous chaque nom est la nôtre, pas un nom officiel.",
+      "Les noms officiels restent en français. Une traduction sous un nom est la nôtre, pas un nom officiel.",
     traduction: (en: string) => `En anglais${NBSP}: ${en} (notre traduction, pas un nom officiel).`,
     domaines: (n: number, texte: string) => (n === 1 ? "1 site" : `${texte}${NBSP}sites`),
     /** The table's columns: the sites of each ministry, then the same sites by retained seat. */

@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Cartouche } from "@/components/coque/Cartouche";
 import { Coque } from "@/components/coque/Coque";
 import { TetePage } from "@/components/coque/TetePage";
@@ -15,7 +15,7 @@ import { Siege } from "@/components/texte/Siege";
 import { Valeur } from "@/components/texte/Valeur";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
-import { domainesServis, estSlug, ministereDe } from "@/lib/donnees/ministere-lecture";
+import { adresseActuelle, domainesServis, estSlug, ministereDe } from "@/lib/donnees/ministere-lecture";
 import { estUnMinistere, groupesDe, libelleLigne, nomUsuel, parCategorie } from "@/lib/donnees/ministeres";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
 import { ouvertureDesSites } from "@/lib/donnees/ouvertures";
@@ -46,7 +46,11 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
   if (etat.statut !== "ok") indisponible();
   const m = await ministereDe(slug);
   if (m === "indisponible") indisponible();
-  if (m === null) notFound();
+  if (m === null) {
+    const suite = await adresseActuelle(slug);
+    if (suite !== null) permanentRedirect(chemin(langue, `/ministeres/${suite}`));
+    notFound();
+  }
   // A record that cannot be read is an error, never « non déterminé » kept by the CDN (lib/donnees/ministere-lecture.ts).
   const luSocietes = await lecteur.fichier("index/exploitants.json");
   const domaines = await domainesServis(m.domaines, etat.donnees.date);

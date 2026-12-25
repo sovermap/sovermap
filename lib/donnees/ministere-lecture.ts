@@ -3,7 +3,7 @@
 import "server-only";
 import { fiche } from "@/lib/donnees/fiches";
 import { lecteur } from "@/lib/donnees/lecture";
-import { type DomaineServi, lireMinisteres, type Ministere } from "@/lib/donnees/ministeres";
+import { anciennesAdresses, type DomaineServi, lireMinisteres, type Ministere } from "@/lib/donnees/ministeres";
 import type { Categorie } from "@/lib/donnees/radiographie";
 import type { EnregistrementDomaine, EnregistrementNom } from "@/pipeline/publication";
 
@@ -31,6 +31,12 @@ export async function listeMinisteres(): Promise<Ministere[] | null | "indisponi
 export async function ministereDe(slug: string): Promise<Ministere | null | "indisponible"> {
   const liste = await listeMinisteres();
   return liste === null || liste === "indisponible" ? liste : (liste.find((m) => m.slug === slug) ?? null);
+}
+
+/** Today's address of a ministry whose name changed, from the one it had; null for any other. */
+export async function adresseActuelle(slug: string): Promise<string | null> {
+  const liste = await listeMinisteres();
+  return liste === null || liste === "indisponible" ? null : (anciennesAdresses(liste).get(slug) ?? null);
 }
 
 /** Maps a list a few at a time: a ministry's records are read 16 at once, never hundreds (GitHub's limits). */

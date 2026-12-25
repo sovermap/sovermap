@@ -875,6 +875,32 @@ async function mensuel() {
       );
     }
   });
+  // A ministry that is new, has another name or is gone: the lists follow the data alone; the English words of a name and
+  // the address a ministry leaves need their line. Said here, never an error.
+  await controle("ministères", async () => {
+    const { ecartsDesMinisteres } = await import("../../lib/donnees/ministeres-connus.ts");
+    const contenu = await api(`repos/${DEPOT}/contents/index/ministeres.json?ref=donnees`);
+    const ecarts = ecartsDesMinisteres(JSON.parse(Buffer.from(contenu.content, "base64").toString("utf8")));
+    if (ecarts === null) throw new Error("index/ministeres.json n'est pas la liste attendue");
+    const { nouveaux, disparus, sansNom } = ecarts;
+    const cites = (noms) => noms.map((n) => `« ${n} »`).join(", ");
+    note(
+      `ministères et services : ${nouveaux.length} nouveau(x) ou renommé(s), ${disparus.length} disparu(s), ${sansNom.length} sans nom`,
+    );
+    if (nouveaux.length > 0) {
+      points.push(
+        `ministères ou services nouveaux ou renommés : ${cites(nouveaux)}. Leurs pages suivent seules ; écrire leur nom, et tout nom porté depuis le contrôle précédent, dans lib/donnees/ministeres-connus.ts, et leur traduction dans lib/i18n/ministeres-en.ts.`,
+      );
+    }
+    if (disparus.length > 0) {
+      points.push(
+        `ministères ou services qui ne sont plus dans l'annuaire : ${cites(disparus)}. Leur page ne répond plus ; écrire dans MINISTERES_REMPLACES (lib/donnees/ministeres-connus.ts) lequel les remplace, ou « null » si aucun.`,
+      );
+    }
+    if (sansNom.length > 0) {
+      points.push(`ministères ou services publiés sans nom, donc sans page : ${sansNom.join(", ")}.`);
+    }
+  });
   // The runs of main of the month, outside the pull requests' trials: a workflow failing every day must never let the
   // month say that all is well. A red run that a later run of the same workflow repaired (a day
   // lost, explained, then published) no longer rings for a month; a workflow whose last run is red does, and so does one

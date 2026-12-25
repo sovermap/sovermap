@@ -52,6 +52,16 @@ function lues(producteur: string): (string | null)[] {
   return lus;
 }
 
+/** The days the companies' table read the public decisions and the accounts published in the Journal officiel. */
+function decisions(): (string | null)[] {
+  const hotes = ["www.autoritedelaconcurrence.fr", "www.arcep.fr", "www.cnil.fr", "www.journal-officiel.gouv.fr"];
+  return Object.values(societes.societes).flatMap((s) =>
+    [...s.sources, ...("sources_mere" in s ? s.sources_mere : [])]
+      .filter((x) => hotes.includes(new URL(x.url).host))
+      .map((x) => jour(x.lu_le)),
+  );
+}
+
 /** Whether the companies' table cites a source at this host. */
 const citeHote = (hote: string): boolean =>
   Object.values(societes.societes).some((s) => s.sources.some((x) => new URL(x.url).host === hote));
@@ -121,6 +131,8 @@ export function attributionsDe(
   // source, and to say that Sovermap worked on it; the American States' files are in the public domain.
   const asic = periode(lues("asic"), langue);
   const japon = periode(lues("impots-japon"), langue);
+  // The decisions of French authorities and the accounts of the Journal officiel (fiches 71 to 73, 99).
+  const lesDecisions = periode(decisions(), langue);
   const etatsUnis = citeHote("data.colorado.gov") && citeHote("data.texas.gov");
   // BANATIC's file, the one the referential cites (docs/sources.md, fiche 10).
   const banatic = lectures("DGCL, BANATIC (fichier du 27/01/2025)").length > 0;
@@ -147,6 +159,7 @@ export function attributionsDe(
       t.ue,
       t.ueCcBy(pays.version.slice(0, 4)),
       amf === null ? null : t.amf(amf),
+      lesDecisions === null ? null : t.decisions(lesDecisions),
       banatic ? t.banatic(date("2025-01-27")) : null,
       inpi === null ? null : t.inpi(inpi),
       asic === null ? null : t.asic(asic),
