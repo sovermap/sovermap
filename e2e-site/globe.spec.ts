@@ -366,9 +366,8 @@ async function doubleClic(page: Page, info: TestInfo, { x, y }: { x: number; y: 
 test("globe : tourné et zoomé, jamais un nom sur un autre, jamais un trait dans un nom, jamais un nom à moitié effacé", async ({
   page,
 }) => {
-  // Sixty looks at the living globe: 72 s of the 90 that `slow` gives, on a machine of the CI without a graphics card, and
-  // more on a slower one.
-  test.setTimeout(180_000);
+  // Sixty looks, each after a drawing: a slow machine without a graphics card takes more than a second for each.
+  test.setTimeout(240_000);
   await page.goto("/");
   await attendreScene(page);
   test.skip(!(await scenePrete(page)), SANS_3D);
@@ -380,11 +379,13 @@ test("globe : tourné et zoomé, jamais un nom sur un autre, jamais un trait dan
   for (let i = 0; i < 60; i += 1) {
     if (i === 34) for (let j = 0; j < 4; j += 1) await page.keyboard.press("+");
     if (i >= 4) await page.keyboard.press(["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"][Math.floor(i / 8) % 4]!);
-    const noms = await lireNoms(page);
+    const [noms, efface] = await Promise.all([
+      lireNoms(page),
+      page
+        .locator(`${NOMS}, .scene [data-pays] > *`)
+        .evaluateAll((els) => els.filter((e) => !["0", "1"].includes(getComputedStyle(e).opacity)).length),
+    ]);
     if (noms.length > 0) for (const d of defautsDesNoms(noms, largeur)) vus.add(d);
-    const efface = await page
-      .locator(`${NOMS}, .scene [data-pays] > *`)
-      .evaluateAll((els) => els.filter((e) => !["0", "1"].includes(getComputedStyle(e).opacity)).length);
     if (efface > 0) vus.add(`${efface} à moitié effacé`);
     await page.waitForTimeout(40);
   }
