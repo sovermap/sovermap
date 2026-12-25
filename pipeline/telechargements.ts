@@ -135,6 +135,8 @@ export type EtatSource = {
   etat: "du jour" | "de la semaine" | "de la veille" | "relevé manuel" | "en échec";
   /** The copy's date: its Last-Modified header, else the day it was downloaded. */
   date: string | null;
+  /** When the copy was last read at its producer (or taken from the project's own survey); null without a copy. */
+  lue: string | null;
   octets: number;
   sha256: string | null;
 };
@@ -175,6 +177,7 @@ export function releverManuel(
     url: `relevé manuel du ${releve}`,
     etat: "relevé manuel",
     date: meta.date,
+    lue: meta.telecharge,
     octets: meta.octets,
     sha256: meta.sha256,
   };
@@ -276,7 +279,14 @@ export async function telechargerSources(
         copyFileSync(ancienne, cible);
         copyFileSync(`${ancienne}.meta.json`, `${cible}.meta.json`);
       }
-      etats.push({ ...s, etat, date: metaAncienne.date, octets: metaAncienne.octets, sha256: metaAncienne.sha256 });
+      etats.push({
+        ...s,
+        etat,
+        date: metaAncienne.date,
+        lue: metaAncienne.telecharge,
+        octets: metaAncienne.octets,
+        sha256: metaAncienne.sha256,
+      });
       return true;
     };
     if (
@@ -311,7 +321,14 @@ export async function telechargerSources(
         };
         writeFileSync(cible, r.corps);
         writeFileSync(`${cible}.meta.json`, `${JSON.stringify(meta)}\n`);
-        etats.push({ ...s, etat: "du jour", date: meta.date, octets: meta.octets, sha256: meta.sha256 });
+        etats.push({
+          ...s,
+          etat: "du jour",
+          date: meta.date,
+          lue: meta.telecharge,
+          octets: meta.octets,
+          sha256: meta.sha256,
+        });
         break;
       } catch (e) {
         const attente = s.petite === true && essai > 1 ? undefined : attentes[essai - 1];
@@ -329,7 +346,8 @@ export async function telechargerSources(
           await pause(attente);
           continue;
         }
-        if (!reprendre("de la veille")) etats.push({ ...s, etat: "en échec", date: null, octets: 0, sha256: null });
+        if (!reprendre("de la veille"))
+          etats.push({ ...s, etat: "en échec", date: null, lue: null, octets: 0, sha256: null });
         break;
       }
     }

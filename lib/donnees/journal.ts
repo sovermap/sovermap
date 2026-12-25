@@ -40,6 +40,19 @@ export function joursPublies(etat: EtatPublie): string[] {
     .reverse();
 }
 
+/** The months of the journal prepared at build before the last published day's own. */
+const MOIS_PREPARES_AVANT = 3;
+
+/**
+ * The days whose page is prepared at build: those of the last published day's month and of the three before. The journal
+ * gains two pages a day (some 35 MB a year); an older day keeps its address, and its page is made at its first visit.
+ */
+export function joursPrepares(etat: EtatPublie): string[] {
+  const [annee = 0, mois = 0] = etat.date.split("-").map(Number);
+  const premier = new Date(Date.UTC(annee, mois - 1 - MOIS_PREPARES_AVANT, 1)).toISOString().slice(0, 10);
+  return joursPublies(etat).filter((date) => date >= premier);
+}
+
 /**
  * The days of the journal's page, split in two: those that carry changes, listed in full (and a day whose file
  * cannot be read, which must never hide, and a day when the proofs moved the home page's figure: `chiffreDeplace`), and

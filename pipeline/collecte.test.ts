@@ -1386,6 +1386,36 @@ describe("the scheduling of a collection", () => {
     );
   });
 
+  it("stops at a breach, without a pause, a half that could no longer end in time (13/12 and 23/12/2026)", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const depart = Date.parse("2026-12-23T02:44:00Z");
+      vi.setSystemTime(depart);
+      const essai = (minutes: number) =>
+        collecteEnPanne(
+          domainesP(2_000),
+          (_nom, _type, lignes) => lignes.every((l) => !l.startsWith("pause d'urgence")),
+          {
+            finUtile: { a: depart + minutes * 60_000, parSeconde: 3.5 },
+          },
+        );
+      // 2,000 domains at 3.5 a second are nine and a half minutes, and the pause is one more.
+      const tard = await essai(10);
+      expect(tard.lignes.filter((l) => l.startsWith("pause d'urgence"))).toEqual([]);
+      expect(tard.r.arret).toMatch(
+        /^arrêt d'urgence après 10 domaines : 10 des 10 derniers domaines en échec \(seuil : 50 %\), et les 1990 qui restent ne finiraient pas à temps, même au meilleur débit$/,
+      );
+      expect(tard.arrets).toEqual([tard.r.arret]);
+      expect(tard.apresArret).toBe(0);
+      // With time left, the same outage costs a pause, as before.
+      const aTemps = await essai(20);
+      expect(aTemps.lignes.filter((l) => l.startsWith("pause d'urgence"))).toHaveLength(1);
+      expect(aTemps.r.arret).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("starts a second half from the first's counts: the day keeps its pauses, never as many again (B.8)", async () => {
     // The first half took the day's 3 pauses: the second one's first breach stops it, without a pause (each half had
     // its own 3 pauses). Its counts at the end are the day's.

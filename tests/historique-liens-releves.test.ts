@@ -27,7 +27,12 @@ const tableAs: ReferentielAs = {
   version: "0.14",
   as: {
     "31898": { societe: "oracle-corporation", titulaire_registre: "Oracle Corporation", sources: une },
-    "64496": { societe: "hebergeur-fr", titulaire_registre: "EXEMPLE-HEBERGEUR", sources: une },
+    "64496": {
+      societe: "hebergeur-fr",
+      titulaire_registre: "EXEMPLE-HEBERGEUR",
+      // Its own record at the register of networks: the weekly re-reading (pipeline/relecture.ts) may contradict it.
+      sources: [{ ...source("registre.example"), url: "https://rdap.db.ripe.net/autnum/64496" }],
+    },
   },
 };
 const TABLES = {
@@ -114,11 +119,17 @@ const domaine = {
 };
 
 /** The files of a published day, as the branch « donnees » holds them. */
-function publier(jour: string, fournisseurs: unknown, n: Record<string, unknown> = fiche) {
+function publier(jour: string, fournisseurs: unknown, n: Record<string, unknown> = fiche, relecture?: unknown) {
   ecrire(`${jour}/etat.json`, {
     date: "2026-12-18",
     schema: 4,
-    versions: { regles: { ...VERSIONS, ...(fournisseurs === undefined ? {} : { fournisseurs }) } },
+    versions: {
+      regles: {
+        ...VERSIONS,
+        ...(fournisseurs === undefined ? {} : { fournisseurs }),
+        ...(relecture === undefined ? {} : { relecture }),
+      },
+    },
   });
   ecrire(`${jour}/index/domaines.json`, { domaines: [["institut.example", 1, "2026-12-18"]] });
   ecrire(`${jour}/domaines/${seau("institut.example")}.json`, { domaines: [domaine] });
@@ -127,10 +138,10 @@ function publier(jour: string, fournisseurs: unknown, n: Record<string, unknown>
 
 let compteur = 0;
 /** One published day replayed with the tables of 18/12 and the links raised today. */
-function rejouer(fournisseurs: unknown, n: Record<string, unknown> = fiche) {
+function rejouer(fournisseurs: unknown, n: Record<string, unknown> = fiche, relecture?: unknown) {
   compteur += 1;
   const jour = `jours/${compteur}`;
-  publier(jour, fournisseurs, n);
+  publier(jour, fournisseurs, n, relecture);
   const tables = lireReferentiels(path.join(racine, "tables/cdn0.2-as0.14-societes0.21"));
   const leves = avecLiensReleves(tables.tableAs, [MARQUE], "2026-12-22");
   if ("inexpliquee" in leves) throw new Error(leves.inexpliquee);
@@ -171,6 +182,46 @@ describe("the replay of 18/12/2026, the first day of the rule of the published r
     const { jours, exclus } = rejouer(fournisseurs);
     expect(jours).toEqual([]);
     expect(exclus).toEqual([{ date: "2026-12-18", pourquoi: expect.stringContaining("ne s'explique pas") }]);
+  });
+});
+
+describe("the replay of a day whose tables the weekly re-reading of the registers had marked", () => {
+  // The register gave the network another holder that week: its row fell, and the site had no known operator that day.
+  const RELECTURE = "-ripe:as64496";
+  const ficheDuJourMarque = {
+    ...fiche,
+    reseaux: [{ as: 64496, plage: "192.0.2.0-192.0.2.255", niveau: "confirmé" }],
+    exploitants: [
+      {
+        role: "hébergé par",
+        societe: null,
+        preuve: "AS64496",
+        niveau: "non déterminé",
+        niveauSociete: "non déterminé",
+      },
+    ],
+    categorie: "non déterminé",
+    horsUE: null,
+    niveau: "non déterminé",
+    raison: "exploitant-inconnu",
+  };
+
+  it("explains the record with the mark of its day, then gives it the figure of today's tables", () => {
+    const { jours, exclus } = rejouer(undefined, ficheDuJourMarque, [RELECTURE]);
+    expect(exclus).toEqual([]);
+    // Today's tables hold the row again (no mark any more): the site is known, inside the Union, on a single producer.
+    expect(jours[0]).toMatchObject({
+      chiffreTitre: { domaines: 1, horsUEConfirme: 0, horsUEProbable: 0, nonDetermine: 0 },
+    });
+  });
+
+  it("leaves the day out when its state does not say the mark, says one that changes nothing, or one that does not read", () => {
+    expect(rejouer(undefined, ficheDuJourMarque).exclus[0]?.pourquoi).toContain("1 incohérent(s)");
+    for (const relecture of [["-ripe:as64511"], ["ripe:as64496"], RELECTURE]) {
+      const { jours, exclus } = rejouer(undefined, ficheDuJourMarque, relecture);
+      expect(jours).toEqual([]);
+      expect(exclus).toEqual([{ date: "2026-12-18", pourquoi: expect.stringContaining("une marque de la relecture") }]);
+    }
   });
 });
 

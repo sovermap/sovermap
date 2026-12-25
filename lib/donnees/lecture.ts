@@ -82,8 +82,9 @@ export type Dependances = {
 };
 
 /**
- * etat.json is read from GitHub at most every five minutes (a new day must reach the pages soon: lib/cache.ts; raw.githubusercontent.com
- * keeps a file five minutes itself).
+ * etat.json is read from GitHub at most every five minutes (a new day must reach the pages soon: lib/cache.ts;
+ * raw.githubusercontent.com keeps a file five minutes itself). A deployment built from one commit of « donnees » reads that commit, which never
+ * changes: its copy is never read again (estFigee), or each page made at a visit would be made anew every five minutes.
  */
 export const DUREE_ETAT_S = 300;
 /** After a failed read, GitHub is left alone for a minute; so is the shared cache, when its etat.json is old. */
@@ -114,6 +115,9 @@ export function compteDonnees(env: Env): string {
   return configure === "" ? ORGANISATION : configure;
 }
 
+/** Is the revision a whole commit? What is read at it never changes. */
+const estFigee = (revision: string) => /^[0-9a-f]{40}$/.test(revision);
+
 /** The address of a published file, or null when the account (configuration) or the path is not as expected. */
 export function adresseDonnees(chemin: string, env: Env, revision = ""): string | null {
   const compte = compteDonnees(env);
@@ -121,7 +125,7 @@ export function adresseDonnees(chemin: string, env: Env, revision = ""): string 
   // The very commit of the publication a deployment was built from (lib/site.ts), in the prepared pages and in those
   // rendered on demand alike: it never changes, so a copy of GitHub is never half old and half new right after a
   // publication, and every page of a deployment shows the same day. Without it, the branch.
-  const ref = /^[0-9a-f]{40}$/.test(revision) ? revision : "donnees";
+  const ref = estFigee(revision) ? revision : "donnees";
   return `https://raw.githubusercontent.com/${compte}/sovermap/${ref}/${chemin}`;
 }
 
@@ -184,8 +188,13 @@ export class LecteurDonnees {
   readonly #fichierPartage: (chemin: string, somme: string) => Promise<unknown>;
   readonly #fichierAPartPartage: (chemin: string) => Promise<unknown>;
 
+  /** How long a copy of etat.json is fresh (ms): for ever at a commit. */
+  readonly #dureeEtatMs: number;
+
   constructor(deps: Dependances) {
     this.#deps = deps;
+    const figee = estFigee(deps.revision ?? "");
+    this.#dureeEtatMs = figee ? Number.POSITIVE_INFINITY : DUREE_ETAT_S * 1000;
     // The keys name the account by a fingerprint (what is read depends on it; Next may print a key in the logs) and a
     // version, changed when what is kept changes: an entry kept by an older deployment is never misread.
     const compte = sha256(compteDonnees(deps.env)).slice(0, 16);
@@ -193,7 +202,7 @@ export class LecteurDonnees {
     // copy that the build before kept.
     const construite = deps.revision ?? "";
     this.#etatPartage = deps.memoriser(() => this.#lireEtat(), ["sovermap-donnees", "etat", "3", construite, compte], {
-      revalidate: DUREE_ETAT_S,
+      revalidate: figee ? false : DUREE_ETAT_S,
     });
     this.#etatDuJourPartage = deps.memoriser(
       (date: string) => this.#etatEnMemoire(date),
@@ -209,7 +218,7 @@ export class LecteurDonnees {
       (chemin: string) => this.#lireFichierAPart(chemin),
       ["sovermap-donnees", "a-part", "1", construite, compte],
       {
-        revalidate: DUREE_FICHIER_A_PART_S,
+        revalidate: figee ? false : DUREE_FICHIER_A_PART_S,
       },
     );
   }
@@ -404,12 +413,12 @@ export class LecteurDonnees {
       // A shared copy past its lifetime is served once more while Next reads it again: a page rendered now would carry
       // the day before's collection, and the CDN would keep it. So GitHub is read for this very request (a failure, logged
       // by the read, or a read in pause, which logged its own failure, leaves the stale copy, asked again a minute later).
-      if (maintenant - lu.luA >= DUREE_ETAT_S * 1000) lu = await this.#lireEtat().catch(() => lu);
+      if (maintenant - lu.luA >= this.#dureeEtatMs) lu = await this.#lireEtat().catch(() => lu);
       // A new day for this function: its state is kept in the shared cache under its date, for the days after.
       if (this.#retenir(lu) && this.#etat !== null)
         await this.#etatDuJourPartage(this.#etat.etat.date).catch(() => null);
       // A copy still older than its lifetime: GitHub is failing; the shared cache is asked a minute later.
-      if (maintenant - lu.luA >= DUREE_ETAT_S * 1000) this.#essaiSuivant = maintenant + ATTENTE_MS;
+      if (maintenant - lu.luA >= this.#dureeEtatMs) this.#essaiSuivant = maintenant + ATTENTE_MS;
     } catch {
       // No shared copy, and GitHub failed (logged by the read): the copy in memory, if any.
       this.#essaiSuivant = maintenant + ATTENTE_MS;
@@ -421,7 +430,7 @@ export class LecteurDonnees {
     if (!sitePublic(this.#deps.env)) return { statut: "porte fermée" };
     const maintenant = this.#deps.maintenant();
     const memoire = this.#etat;
-    const frais = memoire !== null && maintenant - memoire.luA < DUREE_ETAT_S * 1000;
+    const frais = memoire !== null && maintenant - memoire.luA < this.#dureeEtatMs;
     if (!frais && maintenant >= this.#essaiSuivant) {
       // One read at a time: the requests that come meanwhile wait for it.
       this.#etatEnCours ??= this.#rafraichir(maintenant).finally(() => {
@@ -546,8 +555,9 @@ export class LecteurDonnees {
     const aujourdhui = await this.#version(chemin, etat.donnees);
     if (aujourdhui === "absent") return { statut: "absent" };
     if (typeof aujourdhui === "object") return { statut: "ok", donnees: aujourdhui.valeur, date: aujourdhui.date };
-    // Published today but unreadable: yesterday's version, if the caches have it.
-    const veille = await this.#veille(etat.donnees);
+    // Published today but unreadable: yesterday's version, if the caches have it. Never while the pages are prepared: a
+    // page would keep the day before's for a whole day, and nothing would say it; the build stops, and is tried again.
+    const veille = this.#deps.exiger === true ? null : await this.#veille(etat.donnees);
     const lu = veille === null ? "illisible" : await this.#version(chemin, veille);
     return typeof lu === "object" ? { statut: "ok", donnees: lu.valeur, date: lu.date } : this.#indisponible(chemin);
   }

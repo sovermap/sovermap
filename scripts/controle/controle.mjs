@@ -3,7 +3,8 @@
 //                                                    ones open for too long are closed), the certificates and the expiry
 //                                                    of the domain, a production paused by Vercel, a deployment that has
 //                                                    failed for a week, the size of the repository, the Actions cache
-//                                                    (emptied of npm's caches over 70 %), the security advisories of Next.js
+//                                                    (emptied of CodeQL's old databases over half, of npm's caches
+//                                                    over 70 %), the security advisories of Next.js
 //                                                    and React;
 //   node scripts/controle/controle.mjs mensuel     the scheduled workflows enabled again, the deadlines (the token that
 //                                                    deploys the site among them, its end written down), security.txt (and
@@ -41,6 +42,8 @@ import {
   alertesDependabot,
   alertesEcheances,
   alertesSecurite,
+  BASES_CODEQL,
+  basesCodeqlASupprimer,
   cachesAVider,
   CADENCE_MENSUELLE_JOURS,
   certificatAlerte,
@@ -51,6 +54,7 @@ import {
   essaiReporte,
   deploiementBloque,
   DEPLOIEMENT_BLOQUE_JOURS,
+  ENTRETIENS_SANS_ALERTE,
   deploiementTropAncien,
   expirationRdap,
   gigaoctets,
@@ -66,6 +70,7 @@ import {
   paquetsSurveilles,
   pauseVercel,
   SEUIL_CACHE_OCTETS,
+  sourcesPerdues,
   TITRES,
   versionServie,
   WORKFLOWS_PLANIFIES,
@@ -338,6 +343,50 @@ async function entretien() {
   }
 }
 
+/** The sources of the last published day: one that no longer reads for a month is said, never kept old in silence. */
+async function sources() {
+  let contenu;
+  try {
+    contenu = await api(`repos/${DEPOT}/contents/etat.json?ref=donnees`);
+  } catch (erreur) {
+    if (!(erreur instanceof ErreurApi) || erreur.statut !== 404) throw erreur;
+    // No published state: the freshness check says it, in its own issue.
+    note("sources de la collecte : aucun état publié à lire");
+    return;
+  }
+  const etat = JSON.parse(Buffer.from(contenu.content, "base64").toString("utf8"));
+  const perdues = sourcesPerdues(etat.sources);
+  note(`sources de la collecte : ${perdues.length} ne se lit plus`);
+  if (perdues.length === 0) return clore(TITRES.source, "Toutes les sources de la collecte se lisent de nouveau.");
+  await signaler(TITRES.source, [
+    "Une source de la collecte ne se lit plus. La collecte continue avec sa dernière copie, et la page Qualité en dit l'âge :",
+    ...perdues.map((s) => `- ${s.id} : ${s.jours === null ? "aucune copie" : "non lue depuis plus d'un mois"}`),
+    "Si son adresse a changé ou si elle a fermé, elle se remplace dans pipeline/telechargements.ts et docs/sources.md.",
+  ]);
+}
+
+/** The maintenance workflows whose last run on « main » ended in red: said the next day, closed once one ends well. */
+async function entretiensEnEchec() {
+  const runs = [];
+  for (const fichier of ENTRETIENS_SANS_ALERTE) {
+    try {
+      const lus = await api(`repos/${DEPOT}/actions/workflows/${fichier}/runs?branch=main&status=completed&per_page=20`);
+      runs.push(...(lus.workflow_runs ?? []).filter((r) => r.head_repository?.full_name === DEPOT));
+    } catch (erreur) {
+      // A workflow that never ran, or that is gone.
+      if (!(erreur instanceof ErreurApi) || erreur.statut !== 404) throw erreur;
+    }
+  }
+  const rouges = workflowsEnEchec(runs);
+  note(`entretiens automatiques dont la dernière exécution est en échec : ${rouges.length}`);
+  if (rouges.length === 0) return clore(TITRES.entretiens, "Tous les entretiens automatiques sont de nouveau au vert.");
+  await signaler(TITRES.entretiens, [
+    "La dernière exécution de ces entretiens est en échec. Le site et la collecte du jour continuent sans eux :",
+    ...rouges.map((r) => `- « ${r.nom} », le ${dateFr(r.date)}`),
+    "Chacun réessaie à son prochain départ ; s'il échoue de nouveau, son journal dit pourquoi.",
+  ]);
+}
+
 /** The size of the repository, branch « donnees » included (the whole repository): the daily and the monthly checks. */
 async function tailleDuDepot() {
   const taille = (await api(`repos/${DEPOT}`)).size; // in kilobytes, the whole repository
@@ -392,18 +441,48 @@ async function viderLeCache(total) {
   return { supprimes, essayes: ids.length, octets, illisible: false };
 }
 
+/** The old databases of CodeQL (regles.mjs, basesCodeqlASupprimer), deleted; returns the bytes really freed. */
+async function supprimerVieillesBases() {
+  let liste;
+  try {
+    liste = await api(`repos/${DEPOT}/actions/caches?key=${encodeURIComponent(BASES_CODEQL)}&per_page=100`);
+  } catch {
+    note("cache des Actions : la liste des bases de CodeQL ne se lit pas");
+    return 0;
+  }
+  const aSupprimer = basesCodeqlASupprimer(liste?.actions_caches ?? []);
+  let supprimees = 0;
+  let octets = 0;
+  for (const base of aSupprimer) {
+    try {
+      await api(`repos/${DEPOT}/actions/caches/${base.id}`, { methode: "DELETE" });
+      supprimees += 1;
+      octets += base.octets;
+    } catch {
+      note(`cache ${base.id} : suppression impossible`);
+    }
+  }
+  if (aSupprimer.length > 0)
+    note(
+      `cache des Actions : ${supprimees} vieille(s) base(s) de CodeQL supprimée(s) sur ${aSupprimer.length}, ${gigaoctets(octets)} libérés`,
+    );
+  return octets;
+}
+
 /**
  * The cache of the Actions (docs/quotas.md): GitHub keeps 10 GB a repository and evicts the oldest entries beyond; the
- * collection's markers and halves live there. Over half, a line in the issue; over 7 GB (70 %), the robot deletes the
- * caches of npm's packages (the next run rebuilds them) and the issue says what it did. No e-mail.
+ * collection's markers and halves live there. Over half, the robot deletes the old databases of CodeQL, and a line in
+ * the issue if it is still over half; over 7 GB (70 %), it deletes the caches of npm's packages too (the next run
+ * rebuilds them) and the issue says what it did. No e-mail.
  */
 async function cacheDesActions() {
   const usage = await api(`repos/${DEPOT}/actions/cache/usage`);
-  const octets = usage?.active_caches_size_in_bytes;
+  let octets = usage?.active_caches_size_in_bytes;
   if (typeof octets !== "number") throw new Error("l'usage du cache n'est pas lisible");
   note(
     `cache des Actions : ${gigaoctets(octets)} sur ${gigaoctets(LIMITE_CACHE_OCTETS)} (${usage.active_caches_count ?? "?"} entrées)`,
   );
+  if (niveauQuota(octets, LIMITE_CACHE_OCTETS) !== "ok") octets -= await supprimerVieillesBases();
   const niveau = niveauQuota(octets, LIMITE_CACHE_OCTETS);
   if (octets >= SEUIL_CACHE_OCTETS) {
     const vide = await viderLeCache(octets);
@@ -1087,6 +1166,8 @@ switch (MODE) {
     await controle("domaine", domaine);
     await controle("production en pause", pause);
     await controle("déploiement bloqué", deploiementGele);
+    await controle("sources", sources);
+    await controle("entretiens", entretiensEnEchec);
     await controle("taille", tailleDuDepot);
     await controle("cache", cacheDesActions);
     await controle("sécurité de Next.js et de React", securite);

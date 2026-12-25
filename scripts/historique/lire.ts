@@ -13,6 +13,7 @@ import {
   validerReferentiels,
   versionAvant,
 } from "../../pipeline/societes";
+import { marquesLues } from "../../pipeline/relecture";
 import { marquesDesRegles } from "./liens-releves";
 import type { Referentiels } from "./rejouer";
 
@@ -22,8 +23,15 @@ const lireJson = <T>(fichier: string): T => JSON.parse(readFileSync(fichier, "ut
 export class JourIncomplet extends Error {
   readonly absents: readonly string[];
   readonly total: number;
-  constructor(dossier: string, absents: readonly string[]) {
-    super(`${dossier} : ${absents.length} fiche(s) ou fichier(s) absent(s), dont ${absents.slice(0, 3).join(" ; ")}`);
+  /** What is missing, in words, without the folder. */
+  readonly manque: string;
+  constructor(
+    dossier: string,
+    absents: readonly string[],
+    manque = `${absents.length} fiche(s) ou fichier(s) absent(s), dont ${absents.slice(0, 3).join(" ; ")}`,
+  ) {
+    super(`${dossier} : ${manque}`);
+    this.manque = manque;
     this.name = "JourIncomplet";
     this.absents = absents.slice(0, 20);
     this.total = absents.length;
@@ -123,6 +131,8 @@ type VersionsDesRegles = {
   methode: string;
   /** The links « network → company » the providers' own files raised that day (liens-releves.ts); null when they do not read. */
   fournisseurs: string[] | null;
+  /** What the weekly re-reading of the registers said of the tables that day (pipeline/relecture.ts); null when it does not read. */
+  relecture: string[] | null;
 };
 
 export type Jour = {
@@ -135,18 +145,29 @@ export type Jour = {
   noms: Map<string, EnregistrementNom>;
 };
 
+export type EtatLu = Pick<Jour, "date" | "schema" | "versions">;
+
 /** What etat.json says of a day: its date, its schema and the versions of its rules, each null when the state lacks it. */
-export function lireEtatJour(dossier: string): Pick<Jour, "date" | "schema" | "versions"> {
-  const etat = lireJson<{ date?: unknown; schema?: unknown; versions?: { regles?: Record<string, unknown> } | null }>(
-    path.join(dossier, "etat.json"),
-  );
+export function lireEtatJour(dossier: string): EtatLu {
+  return lireEtat(lireJson<Parameters<typeof lireEtat>[0]>(path.join(dossier, "etat.json")), path.basename(dossier));
+}
+
+/** The same, from the content of an etat.json; `date`: the day's, when the state does not say it. */
+export function lireEtat(
+  etat: { date?: unknown; schema?: unknown; versions?: { regles?: Record<string, unknown> } | null },
+  date: string,
+): EtatLu {
   const r = etat.versions?.regles;
   const versions =
     r !== undefined && ["cdn", "as", "societes", "methode"].every((v) => typeof r[v] === "string")
-      ? { ...(r as Omit<VersionsDesRegles, "fournisseurs">), fournisseurs: marquesDesRegles(r["fournisseurs"]) }
+      ? {
+          ...(r as Omit<VersionsDesRegles, "fournisseurs" | "relecture">),
+          fournisseurs: marquesDesRegles(r["fournisseurs"]),
+          relecture: marquesLues(r["relecture"]),
+        }
       : null;
   return {
-    date: typeof etat.date === "string" ? etat.date : path.basename(dossier),
+    date: typeof etat.date === "string" ? etat.date : date,
     schema: typeof etat.schema === "number" ? etat.schema : null,
     versions,
   };

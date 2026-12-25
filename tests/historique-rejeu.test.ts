@@ -22,7 +22,7 @@ import { TableIpToAsn, TableRis } from "../pipeline/reseau";
 import { type Niveau, niveauMin } from "../pipeline/types";
 import { MERE_INCONNUE, type ReferentielAs, type ReferentielSocietes } from "../pipeline/societes";
 import { lireJour } from "../scripts/historique/lire";
-import { partDe, type Referentiels, rejouerJour, rejouerNom } from "../scripts/historique/rejouer";
+import { partDe, type Referentiels, rejouerJour, rejouerNom, verdictDe } from "../scripts/historique/rejouer";
 
 const source = (hote: string) => ({
   titre: hote,
@@ -253,6 +253,12 @@ describe("rejouerNom : la preuve par le vrai classement", () => {
               expect(exact.verdict.categorie).toBe(verite.categorie);
               expect(exact.verdict.niveau).toBe(verite.niveau);
             }
+            // Read alone, the same record gives the same verdict: it says every one of its levels.
+            expect(verdictDe(publie4, aujourdhui)).toMatchObject({
+              horsUE: verite.horsUE,
+              niveau: verite.niveau,
+              categorie: verite.categorie,
+            });
             // The same day: the replay gives the published verdict back.
             const memeJour = rejouerNom(publie, jour, jour);
             expect(memeJour.statut).toBe("rejoue");
@@ -322,6 +328,8 @@ describe("rejouerNom : ce qui ne se rejoue pas", () => {
       statut: "inrejouable",
       pourquoi: "tronque",
     });
+    for (const incomplet of [{ reduit: true }, { tronque: true }] as const)
+      expect(verdictDe({ ...publie, ...incomplet }, aujourdhui)).toBeNull();
   });
   it("une fiche à vingt réseaux a pu être coupée sans le dire : elle n'est jamais rejouée", () => {
     const reseau = publie.reseaux[0];

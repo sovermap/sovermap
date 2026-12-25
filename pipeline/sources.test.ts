@@ -1,6 +1,6 @@
 // Tests of the polite downloader: robots.txt read first and obeyed (RFC 9309), one second between two requests to a
 // host, five redirects at most, https only. A fake fetch and a fake clock: no network. Hosts under `.example`.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { agentUtilisateur, autorise, correspond, lireRobots, RefusRobots, Telechargeur } from "./sources";
 
 describe("robots.txt (RFC 9309)", () => {
@@ -245,5 +245,35 @@ describe("the agent string", () => {
       "Sovermap-bot/0.2.0 (+https://sovermap.com/methode)",
     );
     for (const porte of ["", "fermee", "ouverte"]) expect(agentUtilisateur("0.2.0", { PORTE: porte })).not.toMatch(/@/);
+  });
+});
+
+describe("the pace that a caller asks", () => {
+  it("is never under a second, and is longer when the caller or the host wants it", async () => {
+    const attentes = async (espacementMs: number | undefined, robots: string) => {
+      const pauses: number[] = [];
+      let maintenant = 1_000_000;
+      vi.spyOn(Date, "now").mockImplementation(() => maintenant);
+      const t = new Telechargeur({
+        agent: "Sovermap-bot/essai (+https://exemple.example)",
+        ...(espacementMs === undefined ? {} : { espacementMs }),
+        fetch: async (entree) => new Response(String(entree).endsWith("/robots.txt") ? robots : "ok", { status: 200 }),
+        dormir: async (ms) => {
+          pauses.push(ms);
+          maintenant += ms;
+        },
+      });
+      try {
+        await t.obtenir("https://registre.example/fiche/1");
+        await t.obtenir("https://registre.example/fiche/2");
+      } finally {
+        vi.restoreAllMocks();
+      }
+      return pauses;
+    };
+    expect(await attentes(undefined, "")).toEqual([1000, 1000]);
+    expect(await attentes(200, "")).toEqual([1000, 1000]);
+    expect(await attentes(1600, "")).toEqual([1600, 1600]);
+    expect((await attentes(1600, "User-agent: *\nCrawl-delay: 5\n")).at(-1)).toBe(5000);
   });
 });

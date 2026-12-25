@@ -89,6 +89,7 @@ function ecrireJour(travail: string, n: number) {
   ecrire(`journal/2026/12/2026-12-${10 + n}.json`, `${JSON.stringify({ jour: n })}\n`);
   ecrire("rejeu/historique-rejoue.json", `${JSON.stringify({ jours: n })}\n`);
   ecrire("territoires/annuaire/copie.json", `${JSON.stringify({ copie: 1 })}\n`);
+  ecrire("relecture/sources.json", `${JSON.stringify({ relecture: 1 })}\n`);
   ecrire("README.md", `Données du jour ${n}\n`);
   ecrire("vercel.json", "{}\n");
   ecrire("schemas/champs.json", `${JSON.stringify({ schema: 4 })}\n`);
@@ -284,13 +285,14 @@ describe("the rotation of the « donnees » branch", { timeout: 120_000 }, () =>
     expect(existsSync(path.join(lecture, "journal/2026/12/2026-12-14.json"))).toBe(true);
     expect(existsSync(path.join(lecture, "rejeu/historique-rejoue.json"))).toBe(true);
     expect(existsSync(path.join(lecture, "territoires/annuaire/copie.json"))).toBe(true);
+    expect(existsSync(path.join(lecture, "relecture/sources.json"))).toBe(true);
   });
 
   it("the collection that follows starts from the new branch and publishes on top of it, as collecte.yml does", async () => {
     await rotation(ecriture(m, "reel"), deps());
     const suite = path.join(m.dossier, "suite");
     g(m.dossier, ["clone", "-q", "--branch", "donnees", m.distant, suite]);
-    // The publishing step: everything but journal, territoires and rejeu is replaced, then only the named paths are added.
+    // The publishing step: everything but journal, territoires, rejeu and relecture is replaced, then only the named paths are added.
     for (const nom of [
       "README.md",
       "vercel.json",

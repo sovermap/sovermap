@@ -1183,6 +1183,23 @@ Lus le 23/12/2026, `robots.txt` d'abord ; rien n'en est repris.
 - **Israël** : l'API des données ouvertes est fermée aux robots. **Floride** : une vérification de navigateur dès le `robots.txt`.
 - **Décision : écartés.** Pour en rouvrir un : que ses conditions changent, ou qu'une société de la table en dépende.
 
+### Ce qui est relu chaque semaine
+Chaque mercredi à 14:37 UTC, `.github/workflows/relecture.yml` (`scripts/relecture/`) relit une à une les fiches que nos tables citent, et elles seules : 661 au 25/12/2026, en huit minutes. `robots.txt` est lu d'abord, une requête à la fois et 1,6 seconde au moins entre deux pour un même registre, avec l'agent du projet ; cinq échecs de suite, et le registre est laissé tranquille jusqu'à la semaine suivante.
+
+| Registre | Fiche | Ce qui est lu |
+|---|---|---|
+| RIPE NCC, RDAP | 23 | l'organisation titulaire d'un réseau, ou une organisation |
+| API Recherche d'entreprises (Sirene) | 32 | l'état d'une société et le pays de son siège |
+| GLEIF | 31 | l'état d'un LEI, sa date de renouvellement, ses pays, et les mères déclarées quand un lien en dépend |
+| Companies House | 37 | l'état et le nom d'une société, sur sa page publique |
+| Registre du Colorado | 96 | l'état, le nom et le pays d'une société |
+
+- **Ce qui est gardé** (`relecture/sources.json`, branche `donnees`) : des codes, des pays, des dates, et des empreintes de noms (douze caractères d'un SHA-256) qui servent à voir un changement. Aucun texte de registre, aucun nom. Le titulaire d'un réseau qui est une personne n'est pas lu.
+- **Ce qui n'est pas relu par un programme** : les documents déposés, les comptes, les mentions légales, les pages d'une société, ARES et les registres de la fiche 101. Une personne les relit.
+- **Une réponse qui n'a pas la forme attendue** est « illisible », jamais devinée : la fiche garde ce que l'on savait d'elle. Si plus de 5 % des fiches d'un registre (cinq au moins) sont illisibles ou se contredisent d'un coup, c'est le registre qui a changé : il est laissé de côté en entier. Une fiche illisible depuis quatre semaines ouvre l'issue.
+- **Une contradiction nouvelle est lue deux fois** dans le même passage avant de compter. Un renseignement qui manquait et qui apparaît n'en est pas une : il complète le repère.
+- L'effet sur les niveaux de preuve est dans la méthode (`docs/methode.md`, § 5).
+
 
 ## E. Qualification et fond de carte
 

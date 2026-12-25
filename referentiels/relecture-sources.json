@@ -1,0 +1,105 @@
+{
+  "version": "0.1",
+  "secondes": [
+    {
+      "usage": "societe:cnova",
+      "producteur": "gleif",
+      "adresse": "https://api.gleif.org/api/v1/lei-records/549300EDRLDFOSBD1G50",
+      "attendu": {
+        "nom": "Cnova N.V.",
+        "pays": "NL",
+        "numero": "60776676"
+      }
+    },
+    {
+      "usage": "societe:f5-inc",
+      "producteur": "gleif",
+      "adresse": "https://api.gleif.org/api/v1/lei-records/54930015FPK9KT966303",
+      "attendu": {
+        "nom": "F5, Inc.",
+        "pays": "US",
+        "numero": "601 692 492"
+      }
+    },
+    {
+      "usage": "societe:gtt-communications-inc",
+      "producteur": "gleif",
+      "adresse": "https://api.gleif.org/api/v1/lei-records/549300ETSL7K1ZX05H30",
+      "attendu": {
+        "nom": "GTT Communications, Inc.",
+        "pays": "US",
+        "numero": "3903078"
+      }
+    },
+    {
+      "usage": "societe:host-europe-gmbh",
+      "producteur": "gleif",
+      "adresse": "https://api.gleif.org/api/v1/lei-records/87550006OP9JXDIVFT87",
+      "attendu": {
+        "nom": "Host Europe GmbH",
+        "pays": "DE",
+        "numero": "HRB 28495"
+      }
+    },
+    {
+      "usage": "societe:hostinger-operations",
+      "producteur": "gleif",
+      "adresse": "https://api.gleif.org/api/v1/lei-records/894500QM0U6LWXLTOR14",
+      "attendu": {
+        "nom": "Hostinger Operations, UAB",
+        "pays": "LT",
+        "numero": "306308157"
+      }
+    },
+    {
+      "usage": "societe:nazwa-pl-sp-z-o-o",
+      "producteur": "gleif",
+      "adresse": "https://api.gleif.org/api/v1/lei-records/259400NCNSP9QO6HMT54",
+      "attendu": {
+        "nom": "nazwa.pl spółka z ograniczoną odpowiedzialnością",
+        "pays": "PL",
+        "numero": "0000594747"
+      }
+    },
+    {
+      "usage": "societe:vercara-llc",
+      "producteur": "gleif",
+      "adresse": "https://api.gleif.org/api/v1/lei-records/254900GFIR7U1E9IO007",
+      "attendu": {
+        "nom": "Vercara, LLC",
+        "pays": "US",
+        "numero": "6375088"
+      }
+    },
+    {
+      "usage": "as:12008",
+      "producteur": "gleif",
+      "adresse": "https://api.gleif.org/api/v1/lei-records/254900GFIR7U1E9IO007",
+      "attendu": {
+        "nom": "Vercara, LLC",
+        "pays": "US",
+        "numero": "6375088"
+      }
+    },
+    {
+      "usage": "as:15967",
+      "producteur": "gleif",
+      "adresse": "https://api.gleif.org/api/v1/lei-records/259400NCNSP9QO6HMT54",
+      "attendu": {
+        "nom": "nazwa.pl spółka z ograniczoną odpowiedzialnością",
+        "pays": "PL",
+        "numero": "0000594747"
+      }
+    },
+    {
+      "usage": "as:47583",
+      "producteur": "gleif",
+      "adresse": "https://api.gleif.org/api/v1/lei-records/894500QM0U6LWXLTOR14",
+      "attendu": {
+        "nom": "Hostinger Operations, UAB",
+        "pays": "LT",
+        "numero": "306308157"
+      }
+    }
+  ]
+}

@@ -105,6 +105,7 @@ jobs:
     concurrency:
       group: donnees-ecriture
       cancel-in-progress: false
+      queue: max
     outputs:
       faite: ${{ steps.rotation.outputs.faite }}
       # The script writes the issue of a stop itself when it can: « signaler » then writes none (see there).

@@ -108,6 +108,8 @@ globalThis.fetch = async (adresse, init = {}) => {
   if (methode === "GET" && chemin === "repos/exemple/depot/actions/workflows/controle-mensuel.yml/runs") {
     return reponse(200, { workflow_runs: scenario.mensuels ?? [] });
   }
+  const entretien = /^repos\\/exemple\\/depot\\/actions\\/workflows\\/(rejeu|relecture|annuaire)\\.yml\\/runs$/.exec(chemin);
+  if (methode === "GET" && entretien) return reponse(200, { workflow_runs: scenario.entretiens?.[entretien[1]] ?? [] });
   if (methode === "GET" && chemin === "repos/exemple/depot/actions/workflows/deploiement.yml/runs") {
     return reponse(200, { workflow_runs: scenario.deploiements ?? [] });
   }
@@ -549,6 +551,32 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(illisible.sortie).toContain("alerte=false");
   });
 
+  it("« quotidien » deletes CodeQL's old databases over half of the Actions cache, and opens no issue if that is enough", () => {
+    const base = (id: number, jour: number) => ({
+      id,
+      key: `codeql-overlay-base-database-2-javascript-${id}`,
+      size_in_bytes: 140_000_000,
+      created_at: `2026-12-${jour}T18:00:00Z`,
+      last_accessed_at: "2026-12-24T00:00:00Z",
+    });
+    const caches = [base(11, 20), base(12, 24), base(13, 21), base(14, 23)];
+    const supprimes = (r: { appels: { methode: string; chemin: string }[] }) =>
+      r.appels.filter((a) => a.methode === "DELETE").map((a) => a.chemin.split("/").at(-1));
+    // 5.2 GB: the two older ones go (0.28 GB), and the cache is back under half.
+    const assez = lancer("quotidien", { workflows: ACTIFS, cache: 5_200_000_000, caches });
+    expect(supprimes(assez)).toEqual(["13", "11"]);
+    expect(assez.appels.filter((a) => a.methode === "POST")).toEqual([]);
+    // 6 GB: they go too, and the issue still says the half.
+    const reste = lancer("quotidien", { workflows: ACTIFS, cache: 6_000_000_000, caches });
+    expect(supprimes(reste)).toEqual(["13", "11"]);
+    expect(
+      String(reste.appels.find((a) => a.methode === "POST" && a.chemin.endsWith("/issues"))?.corps?.["body"]),
+    ).toContain("dépassé la moitié");
+    // Under half: nothing is even listed.
+    const calme = lancer("quotidien", { workflows: ACTIFS, cache: 4_400_000_000, caches });
+    expect(calme.appels.filter((a) => a.chemin.includes("actions/caches"))).toEqual([]);
+  });
+
   it("« quotidien » puts a line in an issue over half of a quota and over 70 %, and never writes an e-mail (docs/quotas.md)", () => {
     // The cache: 6.9 GB of 10 GB is over half and under 70 %: the issue opens, silently.
     const moitie = lancer("quotidien", { workflows: ACTIFS, cache: 6_900_000_000 });
@@ -572,6 +600,63 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     // Under half: nothing.
     const calme = lancer("quotidien", { workflows: ACTIFS, taille: 400_000 });
     expect(calme.appels.filter((a) => a.methode === "POST")).toEqual([]);
+  });
+
+  it("« quotidien » says a source of the collection that has not read for a month, and closes the issue when it reads", () => {
+    const source = (id: string, etat: string, nonLueDepuisJours: number | null) => ({
+      id,
+      etat,
+      nonLueDepuisJours,
+      ageJours: 400,
+    });
+    const saines = [
+      source("rir-afrinic", "de la veille", 29),
+      source("plages-oracle", "de la semaine", 64),
+      source("iptoasn", "relevé manuel", 90),
+    ];
+    const titre = "Source de la collecte : une copie trop vieille";
+    const rouge = lancer("quotidien", {
+      workflows: ACTIFS,
+      etat: { sources: [...saines, source("ris-ipv4", "de la veille", 30), source("dila", "en échec", null)] },
+    });
+    expect(rouge.code).toBe(0);
+    const ouverte = rouge.appels.find((a) => a.methode === "POST" && a.corps?.["title"] === titre);
+    expect(ouverte?.corps?.["body"]).toContain("- ris-ipv4 : non lue depuis plus d'un mois\n- dila : aucune copie\n");
+    expect(ouverte?.corps?.["body"]).not.toMatch(/afrinic|oracle|iptoasn/);
+    const verte = lancer("quotidien", {
+      workflows: ACTIFS,
+      etat: { sources: saines },
+      issues: [issue(9, titre, "github-actions[bot]", true)],
+    });
+    expect(suite(verte, 9)).toContain("PATCH /");
+  });
+
+  it("« quotidien » says a maintenance workflow whose last run failed, and closes the issue once one ends well", () => {
+    const run = (id: number, name: string, conclusion: string, jour: string, depot = "exemple/depot") => ({
+      workflow_id: id,
+      name,
+      conclusion,
+      created_at: `${jour}T13:43:00Z`,
+      head_repository: { full_name: depot },
+    });
+    const titre = "Un entretien automatique a échoué";
+    const bon = run(1, "Rejeu", "success", "2026-12-20");
+    const rate = run(1, "Rejeu", "failure", "2026-12-21");
+    const rouge = lancer("quotidien", {
+      workflows: ACTIFS,
+      // A run of a fork's branch named « main » repairs nothing.
+      entretiens: { rejeu: [run(1, "Rejeu", "success", "2026-12-22", "autre/depot"), rate, bon] },
+    });
+    expect(rouge.code).toBe(0);
+    const ouverte = rouge.appels.find((a) => a.methode === "POST" && a.corps?.["title"] === titre);
+    expect(ouverte?.corps?.["body"]).toContain("- « Rejeu », le 21/12/2026\n");
+    expect(rouge.sortie).toContain("alerte=false");
+    const verte = lancer("quotidien", {
+      workflows: ACTIFS,
+      entretiens: { rejeu: [run(1, "Rejeu", "success", "2026-12-22"), rate] },
+      issues: [issue(9, titre, "github-actions[bot]", true)],
+    });
+    expect(suite(verte, 9)).toContain("PATCH /");
   });
 
   it("« quotidien » says a pull request of Dependabot whose CI is red, in a new issue, with no e-mail", () => {

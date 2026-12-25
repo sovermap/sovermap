@@ -62,14 +62,16 @@ describe("the collection's workflow", () => {
       const texte = tache(nom);
       expect(texte).toContain('--essai --limite "$LIMITE_ESSAI" --delai-reprise-minutes 1 --echeance-minutes 10');
       expect(texte).toContain("--fin-controles-minutes 20)");
-      expect(texte).toContain("--fin-controles-minutes 150)");
+      expect(texte).toContain("--fin-controles-minutes 150 --fin-utile-minutes 170)");
       // The job's start, noted at its first step: a day's limits count from there, the wait and the preparation included.
       expect(texte.indexOf('echo "DEBUT_TACHE=')).toBeGreaterThan(-1);
       expect(texte.indexOf('echo "DEBUT_TACHE=')).toBeLessThan(texte.indexOf("actions/checkout"));
       expect(texte).toContain('--debut-tache "$DEBUT_TACHE"');
     }
     const collecter = readFileSync("pipeline/cli/collecter.ts", "utf8");
-    expect(collecter).toContain("...(o.essai ? { finPremierePasse: minutesDe(echeanceMinutes) } : {}),");
+    expect(collecter).toMatch(
+      /\.\.\.\(o\.essai\s+\? \{ finPremierePasse: minutesDe\(echeanceMinutes\) \}\s+: \{ finUtile: \{ a: minutesDe\(finUtileMinutes\), parSeconde: MEILLEUR_DEBIT \} \}\),/,
+    );
     expect(collecter).toContain('const debutJob = debutDeLaTache(o["debut-tache"], new Date());');
     expect(collecter).toContain("const origine = o.essai ? Date.now() : debutJob.getTime();");
   });
@@ -275,7 +277,10 @@ describe("the collection's workflow", () => {
       expect(mesurer).toContain(
         "group: collecte-mesure-${{ github.event_name == 'pull_request' && 'essai' || 'jour' }}\n      cancel-in-progress: false\n      queue: max\n",
       );
-      const creneau = mesurer.indexOf("npx tsx pipeline/cli/creneau-essai.ts");
+      // The second half asks only for the time that is left of the trial.
+      const creneau = mesurer.indexOf(
+        `npx tsx pipeline/cli/creneau-essai.ts "$en_cours"${nom === "mesurer-2" ? " suite" : ""}\n`,
+      );
       expect(creneau).toBeGreaterThan(-1);
       expect(creneau).toBeLessThan(mesurer.indexOf("docker run -d --name knot"));
       expect(mesurer.slice(mesurer.lastIndexOf("- if:", creneau), creneau)).toContain(
@@ -340,7 +345,7 @@ describe("the collection's workflow", () => {
         ).toBe(true);
       });
     }
-    expect(mots).toBe(8); // the freshness check: two more since the day's-delay job; the rotation's failure job: one
+    expect(mots).toBe(9); // the freshness check: two more since the day's-delay job; the rotation's failure job: one
   });
 
   it("has shell blocks that bash can read (a stray quote would fail a day's run)", () => {

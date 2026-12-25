@@ -153,6 +153,23 @@ function niveauxPublies(n: EnregistrementNom, ases: readonly number[]): Niveau[]
   );
 }
 
+/** The networks of a record, each once, in the order of their numbers: the order the hidden levels are given in. */
+const reseauxDe = (n: EnregistrementNom): number[] => [...new Set(n.reseaux.map((r) => r.as))].sort((x, y) => x - y);
+
+/**
+ * The verdict of a published record with other tables than its day's, for a record that says everything the verdict takes
+ * (whole, both families answered, a level for each network: schema 4); null for any other, never guessed.
+ */
+export function verdictDe(n: EnregistrementNom, r: Referentiels): Verdict | null {
+  if (n.etat !== "ok" || n.reduit === true || n.tronque === true || n.familleEnEchec !== null) return null;
+  const ases = reseauxDe(n);
+  const niveaux = niveauxPublies(n, ases);
+  if (niveaux === null) return null;
+  const principale = observation(n, niveaux, ases, adresseDePlage(n, r));
+  const c = classer(principale, controleDe(n, principale), "État", contexteDe(r));
+  return { horsUE: c.horsUE, niveau: c.niveau, raison: c.raison, categorie: c.categorie };
+}
+
 function combinaisons(taille: number): Niveau[][] {
   let tous: Niveau[][] = [[]];
   for (let i = 0; i < taille; i += 1) tous = tous.flatMap((debut) => NIVEAUX.map((n) => [...debut, n]));
@@ -183,7 +200,7 @@ export function rejouerNom(
       verdict: { horsUE: null, niveau: "non déterminé", raison: "adresse-incomplete", categorie: "non déterminé" },
     };
   }
-  const ases = [...new Set(n.reseaux.map((r) => r.as))].sort((x, y) => x - y);
+  const ases = reseauxDe(n);
   // Schema 4: every network says its level, the weakest over its ranges (what the verdict takes): one try, the true one.
   const connus = niveauxPublies(n, ases);
   if (connus === null && ases.length > AS_MAX) return { statut: "inrejouable", pourquoi: "reseaux" };
