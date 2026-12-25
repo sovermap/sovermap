@@ -1,5 +1,6 @@
 "use client";
 
+import { Case, Fiche, Nom } from "@/components/texte/Fiche";
 import { Lien } from "@/components/texte/Lien";
 import type { LigneDeListe } from "@/lib/donnees/carte-territoires";
 import { adresseCommune, adresseGroupement } from "@/lib/donnees/territoires";
@@ -28,23 +29,17 @@ export function TableDeTerritoires({
   const { nombre } = formats(langue);
   const adresse = genre === "commune" ? adresseCommune : adresseGroupement;
   return (
-    <table className="releve-table liste-releve" aria-labelledby={titre}>
-      <thead>
-        <tr>
-          <th scope="col">{colonnes[0]}</th>
-          <th scope="col" className="nombre">
-            {colonnes[1]}
-          </th>
+    <Fiche
+      titre={titre}
+      colonnes="minmax(0,1fr) 6rem"
+      entetes={[{ nom: colonnes[0] }, { nom: colonnes[1], sorte: "n" }]}
+    >
+      {lignes.map(([code, nom, domaines]) => (
+        <tr key={code ?? nom} role="row">
+          <Nom>{code === null ? nom : <Lien href={chemin(langue, adresse(code, nom))}>{nom}</Lien>}</Nom>
+          <Case sorte="n">{nombre(domaines)}</Case>
         </tr>
-      </thead>
-      <tbody>
-        {lignes.map(([code, nom, domaines]) => (
-          <tr key={code ?? nom}>
-            <th scope="row">{code === null ? nom : <Lien href={chemin(langue, adresse(code, nom))}>{nom}</Lien>}</th>
-            <td className="nombre">{nombre(domaines)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+      ))}
+    </Fiche>
   );
 }

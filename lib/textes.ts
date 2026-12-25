@@ -48,7 +48,21 @@ export type Segment =
   | { citation: string }
   | { donnee: CleDonnee };
 
-export type Bloc = { paragraphe: readonly Segment[] } | { liste: readonly (readonly Segment[])[] };
+/**
+ * A paragraph, or a list. `termes`: each line of the list begins with what it explains and a colon (« Domaine : un nom… »):
+ * the page shows it as a list of definitions, the text files keep its sentence.
+ */
+export type Bloc = { paragraphe: readonly Segment[] } | { liste: readonly (readonly Segment[])[]; termes?: true };
+
+/** A line of such a list: its term, then its explanation, which begins like a sentence unless a site's name opens it. */
+export function terme([debut, ...suite]: readonly Segment[]): { mot: string; sens: readonly Segment[] } {
+  const [entier, mot] = (typeof debut === "string" ? /^(.+?)\u00a0?: /.exec(debut) : null) ?? [];
+  if (typeof debut !== "string" || entier === undefined || mot === undefined)
+    throw new Error("Sovermap : une ligne de définitions commence par son terme et deux-points");
+  const reste = debut.slice(entier.length);
+  const majuscule = /^\S+\.\S/.test(reste) ? reste : `${reste.charAt(0).toUpperCase()}${reste.slice(1)}`;
+  return { mot, sens: [majuscule, ...suite] };
+}
 
 export type Section = { titre?: string; ancre?: string; blocs: readonly Bloc[] };
 
@@ -143,3 +157,23 @@ export function questionsEnTexte(
         ],
   );
 }
+
+/** The map of the site with the Radiographies that no other page names (lib/donnees/sans-lien.ts), at the end of its first section. */
+export const planAvec = (plan: PageDeTexte, autres: readonly string[], intro: string): PageDeTexte =>
+  autres.length === 0
+    ? plan
+    : {
+        ...plan,
+        sections: plan.sections.map((s, i) =>
+          i > 0
+            ? s
+            : {
+                ...s,
+                blocs: [
+                  ...s.blocs,
+                  { paragraphe: [intro] },
+                  { liste: autres.map((domaine) => [{ lien: domaine, vers: `/radiographie/${domaine}` }]) },
+                ],
+              },
+        ),
+      };

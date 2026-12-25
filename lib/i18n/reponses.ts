@@ -13,7 +13,7 @@ const NBSP = "\u00a0";
 const enumerer = (elements: readonly string[], et: string): string =>
   elements.length < 2 ? elements.join("") : `${elements.slice(0, -1).join(", ")} ${et} ${elements.at(-1)}`;
 /** The end of a sentence whose last word may be a company's name that already ends with its own dot (« Inc. »). */
-const point = (phrase: string): string => (phrase.endsWith(".") ? phrase : `${phrase}.`);
+export const point = (phrase: string): string => (phrase.endsWith(".") ? phrase : `${phrase}.`);
 const majuscule = (phrase: string): string => `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}`;
 /** « A, dont le siège est ici, et B, dont le siège est là »: elements that hold commas of their own. */
 const enumererEnClair = (elements: readonly string[], et: string): string =>
@@ -25,8 +25,8 @@ type Compte = { n: number; texte: string };
 type Servis = readonly (Compte & { nom: string })[];
 /** What the numbers beside the operators count. */
 type Unite = "domaines" | "sites";
-/** Whose sites they are: a ministry's own (« ses »), those of all of them, on their page (« leurs ») or named elsewhere. */
-type DeQui = "ses" | "leurs" | "ministeres";
+/** Whose sites they are: a ministry's own (« ses »), or those of all of them, named on another page. */
+type DeQui = "ses" | "ministeres";
 /** Hosted by, or delivered by: what an operator does for a site. */
 type Fait = "hébergé" | "diffusé";
 
@@ -50,7 +50,7 @@ export const REPONSES_FR = {
   /** The pieces that several sentences share: here too, so that the tests of the texts read them with the others. */
   morceaux: { servis, dontEtat },
   /** What « siège retenu » means, once per page, before its lists. */
-  siegeRetenu: `Le siège retenu est celui de l’exploitant ou de sa maison mère. C’est le dernier des deux dans cet ordre${NBSP}: France, reste de l’Union européenne, reste de l’Europe, reste du monde. Une société française d’un groupe étranger compte donc pour l’étranger, comme une société étrangère d’un groupe français.`,
+  siegeRetenu: `Le siège retenu est le plus lointain des deux${NBSP}: celui de l’exploitant ou celui de sa maison mère. Du plus proche au plus lointain${NBSP}: France, reste de l’Union européenne, reste de l’Europe, reste du monde. Une société française d’un groupe étranger compte donc pour l’étranger. Une société étrangère d’un groupe français compte aussi pour l’étranger.`,
   /** What a public body, an association or a foundation is: said in place of « no parent company ». */
   natures: {
     administration: "une administration de l’État",
@@ -95,7 +95,7 @@ export const REPONSES_FR = {
       `${qui === null ? "Sa maison mère est" : `${qui} a pour maison mère`} ${mere}, dont le siège est ${ou}.`,
     mereSansNom: (ou: string) => `La maison mère de cet exploitant a son siège ${ou}.`,
     /** The public body, or the foundation, that controls it: never called a parent company. */
-    controle: (corps: string) => `Cet exploitant est contrôlé par ${corps}.`,
+    controle: (corps: string) => point(`Cet exploitant est contrôlé par ${corps}`),
     controleMemePays: (ou: string) => `Tous deux ont leur siège ${ou}.`,
     sommet: (qui: string | null) => `${qui ?? "Cet exploitant"} n’a pas de maison mère.`,
     /** Its parent was not found: the result then stays undetermined, unless its own headquarters is enough. */
@@ -122,13 +122,17 @@ export const REPONSES_FR = {
       sommet: "Une seule source dit que cet exploitant n’a pas de maison mère.",
       nature: "Une seule source dit ce qu’est cet organisme.",
     },
-    confirmeParUn: `Résultat confirmé${NBSP}: au moins un de ces exploitants, ou sa maison mère, a son siège hors de l’Union européenne, d’après deux sources indépendantes.`,
+    /** Several operators: the one whose proof makes the result, by its own headquarters or by its parent's. */
+    confirmeParUn: (nom: string, parSaMere: boolean) =>
+      `Résultat confirmé${NBSP}: ${nom} a ${
+        parSaMere ? "une maison mère dont le siège est" : "son siège"
+      } hors de l’Union européenne, d’après deux sources indépendantes.`,
     /** Why it is only probable: the weakest of its facts, by its name. */
     probable: {
       mesure: `Résultat probable${NBSP}: la seconde mesure, faite pour contrôler, manque ce jour-là.`,
       plusieurs: `Résultat probable${NBSP}: au moins un de ces faits n’a qu’une source.`,
       siege: `Résultat probable${NBSP}: une seule source donne l’exploitant ou son siège.`,
-      mere: `Résultat probable${NBSP}: une seule source donne cette maison mère ou son siège.`,
+      mere: `Résultat probable${NBSP}: une seule source donne la maison mère ou son siège.`,
       controle: `Résultat probable${NBSP}: une seule source dit qui contrôle cet exploitant.`,
       sommet: `Résultat probable${NBSP}: une seule source le dit.`,
       nature: `Résultat probable${NBSP}: une seule source dit ce qu’est cet organisme.`,
@@ -158,6 +162,8 @@ export const REPONSES_FR = {
       mereSansNom: (qui: string, ou: string) => `${qui}, dont la maison mère est ${ou}`,
       controle: (qui: string, par: string) => `${qui}, que contrôle ${par}`,
       sansMere: (qui: string) => `${qui}, dont la maison mère n’est pas connue`,
+      /** The same on a page, in the words of the others: there may be no parent. */
+      mereNonTrouvee: (qui: string) => `${qui}, dont la maison mère, s’il y en a une, n’a pas été trouvée`,
       cdn: "L’hébergeur d’origine n’est pas visible.",
       desaccord: (domaine: string) =>
         `Pour ${domaine}, deux mesures du même jour ne donnent pas la même réponse${NBSP}: Sovermap ne tranche pas.`,
@@ -171,6 +177,83 @@ export const REPONSES_FR = {
       suite: "La page donne aussi ses serveurs de noms et son courriel, avec la source de chaque fait.",
     },
   },
+  /**
+   * The facts of a page's cartouche, under its title: what each cell is about, and the words beside its figure or its name
+   * (lib/donnees/ouvertures.ts). A value that is not known is said in words.
+   */
+  cases: {
+    sites: "Sites mesurés",
+    site: "Site mesuré",
+    collectivites: "Sites de collectivités mesurés",
+    demarches: "Démarches de la liste",
+    exploitants: "Exploitants de la liste",
+    domaines: "Domaines d’organismes publics servis",
+    deLEtat: "Dont domaines de l’État",
+    noms: "Noms interrogés, sous-domaines compris",
+    sansReponse: "Sans réponse",
+    /** The operator that serves the most, the only one, the two that come first together (or that are alone). */
+    premier: "Premier exploitant",
+    seul: "Seul exploitant",
+    egalite: (seuls: boolean) => (seuls ? "Deux exploitants à égalité" : "Premiers exploitants à égalité"),
+    aucun: "Aucun",
+    plusieurs: "plusieurs à égalité",
+    exploitant: "Exploitant",
+    nonTrouve: "non trouvé",
+    siege: "Siège retenu",
+    siegeSansMere: "Siège de l’exploitant",
+    sansMere: "maison mère non trouvée",
+    nonConnu: "non connu",
+    enFrance: "Siège retenu en France",
+    horsUE: "Siège hors de l’Union européenne",
+    /** Two names in one cell. */
+    noms2: (a: string, b: string) => `${a} et ${b}`,
+    compte: (texte: string, n: number, quoi: "sites" | "domaines" | "demarches") =>
+      `${texte}${NBSP}${{ sites: "site", domaines: "domaine", demarches: "démarche" }[quoi]}${n < 2 ? "" : "s"}`,
+    chacun: (nombre: string) => `${nombre} chacun`,
+    /** Beside the number of those outside the Union: their share of all the measured sites, when it says something, and how well it is proven. */
+    part: (pourcent: string) => `${pourcent} des sites mesurés`,
+    preuve: {
+      sites: ["confirmé ou probable", "confirmés ou probables"],
+      demarches: ["confirmée ou probable", "confirmées ou probables"],
+    },
+    /** A company alone in its cartouche, its parent not found; `horsUE`: its own headquarters is enough to say the zone. */
+    mereNonTrouvee: (horsUE: boolean) =>
+      `La maison mère de cet exploitant, s’il y en a une, n’a pas été trouvée${NBSP}: ${
+        horsUE ? "le pays de son siège retenu" : "son siège retenu"
+      } n’est donc pas connu.`,
+    /** A site that does not answer; the sites outside the Union that are in Europe all the same. */
+    muet: (domaine: string) =>
+      `${domaine} ne répond pas${NBSP}: le DNS, l’annuaire d’Internet, ne lui donne aucune adresse.`,
+    enEurope: ({ n, texte }: Compte) =>
+      `Hors de l’Union, le siège retenu est en Europe pour ${texte}${NBSP}site${n === 1 ? "" : "s"}.`,
+  },
+  /**
+   * The first sentence under a cartouche: the answer to the page's question, whole, with its subject named, so that it can
+   * be read and quoted alone. `quoi`: what is counted, and where.
+   */
+  tete: {
+    territoire: (ou: string) => `sites de collectivités mesurés ${ou}`,
+    ministere: (du: string) => `sites mesurés ${du}`,
+    pays: (ou: string) => `domaines d’organismes publics dont un exploitant a son siège retenu ${ou}`,
+    premier: (nom: string, { n, texte }: Compte, total: string, quoi: string) =>
+      `${nom} sert ${n === 1 ? "un" : texte} des ${total}${NBSP}${quoi}.`,
+    seul: (nom: string, total: Compte, quoi: string) => `${nom} sert les ${total.texte}${NBSP}${quoi}.`,
+    egalite: (noms: readonly string[], { n, texte }: Compte, total: string, quoi: string) =>
+      `${enumerer(noms, "et")} servent chacun ${n === 1 ? "un" : texte} des ${total}${NBSP}${quoi}.`,
+    plusieurs: (total: string, quoi: string) =>
+      `Plusieurs exploitants sont à égalité en tête pour les ${total}${NBSP}${quoi}.`,
+    inconnu: (total: string, quoi: string) =>
+      `On ne sait pas quel exploitant sert le plus grand nombre des ${total}${NBSP}${quoi}.`,
+    muets: (total: string, quoi: string) =>
+      `Aucun des ${total}${NBSP}${quoi} ne répond${NBSP}: le DNS, l’annuaire d’Internet, ne leur donne aucune adresse.`,
+    /** The only operator of a country; the only site of a ministry. */
+    seulDuPays: (nom: string, { n, texte }: Compte, ou: string) =>
+      `${nom}, seul exploitant dont le siège retenu est ${ou}, sert ${
+        n === 1 ? "un seul domaine d’organisme public" : `${texte}${NBSP}domaines d’organismes publics`
+      }.`,
+    seulSite: (domaine: string, du: string, nom: string) =>
+      point(`${domaine}, seul site mesuré ${du}, est servi par ${nom}`),
+  },
   /** A company, or a public body: what it serves, where its headquarters is, who owns it. */
   societe: {
     /** « OVH SAS sert 20 984 domaines d’organismes publics, dont 216 de l’État. » */
@@ -178,11 +261,11 @@ export const REPONSES_FR = {
       domaines.n === 1
         ? `${nom} sert un seul domaine d’organisme public${etat.n === 1 ? ", qui relève de l’État français" : ""}.`
         : `${nom} sert ${domaines.texte}${NBSP}domaines d’organismes publics${dontEtat(domaines, etat)}.`,
-    couches: "Ce compte réunit les sites, les serveurs de noms et le courriel.",
+    couches: "Un domaine compte dès que son site, ses serveurs de noms ou son courriel passent par cet exploitant.",
     siege: (ou: string) => `Le siège de cet exploitant est ${ou}.`,
     mereAilleurs: (mere: string, ou: string) => `Celui de sa maison mère, ${mere}, est ${ou}.`,
     mereSansNom: (ou: string) => `Celui de sa maison mère est ${ou}.`,
-    controle: (corps: string) => `Il est contrôlé par ${corps}.`,
+    controle: (corps: string) => point(`Il est contrôlé par ${corps}`),
     /** Nobody above it: its headquarters in the same sentence. */
     sommet: (ou: string) => `Cet exploitant, dont le siège est ${ou}, n’a pas de maison mère.`,
     sansMere: `Sa maison mère, s’il y en a une, n’a pas été trouvée${NBSP}: il n’est donc compté dans aucun pays.`,
@@ -190,7 +273,8 @@ export const REPONSES_FR = {
       `Cet exploitant est ${quoi}${ou === null ? "" : ` dont le siège est ${ou}`}.`,
     /** The same in few words, for a description: both headquarters, or what is not known of them. */
     court: {
-      mereAilleurs: (ou: string, mere: string) => `Son siège est ${ou}, celui de sa maison mère ${mere}.`,
+      couches: "Ce compte réunit les sites, les serveurs de noms et le courriel.",
+      mereAilleurs: (ou: string, mere: string) => point(`Son siège est ${ou}, celui de sa maison mère ${mere}`),
       sansMere: (ou: string) => `Son siège est ${ou}, et sa maison mère n’est pas connue.`,
     },
   },
@@ -210,9 +294,12 @@ export const REPONSES_FR = {
     seul: (nom: string) => point(`Cet exploitant est ${nom}`),
     tousLesNoms: (exploitants: Servis, unite: Unite) => `Ces exploitants sont ${servis(exploitants, unite)}.`,
     premiers: (exploitants: Servis, unite: Unite) =>
-      `${exploitants.length === 2 ? "Deux" : "Trois"} exploitants en servent le plus${NBSP}: ${servis(exploitants, unite)}.`,
+      `Les ${exploitants.length === 2 ? "deux" : "trois"} exploitants qui en servent le plus${NBSP}: ${servis(exploitants, unite)}.`,
     premier: (nom: string, n: string) => `${nom} en sert ${n}, plus que tout autre exploitant.`,
     couches: "Ces comptes réunissent les sites, les serveurs de noms et le courriel.",
+    /** The operators after the first one; `tous`: there is no other than these. */
+    suivants: (exploitants: Servis, unite: Unite, tous: boolean) =>
+      `${tous ? (exploitants.length === 1 ? "L’autre est" : "Les autres sont") : exploitants.length === 1 ? "Vient ensuite" : "Viennent ensuite"} ${servis(exploitants, unite)}.`,
     /** Said when the operators' numbers add up to more than the country's. */
     plusieursFois: "Un domaine peut passer par plusieurs exploitants.",
     /** What the page gives besides, at the end of its description. */
@@ -228,17 +315,15 @@ export const REPONSES_FR = {
           } un exploitant dont le siège retenu est ${ou}.`,
   },
   /**
-   * The sites of a ministry (« ses »), of all of them on their own page (« leurs »), or named in full elsewhere (« des
-   * ministères »): who serves the most, then the headquarters, in the headline's own two halves.
+   * The sites of a ministry (« ses »), or of all of them, named in full on another page (« des ministères »): who serves
+   * the most, then the headquarters, in the headline's own two halves.
    */
   sieges: {
     /** How many there are: said first for all of them; alone when no operator can be named. */
     mesures: (de: DeQui, total: string) =>
       de === "ses"
         ? `Ses ${total}${NBSP}sites sont mesurés chaque jour.`
-        : de === "leurs"
-          ? `Ces ministères et services ont ${total}${NBSP}sites mesurés.`
-          : `L’annuaire de l’État rattache ${total}${NBSP}sites mesurés à un ministère ou à un service.`,
+        : `L’annuaire de l’État rattache ${total}${NBSP}sites mesurés à un ministère ou à un service.`,
     premier: (de: DeQui, total: string, nom: string, n: string) =>
       de === "ses"
         ? `${nom} sert ${n} de ses ${total}${NBSP}sites, plus que tout autre exploitant.`
@@ -280,23 +365,27 @@ export const REPONSES_FR = {
     inconnuSeul: `Le siège retenu n’est pas connu${NBSP}: les mesures et les sources ne suffisent pas à le dire.`,
     inconnu: `Le siège retenu n’est pas connu${NBSP}: l’exploitant n’a pas été trouvé.`,
     inconnuSansMere: `Le siège retenu n’est pas connu${NBSP}: la maison mère de cet exploitant n’a pas été trouvée.`,
-    inconnus: ({ n, texte }: Compte) =>
-      `Pour ${n === 1 ? "un autre" : `${texte} autres`}, ce siège n’est pas connu${NBSP}: les mesures et les sources ne suffisent pas à le dire.`,
-    muets: ({ n, texte }: Compte, tous: boolean) =>
+    /** `debut`: nothing was said of the other sites before it. */
+    inconnus: ({ n, texte }: Compte, debut: boolean) =>
+      `Pour ${n === 1 ? (debut ? "un site" : "un autre") : `${texte}${debut ? `${NBSP}sites` : " autres"}`}, ${
+        debut ? "le siège retenu" : "ce siège"
+      } n’est pas connu${NBSP}: les mesures et les sources ne suffisent pas à le dire.`,
+    muets: ({ n, texte }: Compte, tous: boolean, debut: boolean) =>
       n === 1 && !tous
-        ? `Le dernier ne répond pas${NBSP}: le DNS, l’annuaire d’Internet, ne lui donne aucune adresse.`
-        : `${tous ? "Aucun ne répond" : `Les ${texte} autres ne répondent pas`}${NBSP}: le DNS, l’annuaire d’Internet, ne leur donne aucune adresse.`,
+        ? `${debut ? "Un site" : "Le dernier"} ne répond pas${NBSP}: le DNS, l’annuaire d’Internet, ne lui donne aucune adresse.`
+        : `${
+            tous
+              ? "Aucun ne répond"
+              : debut
+                ? `${majuscule(texte)}${NBSP}sites ne répondent pas`
+                : `Les ${texte} autres ne répondent pas`
+          }${NBSP}: le DNS, l’annuaire d’Internet, ne leur donne aucune adresse.`,
     /** What a ministry's page gives besides, at the end of its description. */
     suite: "La page donne l’exploitant de chaque site, et le pays de son siège.",
     suiteUn: "La page donne aussi la source de chaque fait.",
   },
   /** The local authorities' sites of a territory; the headquarters are then said as for a ministry. */
   territoire: {
-    /** « En Bretagne, OVH SAS sert 312 des 1 112 sites de collectivités mesurés, plus que tout autre exploitant. » */
-    premier: (ou: string, total: string, nom: string, n: string) =>
-      `${ou}, ${nom} sert ${n} des ${total}${NBSP}sites de collectivités mesurés, plus que tout autre exploitant.`,
-    tousServis: (ou: string, total: Compte, nom: string) =>
-      `${ou}, ${nom} sert les ${total.texte}${NBSP}sites de collectivités mesurés.`,
     mesures: (ou: string, total: string) => `${ou}, ${total}${NBSP}sites de collectivités sont mesurés.`,
     unSeul: (ou: string) => `${ou}, un seul site de collectivité est mesuré.`,
     /** The place of the whole country's sentence. */
@@ -308,22 +397,25 @@ export const REPONSES_FR = {
   },
   /** The online services, « elles » in French; the headquarters are said as for a ministry. */
   demarches: {
-    total: (total: string) => `Cette liste compte ${total}${NBSP}démarches en ligne.`,
-    premier: (nom: string, n: string) => `${nom} en sert ${n}, plus que tout autre exploitant.`,
     lieu: (ou: string, { n, texte }: Compte, premier: boolean) =>
       `${ou} pour ${texte}${premier ? `${NBSP}démarche${n === 1 ? "" : "s"}` : ""}`,
-    inconnues: ({ n, texte }: Compte) =>
-      `Pour ${n === 1 ? "une autre" : `${texte} autres`}, ce siège n’est pas connu${NBSP}: les mesures et les sources ne suffisent pas à le dire.`,
-    muettes: ({ n, texte }: Compte) =>
-      `Pour ${n === 1 ? "une autre" : `${texte} autres`}, le DNS, l’annuaire d’Internet, ne donne aucune adresse.`,
-    nonMesurees: ({ n, texte }: Compte) =>
-      n === 1 ? "La dernière n’est pas mesurée." : `Les ${texte} autres ne sont pas mesurées.`,
+    /** `debut`: nothing was said of the other services before it. */
+    inconnues: ({ n, texte }: Compte, debut: boolean) =>
+      `Pour ${n === 1 ? (debut ? "une démarche" : "une autre") : `${texte}${NBSP}${debut ? "démarches" : "autres"}`}, ${
+        debut ? "le siège retenu" : "ce siège"
+      } n’est pas connu${NBSP}: les mesures et les sources ne suffisent pas à le dire.`,
+    muettes: ({ n, texte }: Compte, debut: boolean) =>
+      `Pour ${n === 1 ? (debut ? "une démarche" : "une autre") : `${texte}${NBSP}${debut ? "démarches" : "autres"}`}, le DNS, l’annuaire d’Internet, ne donne aucune adresse.`,
+    nonMesurees: ({ n, texte }: Compte, toutes: boolean) =>
+      toutes
+        ? "Aucune n’est mesurée ce jour-là."
+        : n === 1
+          ? "La dernière n’est pas mesurée."
+          : `Les ${texte} autres ne sont pas mesurées.`,
   },
   societes: {
-    phrase: (total: string) =>
-      `${majuscule(total)}${NBSP}sociétés et organismes servent les domaines d’organismes publics mesurés, pour leur site, leurs serveurs de noms ou leur courriel.`,
-    sieges: (france: string, ue: string, horsUE: string) =>
-      `Le siège retenu est en France pour ${france} d’entre eux, dans le reste de l’Union européenne pour ${ue} et hors de l’Union pour ${horsUE}.`,
+    role: "Tous servent des domaines d’organismes publics mesurés, pour leur site, leurs serveurs de noms ou leur courriel.",
+    ue: (n: string) => `Le siège retenu est dans le reste de l’Union européenne pour ${n} d’entre eux.`,
     sansMere: ({ n, texte }: Compte) =>
       `Pour ${n === 1 ? "un autre" : `les ${texte} autres`}, la maison mère, s’il y en a une, n’a pas été trouvée.`,
   },
@@ -335,19 +427,17 @@ export const REPONSES_FR = {
   },
   qualite: {
     /** `part`: null when the whole list was asked. */
-    mesures: (date: string, noms: string, part: string | null) =>
-      part === null
-        ? `Le ${date}, Sovermap a interrogé les ${noms}${NBSP}noms de domaine de sa liste.`
-        : `Le ${date}, Sovermap a interrogé ${noms}${NBSP}noms de domaine, soit ${part} de sa liste.`,
-    echecs: (pourcent: string) => `Parmi eux, ${pourcent} n’ont pas répondu.`,
+    mesures: (date: string, part: string | null) =>
+      `Le ${date}, Sovermap a interrogé ${part === null ? "toute sa liste" : `${part} de sa liste`}.`,
     /** After the day's figures: what the page holds. */
     suite: "Voici comment cette collecte a été contrôlée, et l’âge de chacune de ses sources.",
   },
   /** What changed last, with its day: a line under the answer, only when an operator did change. */
   recent: {
     changement: (date: string, phrase: string) => `Dernier changement d’exploitant, noté le ${date}${NBSP}: ${phrase}`,
-    /** Several on the same day: the domains, or the layers of the page's own domain. */
-    changements: (date: string, quoi: string) => `Derniers changements d’exploitant, notés le ${date}${NBSP}: ${quoi}.`,
+    /** Several on the same day: the domains (`un`: all of them of one), or the layers of the page's own domain. */
+    changements: (date: string, quoi: string, un: boolean) =>
+      `${un ? "Dernier changement d’exploitant, noté" : "Derniers changements d’exploitant, notés"} le ${date}${NBSP}: ${quoi}.`,
     noms: (elements: readonly string[]) => enumerer(elements, "et"),
     plusieursDomaines: (n: string) => `${n}${NBSP}domaines`,
     couches: { adresses: "le site", serveursDeNoms: "les serveurs de noms", messagerie: "le courriel" },
@@ -396,7 +486,7 @@ const dontEtatEn = (total: Compte, etat: Compte): string =>
 export const REPONSES_EN: Dictionnaire["reponses"] = {
   morceaux: { servis: servisEn, dontEtat: dontEtatEn },
   siegeRetenu:
-    "The reference headquarters is the operator’s or its parent company’s. It is whichever comes last in this order: France, the rest of the European Union, the rest of Europe, the rest of the world. A French company in a foreign group therefore counts as foreign, and so does a foreign company in a French group.",
+    "The reference headquarters is the farther of two: the operator’s or its parent company’s. From nearest to farthest: France, the rest of the European Union, the rest of Europe, the rest of the world. A French company in a foreign group therefore counts as foreign. So does a foreign company in a French group.",
   natures: {
     administration: "a French government body",
     gip: "a French public consortium (groupement d’intérêt public, GIP)",
@@ -435,7 +525,7 @@ export const REPONSES_EN: Dictionnaire["reponses"] = {
     mereAilleurs: (qui: string | null, mere: string, ou: string) =>
       `${qui === null ? "Its parent company" : `The parent company of ${qui}`} is ${mere}, headquartered ${ou}.`,
     mereSansNom: (ou: string) => `This operator’s parent company is headquartered ${ou}.`,
-    controle: (corps: string) => `This operator is controlled by ${corps}.`,
+    controle: (corps: string) => point(`This operator is controlled by ${corps}`),
     controleMemePays: (ou: string) => `Both are headquartered ${ou}.`,
     sommet: (qui: string | null) => `${qui ?? "This operator"} has no parent company.`,
     sansMere: (indetermine: boolean) =>
@@ -457,13 +547,15 @@ export const REPONSES_EN: Dictionnaire["reponses"] = {
       sommet: "Only one source says that this operator has no parent company.",
       nature: "Only one source says what this body is.",
     },
-    confirmeParUn:
-      "Confirmed: at least one of these operators, or its parent company, is headquartered outside the European Union, according to two independent sources.",
+    confirmeParUn: (nom: string, parSaMere: boolean) =>
+      `Confirmed: ${nom} ${
+        parSaMere ? "has a parent company headquartered" : "is headquartered"
+      } outside the European Union, according to two independent sources.`,
     probable: {
       mesure: "Probable: the second measurement, made as a check, is missing that day.",
       plusieurs: "Probable: at least one of these facts has only one source.",
       siege: "Probable: only one source gives the operator or its headquarters.",
-      mere: "Probable: only one source gives this parent company or its headquarters.",
+      mere: "Probable: only one source gives the parent company or its headquarters.",
       controle: "Probable: only one source says who controls this operator.",
       sommet: "Probable: only one source says so.",
       nature: "Probable: only one source says what this body is.",
@@ -490,6 +582,7 @@ export const REPONSES_EN: Dictionnaire["reponses"] = {
       mereSansNom: (qui: string, ou: string) => `${qui}, whose parent company is ${ou}`,
       controle: (qui: string, par: string) => `${qui}, controlled by ${par}`,
       sansMere: (qui: string) => `${qui}, whose parent company is not known`,
+      mereNonTrouvee: (qui: string) => `${qui}, whose parent company, if there is one, has not been found`,
       cdn: "The original host cannot be seen.",
       desaccord: (domaine: string) =>
         `For ${domaine}, two measurements of the same day do not give the same answer: Sovermap does not choose between them.`,
@@ -502,22 +595,85 @@ export const REPONSES_EN: Dictionnaire["reponses"] = {
       suite: "The page also gives its name servers and email, with the source of each fact.",
     },
   },
+  cases: {
+    sites: "Measured sites",
+    site: "Measured site",
+    collectivites: "Local authority sites measured",
+    demarches: "Services in the list",
+    exploitants: "Operators in the list",
+    domaines: "French public-sector domains served",
+    deLEtat: "Of these, government domains",
+    noms: "Names queried, subdomains included",
+    sansReponse: "No answer",
+    premier: "Main operator",
+    seul: "Only operator",
+    egalite: (seuls: boolean) => (seuls ? "Two operators, tied" : "Main operators, tied"),
+    aucun: "None",
+    plusieurs: "several are tied",
+    exploitant: "Operator",
+    nonTrouve: "not found",
+    siege: "Reference headquarters",
+    siegeSansMere: "Operator’s headquarters",
+    sansMere: "parent company not found",
+    nonConnu: "not known",
+    enFrance: "Reference headquarters in France",
+    horsUE: "Headquarters outside the European Union",
+    noms2: (a: string, b: string) => `${a} and ${b}`,
+    compte: (texte: string, n: number, quoi: "sites" | "domaines" | "demarches") =>
+      `${texte}${NBSP}${{ sites: "site", domaines: "domain", demarches: "service" }[quoi]}${n === 1 ? "" : "s"}`,
+    chacun: (nombre: string) => `${nombre} each`,
+    part: (pourcent: string) => `${pourcent} of the measured sites`,
+    preuve: {
+      sites: ["confirmed or probable", "confirmed or probable"],
+      demarches: ["confirmed or probable", "confirmed or probable"],
+    },
+    mereNonTrouvee: (horsUE: boolean) =>
+      `This operator’s parent company, if there is one, has not been found, so ${
+        horsUE ? "the country of its reference headquarters" : "its reference headquarters"
+      } is not known.`,
+    muet: (domaine: string) => `${domaine} did not answer: the DNS, the internet’s directory, gives no address for it.`,
+    enEurope: ({ n, texte }: Compte) =>
+      `Outside the EU, the reference headquarters is in Europe for ${texte} site${n === 1 ? "" : "s"}.`,
+  },
+  tete: {
+    territoire: (ou: string) => `local authority sites measured ${ou}`,
+    ministere: (du: string) => `measured sites ${du}`,
+    pays: (ou: string) => `French public-sector domains with an operator whose reference headquarters is ${ou}`,
+    premier: (nom: string, { n, texte }: Compte, total: string, quoi: string) =>
+      `${nom} serves ${n === 1 ? "one" : texte} of the ${total} ${quoi}.`,
+    seul: (nom: string, total: Compte, quoi: string) =>
+      `${nom} serves ${total.n === 2 ? "both" : `all ${total.texte}`} ${quoi}.`,
+    egalite: (noms: readonly string[], { n, texte }: Compte, total: string, quoi: string) =>
+      `${enumerer(noms, "and")} each serve ${n === 1 ? "one" : texte} of the ${total} ${quoi}.`,
+    plusieurs: (total: string, quoi: string) =>
+      `Several operators are tied for first place among the ${total} ${quoi}.`,
+    inconnu: (total: string, quoi: string) => `It is not known which operator serves the most of the ${total} ${quoi}.`,
+    muets: (total: string, quoi: string) =>
+      `None of the ${total} ${quoi} answered: the DNS, the internet’s directory, gives no address for them.`,
+    seulDuPays: (nom: string, { n, texte }: Compte, ou: string) =>
+      `${nom}, the only operator whose reference headquarters is ${ou}, serves ${
+        n === 1 ? "a single French public-sector domain" : `${texte} French public-sector domains`
+      }.`,
+    seulSite: (domaine: string, du: string, nom: string) =>
+      point(`${domaine}, the only measured site ${du}, is served by ${nom}`),
+  },
   societe: {
     sert: (nom: string, domaines: Compte, etat: Compte) =>
       domaines.n === 1
         ? `${nom} serves a single French public-sector domain${etat.n === 1 ? ", a government one" : ""}.`
         : `${nom} serves ${domaines.texte} French public-sector domains${dontEtatEn(domaines, etat)}.`,
-    couches: "This count covers websites, name servers and email.",
+    couches: "A domain counts if its website, its name servers or its email use this operator.",
     siege: (ou: string) => `This operator is headquartered ${ou}.`,
     mereAilleurs: (mere: string, ou: string) => `Its parent company, ${mere}, is headquartered ${ou}.`,
     mereSansNom: (ou: string) => `Its parent company is headquartered ${ou}.`,
-    controle: (corps: string) => `It is controlled by ${corps}.`,
+    controle: (corps: string) => point(`It is controlled by ${corps}`),
     sommet: (ou: string) => `This operator is headquartered ${ou} and has no parent company.`,
     sansMere: "Its parent company, if there is one, has not been found, so this operator is counted under no country.",
     organisme: (quoi: string, ou: string | null) =>
       `This operator is ${quoi}${ou === null ? "" : ` headquartered ${ou}`}.`,
     court: {
-      mereAilleurs: (ou: string, mere: string) => `It is headquartered ${ou}, its parent company ${mere}.`,
+      couches: "This count covers websites, name servers and email.",
+      mereAilleurs: (ou: string, mere: string) => point(`It is headquartered ${ou}, its parent company ${mere}`),
       sansMere: (ou: string) => `It is headquartered ${ou}, and its parent company is not known.`,
     },
   },
@@ -534,9 +690,11 @@ export const REPONSES_EN: Dictionnaire["reponses"] = {
     seul: (nom: string) => point(`This operator is ${nom}`),
     tousLesNoms: (exploitants: Servis, unite: Unite) => `These operators are ${servisEn(exploitants, unite)}.`,
     premiers: (exploitants: Servis, unite: Unite) =>
-      `${exploitants.length === 2 ? "Two" : "Three"} operators serve the most of them: ${servisEn(exploitants, unite)}.`,
+      `The ${exploitants.length === 2 ? "two" : "three"} main operators are ${servisEn(exploitants, unite)}.`,
     premier: (nom: string, n: string) => `${nom} serves ${n} of them, more than any other operator.`,
     couches: "These counts cover websites, name servers and email.",
+    suivants: (exploitants: Servis, unite: Unite, tous: boolean) =>
+      `${tous ? (exploitants.length === 1 ? "The other is" : "The others are") : exploitants.length === 1 ? "Next comes" : "Next come"} ${servisEn(exploitants, unite)}.`,
     plusieursFois: "One domain can use several operators.",
     suite: "The page lists these operators.",
   },
@@ -550,9 +708,7 @@ export const REPONSES_EN: Dictionnaire["reponses"] = {
     mesures: (de: DeQui, total: string) =>
       de === "ses"
         ? `Its ${total} sites are measured every day.`
-        : de === "leurs"
-          ? `These ministries and government offices have ${total} measured sites.`
-          : `The state’s directory links ${total} measured sites to a ministry or a government office.`,
+        : `The state’s directory links ${total} measured sites to a ministry or a government office.`,
     premier: (de: DeQui, total: string, nom: string, n: string) =>
       de === "ses"
         ? `${nom} serves ${n} of its ${total} sites, more than any other operator.`
@@ -591,20 +747,24 @@ export const REPONSES_EN: Dictionnaire["reponses"] = {
     inconnuSeul: "The reference headquarters is not known: the measurements and the sources are not enough to tell.",
     inconnu: "The reference headquarters is not known: the operator has not been found.",
     inconnuSansMere: "The reference headquarters is not known: this operator’s parent company has not been found.",
-    inconnus: ({ n, texte }: Compte) =>
-      `For ${n === 1 ? "one other" : `${texte} others`}, that headquarters is not known: the measurements and the sources are not enough to tell.`,
-    muets: ({ n, texte }: Compte, tous: boolean) =>
+    inconnus: ({ n, texte }: Compte, debut: boolean) =>
+      `For ${n === 1 ? (debut ? "one site" : "one other") : `${texte} ${debut ? "sites" : "others"}`}, ${
+        debut ? "the reference headquarters" : "that headquarters"
+      } is not known: the measurements and the sources are not enough to tell.`,
+    muets: ({ n, texte }: Compte, tous: boolean, debut: boolean) =>
       n === 1 && !tous
-        ? "The last one did not answer: the DNS, the internet’s directory, gives no address for it."
-        : `${tous ? "None of them answered" : `The other ${texte} did not answer`}: the DNS, the internet’s directory, gives no address for them.`,
+        ? `${debut ? "One site" : "The last one"} did not answer: the DNS, the internet’s directory, gives no address for it.`
+        : `${
+            tous
+              ? "None of them answered"
+              : debut
+                ? `${majuscule(texte)} sites did not answer`
+                : `The other ${texte} did not answer`
+          }: the DNS, the internet’s directory, gives no address for them.`,
     suite: "The page gives the operator of each site, and the country of its headquarters.",
     suiteUn: "The page also gives the source of each fact.",
   },
   territoire: {
-    premier: (ou: string, total: string, nom: string, n: string) =>
-      `${ou}, ${nom} serves ${n} of the ${total} local authority sites measured, more than any other operator.`,
-    tousServis: (ou: string, total: Compte, nom: string) =>
-      `${ou}, ${nom} serves ${total.n === 2 ? "both" : `all ${total.texte}`} local authority sites measured.`,
     mesures: (ou: string, total: string) => `${ou}, ${total} local authority sites are measured.`,
     unSeul: (ou: string) => `${ou}, only one local authority site is measured.`,
     france: "In France",
@@ -613,21 +773,22 @@ export const REPONSES_EN: Dictionnaire["reponses"] = {
     zones: (lieux: readonly string[]) => `Reference headquarters: ${lieux.join(", ")}.`,
   },
   demarches: {
-    total: (total: string) => `This list holds ${total} online services.`,
-    premier: (nom: string, n: string) => `${nom} serves ${n} of them, more than any other operator.`,
     lieu: (ou: string, { n, texte }: Compte, premier: boolean) =>
       `${ou} for ${texte}${premier ? ` service${n === 1 ? "" : "s"}` : ""}`,
-    inconnues: ({ n, texte }: Compte) =>
-      `For ${n === 1 ? "one other" : `${texte} others`}, that headquarters is not known: the measurements and the sources are not enough to tell.`,
-    muettes: ({ n, texte }: Compte) =>
-      `For ${n === 1 ? "one other" : `${texte} others`}, the DNS, the internet’s directory, gives no address.`,
-    nonMesurees: ({ n, texte }: Compte) => `The ${n === 1 ? "last one is" : `other ${texte} are`} not measured.`,
+    inconnues: ({ n, texte }: Compte, debut: boolean) =>
+      `For ${n === 1 ? (debut ? "one service" : "one other") : `${texte} ${debut ? "services" : "others"}`}, ${
+        debut ? "the reference headquarters" : "that headquarters"
+      } is not known: the measurements and the sources are not enough to tell.`,
+    muettes: ({ n, texte }: Compte, debut: boolean) =>
+      `For ${n === 1 ? (debut ? "one service" : "one other") : `${texte} ${debut ? "services" : "others"}`}, the DNS, the internet’s directory, gives no address.`,
+    nonMesurees: ({ n, texte }: Compte, toutes: boolean) =>
+      toutes
+        ? "None of them is measured that day."
+        : `The ${n === 1 ? "last one is" : `other ${texte} are`} not measured.`,
   },
   societes: {
-    phrase: (total: string) =>
-      `${majuscule(total)} companies and public bodies serve the French public-sector domains measured, for their website, name servers or email.`,
-    sieges: (france: string, ue: string, horsUE: string) =>
-      `The reference headquarters is in France for ${france} of them, in the rest of the European Union for ${ue} and outside the EU for ${horsUE}.`,
+    role: "All of them serve measured French public-sector domains, for their website, name servers or email.",
+    ue: (n: string) => `The reference headquarters is in the rest of the European Union for ${n} of them.`,
     sansMere: ({ n, texte }: Compte) =>
       `For ${n === 1 ? "one other" : `the other ${texte}`}, the parent company, if there is one, has not been found.`,
   },
@@ -638,16 +799,14 @@ export const REPONSES_EN: Dictionnaire["reponses"] = {
         : `The latest ${texte} changes entered the log on ${date}.`,
   },
   qualite: {
-    mesures: (date: string, noms: string, part: string | null) =>
-      part === null
-        ? `On ${date}, Sovermap queried the ${noms} domain names on its list.`
-        : `On ${date}, Sovermap queried ${noms} domain names, ${part} of its list.`,
-    echecs: (pourcent: string) => `Of these, ${pourcent} did not answer.`,
+    mesures: (date: string, part: string | null) =>
+      `On ${date}, Sovermap queried ${part === null ? "its whole list" : `${part} of its list`}.`,
     suite: "Here is how this collection was checked, and the age of each of its sources.",
   },
   recent: {
     changement: (date: string, phrase: string) => `Latest change of operator, recorded on ${date}: ${phrase}`,
-    changements: (date: string, quoi: string) => `Latest changes of operator, recorded on ${date}: ${quoi}.`,
+    changements: (date: string, quoi: string, un: boolean) =>
+      `Latest change${un ? "" : "s"} of operator, recorded on ${date}: ${quoi}.`,
     noms: (elements: readonly string[]) => enumerer(elements, "and"),
     plusieursDomaines: (n: string) => `${n} domains`,
     couches: { adresses: "the site", serveursDeNoms: "the name servers", messagerie: "email" },

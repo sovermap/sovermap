@@ -2,53 +2,42 @@
   ["p"],
   ["li"],
   ["span"],
-  ["V"],
   ["div", { "className": "couche-meta" }],
   ["div", { "className": "couche-valeur" }],
   ["h3", { "className": "couche-titre" }],
   ["span", { "className": "couche-numero" }],
   ["span", { "className": "nb" }],
-  ["a", { "className": "valeur" }],
-  ["circle", { "cx": "6", "cy": "6", "r": "4.5" }],
-  [
-    "svg",
-    { "aria-hidden": "true", "className": "chaine-noeud", "height": "12", "viewBox": "0 0 12 12", "width": "12" }
-  ],
-  ["a", { "className": "valeur", "hrefLang": "fr" }],
-  ["a"],
-  ["p", { "className": "releve-note" }],
   ["span", { "className": "cache" }],
+  ["tr", { "role": "row" }],
   ["i", { "aria-hidden": "true", "className": "niveau-pastille" }],
   ["ul", { "className": "couche-liste" }],
-  ["td", { "className": "nombre" }],
-  ["span", { "className": "valeur" }],
-  ["wbr"],
+  ["td", { "className": "n", "role": "cell" }],
+  ["div", { "className": "chaine-corps" }],
+  ["i", { "aria-hidden": "true", "className": "chaine-point" }],
+  ["p", { "className": "chaine-mot" }],
+  ["th", { "role": "rowheader", "scope": "row" }],
+  ["p", { "className": "releve-note" }],
+  ["p", { "className": "chaine-nom" }],
   ["a", { "href": "/methode" }],
   ["span", { "className": "niveau-couche niveau-probable" }],
   ["a", { "href": "/en/methode" }],
-  ["th", { "scope": "row" }],
   ["div", { "className": "fraicheur" }],
-  ["F"],
+  ["div", { "className": "tete-corps" }],
+  ["div", { "className": "tete-ligne" }],
+  ["div", { "className": "tete" }],
   ["p", { "className": "chapo" }],
   ["span", { "className": "niveau-couche niveau-confirme" }],
-  ["p", { "className": "etiquette-capitales" }],
+  ["p", { "className": "tete-note releve-note" }],
+  ["div", { "className": "tete-suite" }],
   ["h1", { "className": "titre-page titre-marque", "data-titre-page": "" }],
   ["M", { "className": "signe-titre", "forme": "petit", "taille": 34 }],
   ["C"],
   ["a", { "data-sans-defiler": "", "rel": "nofollow" }],
-  ["Q"],
+  ["div", { "className": "case" }],
   ["a", { "aria-current": "page", "data-sans-defiler": "" }],
   ["a", { "href": "#couche-1" }],
-  ["a", { "href": "#couche-2" }],
-  ["a", { "href": "#couche-4" }],
-  ["a", { "href": "#couche-5" }],
-  ["a", { "href": "#couche-6" }],
-  ["a", { "href": "#couche-7" }],
-  ["aside", { "aria-labelledby": "titre-chaine", "className": "radiographie-chaine" }],
-  ["div", { "className": "radiographie-colonnes" }],
-  ["div", { "className": "radiographie" }],
-  ["h2", { "className": "etiquette-capitales", "id": "titre-chaine" }],
-  ["h2", { "className": "etiquette-capitales", "id": "titre-couches" }],
+  ["div", { "className": "chaine-cartouche" }],
+  ["h2", { "id": "titre-couches" }],
   ["h2", { "id": "titre-messagerie" }],
   ["li", { "className": "couche", "id": "couche-1" }],
   ["li", { "className": "couche", "id": "couche-2" }],
@@ -59,67 +48,246 @@
   ["li", { "className": "couche", "id": "couche-7" }],
   ["li", { "className": "couche", "id": "couche-8" }],
   ["li", { "className": "couche", "id": "couche-9" }],
-  ["ol", { "className": "chaine chaine-b" }],
   ["ol", { "className": "couches" }],
+  ["p", { "className": "chaine-nom valeur" }],
   ["p", { "className": "valeur" }],
-  ["section", { "aria-labelledby": "titre-couches", "className": "radiographie-couches" }],
+  ["section", { "aria-labelledby": "titre-couches", "className": "releve" }],
   ["section", { "aria-labelledby": "titre-messagerie", "className": "releve" }],
-  ["h2"],
-  ["a", { "lang": "fr" }],
-  ["dl", { "className": "paires" }],
+  ["th", { "className": "n", "role": "columnheader", "scope": "col" }],
+  ["span", { "className": "valeur" }],
+  ["td", { "className": "n z", "role": "cell" }],
+  ["tbody", { "role": "rowgroup" }],
+  ["th", { "role": "columnheader", "scope": "col" }],
+  ["thead", { "role": "rowgroup" }],
+  ["b", { "className": "case-mesure" }],
+  ["a", { "href": "#couche-5" }],
+  ["a", { "href": "#couche-7" }],
+  ["li", { "className": "chaine-etape", "style": { "--rang": 1, "--ligne": "$undefined", "--saut": 1 } }],
+  ["a", { "href": "#couche-6" }],
   ["span", { "className": "niveau-couche niveau-inconnu" }],
   ["a", { "href": "/methode#ce-que-sovermap-montre" }],
+  ["F", { "nature": "Radiographie" }],
   ["nav", { "aria-label": "Affichage", "className": "radiographie-modes" }],
   ["a", { "href": "/questions-frequentes#glossaire" }],
+  [
+    "li",
+    {
+      "className": "chaine-etape chaine-fin",
+      "data-suite": "fin",
+      "data-tirets": "oui",
+      "style": { "--rang": 4, "--ligne": "$undefined", "--saut": 1 }
+    }
+  ],
+  ["td", { "className": "n hors-ue", "role": "cell" }],
+  [
+    "li",
+    {
+      "className": "chaine-etape",
+      "data-suite": "tirets",
+      "style": { "--rang": 2, "--ligne": "$undefined", "--saut": 1 }
+    }
+  ],
   ["section", { "className": "releve" }],
-  ["td", { "className": "nombre hors-ue" }],
+  [
+    "li",
+    {
+      "className": "chaine-etape",
+      "data-suite": "tirets",
+      "data-tirets": "oui",
+      "style": { "--rang": 3, "--ligne": "$undefined", "--saut": 1 }
+    }
+  ],
   ["a", { "href": "/en/methode#ce-que-sovermap-montre" }],
+  ["F", { "nature": "Hosting profile" }],
   ["nav", { "aria-label": "Display", "className": "radiographie-modes" }],
   ["a", { "href": "/en/questions-frequentes#glossaire" }],
-  ["th", { "className": "nombre", "scope": "col" }],
-  ["th", { "scope": "col" }],
-  ["th", { "className": "hors-ue", "scope": "row" }],
+  ["table", { "className": "fiche", "role": "table", "style": { "--c": "minmax(0,1fr) 3rem" } }],
+  [
+    "li",
+    {
+      "className": "chaine-etape",
+      "data-suite": "arrete",
+      "style": { "--rang": 1, "--ligne": "$undefined", "--saut": 1 }
+    }
+  ],
+  [
+    "li",
+    {
+      "className": "chaine-etape",
+      "data-suite": "fin",
+      "data-trait": "arrete",
+      "style": { "--rang": 2, "--ligne": "$undefined", "--saut": 1 }
+    }
+  ],
+  ["dl", { "className": "cartouche", "style": { "--cases": 3 } }],
+  ["a", { "href": "#couche-3" }],
+  [
+    "ol",
+    {
+      "aria-label": "La chaîne, du site au pays du siège",
+      "className": "chaine chaine-ligne",
+      "style": { "--colonnes": 4, "--branches": 1 }
+    }
+  ],
+  ["span", { "className": "hors-ue" }],
   ["M", { "className": "signe-titre", "fil": "hors-ue", "forme": "petit", "taille": 34 }],
   ["p", { "className": "marque-fil hors-ue" }],
-  ["tbody"],
-  ["thead"],
+  [
+    "ol",
+    {
+      "aria-label": "The chain, from the site to the country of headquarters",
+      "className": "chaine chaine-ligne",
+      "style": { "--colonnes": 4, "--branches": 1 }
+    }
+  ],
   ["ul", { "className": "liste-societes" }],
   ["h2", { "id": "titre-chaine" }],
   ["h2", { "id": "titre-domaines" }],
   ["section", { "aria-labelledby": "titre-chaine", "className": "releve" }],
   ["section", { "aria-labelledby": "titre-domaines", "className": "releve" }],
   ["ul", { "className": "liste-domaines", "id": "liste-domaines" }],
-  ["span", { "lang": "fr" }],
+  ["div", { "className": "cote-a-cote" }],
   ["h2", { "id": "comparer-tableau" }],
+  [
+    "ol",
+    {
+      "aria-label": "La chaîne, du site au pays du siège",
+      "className": "chaine chaine-ligne",
+      "style": { "--colonnes": 3, "--branches": 1 }
+    }
+  ],
   ["section", { "aria-labelledby": "comparer-tableau", "className": "releve" }],
-  ["table", { "aria-labelledby": "comparer-tableau", "className": "releve-table" }],
-  ["h2", { "id": "titre-societes" }],
+  [
+    "table",
+    {
+      "aria-labelledby": "comparer-tableau",
+      "className": "fiche",
+      "role": "table",
+      "style": { "--c": "minmax(0,1fr) repeat(2,clamp(5.5rem,16vw,12rem))" }
+    }
+  ],
+  ["tfoot", { "role": "rowgroup" }],
+  [
+    "ol",
+    {
+      "aria-label": "The chain, from the site to the country of headquarters",
+      "className": "chaine chaine-ligne",
+      "style": { "--colonnes": 3, "--branches": 1 }
+    }
+  ],
   ["section", { "aria-labelledby": "titre-societes", "className": "releve" }],
-  ["h2", { "id": "titre-ministeres" }],
+  ["b", { "className": "case-mesure hors-ue" }],
   ["section", { "aria-labelledby": "titre-ministeres", "className": "releve" }],
-  ["details", { "className": "releve-note" }],
-  ["span", { "aria-current": "page" }],
+  [
+    "li",
+    {
+      "className": "chaine-etape chaine-fin",
+      "data-suite": "fin",
+      "style": { "--rang": 3, "--ligne": "$undefined", "--saut": 1 }
+    }
+  ],
+  ["li", { "className": "chaine-etape", "style": { "--rang": 2, "--ligne": "$undefined", "--saut": 1 } }],
   ["h1", { "className": "titre-page titre-marque titre-long", "data-titre-page": "" }],
-  ["a", { "href": "/en/ministeres" }],
-  ["a", { "href": "/ministeres" }],
-  ["a", { "href": "/en/societes" }],
-  ["a", { "href": "/societes" }],
-  ["h1", { "className": "titre-page titre-marque mot-long", "data-titre-page": "" }],
-  ["nav", { "aria-label": "See also", "className": "releve" }],
-  ["nav", { "aria-label": "Voir aussi", "className": "releve" }],
-  ["li", { "className": "hors-ue" }],
-  ["li", { "data-hors-ue": "oui" }],
-  ["ol", { "className": "chaine" }],
-  ["h2", { "id": "departement-carte" }],
-  ["h2", { "id": "departement-communes" }],
-  ["h2", { "id": "departement-conseil" }],
-  ["h2", { "id": "departement-groupements" }],
-  ["section", { "aria-labelledby": "departement-carte", "className": "releve" }],
-  ["section", { "aria-labelledby": "departement-communes", "className": "releve" }],
-  ["section", { "aria-labelledby": "departement-conseil", "className": "releve" }],
-  ["section", { "aria-labelledby": "departement-groupements", "className": "releve" }],
-  ["table", { "aria-labelledby": "departement-conseil", "className": "releve-table liste-releve" }],
-  ["nav", { "aria-label": "View the domains", "className": "filtres-perimetre" }],
-  ["nav", { "aria-label": "Voir les domaines", "className": "filtres-perimetre" }],
-  ["h1", { "className": "titre-page titre-marque mot-tres-long", "data-titre-page": "" }]
+  ["h1", { "className": "titre-page titre-marque nom-insecable", "data-titre-page": "" }],
+  ["th", { "className": "s", "role": "columnheader", "scope": "col" }],
+  [
+    "ol",
+    {
+      "aria-label": "Qui possède qui",
+      "className": "chaine chaine-ligne chaine-nue",
+      "style": { "--colonnes": 3, "--branches": 1 }
+    }
+  ],
+  [
+    "ol",
+    {
+      "aria-label": "Who owns whom",
+      "className": "chaine chaine-ligne chaine-nue",
+      "style": { "--colonnes": 3, "--branches": 1 }
+    }
+  ],
+  [
+    "li",
+    {
+      "className": "chaine-etape",
+      "data-ligne-porte": "oui",
+      "data-seuil": "oui",
+      "style": { "--rang": 1, "--ligne": "$undefined", "--saut": 1 }
+    }
+  ],
+  [
+    "li",
+    {
+      "className": "chaine-etape chaine-fin",
+      "data-apres": "oui",
+      "data-dehors": "oui",
+      "data-ligne-porte": "oui",
+      "data-suite": "fin",
+      "style": { "--rang": 4, "--ligne": "$undefined", "--saut": 1 }
+    }
+  ],
+  [
+    "li",
+    {
+      "className": "chaine-etape",
+      "data-apres": "oui",
+      "data-dehors": "oui",
+      "data-ligne-porte": "oui",
+      "data-porte": "oui",
+      "style": { "--rang": 2, "--ligne": "$undefined", "--saut": 2 }
+    }
+  ],
+  [
+    "li",
+    {
+      "className": "chaine-etape",
+      "data-apres": "oui",
+      "data-ligne-porte": "oui",
+      "data-tirets": "oui",
+      "data-trait": "passe",
+      "style": { "--rang": 3, "--ligne": "$undefined", "--saut": 1 }
+    }
+  ],
+  [
+    "li",
+    {
+      "className": "chaine-etape chaine-fin",
+      "data-apres": "oui",
+      "data-dehors": "oui",
+      "data-suite": "fin",
+      "style": { "--rang": 3, "--ligne": "$undefined", "--saut": 1 }
+    }
+  ],
+  [
+    "li",
+    {
+      "className": "chaine-etape chaine-fin",
+      "data-suite": "fin",
+      "data-trait": "absent",
+      "style": { "--rang": 3, "--ligne": "$undefined", "--saut": 1 }
+    }
+  ],
+  [
+    "table",
+    {
+      "aria-labelledby": "departement-conseil",
+      "className": "fiche plie fiche-l",
+      "role": "table",
+      "style": {
+        "--c": "minmax(0,1fr) 25rem",
+        "--a": "\"Reference headquarters\"",
+        "--marge-mots": "10.5rem",
+        "--n": "0px"
+      }
+    }
+  ],
+  [
+    "table",
+    {
+      "aria-labelledby": "departement-conseil",
+      "className": "fiche plie fiche-l",
+      "role": "table",
+      "style": { "--c": "minmax(0,1fr) 25rem", "--a": "\"Siège retenu\"", "--marge-mots": "6rem", "--n": "0px" }
+    }
+  ]
 ]

@@ -5,9 +5,9 @@ import { CARTE_TERRITOIRES } from "@/lib/i18n/navigateur-territoires";
 
 /**
  * The legend of the colour scale, at the top of the map's frame:
- * what the colour measures in one line, the five classes with their words, and the hatched class of a territory with too
- * few domains to say. The colour is never alone: every class has its words here, and every territory its figures (hover,
- * list). The long definition of the share is in « How to read this map », beside it.
+ * what the colour measures in one line, the five classes as one scale with its bounds at their joints, and the hatched class
+ * of a territory with too few domains to say. The colour is never alone: a screen reader hears every class in full, and
+ * every territory has its figures (hover, list). The long definition of the share is in « How to read this map », beside it.
  */
 export function Legende({ langue, sansPart = false }: { langue: Langue; sansPart?: boolean }) {
   const t = CARTE_TERRITOIRES[langue].commun;
@@ -21,7 +21,10 @@ export function Legende({ langue, sansPart = false }: { langue: Langue; sansPart
         {t.paliers.map((libelle, i) => (
           <li key={libelle}>
             <span className={`pastille part-${i}`} aria-hidden="true" />
-            {libelle}
+            <span className="cache">{libelle}</span>
+            <span className="legende-borne" aria-hidden="true">
+              {t.bornes[i]}
+            </span>
           </li>
         ))}
         <li>

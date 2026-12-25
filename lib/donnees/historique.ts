@@ -124,7 +124,7 @@ export function lireSerie(valeur: unknown): Serie {
 export type EffetDesPreuves = { date: string; avant: number; apres: number; sites: number };
 
 /** The proofs' part of a move is said from this many points on: four sites of the State's list. */
-const EFFET_MIN = 0.2;
+export const EFFET_MIN = 0.2;
 
 /**
  * The days when the proofs moved the figure, in date order. The collection counts the sites whose answers did not change

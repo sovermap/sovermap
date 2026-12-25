@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { FormulaireComparer } from "@/components/comparer/FormulaireComparer";
 import { CoqueVue } from "@/components/coque/CoqueVue";
 import { Deplier } from "@/components/pli/Deplier";
-import { CoucheLue } from "@/components/radiographie/CoucheLue";
 import { FiltreListe } from "@/components/societes/FiltreListe";
 import { OutilsTableau } from "@/components/societes/OutilsTableau";
 import type { Langue } from "@/lib/i18n/langue";
@@ -64,4 +63,4 @@ export function Document({
  * trip to the server, for each kind of page, before anything is shown. What weighs is asked for apart, at the intent: the
  * map (components/territoires/charger-carte.ts), the search (components/coque/charger-recherche.ts), the globe.
  */
-Document.pieces = [CoqueVue, Deplier, OutilsTableau, FiltreListe, CoucheLue, FormulaireComparer];
+Document.pieces = [CoqueVue, Deplier, OutilsTableau, FiltreListe, FormulaireComparer];

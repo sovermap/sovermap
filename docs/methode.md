@@ -15,7 +15,6 @@ Les sources citées ici sont décrites, avec leurs licences et leurs conditions,
 - s'il répond, et ses serveurs de noms ;
 - ses adresses, son réseau (AS), la société qui exploite ce réseau, sa maison mère ultime et le pays du siège de chacune ;
 - si un réseau de diffusion (CDN) est placé devant le site ;
-- si la société a au moins une offre qualifiée SecNumCloud ;
 - des agrégats, et les changements confirmés jour après jour.
 
 **Il ne montre pas** :
@@ -23,6 +22,7 @@ Les sources citées ici sont décrites, avec leurs licences et leurs conditions,
 - où sont stockées les données des usagers ;
 - les systèmes internes de l'État ;
 - si un site respecte la loi ;
+- quelle offre de cloud un site utilise, ni si elle est qualifiée SecNumCloud : le DNS ne le montre pas ;
 - l'hébergeur d'origine caché derrière un CDN (« non observable »).
 
 Une dépendance n'est pas une faute, et Sovermap ne juge jamais la légalité d'un choix : les règles dépendent de la sensibilité des données, qu'il ne voit pas (voir `docs/juridique.md`).

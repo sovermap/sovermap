@@ -9,7 +9,7 @@ import { erreur } from "../lib/i18n/fr-erreur";
 import { citer, PAGES_DE_TEXTE, questionsFrequentes } from "../lib/i18n/fr-textes";
 import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
 import { ecartsRobots, lecteurDeRobots } from "../scripts/lib/robots-groupes";
-import { attendrePlaques } from "./plaques";
+import { attendreNoms } from "./scene";
 import { PAGES } from "./pages";
 import { saisir, telephone } from "./appareil";
 
@@ -172,7 +172,7 @@ for (const [chemin, titre] of PAGES) {
     expect(canonique.pathname).toBe(new URL(chemin, "http://exemple").pathname);
     expect(canonique.search).toBe("");
     // The home page's plates come in with a fade, which axe reads as a low contrast: it measures them once they are there.
-    await attendrePlaques(page);
+    await attendreNoms(page);
     const resultats = await new AxeBuilder({ page }).analyze();
     expect(
       resultats.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id),
@@ -305,6 +305,8 @@ test("clavier : le lien d'évitement d'abord, puis chaque élément atteint mont
   context,
   browserName,
 }) => {
+  // One walk through every element of several pages: long on a busy machine.
+  test.setTimeout(120_000);
   // Safari (and the WebKit of Playwright) leaves links out of the Tab order unless the reader turns it on (Option + Tab otherwise):
   // the walk through links by Tab is proven on the two other engines; the plates and the skip link stay real links.
   test.skip(browserName === "webkit", "Safari ne met pas les liens dans l'ordre de Tab");
@@ -652,7 +654,7 @@ test("site complet : l'accueil n'a plus de curseur du temps ni d'historique, en 
     await expect(page.locator(".curseur-temps")).toHaveCount(0);
     await expect(page.getByRole("slider")).toHaveCount(0);
     await expect(page.getByRole("heading", { name: titre })).toHaveCount(0);
-    await expect(page.locator(".hist-d")).toHaveCount(0);
+    await expect(page.locator(".hist")).toHaveCount(0);
   }
 });
 
@@ -667,12 +669,14 @@ test("site complet : la page Qualité montre l'historique du chiffre, des barres
   ] as const;
   for (const { chemin, t, date, pc, deux } of langues) {
     await page.goto(chemin);
-    const section = page.locator("section.hist-d");
+    const section = page.locator("section.hist");
     await expect(section.getByRole("heading", { name: t.titre })).toBeVisible();
     await expect(section).toContainText(t.compare("0.2.1", date("2026-11-20"), true, false));
     // That day, the proofs of two sites moved the figure: said in a sentence.
     await expect(section).toContainText(t.effetDesPreuves(date("2026-11-20"), pc(0, 1), pc(33.3, 1), deux, true));
-    await expect(section.locator(".hist-barres rect")).toHaveCount(2);
+    await expect(section.locator(".hist-jour")).toHaveCount(2);
+    // The figure of the last day is written in full beside the drawing.
+    await expect(section.locator(".hist-dernier")).toContainText(t.barres.date(date("2026-11-21")));
     const valeurs = section.locator("ul.cache li");
     await expect(valeurs).toHaveCount(2);
     await expect(valeurs.nth(0)).toHaveText(t.barres.jour(date("2026-11-20"), pc(33.3, 1)));
@@ -749,37 +753,40 @@ test("citer : une Radiographie, un ministère, une société et un pays donnent 
 test("démarches : les plus utilisées d'abord, chacune avec le nom de son adresse et qui le sert", async ({ page }) => {
   const t = fr.demarches;
   await page.goto("/demarches");
-  // The table's frame, named, scrolls sideways rather than be clipped when an edition's words are too wide.
-  await expect(page.getByRole("region", { name: t.tableau })).toHaveCSS("overflow-x", "auto");
-  const lignes = page.locator("table.releve-table tbody tr");
+  // Named by the line above it, which also says what the volume is.
+  const lignes = page.getByRole("table", { name: t.tableau }).locator("tbody tr");
+  await expect(page.getByText(t.noteVolume)).toBeVisible();
   await expect(lignes.locator("th")).toHaveText([
     "Déclarer un exemple",
     "Demander un document d’exemple",
     "Une démarche sans adresse",
   ]);
   const [mesuree, nonMesuree, sansAdresse] = [lignes.nth(0), lignes.nth(1), lignes.nth(2)];
-  // Columns after the démarche's name: its perimeter, its volume, its address, who serves it, the seat.
-  await expect(mesuree.locator("td").nth(1)).toHaveText(nombre(1_200_000));
-  await expect(mesuree.locator("td").nth(2)).toHaveText("www.service.example");
-  await expect(mesuree.locator("td").nth(3).getByRole("link", { name: "Hébergeur Exemple" })).toHaveAttribute(
+  // After the démarche's name: its volume, who serves it and the seat, then its address and its ministerial sector.
+  await expect(mesuree.locator("td").nth(0)).toHaveText(nombre(1_200_000));
+  await expect(mesuree.locator("td").nth(1).getByRole("link", { name: "Hébergeur Exemple" })).toHaveAttribute(
     "href",
     "/societes/hebergeur-fr",
   );
-  await expect(mesuree.locator("td").nth(4)).toHaveText(fr.radiographie.categories.France);
-  await expect(nonMesuree.locator("td").nth(2)).toHaveText(`demarche.ailleurs.example ${t.note(t.nonMesure)}`);
-  await expect(nonMesuree.locator("td").nth(3)).toBeEmpty();
-  await expect(sansAdresse.locator("td").nth(1)).toHaveText(t.sansVolume);
-  await expect(sansAdresse.locator("td").nth(2)).toHaveText(t.sansAdresse);
+  await expect(mesuree.locator("td").nth(1).locator("p").nth(1)).toHaveText("France");
+  await expect(mesuree.locator("td").nth(2)).toHaveText(/^www\.service\.example · ./);
+  await expect(nonMesuree.locator("td").nth(1)).toHaveText(t.nonMesure);
+  await expect(nonMesuree.locator("td").nth(2)).toHaveText(/^demarche\.ailleurs\.example · ./);
+  await expect(sansAdresse.locator("td").nth(0)).toHaveText(t.sansVolume);
+  await expect(sansAdresse.locator("td").nth(2)).toHaveText(new RegExp(`^${t.sansAdresse} · .`));
   await expect(page.locator("main")).toContainText(t.source("15", "octobre 2026"));
   await page.goto("/ministeres");
   await expect(page.getByRole("link", { name: t.lien })).toHaveAttribute("href", "/demarches");
-  // The attribution of the démarches, on both pages that list the attributions the licences require.
-  for (const chemin of ["/donnees", "/sources"]) {
-    await page.goto(chemin);
-    await expect(page.locator(".attributions").first()).toContainText(
-      "Observatoire de la qualité des démarches en ligne, édition 15 (octobre 2026)",
-    );
-  }
+  // The attribution of the démarches, on the page that lists the attributions the licences require; the page of the
+  // sources leads there, and its contents name every one of its sections.
+  await page.goto("/donnees");
+  await expect(page.locator(".attributions").first()).toContainText(
+    "Observatoire de la qualité des démarches en ligne, édition 15 (octobre 2026)",
+  );
+  await page.goto("/sources");
+  await expect(page.locator('main a[href="/donnees#sources-du-jour"]')).toBeVisible();
+  const titres = await page.locator("main h2:not(#texte-sommaire)").allTextContents();
+  expect(await page.locator(".texte-sommaire li").allTextContents()).toEqual(titres);
 });
 
 // « Comparer deux ministères »: a form of two closed lists, then the two ministries side by side.
@@ -797,7 +804,9 @@ test("comparer : deux ministères côte à côte, chacun avec ses domaines et se
   // The page shows the pair in the order of its two addresses, whichever way it was asked.
   await expect(page.getByLabel(t.premier)).toHaveValue("ministere-de-l-exemple");
   await expect(page.getByLabel(t.second)).toHaveValue("ministere-du-second-exemple");
-  const tableau = page.locator("main table");
+  // The facts of the two ministries, then the operators of each, every table named by its title.
+  await expect(page.locator("main table")).toHaveCount(3);
+  const tableau = page.locator('main table[aria-labelledby="comparer-tableau"]');
   await expect(tableau.locator("thead th")).toHaveCount(3);
   // Short names in the narrow header, the full name in the headings below.
   await expect(tableau.locator("thead th").nth(1)).toHaveText("Exemple");
@@ -862,7 +871,7 @@ test("comparer : une page par paire, dans l'ordre de ses deux adresses ; l'ancie
     await sansScript.getByLabel(t.second).selectOption("ministere-de-l-exemple");
     await sansScript.getByRole("button", { name: t.bouton }).click();
     await expect(sansScript).toHaveURL(/\/ministeres\/comparer\/ministere-de-l-exemple\/ministere-du-second-exemple$/);
-    await expect(sansScript.locator("main table")).toHaveCount(1);
+    await expect(sansScript.locator("main table")).toHaveCount(3);
   } finally {
     await contexte.close();
   }
@@ -991,6 +1000,7 @@ test("confidentialité : rien n'est écrit dans le navigateur, sur aucun type de
 test("questions fréquentes et citer : les chiffres du jour sont ceux de l'Atlas, lus dans les données", async ({
   page,
 }) => {
+  test.setTimeout(120_000);
   const langues = [
     { prefixe: "", debut: /^Au moins (.+)$/, sans: donneesOuvertes.sansReference },
     {

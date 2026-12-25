@@ -18,13 +18,18 @@ describe("the data tables", () => {
     let tableaux = 0;
     for (const fichier of [...fichiers("app"), ...fichiers("components")]) {
       const code = readFileSync(fichier, "utf8");
-      for (const m of code.matchAll(/<table\b[^>]*>(\s*<caption)?/g)) {
+      for (const m of code.matchAll(/<(?:table|Fiche)\b[^>]*>(\s*<caption)?/g)) {
         tableaux += 1;
         const balise = m[0];
-        const lie = /aria-labelledby=/.test(balise) || /aria-label=/.test(balise) || m[1] !== undefined;
+        // The shared table takes its title as a prop that it cannot go without (components/texte/Fiche.tsx).
+        const lie =
+          /<Fiche\b/.test(balise) ||
+          /aria-labelledby=/.test(balise) ||
+          /aria-label=/.test(balise) ||
+          m[1] !== undefined;
         expect(lie, `${fichier} : ${balise.slice(0, 80)}`).toBe(true);
         // A title named by its id exists in the same file (or is passed in by the caller).
-        const id = /aria-labelledby="([^"]+)"/.exec(balise)?.[1];
+        const id = /(?:aria-labelledby|titre)="([^"]+)"/.exec(balise)?.[1];
         if (id !== undefined) expect(code, `${fichier} : ${id}`).toContain(`id="${id}"`);
       }
     }

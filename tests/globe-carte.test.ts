@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { demanderLaCarte, prendreLaCarte, sceneFixe } from "../components/globe/carte";
+import { DEMANDE, prendreLaCarte, sceneFixe } from "../components/globe/carte";
 
 const reponse = {} as Response;
 let auChargement: (() => void)[];
@@ -23,6 +23,8 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
+/** La ligne de script de la page, telle que le navigateur la lance. */
+const demanderLaCarte = () => new Function(DEMANDE)();
 const charger = () => auChargement.forEach((faire) => faire());
 
 describe("la carte du globe vivant", () => {
@@ -64,6 +66,25 @@ describe("la carte du globe vivant", () => {
     // Un navigateur qui ne dit rien de son appareil a le globe vivant.
     navigateur({ hardwareConcurrency: undefined, deviceMemory: undefined });
     expect(sceneFixe()).toBe(false);
+  });
+
+  it("la page et le globe ont la même règle, pour chaque appareil", () => {
+    for (const saveData of [true, false, undefined])
+      for (const hardwareConcurrency of [0, 1, 2, 3, 4, undefined])
+        for (const deviceMemory of [0.5, 2, 4, undefined])
+          for (const webgl of [true, false]) {
+            navigateur(
+              { connection: saveData === undefined ? undefined : { saveData }, hardwareConcurrency, deviceMemory },
+              webgl,
+            );
+            auChargement = [];
+            demandes = [];
+            demanderLaCarte();
+            charger();
+            expect(demandes.length === 0, JSON.stringify({ saveData, hardwareConcurrency, deviceMemory, webgl })).toBe(
+              sceneFixe(),
+            );
+          }
   });
 
   it("un échec est dit au globe, qui garde l'image fixe", async () => {

@@ -11,7 +11,10 @@ export type Reprise = Etat & { image: string | null };
 export const IMAGE_MAX = 400_000;
 const PREFIXES = ["data:image/png;base64,", "data:image/jpeg;base64,"] as const;
 /** The first bytes of a PNG and of a JPEG. */
-const MAGIQUES: Record<string, readonly number[]> = { "image/png": [0x89, 0x50, 0x4e, 0x47], "image/jpeg": [0xff, 0xd8, 0xff] };
+const MAGIQUES: Record<string, readonly number[]> = {
+  "image/png": [0x89, 0x50, 0x4e, 0x47],
+  "image/jpeg": [0xff, 0xd8, 0xff],
+};
 
 /** An image given back by the history, or null: a PNG or a JPEG data address, in base64, not too large. */
 export function imageValide(v: unknown): string | null {

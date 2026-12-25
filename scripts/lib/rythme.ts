@@ -107,21 +107,29 @@ export function releverLeRythme(): Rythme {
   const sorteDe = (e: Element): string | null => {
     const a = (...noms: string[]) => noms.some((n) => e.classList.contains(n));
     const t = e.tagName;
-    // The home draws its first screen itself, its words centred on the globe: one block, held by its own tests.
+    // The home draws its first screen itself, around the globe: one block, held by its own tests.
     if (a("atlas-haut")) return "premier écran";
     if (a("fraicheur")) return "date";
     if (a("fil-ariane")) return "fil d’Ariane";
     if (a("carte-fil")) return "fil de la carte";
-    if (t === "H1") return "titre";
-    if (a("etiquette-capitales")) return e.nextElementSibling?.tagName === "H1" ? "étiquette du titre" : "étiquette";
+    // The page of an address that is not found has no head: its title and its sentence are a text like any other.
+    const enTete = e.closest(".tete") !== null;
+    if (t === "H1") return enTete ? "titre" : "titre sans tête";
+    if (a("etiquette-capitales")) return "étiquette";
     if (t === "H2") return "titre de section";
     if (t === "H3" || t === "H4") return e.closest(".carte-panneau") === null ? "sous-titre" : "titre de panneau";
-    if (a("chapo")) return "chapô";
+    if (a("chapo")) return enTete ? "chapô" : "texte";
     if (a("texte-sommaire")) return "sommaire";
+    if (a("cartouche")) return "cartouche";
+    if (a("definitions")) return "définitions";
+    if (e.matches(".tete-de-liste > :first-child")) return "nom de la liste";
+    if (a("chaine-cartouche")) return "cartouche";
     if (a("repartition")) return "plaque";
     if (a("marque-fil")) return "marque";
-    if (t === "TABLE") return "tableau";
+    // The operators of a ministry, each with its sites, are the rows of one panel.
+    if (t === "TABLE" || a("groupes")) return "tableau";
     if (t === "DETAILS") return "dépliant";
+    if (e.matches(".chapo + .tete-note")) return "note du texte";
     if (a("releve-note", "note")) return /^H[34]$/.test(e.previousElementSibling?.tagName ?? "") ? "précision" : "note";
     if (a("chaine")) return "chaîne";
     if (t === "UL" || t === "OL") {
@@ -168,8 +176,10 @@ export function releverLeRythme(): Rythme {
       for (const c of e.children) visiter(c);
       return;
     }
-    const entier = sorte === "plaque" || sorte === "sommaire" || e.classList.contains("hist-graphe");
+    const entier = ["plaque", "sommaire", "cartouche"].includes(sorte) || e.classList.contains("hist-graphe");
     let b = entier ? boite(e) : contour(e);
+    // Each row of the map's list ends with the line of its share.
+    if (e.classList.contains("carte-liste")) b = { ...b, bas: boite(e).bas };
     // A command or a long list that scrolls in its own box ends with the box.
     if (/auto|scroll/.test(style(e).overflowY))
       b = { ...b, bas: Math.min(b.bas, boite(e).bas), droite: Math.min(b.droite, boite(e).droite) };
@@ -194,10 +204,16 @@ export function releverLeRythme(): Rythme {
     // Something beside stands between the two (a second column, a short line): they are not neighbours.
     if (dessus.some((x) => x !== proche && x.haut >= proche.bas - 1 && !seCroisent(x, b)) && b.sorte !== "pied")
       continue;
+    // What follows the head of a page follows it whole: the longer of the text and its note.
+    const tete = b.e.closest(".tete") === null ? proche.e.closest(".tete") : null;
+    // So does the title after the first line: the longer of the breadcrumb and the day.
+    const ensemble = tete ?? (b.sorte === "titre" ? proche.e.closest(".tete-ligne") : null);
+    const bas =
+      ensemble === null ? proche.bas : Math.max(...blocs.flatMap((x) => (ensemble.contains(x.e) ? [x.bas] : [])));
     voisins.push({
-      avant: proche.sorte,
+      avant: tete === null ? proche.sorte : "tête",
       apres: b.sorte,
-      ecart: Math.round((b.haut - proche.bas) * 10) / 10,
+      ecart: Math.round((b.haut - bas) * 10) / 10,
       noms: `${nom(proche.e)} → ${nom(b.e)}`,
       ou: debut(b.e),
     });
@@ -205,8 +221,9 @@ export function releverLeRythme(): Rythme {
 
   const rangs: Rythme["rangs"] = [];
   for (const { e, sorte } of blocs) {
-    if (!["liste", "liste à puces", "chaîne", "valeurs", "tableau"].includes(sorte)) continue;
-    const textes = [...(sorte === "tableau" ? e.querySelectorAll("tbody > tr") : e.children)]
+    if (!["liste", "liste à puces", "chaîne", "valeurs", "tableau", "cartouche", "définitions"].includes(sorte))
+      continue;
+    const textes = [...(e.tagName === "TABLE" ? e.querySelectorAll("tbody > tr") : e.children)]
       .filter(vu)
       .slice(0, 60)
       .map((r) => {
@@ -294,6 +311,8 @@ const SECTIONS: Espace = { ordinateur: 64, telephone: 48 };
 /** What goes together (a label and what it names, a field and its help) and what is a part of its own. */
 const ENSEMBLE = 8;
 const PARTIES = 32;
+/** Between the pieces of the head of a page: its first line, its title, its facts, its text. */
+const PIECES: Espace = { ordinateur: 24, telephone: COMMUN };
 
 /**
  * The spaces that are not the common one. The pair itself wins, then what comes after (« * → pied »), then what stands
@@ -308,6 +327,19 @@ const ESPACES: Readonly<Record<string, Espace>> = {
   "* → étiquette": PARTIES,
   "* → sommaire": PARTIES,
   "* → sous-titre": PARTIES,
+  "tête → *": PARTIES,
+  "tête → étiquette": PARTIES,
+  "nom de la liste → *": 4,
+  "* → titre": PIECES,
+  "* → cartouche": PIECES,
+  "* → chapô": PIECES,
+  // On a computer the note stands beside the text, on the base line of its first line.
+  "* → note du texte": { ordinateur: 28, telephone: COMMUN },
+  "cartouche → *": PIECES,
+  "fil d’Ariane → date": 4,
+  // The words that belong to the title: the thread outside the Union, a translation.
+  "titre → marque": 12,
+  "titre → note": 12,
   "titre de section → sous-titre": COMMUN,
   // The hairline that closes a group stands in the middle of the space of two parts.
   "liste d’un groupe → *": PARTIES,
@@ -318,6 +350,7 @@ const ESPACES: Readonly<Record<string, Espace>> = {
   "titre de panneau → *": ENSEMBLE,
   "étiquette → *": ENSEMBLE,
   // The first step of the chain stands level with the first plate beside it.
+  "étiquette → titre sans tête": COMMUN,
   "étiquette → chaîne": { ordinateur: COMMUN, telephone: ENSEMBLE },
   "libellé → *": ENSEMBLE,
   "champ → *": ENSEMBLE,
@@ -326,12 +359,8 @@ const ESPACES: Readonly<Record<string, Espace>> = {
   "texte → plaque": ENSEMBLE,
 };
 
-/**
- * Two spaces of the home that are the least ones. The words of its first screen are centred on the globe: more room may come
- * after the date. And the line that says what the search found keeps its room under the field, so that nothing moves while
- * one types: the next title comes after it.
- */
-const AU_MOINS: ReadonlySet<string> = new Set(["date → premier écran", "premier écran → titre de section"]);
+/** What follows the first screen of the home has the least room: the globe ends that screen, taller than its words. */
+const AU_MOINS: ReadonlySet<string> = new Set(["premier écran → texte", "premier écran → titre de section"]);
 
 /** The space wanted between two kinds of neighbours. */
 export function espaceVoulu(avant: string, apres: string, telephone: boolean): number {
@@ -342,19 +371,21 @@ export function espaceVoulu(avant: string, apres: string, telephone: boolean): n
 /** The space from the text of one row to the next one's, by kind: the row's own room, twice, and its hairline. */
 const RANGS: Readonly<Record<string, readonly number[]>> = {
   "liste à puces": [8],
-  chaîne: [16],
+  // The steps of a thread, one under the other on a phone.
+  chaîne: [24],
   valeurs: [25],
-  // On a phone, the rows of a long table are folded: two lines each, closer.
-  tableau: [25, 17],
+  // The facts of a cartouche, one under the other on a phone; the terms of a list of definitions.
+  cartouche: [17],
+  définitions: [25],
+  tableau: [25],
   "liste d’un groupe": [8],
 };
 
 /** The same for each list that has its own drawing, by its class: a new list is written here with its step. */
 const PAS_DES_LISTES: Readonly<Record<string, number>> = {
   // The lines of one block.
-  "atlas-sous-chiffres": 4,
+  "pays-suite": 4,
   "couche-liste": 4,
-  "legende-preuve": 4,
   "liste-domaines": 8,
   // Targets of 44 px, one against the other, with a hairline between them.
   "carte-communes": 19,
@@ -362,10 +393,10 @@ const PAS_DES_LISTES: Readonly<Record<string, number>> = {
   // Rows, 12 px above and below their hairline.
   fichiers: 25,
   "liste-societes": 25,
+  "entrees-liste": 25,
   // Plates and gauges.
-  "entrees-liste": 38,
   couches: 46,
-  reglettes: 52,
+  reglettes: 32,
 };
 
 /** The one line of each size of text (px). The big figure and the signs of the keys have their own. */
@@ -376,7 +407,8 @@ const LIGNES: Readonly<Record<string, number>> = {
   18: 28,
   20: 28,
   24: 30,
-  30: 36,
+  26: 32,
+  28: 34,
   32: 36,
   38: 44,
   52: 58,

@@ -7,7 +7,7 @@ import { saisir } from "./appareil";
 
 // The tools of the long tables, door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts, in both languages, on a computer and a Pixel 7: the base of each number said above the table,
-// the search of the rows, the sort, the marks of the seat, and a page that is whole at once (nothing « loading », no row
+// the search of the rows, the sort, the words of the seat, and a page that is whole at once (nothing « loading », no row
 // drawn after the others).
 const MOTS = { fr, en } as const;
 const enAnglais = (langue: Langue, chemin: string) => (langue === "en" ? `/en${chemin === "/" ? "" : chemin}` : chemin);
@@ -20,21 +20,31 @@ const valeurs = (page: Page, corps: string, cle: string) =>
 
 for (const langue of ["fr", "en"] as const) {
   test.describe(`the tools of the tables, ${langue}`, () => {
-    test("the companies' list says what its numbers count, and marks each seat with the state of its proof", async ({
+    test("the companies' list says what its numbers count, and each seat in words, with its parent or that none was found", async ({
       page,
     }) => {
-      const t = MOTS[langue].societes;
+      const t = MOTS[langue];
       await page.goto(enAnglais(langue, "/societes"));
-      await expect(page.getByText(t.baseListe)).toBeVisible();
-      const legende = page.getByRole("list", { name: t.legendePreuve });
-      await expect(legende.locator("li")).toHaveCount(3);
-      for (const mot of Object.values(t.preuve)) await expect(legende).toContainText(mot);
-      // Each line carries a mark, hidden from the readers of the screen, and under its seat the words that say it.
-      const lignes = page.locator("#societes-lignes > tr");
-      const n = await lignes.count();
-      expect(n).toBeGreaterThan(1);
-      await expect(page.locator("#societes-lignes .preuve")).toHaveCount(n);
-      await expect(page.locator("#societes-lignes td .liste-controle")).toHaveCount(n);
+      await expect(page.getByText(t.societes.baseListe)).toBeVisible();
+      const lignes = await page.locator("#societes-lignes > tr").evaluateAll((trs) =>
+        trs.map((tr) => ({
+          siege: (tr.querySelector(".s")?.textContent ?? "").replace(/\u00a0/g, " "),
+          accent: tr.querySelector(".hors-ue") !== null,
+          details: [...tr.querySelectorAll(".d > p")].map((p) => [p.getAttribute("data-l"), p.textContent]),
+        })),
+      );
+      expect(lignes.length).toBeGreaterThan(1);
+      const { dansUE, horsUE, inconnu, mere, mereNonTrouvee, siegePropre } = t.fiche;
+      for (const { siege, accent, details } of lignes) {
+        // France, a country and its zone, or « not known »; the accent goes with the words « outside the Union », and only them.
+        expect(siege === "France" || siege === inconnu || siege.endsWith(` · ${dansUE}`) || accent, siege).toBe(true);
+        expect(accent, siege).toBe(siege.endsWith(` · ${horsUE}`));
+        // Without a retained seat, the line says that no parent was found, and the operator's own seat.
+        if (siege !== inconnu) continue;
+        expect(details).toContainEqual([mere, mereNonTrouvee]);
+        expect(details.some(([mot, pays]) => mot === siegePropre && pays !== "")).toBe(true);
+      }
+      expect(lignes.some((l) => l.accent) && lignes.some((l) => !l.accent)).toBe(true);
       // The old wording that repeated the state on every line is gone.
       await expect(page.locator("#societes-lignes")).not.toContainText(
         /\((maison mère non trouvée|parent company not found)\)/,
@@ -50,10 +60,11 @@ for (const langue of ["fr", "en"] as const) {
       const total = await lignes.count();
       const champ = page.getByLabel(t.outilsTableau.libelle);
       await expect(champ).toBeEnabled();
-      // What is read can be searched: the words of an established seat keep its rows, and only them.
-      const etablis = await page.locator("#societes-lignes .preuve-trouvee").count();
-      await saisir(champ, MOTS[langue].societes.preuve.trouvee);
-      await expect(page.locator("#societes-lignes > tr:not([hidden])")).toHaveCount(etablis);
+      // What is read can be searched, as a keyboard writes it: the words of a seat keep its rows, and only them.
+      const dehors = await page.locator("#societes-lignes .s .hors-ue").count();
+      expect(dehors).toBeGreaterThan(0);
+      await saisir(champ, t.fiche.horsUE.replace("’", "'"));
+      await expect(page.locator("#societes-lignes > tr:not([hidden])")).toHaveCount(dehors);
       await saisir(champ, "Hébergeur");
       await expect(page.locator("#societes-lignes > tr:not([hidden])")).toHaveCount(1);
       // A filtered row is really out of sight, not only marked.

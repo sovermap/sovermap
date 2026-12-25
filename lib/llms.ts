@@ -30,6 +30,9 @@ export function llmsTxt(origine: string, indexationOuverte: boolean, jour: JourL
   );
   const lien = ([nom = "", description = ""]: readonly string[], adresse: string) =>
     `- [${nom}](${adresse}) : ${description}`;
+  // French sets a space before a colon, English none.
+  const lienEn = ([nom = "", description = ""]: readonly string[], adresse: string) =>
+    `- [${nom}](${adresse}): ${description}`;
   return [
     `# ${llms.titre}`,
     "",
@@ -67,7 +70,7 @@ export function llmsTxt(origine: string, indexationOuverte: boolean, jour: JourL
     lien(llms.liens.donnees, `${origine}/donnees`),
     lien(llms.liens.complet, `${origine}/llms-full.txt`),
     lien(llms.liens.code, DEPOT),
-    // One file for the site (the llms.txt convention): the English pages are one link away (plan of K).
+    // One file for the site (the llms.txt convention): the English pages are one link away.
     lien(llms.liens.anglais, `${origine}/en`),
     "",
     // The English pages' own summary and entry points, for an assistant asked in English.
@@ -75,14 +78,14 @@ export function llmsTxt(origine: string, indexationOuverte: boolean, jour: JourL
     "",
     `> ${llmsEn.resume}`,
     "",
-    lien(llmsEn.liens.questions, `${origine}/en/questions-frequentes`),
-    lien(llmsEn.liens.citer, `${origine}/en/citer`),
-    lien(llmsEn.liens.atlas, `${origine}/en`),
-    lien(llmsEn.liens.ministeres, `${origine}/en/ministeres`),
-    lien(llmsEn.liens.societes, `${origine}/en/societes`),
-    lien(llmsEn.liens.territoires, `${origine}/en/territoires`),
-    lien(llmsEn.liens.enjeux, `${origine}/en/pourquoi-ca-compte`),
-    lien(llmsEn.liens.complet, `${origine}/llms-full.txt`),
+    lienEn(llmsEn.liens.questions, `${origine}/en/questions-frequentes`),
+    lienEn(llmsEn.liens.citer, `${origine}/en/citer`),
+    lienEn(llmsEn.liens.atlas, `${origine}/en`),
+    lienEn(llmsEn.liens.ministeres, `${origine}/en/ministeres`),
+    lienEn(llmsEn.liens.societes, `${origine}/en/societes`),
+    lienEn(llmsEn.liens.territoires, `${origine}/en/territoires`),
+    lienEn(llmsEn.liens.enjeux, `${origine}/en/pourquoi-ca-compte`),
+    lienEn(llmsEn.liens.complet, `${origine}/llms-full.txt`),
     "",
   ].join("\n");
 }

@@ -68,10 +68,10 @@ for (const largeur of [1366, 1920, 2560]) {
           const r = e.getBoundingClientRect();
           return r.width > 0 && r.height > 0 && getComputedStyle(e).position !== "fixed";
         });
-        // The column is what the page says: its blocks of text, tables and maps. The title, the trail, the freshness line and
-        // the contents list are in it, on its edges (below).
-        const entete = "h1, .fil-ariane, .fraicheur, .texte-sommaire";
-        const corps = dessines.filter((e) => !e.matches(entete));
+        // The column is what the page says: its blocks of text, tables and maps. The head of the page and the
+        // contents list are in it, on its edges (below).
+        // A paragraph or a note keeps to the measure of a text (DESIGN.md §9): it does not say how wide the column is.
+        const corps = dessines.filter((e) => !e.matches(".tete, .texte-sommaire, p, details"));
         const colonne = (corps.length > 0 ? corps : dessines).map(boite);
         const sommaire = contenu.querySelector(".texte-sommaire");
         return {
@@ -79,9 +79,10 @@ for (const largeur of [1366, 1920, 2560]) {
           contenu: boite(contenu),
           gauche: Math.min(...colonne.map((b) => b.g)),
           droite: Math.max(...colonne.map((b) => b.d)),
-          entetes: dessines
-            .filter((e) => e.matches("h1, .fil-ariane, .fraicheur"))
-            .map((e) => ({ nom: e.className || e.tagName, ...boite(e) })),
+          entetes: [...contenu.querySelectorAll(".tete, .tete > *, .fil-ariane, .chapo")].map((e) => ({
+            nom: e.className || e.tagName,
+            ...boite(e),
+          })),
           sommaire: sommaire === null ? null : boite(sommaire),
           titre: (() => {
             const t = contenu.querySelector("h1");
@@ -105,7 +106,8 @@ for (const largeur of [1366, 1920, 2560]) {
       expect(Math.abs(m.contenu.d - reference.d), `${chemin} : le bord droit, comme les ministères`).toBeLessThanOrEqual(1);
       // Never wider than the wide column.
       expect(m.droite - m.gauche, `${chemin} : la largeur de la colonne`).toBeLessThanOrEqual(1153);
-      // The title, the trail and the freshness line keep to the column: the text is not left of them nor they of it.
+      // The head keeps to the column, its trail, its title, its facts and its text: the page is not left of them nor they of it.
+      expect(m.entetes.length, `${chemin} : la tête de la page`).toBeGreaterThan(3);
       for (const e of m.entetes) {
         expect(Math.abs(e.g - m.gauche), `${chemin} : ${e.nom}, bord gauche`).toBeLessThanOrEqual(1);
         expect(e.d, `${chemin} : ${e.nom} ne dépasse pas la colonne`).toBeLessThanOrEqual(m.droite + 1);

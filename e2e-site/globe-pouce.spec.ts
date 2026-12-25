@@ -1,20 +1,19 @@
 // The globe under a thumb: a drag across turns it at once, up or down scrolls the page, two
-// fingers zoom it, with no mode to turn on, and a drag that starts on a country's plate or on a thread turns it just the same; its
+// fingers zoom it, with no mode to turn on, and a drag that starts on a country's name or on a line turns it just the same; its
 // buttons are at least 44 px. Phone only: the gestures come from Chromium's protocol, which goes through the browser's own gesture
 // recognition (touch-action included).
 import { type CDPSession, expect, type Page, test } from "@playwright/test";
 import { telephone } from "./appareil";
+import { attendreScene, boiteDeLaScene, lireNoms, lireVue as vueDuGlobe, scenePrete, type VueLue } from "./scene";
 
-type Vue = { lat: number; lon: number; zoom: number };
-const lireVue = (page: Page) =>
-  page.evaluate(() => (window as unknown as { __sovermap3d: { etat: () => Vue } }).__sovermap3d.etat());
+const lireVue = async (page: Page): Promise<VueLue> => (await vueDuGlobe(page))!;
 
-/** The live globe, at rest, and a point of its canvas that no plate covers, below the middle. */
+/** The live globe, at rest, and a point of the planet that no name covers, below its middle. */
 async function preparer(page: Page): Promise<{ cdp: CDPSession; x: number; y: number }> {
   await page.goto("/");
-  await expect(page.locator(".scene")).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
-  test.skip((await page.locator(".scene").getAttribute("data-etat")) === "repli", "pas de 3D dans ce navigateur");
-  const boite = (await page.locator(".scene-toile").boundingBox())!;
+  await attendreScene(page);
+  test.skip(!(await scenePrete(page)), "pas de 3D dans ce navigateur");
+  const boite = await boiteDeLaScene(page);
   const x = boite.x + boite.width / 2;
   const y = boite.y + boite.height * 0.72;
   expect(await page.evaluate(([px, py]) => document.elementFromPoint(px!, py!)?.tagName, [x, y])).toBe("CANVAS");
@@ -93,15 +92,13 @@ test("pouce : après un pincement, le doigt qui reste ne fait pas sauter le glob
   expect(new URL(page.url()).pathname, "aucune page ouverte").toBe("/");
 });
 
-// ---- A drag that starts on a plate or a thread turns the globe, from its start to its end ----
+// ---- A drag that starts on a name or a line turns the globe, from its start to its end ----
 
-/** The first plate that is shown and that the finger would really touch at its centre. */
-async function unePlaque(page: Page): Promise<{ x: number; y: number; href: string | null }> {
-  await expect
-    .poll(() => page.locator('.etiquette-pays[data-visible="oui"]').count(), { message: "des plaques visibles" })
-    .toBeGreaterThan(0);
+/** The first name that is seen and that the finger would really touch at its centre. */
+async function unNom(page: Page): Promise<{ x: number; y: number; href: string | null }> {
   const trouve = await page.evaluate(() => {
-    for (const el of document.querySelectorAll<HTMLElement>('.etiquette-pays[data-visible="oui"]')) {
+    for (const el of document.querySelectorAll<HTMLElement>(".etiquette-pays")) {
+      if (getComputedStyle(el).visibility !== "visible") continue;
       const r = el.getBoundingClientRect();
       const x = r.left + r.width / 2;
       const y = r.top + r.height / 2;
@@ -111,7 +108,7 @@ async function unePlaque(page: Page): Promise<{ x: number; y: number; href: stri
     }
     return null;
   });
-  expect(trouve, "une plaque que le doigt touche").not.toBeNull();
+  expect(trouve, "un nom que le doigt touche").not.toBeNull();
   return trouve!;
 }
 
@@ -133,9 +130,9 @@ for (const [nom, rapport] of [
   ["le processeur ralenti quatre fois", 4],
 ] as const) {
   for (const [depart, vitesse] of [
-    ["une plaque", "lent"],
-    ["une plaque", "vite"],
-    ["un fil", "lent"],
+    ["un nom", "lent"],
+    ["un nom", "vite"],
+    ["un trait", "lent"],
     ["le disque", "lent"],
   ] as const) {
     test(`pouce : un glissement qui part d'${depart === "le disque" ? "un point du disque" : depart} tourne le globe, ${vitesse}, ${nom}`, async ({
@@ -146,24 +143,29 @@ for (const [nom, rapport] of [
       if (rapport > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: rapport });
       let depart2 = { x: xDisque, y: yDisque };
       let href: string | null = null;
-      if (depart === "une plaque") {
-        const p = await unePlaque(page);
+      if (depart === "un nom") {
+        const p = await unNom(page);
         depart2 = { x: p.x, y: p.y };
         href = p.href;
-      } else if (depart === "un fil") {
-        // The middle of a drawn thread (the lines are under the plates and take no pointer): the finger lands on the globe.
-        const milieu = await page.evaluate(() => {
-          for (const l of document.querySelectorAll<SVGLineElement>(".filets line:not(.filet-halo)")) {
-            if (Number.parseFloat(l.style.opacity || "0") < 0.5) continue;
-            const r = l.getBoundingClientRect();
-            const x = r.left + r.width / 2;
-            const y = r.top + r.height / 2;
-            if (x > 30 && x < window.innerWidth - 30 && y > 0 && y < window.innerHeight) return { x, y };
-          }
-          return null;
-        });
-        test.skip(milieu === null, "aucun fil tracé à cet instant");
-        depart2 = milieu!;
+      } else if (depart === "un trait") {
+        // The lines take no pointer: the finger lands on the globe under one of them.
+        const scene = await boiteDeLaScene(page);
+        const affiche = (await page.locator(".affiche").boundingBox())!;
+        const traits = (await lireNoms(page)).flatMap((n) => (n.trait ? [n.trait] : []));
+        const points = traits
+          .flatMap(({ tete, pied }) =>
+            [0.9, 0.7, 0.5].map((t) => ({
+              x: scene.x + tete.x + (pied.x - tete.x) * t,
+              y: scene.y + tete.y + (pied.y - tete.y) * t,
+            })),
+          )
+          .filter((p) => p.x > 30 && p.x < scene.width - 30 && p.y > affiche.y + affiche.height / 40 + 8);
+        const libres = await page.evaluate(
+          (l) => l.filter((p) => document.elementFromPoint(p.x, p.y)?.tagName === "CANVAS"),
+          points,
+        );
+        expect(libres.length, "un trait sur la planète").toBeGreaterThan(0);
+        depart2 = libres[0]!;
       }
       const avant = await lireVue(page);
       const url = page.url();
@@ -178,19 +180,19 @@ for (const [nom, rapport] of [
   }
 }
 
-test("pouce : un toucher bref sur une plaque ouvre toujours la page du pays", async ({ page }) => {
+test("pouce : un toucher bref sur un nom ouvre toujours la page du pays", async ({ page }) => {
   const { cdp } = await preparer(page);
-  const p = await unePlaque(page);
-  expect(p.href, "une plaque qui est un lien").not.toBeNull();
+  const p = await unNom(page);
+  expect(p.href, "un nom qui est un lien").not.toBeNull();
   await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: p.x, y: p.y }] });
   await page.waitForTimeout(40);
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await page.waitForURL((u) => u.pathname === p.href, { timeout: 10_000 });
 });
 
-test("pouce : un glissement vertical qui part d'une plaque fait défiler la page", async ({ page }) => {
+test("pouce : un glissement vertical qui part d'un nom fait défiler la page", async ({ page }) => {
   const { cdp } = await preparer(page);
-  const p = await unePlaque(page);
+  const p = await unNom(page);
   const avant = await lireVue(page);
   await glisser(page, cdp, p.x, p.y, 0, -250);
   await expect.poll(() => page.evaluate(() => scrollY), { message: "défilement" }).toBeGreaterThan(100);

@@ -47,13 +47,16 @@ async function vueImmobile(page: Page): Promise<number> {
 const bouton = (page: Page, nom: RegExp | string) =>
   panneau(page).getByRole("button", { name: nom }).and(page.locator(":not(.carte-fil-lien)"));
 const fil = (page: Page) => panneau(page).getByRole("navigation");
-/** What the page says of a territory (the bubble's and the status line's text). */
+/** What the page says of a territory (the status line's text). */
 const dit = (langue: Langue, nom: string, total: number, pourcent: number) =>
   D[langue].commun.chiffre(
     nom,
     D[langue].commun.domaines(total, formats(langue).nombre(total)),
     formats(langue).pourcent(pourcent, 1),
   );
+/** The same figures in the bubble under the pointer, on one line. */
+const bulleDe = (nom: string, total: number, pourcent: number) =>
+  D.fr.commun.bulle(nom, D.fr.commun.domaines(total, formats("fr").nombre(total)), formats("fr").pourcent(pourcent, 1));
 
 /** Requests to another domain and console errors, from the page's opening. */
 function surveiller(page: Page, origine: string) {
@@ -82,7 +85,7 @@ test("carte : colorée sans script, ses classes et ses hachures sont dans le HTM
   for (const palier of D.fr.commun.paliers) await expect(page.locator(".legende-classes")).toContainText(palier);
   await expect(page.locator(".legende-classes")).toContainText(D.fr.commun.peu("20"));
   await expect(page.locator(".carte-lire > summary")).toHaveText(fr.carteLire.titre);
-  await expect(page.locator("table.releve-table")).toHaveCount(0);
+  await expect(page.locator("main table")).toHaveCount(0);
   await expect(page.locator("ul.carte-liste")).toHaveCount(1);
   await expect(page.locator(".carte-liste li", { hasText: "Bretagne" })).toContainText(formats("fr").pourcent(24, 1));
   await expect(page.locator(".carte-liste li", { hasText: "Guadeloupe" })).not.toContainText("%");
@@ -427,6 +430,17 @@ test("carte : l'index des communes se charge une fois, entier, au calme, et la r
   await expect(page.locator(".recherche-etat")).toHaveText(fr.carteTerritoires.commun.recherche.nombre(0));
 });
 
+test("carte : à l'ordinateur, le champ de recherche se voit sans faire défiler le panneau", async ({ page }, info) => {
+  test.skip(telephone(info), "au téléphone, le panneau n'a pas de barre : la page défile");
+  await page.goto("/territoires");
+  await pret(page);
+  const champ = await page.getByLabel(fr.carteTerritoires.commun.recherche.libelle).boundingBox();
+  const cadre = await panneau(page).boundingBox();
+  const liste = await page.locator(".carte-liste-bloc").boundingBox();
+  expect((champ?.y ?? 9999) + (champ?.height ?? 0)).toBeLessThan((cadre?.y ?? 0) + (cadre?.height ?? 0));
+  expect((champ?.y ?? 9999) + (champ?.height ?? 0)).toBeLessThanOrEqual(liste?.y ?? 0);
+});
+
 test("carte : la recherche d'une commune n'écrit rien pendant que son index arrive, puis tout d'un coup", async ({
   page,
 }) => {
@@ -515,7 +529,7 @@ test("carte : une adresse de région ou de département s'ouvre déjà cadrée, 
   await page.goto("/regions/53-bretagne");
   await pret(page);
   await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Bretagne");
-  const tableau = page.locator("table.releve-table");
+  const tableau = page.locator("table.fiche");
   await expect(tableau.locator("tbody tr", { hasText: "Ille-et-Vilaine" }).locator("td").nth(1)).toHaveText(
     formats("fr").pourcent(25, 1),
   );
@@ -889,16 +903,20 @@ test("carte : un clic choisit la région à l'échelle de départ, le départeme
   const large = await largeurDeVue(page);
   // At the starting scale: the bubble and the click are the région's.
   await page.locator("#t-35").hover();
-  await expect(bulle).toHaveText(dit("fr", "Bretagne", 25, 24));
+  await expect(bulle).toHaveText(bulleDe("Bretagne", 25, 24));
   await page.locator("#t-35").click();
   await expect(titre).toHaveText("Bretagne");
+  // Chosen, its figures are in the panel: the bubble leaves the map, and does not come back over the same région.
+  await expect(bulle).toBeHidden();
+  await page.locator("#t-56").hover();
+  await expect(bulle).toBeHidden();
   // Zoomed (a double click zooms and chooses nothing): the bubble and the click are the département's.
   await page.locator("#t-35").dblclick();
   await expect.poll(() => largeurDeVue(page)).toBeLessThan(large * 0.7);
   await vueImmobile(page);
   await expect(carte(page)).toHaveAttribute("data-zoom", "oui");
   await page.locator("#t-35").hover();
-  await expect(bulle).toHaveText(dit("fr", "Ille-et-Vilaine", 24, 25));
+  await expect(bulle).toHaveText(bulleDe("Ille-et-Vilaine", 24, 25));
   await page.locator("#t-35").click();
   await expect(titre).toHaveText("Ille-et-Vilaine");
   const miettes = fil(page);
@@ -934,7 +952,16 @@ test("carte : le médaillon France métropolitaine ramène la métropole entièr
   await expect(guadeloupe).not.toHaveAttribute("aria-current", "true");
   if (testInfo.project.name === "desktop") {
     await metropole.hover();
-    await expect(page.locator(".carte-bulle")).toHaveText(fr.carteTerritoires.carte.metropole);
+    const bulle = page.locator(".carte-bulle");
+    await expect(bulle).toHaveText(fr.carteTerritoires.carte.metropole);
+    // Over the row of medallions, never on it: the ones beside stay in view.
+    const rangee = await page.locator(".carte-medaillons").boundingBox();
+    await expect
+      .poll(async () => {
+        const b = await bulle.boundingBox();
+        return (b?.y ?? 0) + (b?.height ?? 0);
+      })
+      .toBeLessThanOrEqual(rangee?.y ?? 0);
   }
   const large = await largeurDeVue(page);
   // Down on a région and a département: zoomed and chosen, so the médaillon is no longer the chosen one's... it is the

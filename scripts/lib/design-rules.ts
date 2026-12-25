@@ -2,8 +2,7 @@
 // every violation points to an exact line. Paths are POSIX, relative to the root.
 // No folder is ignored: the one stylesheet (app/globals.css) is checked like any other file, and its
 // only exemption is the one the charter writes (§3): a raw colour is allowed where the tokens are defined, in the @theme
-// block of that stylesheet, and in the JavaScript mirror of the tokens for the 3D (lib/design/tokens.ts), with the bundle
-// of it that the globe inlines (components/globe/pose-precoce.gen.ts, written by the machine; a test keeps it in step). Everywhere else
+// block of that stylesheet, and in the JavaScript mirror of the tokens for the globe (lib/design/tokens.ts). Everywhere else
 // (a rule of the stylesheet, a component) a colour is a token: var(--color-…), or a Tailwind class of the theme.
 
 export type DesignViolation = { line: number; rule: string; ban: string; excerpt: string };
@@ -14,8 +13,6 @@ const isUiSource = (p: string) => p.startsWith("app/") || p.startsWith("componen
 const isDictionary = (p: string) => p.startsWith("lib/i18n/");
 const STYLESHEET = "app/globals.css";
 const TOKEN_MIRROR = "lib/design/tokens.ts";
-/** The mirror, and its generated copy inside the globe's early script (which paints the light with the same colours). */
-const TOKEN_COPIES: readonly string[] = [TOKEN_MIRROR, "components/globe/pose-precoce.gen.ts"];
 const everywhere = () => true;
 
 const RULES: readonly Rule[] = [
@@ -24,7 +21,7 @@ const RULES: readonly Rule[] = [
     id: "no-raw-color",
     ban: "§8.3 couleurs : une seule source de jetons",
     pattern: /#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\b|\b(?:rgb|hsl)a?\(/,
-    appliesTo: (p) => !TOKEN_COPIES.includes(p),
+    appliesTo: (p) => p !== TOKEN_MIRROR,
   },
   {
     id: "no-default-radius",

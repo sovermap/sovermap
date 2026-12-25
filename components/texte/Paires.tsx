@@ -8,24 +8,17 @@ export type Paire = {
   horsUE?: boolean;
 };
 
-/** From this many lines the list takes the two halves of the column on a computer. */
-const LONGUE = 8;
-
 /**
- * Names and their values, drawn one way on every page (DESIGN.md §3, « .paires » in app/globals.css): the name on the left,
- * its value at the right edge, a hairline under both.
+ * Names and their values, drawn one way on every page (DESIGN.md §5, « .paires » in app/globals.css): in a panel, the name
+ * on the left and its value at the right; on a computer the lines fill two columns, one after the other.
  */
 export function Paires({ lignes }: { lignes: readonly Paire[] }) {
-  const longue = lignes.length >= LONGUE;
   return (
-    <dl
-      className={longue ? "paires paires-longues" : "paires"}
-      style={longue ? ({ "--rangs": Math.ceil(lignes.length / 2) } as CSSProperties) : undefined}
-    >
+    <dl className="paires" style={{ "--rangs": Math.ceil(lignes.length / 2) } as CSSProperties}>
       {lignes.map(({ cle, nom, valeur, horsUE }) => (
         <div key={cle} className={horsUE === true ? "hors-ue" : undefined}>
           <dt>{nom}</dt>
-          <dd>{valeur}</dd>
+          <dd className={valeur === "0" ? "z" : undefined}>{valeur}</dd>
         </div>
       ))}
     </dl>

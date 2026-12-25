@@ -1,19 +1,14 @@
 // Once the home page shows, nothing in it moves, jumps or redraws itself. The browser's frames are
-// recorded (Chromium's protocol, so Chromium only) from the page's first image to at least five seconds in, the 3D having
-// taken over, and nobody having touched the globe. Between two frames the picture may change by the takeover of the 3D
-// (the rim of the sphere), never by a step of the lines. That step, twenty thousand pixels on a computer, was the live
-// lines taking over from the still image's by themselves, two seconds in, once the globe had swung by a hair; the swing
-// is gone. A second test follows the plates: placed once, with the page's own fonts, before the first image.
+// recorded (Chromium's protocol, so Chromium only) from the page's first image to at least five seconds in, the 3D being
+// ready, and nobody having touched the globe: the still image stays, no frame differs from the one before. A second test follows
+// the names: at their places from the first image, which nothing writes again.
 import { expect, test } from "@playwright/test";
 import { ECRAN_A_150, telephone, TELEPHONE_DE_432 } from "./appareil";
 import { lirePng, pixelsDifferents, type Image } from "./png";
+import { retenirLaCarte } from "./scene";
 
-/**
- * The most pixels (over 6 levels of 255) that two frames in a row may differ by. The takeover of the 3D redraws the
- * rim of the sphere (about 600 pixels on a 1366-pixel screen, none of them a line): the step of the lines it replaces was
- * twenty times that.
- */
-const MARCHE_MAX = 1500;
+/** The most pixels (over 6 levels of 255) that two frames in a row may differ by: far fewer than one name that moves. */
+const MARCHE_MAX = 300;
 
 const TAILLES = [
   { nom: "1366 × 768", tel: false, ecran: { viewport: { width: 1366, height: 768 } } },
@@ -38,20 +33,14 @@ for (const taille of TAILLES) {
         test.skip(browserName !== "chromium", "les images viennent du protocole de Chromium");
         test.skip(taille.tel !== telephone(info), "une taille par appareil");
         test.slow();
-        // The map of the globe is held back until the film runs: it starts on the still image, before the 3D takes its place.
-        let lacher = () => {};
-        const retenue = new Promise<void>((fin) => (lacher = fin));
-        await page.route("**/globe/carte.json", async (route) => {
-          await retenue;
-          await route.continue();
-        });
+        // The map of the globe is held back until the film runs: it starts before the 3D is ready.
+        const lacher = await retenirLaCarte(page);
         await page.goto(adresse);
         const scene = page.locator(".scene");
-        await expect(scene).toHaveAttribute("data-pose", "oui");
+        await page.evaluate(() => document.fonts.ready);
         const cdp = await page.context().newCDPSession(page);
         const vues: { data: string; t: number }[] = [];
         let jugees = 0;
-        let avantLa3D = 0;
         cdp.on("Page.screencastFrame", (f) => {
           vues.push({ data: f.data, t: f.metadata.timestamp ?? 0 });
           void cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
@@ -61,7 +50,6 @@ for (const taille of TAILLES) {
         try {
           await expect.poll(() => vues.length, { message: "le film commence sur l'image fixe" }).toBeGreaterThan(0);
           await expect(scene).toHaveAttribute("data-etat", "attente");
-          avantLa3D = vues.length;
           lacher();
           await expect(scene).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
           test.skip(
@@ -82,13 +70,12 @@ for (const taille of TAILLES) {
           await cdp.send("Page.stopScreencast").catch(() => {});
           await cdp.detach().catch(() => {});
         }
-        // The 3D did take over (the picture is not the still image's any more), and nothing moved it.
-        await expect(scene).toHaveAttribute("data-dessin", "oui");
-        await expect(scene).not.toHaveAttribute("data-mouvement", "oui");
+        // The live globe is ready, and waits for a hand to be seen.
+        await expect(scene).not.toHaveAttribute("data-dessin", "oui");
 
         vues.length = jugees;
         vues.sort((a, b) => a.t - b.t);
-        expect(vues.length, "la reprise par la 3D est filmée").toBeGreaterThan(avantLa3D);
+        expect(vues.length).toBeGreaterThan(0);
         // The frames are decoded here, one after the other; two byte-for-byte equal frames are one picture.
         const pas: number[] = [];
         let precedente: Image | null = null;
@@ -111,22 +98,25 @@ for (const taille of TAILLES) {
 }
 
 for (const { langue, adresse } of PAGES) {
-  test(`globe (${langue}) : les plaques sont posées une fois, avec les polices de la page, avant la première image`, async ({
+  test(`globe (${langue}) : les noms sont à leur place dès la première image, et rien ne les y écrit une seconde fois`, async ({
     page,
   }) => {
     await page.addInitScript(() => {
-      type Pas = { visible: boolean; plaques: string };
+      type Pas = { visible: boolean; noms: string };
       const pas: Pas[] = [];
       (window as unknown as { __pas: Pas[] }).__pas = pas;
       const regarder = () => {
         const scene = document.querySelector<HTMLElement>(".scene");
-        const plaques = [...document.querySelectorAll<HTMLElement>(".scene .etiquette-pays")]
-          .map((p) => `${p.dataset["code"]}|${p.dataset["visible"]}|${p.getAttribute("style")}`)
+        const noms = [...document.querySelectorAll<HTMLElement>(".scene [data-pays]:not([data-sur=rien])")]
+          .flatMap((li) => [li, ...li.querySelectorAll<HTMLElement>(".etiquette-pays, .filet, .filet-pied")])
+          .map((e) => {
+            const r = e.getBoundingClientRect();
+            return e.dataset["pays"] ?? [r.x, r.y + scrollY, r.width, r.height].map((n) => n.toFixed(2)).join(" ");
+          })
           .join(" ; ");
-        // What the reader sees: the page unveiled (its fonts are there) and the globe's box shown.
-        const visible =
-          document.body !== null && getComputedStyle(document.body).opacity === "1" && scene?.dataset["pose"] === "oui";
-        pas.push({ visible, plaques });
+        // What the reader sees: the page unveiled (its fonts are there) with the globe in it.
+        const visible = scene !== null && getComputedStyle(document.body).opacity === "1";
+        pas.push({ visible, noms });
         requestAnimationFrame(regarder);
       };
       requestAnimationFrame(regarder);
@@ -134,14 +124,12 @@ for (const { langue, adresse } of PAGES) {
     await page.goto(adresse);
     await expect(page.locator(".scene")).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
     await page.waitForTimeout(2500);
-    const pas = await page.evaluate(
-      () => (window as unknown as { __pas: { visible: boolean; plaques: string }[] }).__pas,
-    );
+    const pas = await page.evaluate(() => (window as unknown as { __pas: { visible: boolean; noms: string }[] }).__pas);
     const premier = pas.findIndex((p) => p.visible);
     expect(premier, "la page s'est montrée avec son globe").toBeGreaterThanOrEqual(0);
-    const depart = pas[premier]!.plaques;
-    expect(depart, "des plaques sont posées dès la première image").not.toBe("");
-    const autres = [...new Set(pas.slice(premier).map((p) => p.plaques))].filter((p) => p !== depart);
-    expect(autres, "plaques écrites autrement après la première image").toEqual([]);
+    const depart = pas[premier]!.noms;
+    expect(depart, "les noms sont là dès la première image").toMatch(/FR/);
+    const autres = [...new Set(pas.slice(premier).map((p) => p.noms))].filter((p) => p !== depart);
+    expect(autres, `noms placés autrement après la première image, ${depart}`).toEqual([]);
   });
 }

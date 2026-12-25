@@ -32,9 +32,6 @@ export function nombre(n: number, decimales = 0): string {
 /** 1.11 → « 1,11 % ». */
 export const pourcent = (n: number, decimales = 2): string => `${nombre(n, decimales)}${FINE}%`;
 
-/** 189 → « 189 min ». */
-export const minutes = (n: number): string => `${nombre(n)}${FINE}min`;
-
 const jour = (iso: string): Date | null => {
   const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso}T00:00:00Z` : iso);
   return Number.isNaN(d.getTime()) ? null : d;
@@ -106,9 +103,6 @@ export function nombreEn(n: number, decimales = 0): string {
 /** 7 with 1 decimal → « 7.0% ». */
 export const pourcentEn = (n: number, decimales = 2): string => `${nombreEn(n, decimales)}%`;
 
-/** 189 → « 189 min ». */
-export const minutesEn = (n: number): string => `${nombreEn(n)}${INSECABLE}min`;
-
 /**
  * The English months, written here: `Intl.DateTimeFormat("en-GB", …)` took some 15 ms to build, in a task of the page's
  * first seconds (it was a constant of this module, made at its load), for a day written in three words (measured in Edge
@@ -149,7 +143,6 @@ export function dateEnCourte(iso: string): string {
 export type Formats = {
   nombre: (n: number, decimales?: number) => string;
   pourcent: (n: number, decimales?: number) => string;
-  minutes: (n: number) => string;
   date: (iso: string) => string;
   /** For a narrow column: the same day, in less room. */
   dateCourte: (iso: string) => string;
@@ -167,7 +160,6 @@ const FORMATS: Readonly<Record<Langue, Formats>> = {
     nombre,
     nombreDit: (n) => CHIFFRES_FR[n] ?? nombre(n),
     pourcent,
-    minutes,
     date: dateFr,
     dateCourte: dateFr,
     dateDite: dateFrDite,
@@ -178,7 +170,6 @@ const FORMATS: Readonly<Record<Langue, Formats>> = {
     nombre: nombreEn,
     nombreDit: (n) => CHIFFRES_EN[n] ?? nombreEn(n),
     pourcent: pourcentEn,
-    minutes: minutesEn,
     date: dateEn,
     dateCourte: dateEnCourte,
     dateDite: dateEn,

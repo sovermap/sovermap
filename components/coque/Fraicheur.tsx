@@ -7,7 +7,7 @@ import { formats } from "@/lib/i18n/format";
 import type { Langue } from "@/lib/i18n/langue";
 
 /**
- * On every page of the full site (D.2; plan § 6), behind an open door only: the date of the last collection, and past
+ * On every page of the full site (D.2; plan § 6), in its head (TetePage.tsx), behind an open door only: the date of the last collection, and past
  * 36 hours the mention « données en retard », in words under a thick rule, never in red (DESIGN.md §1). Nothing when the
  * state cannot be read: the page says it in its own place. On a page prepared at build, it is computed
  * then: the pages are made again after each publication, and once the data are late (deploiement.yml).

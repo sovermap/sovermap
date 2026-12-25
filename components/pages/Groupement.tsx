@@ -1,6 +1,9 @@
 import { notFound, permanentRedirect } from "next/navigation";
+import { Cartouche } from "@/components/coque/Cartouche";
 import { Coque } from "@/components/coque/Coque";
-import { FilAriane } from "@/components/coque/FilAriane";
+import { TetePage } from "@/components/coque/TetePage";
+import { ouvertureDeLaCommune } from "@/lib/donnees/ouvertures";
+import { sitesServis } from "@/lib/donnees/sites-servis";
 import { Domaines } from "@/components/territoires/Domaines";
 import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
@@ -27,8 +30,8 @@ async function groupementDe(cle: string) {
   return { siren, groupement, departement, region };
 }
 
-// A group of communes (D.2; address: spec EX-26, by its SIREN): its sites, each with the category of its retained
-// seat. An address whose name is not the group's answers with a permanent redirect to the right one.
+// A group of communes (D.2; address: spec EX-26, by its SIREN): its sites, each with its operators and its
+// retained seat. An address whose name is not the group's answers with a permanent redirect to the right one.
 export async function PageGroupement({ langue, params, searchParams }: PropsPageA<"cle">) {
   const d = dictionnaire(langue);
   const t = d.territoires;
@@ -40,6 +43,8 @@ export async function PageGroupement({ langue, params, searchParams }: PropsPage
   // The English page leads each domain to its English Radiographie when it has one (the « État » perimeter).
   const deLEtat = langue === "en" && groupement.domaines.length > 0 ? await domainesDeLEtat() : new Set<string>();
   if (deLEtat === "indisponible") indisponible();
+  const servis = await sitesServis(groupement.domaines.map((x) => x.domaine));
+  const ouverture = ouvertureDeLaCommune(groupement.domaines, servis, langue);
   return (
     <Coque
       langue={langue}
@@ -52,7 +57,7 @@ export async function PageGroupement({ langue, params, searchParams }: PropsPage
       }}
       large
     >
-      <FilAriane
+      <TetePage
         langue={langue}
         miettes={[
           { nom: d.coque.navigation.territoires, chemin: chemin(langue, "/territoires") },
@@ -62,12 +67,25 @@ export async function PageGroupement({ langue, params, searchParams }: PropsPage
           { nom: departement.nom, chemin: chemin(langue, adresseDepartement(departement.code, departement.nom)) },
           { nom: groupement.nom, chemin: chemin(langue, adresse) },
         ]}
+        nature={t.surtitres.groupement}
+        titre={
+          <TitrePage longue mesure={groupement.nom}>
+            {t.titreGroupement(groupement.nom)}
+          </TitrePage>
+        }
+        cartouche={<Cartouche cases={ouverture.cases} />}
+        phrases={ouverture.phrases}
+        {...(ouverture.cases.length === 0 ? {} : { note: d.reponses.siegeRetenu })}
       />
-      <p className="etiquette-capitales">{t.surtitres.groupement}</p>
-      <TitrePage mesure={t.titreGroupement(groupement.nom)}>{t.titreGroupement(groupement.nom)}</TitrePage>
       <section className="releve" aria-labelledby="groupement-sites">
         <h2 id="groupement-sites">{t.sites}</h2>
-        <Domaines domaines={groupement.domaines} titre="groupement-sites" langue={langue} etat={deLEtat} />
+        <Domaines
+          domaines={groupement.domaines}
+          titre="groupement-sites"
+          langue={langue}
+          etat={deLEtat}
+          servis={servis}
+        />
       </section>
       <p className="releve-note">{t.source}</p>
     </Coque>

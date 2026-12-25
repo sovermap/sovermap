@@ -35,6 +35,7 @@ test.beforeEach(({}, info) => {
 
 test("menu : tout l'écran sous l'en-tête, opaque, la page bloquée, la page courante marquée, le focus dedans", async ({
   page,
+  browserName,
 }) => {
   await aller(page, "/societes");
   await sommaire(page).click();
@@ -54,7 +55,8 @@ test("menu : tout l'écran sous l'en-tête, opaque, la page bloquée, la page co
     [ecran.width, ecran.height],
   );
   expect(dessus, "le panneau couvre le bas de l'écran").toBe(true);
-  await page.mouse.wheel(0, 600);
+  // WebKit's telephone has no wheel to turn.
+  if (browserName !== "webkit") await page.mouse.wheel(0, 600);
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => scrollY), "la page ne défile pas").toBe(0);
   await expect(panneau(page).locator('a[aria-current="page"]')).toHaveText(fr.coque.navigation.societes);
@@ -133,7 +135,8 @@ test("menu : le téléphone tourné ferme le menu, la page reste utilisable", as
   await sommaire(page).click();
   await expect(panneau(page)).toBeVisible();
   const ecran = page.viewportSize()!;
-  await page.setViewportSize({ width: ecran.height, height: ecran.width });
+  // On its side a phone is wide enough for the header's menu; a shorter screen (the iPhone's here) keeps the compact one.
+  await page.setViewportSize({ width: Math.max(ecran.height, 840), height: ecran.width });
   await expect.poll(() => ouvert(page)).toBeNull();
   expect(await page.evaluate(() => !document.querySelector("main")!.closest("[inert]")), "page inerte").toBe(true);
 });

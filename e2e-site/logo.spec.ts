@@ -61,6 +61,8 @@ type Mesure = {
   /** The left edge of each line of the title's text, and the right edge of the logo. */
   lignes: number[];
   droiteDuLogo: number;
+  /** The logo is in the first line of the text, not in a column of its own. */
+  logoDansLeTexte: boolean;
 };
 
 /** Where the logo of a page is, how it is drawn, and what is around it: read in the page. */
@@ -135,6 +137,7 @@ async function mesurer(page: Page, adresse: string): Promise<Mesure> {
       ecart: rs && lignes[0] !== undefined ? lignes[0] - rs.right : 0,
       lignes,
       droiteDuLogo: rs?.right ?? 0,
+      logoDansLeTexte: titre !== undefined && getComputedStyle(titre).display === "block",
     };
   });
   return { adresse, ...m };
@@ -170,10 +173,17 @@ function verifierLeTitre(m: Mesure): void {
     Math.abs(m.ecart - ECART_EM * e),
     `${ou} : ${m.ecart} px entre le logo et le texte, pour un titre de ${e} px`,
   ).toBeLessThan(TOLERANCE);
-  // A second line starts under the text, never under the logo; but a name of more than 100 characters, whose lines take the
-  // whole width (app/globals.css), keeps its rule: its logo sits in the text.
+  // A second line starts under the text, never under the logo; but on a phone a question or an official name takes the whole
+  // width (app/globals.css): its logo sits in the text, and its lines start at the edge of the title.
   expect(m.lignes.length, `${ou} : le texte du titre a des lignes`).toBeGreaterThan(0);
-  if (m.classe.includes("titre-immense")) return;
+  if (m.logoDansLeTexte) {
+    expect(m.classe, ou).toContain("titre-long");
+    for (const gauche of m.lignes.slice(1))
+      expect(Math.abs(gauche - (m.droiteDuLogo - m.largeur)), `${ou} : une ligne part du bord du titre`).toBeLessThan(
+        TOLERANCE,
+      );
+    return;
+  }
   for (const gauche of m.lignes) {
     expect(
       Math.abs(gauche - (m.lignes[0] ?? 0)),
@@ -273,7 +283,7 @@ for (const [code, mots, versLaPage] of [
     }
   });
 
-  test(`logo (${code}) : un titre sur deux lignes repart sous le texte, jamais sous le logo, à 360 px`, async ({
+  test(`logo (${code}) : un titre sur deux lignes repart sous le texte, ou du bord pour un nom officiel, à 360 px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 360, height: 780 });
@@ -305,7 +315,7 @@ for (const [code, mots, versLaPage] of [
     }
   });
 
-  test(`logo (${code}) : le plus long des noms garde sa règle, le logo dans le texte, à la même place et au même écart`, async ({
+  test(`logo (${code}) : le plus long des noms garde la règle, le logo dans le texte, à la même place et au même écart`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 360, height: 780 });
@@ -317,12 +327,12 @@ for (const [code, mots, versLaPage] of [
       if (!titre || !boite) throw new Error("pas de titre");
       boite.textContent =
         "Ministère de la Transition écologique, de la Biodiversité et des Négociations internationales sur le Climat et la Nature";
-      titre.className = "titre-page titre-marque titre-immense";
+      titre.className = "titre-page titre-marque titre-long";
     });
     const m = await mesurer(page, "ministère au nom de plus de cent caractères");
     verifierLeTitre(m);
-    expect(m.taille, "le titre le plus petit du téléphone").toBe(16);
-    expect(m.lignes.length, "trois lignes au plus").toBeLessThanOrEqual(3);
+    expect(m.taille, "la taille des noms officiels à 360 px").toBe(26);
+    expect(m.lignes.length, "six lignes au plus").toBeLessThanOrEqual(6);
   });
 
   test(`logo (${code}) : le signe de l'en-tête et du pied reste de la couleur du texte`, async ({ page }) => {

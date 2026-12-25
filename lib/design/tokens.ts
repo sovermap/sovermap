@@ -1,10 +1,10 @@
-// The JS mirror of the tokens of app/globals.css, for what CSS cannot reach: the 3D globe reads its colours and its
-// matter here. One direction: Brume geste (Brume douce, finished by hand: DESIGN.md §3 and §4). The sphere's
-// edge light is a cobalt that stays inside it; the glow outside it is drawn by the stylesheet. A test checks that the page
-// colours here are those of app/globals.css.
+// The JS mirror of the tokens of app/globals.css, for what CSS cannot reach: the still image of the globe, written by the
+// server, and the live one read their colours here. One direction: Brume geste (Brume douce, finished by hand: DESIGN.md §3
+// and §4). A test checks that the page colours here are those of app/globals.css.
 
-/** The matter of the globe: a satin highlight, a stone grain, the depth of the soft shadow away from the light. */
-export type Matiere = { brillance: number; exposant: number; grain: number; ombre: number };
+/** The colours of a light, from its brightest place to its darkest. */
+type Quatre = readonly [string, string, string, string];
+type Trois = readonly [string, string, string];
 
 export type Jetons = {
   fond: string;
@@ -12,25 +12,25 @@ export type Jetons = {
   discret: string;
   accent: string;
   /**
-   * The colours of the globe, as they show: every program converts its colours to the screen (sRGB,
-   * dessin.ts). `arc` is the accent made luminous, for the rings of the countries outside the
-   * European Union; `filUE` a luminous neutral, for France and the countries inside it: in the data, the accent always
-   * means « outside the EU ». `fils` and `halo`: the threads and the glow, darker than the rings and the edge, as Mist
-   * showed them before the conversion (its tokens recalibrated, gap measured on the image: OKLab 0.0091 at most).
+   * The planet: a night blue, its lands a step lighter, the European Union another. The accent made luminous always means
+   * « outside the EU » (`filHorsUE`); `filUE` is a luminous neutral, for the countries inside it. `bord` is the light that
+   * the edge of the planet takes; the glow outside it is drawn by the stylesheet, with the accent.
    */
-  scene: {
-    globe: string;
-    terre: string;
-    cote: string;
-    frontiere: string;
-    graticule: string;
-    limbe: string;
-    arc: string;
+  terre: {
+    mer: Quatre;
+    sol: Quatre;
+    union: Quatre;
+    lisere: Quatre;
+    cotes: Quatre;
+    frontieres: Trois;
+    frontieresEurope: Trois;
+    bord: string;
+    filHorsUE: string;
     filUE: string;
-    fils: { horsUE: string; ue: string };
-    halo: string;
+    /** The thread under the pointer. */
+    filAllume: string;
+    france: string;
   };
-  matiere: Matiere;
 };
 
 export const JETONS: Jetons = {
@@ -38,19 +38,18 @@ export const JETONS: Jetons = {
   encre: "#20252C",
   discret: "#4D555D",
   accent: "#1F45B0",
-  // The lit globe of Mist with every term divided by 12.92 (the slope of the sRGB curve in the dark tones), so that the
-  // conversion to the screen gives back the look that was chosen.
-  scene: {
-    globe: "#05080B",
-    terre: "#080C10",
-    cote: "#C0CCD8",
-    frontiere: "#5E6C79",
-    graticule: "#3D4955",
-    limbe: "#2D5BD6",
-    arc: "#8FB0FF",
-    filUE: "#D5DCE3",
-    fils: { horsUE: "#466FFF", ue: "#AAB7C4" },
-    halo: "#030F6F",
+  terre: {
+    mer: ["#1D3454", "#13243C", "#0A1525", "#040912"],
+    sol: ["#3D536E", "#2A3D55", "#162536", "#09111B"],
+    union: ["#5F7894", "#4A617D", "#2E4259", "#142130"],
+    lisere: ["#28446C", "#1B3050", "#0F1D31", "#060D17"],
+    cotes: ["#93A9C2", "#62788F", "#33465B", "#1E2B3A"],
+    frontieres: ["#5F7590", "#33455A", "#182432"],
+    frontieresEurope: ["#8296AD", "#62778F", "#2A394B"],
+    bord: "#4470EA",
+    filHorsUE: "#6489FF",
+    filUE: "#E6ECF2",
+    filAllume: "#FFFFFF",
+    france: "#FFFFFF",
   },
-  matiere: { brillance: 0.00619, exposant: 22, grain: 0.00062, ombre: 0.4 },
 };

@@ -1,6 +1,7 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
-import { FilAriane } from "@/components/coque/FilAriane";
+import { TetePage } from "@/components/coque/TetePage";
+import { Chaine } from "@/components/radiographie/Chaine";
 import { type Mode, VueRadiographie } from "@/components/radiographie/Radiographie";
 import { Citer } from "@/components/texte/Citer";
 import { DernierChangement } from "@/components/texte/DernierChangement";
@@ -12,7 +13,8 @@ import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { lireMinisteres, type Ministere } from "@/lib/donnees/ministeres";
 import { jourDuDomaine } from "@/lib/donnees/perimetre";
-import { descriptionDuSite, phrasesDuSite } from "@/lib/donnees/phrases";
+import { filDuSite } from "@/lib/donnees/fil";
+import { descriptionDuSite, phrasesSousLaChaine } from "@/lib/donnees/phrases";
 import {
   lireIndexAs,
   lireIndexMinisteres,
@@ -29,7 +31,6 @@ import type { EnregistrementDomaine, EnregistrementNom } from "@/pipeline/public
 import { estNomDns } from "@/pipeline/schemas";
 import type { PropsPageA, PropsPageStatique } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
-import { Texte } from "@/components/texte/Texte";
 
 /** The one key of a Radiographie's address: « mode=expert », the Expert view; the simple view has none (G.9). */
 export const REGLES: Regles = { mode: (valeur) => (valeur === "expert" ? valeur : null) };
@@ -178,25 +179,31 @@ export async function rendreRadiographie({
       {...(estDeLEtat ? { traduction: cheminFr } : {})}
       large
     >
-      <FilAriane
+      <TetePage
         langue={langue}
         miettes={[{ nom: r.domaine, chemin: chemin(langue, `/radiographie/${r.domaine}`) }]}
+        nature={t.surtitre}
         modifiee={preparee ? await jourDuDomaine(r.domaine) : null}
-      />
-      <p className="etiquette-capitales">{t.surtitre}</p>
-      <TitrePage horsUE={horsUE} site={r.domaine} />
-      {horsUE ? <p className="marque-fil hors-ue">{dictionnaire(langue).coque.filExploitantHorsUE}</p> : null}
-      <p className="chapo">
-        <Texte texte={phrasesDuSite(r, langue).join(" ")} />
-      </p>
-      {preparee ? (
-        <DernierChangement duGroupe={(x) => x === r.domaine} seul societes={indexSocietes} langue={langue} />
-      ) : null}
-      <p className="releve-note">
-        {t.limites}
-        <Lien href={chemin(langue, "/methode#ce-que-sovermap-montre")}>{t.limitesLien}</Lien>
-        {t.limitesFin}
-      </p>
+        titre={<TitrePage horsUE={horsUE} site={r.domaine} />}
+        marque={horsUE ? dictionnaire(langue).coque.filExploitantHorsUE : null}
+        cartouche={
+          <div className="chaine-cartouche">
+            <Chaine fil={filDuSite(r, langue)} nom={t.chaine} langue={langue} />
+          </div>
+        }
+        phrases={phrasesSousLaChaine(r, langue)}
+        note={
+          <>
+            {t.limites}
+            <Lien href={chemin(langue, "/methode#ce-que-sovermap-montre")}>{t.limitesLien}</Lien>
+            {t.limitesFin}
+          </>
+        }
+      >
+        {preparee ? (
+          <DernierChangement duGroupe={(x) => x === r.domaine} seul societes={indexSocietes} langue={langue} />
+        ) : null}
+      </TetePage>
       <VueRadiographie r={r} s={s} dates={dates} slugs={slugs} mode={mode} langue={langue} />
       <Citer
         titre={t.titre(r.domaine)}

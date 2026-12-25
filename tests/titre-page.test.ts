@@ -10,7 +10,6 @@ import { PageIntrouvable } from "@/components/coque/PageIntrouvable";
 import { TitrePage } from "@/components/coque/TitrePage";
 import ErreurEnAnglais from "@/app/(en)/en/error";
 import ErreurEnFrancais from "@/app/(fr)/error";
-import { PALIERS_DE_TITRE } from "@/lib/titre";
 
 vi.mock("@/components/coque/Coque", async () => {
   const { createElement: element } = await import("react");
@@ -72,17 +71,16 @@ describe("TitrePage", () => {
     expect(titre("Hors UE", { horsUE: true })).toContain('data-fil="hors-ue"');
   });
 
-  it("takes the step of a long name, and none without a name to measure", () => {
-    const court = titre("Un nom court", { mesure: "Un nom court" });
-    expect(court).toContain('class="titre-page titre-marque"');
-    for (const { jusqua, classe } of PALIERS_DE_TITRE) {
-      if (classe === "") continue;
-      const nom = "x".repeat(jusqua);
-      expect(titre(nom, { mesure: nom })).toContain(`class="titre-page titre-marque${classe}"`);
-    }
-    const immense = "x".repeat(101);
-    expect(titre(immense, { mesure: immense })).toContain(" titre-immense");
-    expect(titre("x".repeat(101))).toContain('class="titre-page titre-marque"');
+  it("takes the smaller step of its page, and that of a phone for a long word of the name it is given", () => {
+    expect(titre("Un nom court", { mesure: "Un nom court" })).toContain('class="titre-page titre-marque"');
+    expect(titre("Bretagne : qui ?", { mesure: "Bretagne", longue: true })).toContain(
+      'class="titre-page titre-marque titre-long"',
+    );
+    const long = "x".repeat(16);
+    expect(titre(long, { mesure: long })).toContain('class="titre-page titre-marque nom-insecable"');
+    expect(titre(long, { mesure: long, longue: true })).toContain(" titre-long nom-insecable");
+    // Without a name to measure, the title is the site's own words.
+    expect(titre(long)).toContain('class="titre-page titre-marque"');
   });
 
   it("writes the name of a site in pieces: it breaks after a hyphen or a dot, never inside its ending", () => {
@@ -91,7 +89,7 @@ describe("TitrePage", () => {
     );
     // The first word of a long name sets its size on a phone (lib/titre.ts): the name is read whole, whatever its pieces.
     const long = titre(null, { site: "rejoindrelesfinancespubliques.gouv.fr" });
-    expect(long).toContain('class="titre-page titre-marque mot-tres-long"');
+    expect(long).toContain('class="titre-page titre-marque nom-insecable mot-long"');
     expect(long.replace(/<wbr\/>|<span class="nb">|<\/span>/g, "")).toContain(
       "rejoindrelesfinancespubliques.gouv.fr</h1>",
     );

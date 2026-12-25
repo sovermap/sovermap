@@ -1,9 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
-import { attendrePlaques } from "./plaques";
+import { en } from "../lib/i18n/en";
+import { fr } from "../lib/i18n/fr";
+import { attendreNoms, attendreScene, scenePrete } from "./scene";
 
-// « − », « + » et « Recentrer »: in one order, « − », « + », « Recentrer », the same under the
-// globe and under the territories' map, and centred under what they drive: the centre of the group of buttons is the centre
-// of the globe's square (of the map's frame), within 2 px, from the smallest phone to the widest screen. On the made-up
+// « − », « + » and « Recentrer »: in one order, the same for the globe and for the territories' map. Those of the map are centred
+// under it, within 2 px; those of the globe are on one row at the right edge of the page's text, on the planet on a computer and
+// just under it on a phone, in the first screen, from the smallest phone to the widest. On the made-up
 // published state of scripts/donnees-essai.ts, door and indexing open.
 
 const TAILLES = [
@@ -40,27 +42,43 @@ async function centres(page: Page, boutons: string, sous: string) {
 
 for (const accueil of ["/", "/en"] as const) {
   for (const t of TAILLES) {
-    test(`commandes : sous le globe de ${accueil}, « − », « + », « Recentrer », centrés à 2 px près à ${t.largeur} px`, async ({
+    test(`commandes : au globe de ${accueil}, « − », « + », « Recentrer », sur une ligne, au bord droit de la page à ${t.largeur} px`, async ({
       page,
     }) => {
       await page.setViewportSize({ width: t.largeur, height: t.hauteur });
       await page.goto(accueil);
-      await page.evaluate(() => document.fonts.ready);
-      await expect(page.locator(".scene")).toHaveAttribute("data-etat", /pret|repli/, { timeout: 20_000 });
-      // Without WebGL 2 the scene stays an image and has no commands to centre.
-      test.skip(
-        (await page.locator(".scene").getAttribute("data-etat")) === "repli",
-        "pas de WebGL 2 sur ce poste : l'image fixe n'a pas de commandes",
-      );
-      await attendrePlaques(page);
-      const m = await centres(page, ".scene-outils .bouton", ".atlas-globe .scene");
-      expect(m, "le globe a ses boutons").not.toBeNull();
-      expect(m?.nombre).toBe(3);
-      expect(m?.lecture.slice(0, 2)).toEqual(["−", "+"]);
+      await attendreScene(page);
+      // Without WebGL 2 the scene stays an image and has no commands.
+      test.skip(!(await scenePrete(page)), "pas de WebGL 2 sur ce poste : l'image fixe n'a pas de commandes");
+      await attendreNoms(page);
+      // The made-up state is old: the notice « données en retard » takes a few lines that a day on time does not have.
+      await page.evaluate(() => document.querySelector(".fraicheur-retard")?.remove());
+      const m = await page.evaluate(() => {
+        const cadre = (e: Element) => e.getBoundingClientRect();
+        const boutons = [...document.querySelectorAll<HTMLElement>(".scene-outils .bouton")];
+        const terre = cadre(document.querySelector(".affiche")!);
+        const [x, y, r] = [terre.x + terre.width / 2, terre.y + terre.height / 2, terre.width / 2];
+        return {
+          lecture: boutons.map((b) => b.textContent?.trim() ?? ""),
+          rangs: new Set(boutons.map((b) => Math.round(cadre(b).top))).size,
+          droite: Math.max(...boutons.map((b) => cadre(b).right)),
+          bas: Math.max(...boutons.map((b) => cadre(b).bottom)),
+          // The page's own right edge: the one of the list under the first screen.
+          bord: cadre(document.querySelector(".entrees-liste")!).right,
+          surLaTerre: boutons.every((b) => {
+            const c = cadre(b);
+            return [c.left, c.right].every((bx) => [c.top, c.bottom].every((by) => Math.hypot(bx - x, by - y) < r));
+          }),
+        };
+      });
+      expect(m.lecture).toEqual(["−", "+", accueil === "/" ? fr.globe.recentrer : en.globe.recentrer]);
+      expect(m.rangs, "une seule ligne").toBe(1);
       expect(
-        Math.abs((m?.groupe ?? 0) - (m?.boite ?? 1000)),
-        `centre du groupe ${m?.groupe}, centre du globe ${m?.boite}`,
+        Math.abs(m.droite - m.bord),
+        `bord droit des boutons ${m.droite}, de la page ${m.bord}`,
       ).toBeLessThanOrEqual(2);
+      expect(m.bas, "dans le premier écran").toBeLessThanOrEqual(t.hauteur);
+      if (t.largeur >= 992) expect(m.surLaTerre, "sur la planète, en entier").toBe(true);
     });
   }
 }

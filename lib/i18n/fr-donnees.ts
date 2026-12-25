@@ -9,7 +9,7 @@ const NBSP = " ";
 export const donneesOuvertes = {
   titre: COQUE_FR.coque.navigation.donnees,
   description: `Les données de Sovermap se réutilisent librement${NBSP}: l’état du jour en CSV et en JSON, avec le schéma, les licences et les sommes de contrôle.`,
-  chapo: "Toutes les données de Sovermap se réutilisent librement. Voici l’état du jour, en fichiers ouverts.",
+  chapo: "Les données de Sovermap se réutilisent librement, sauf quelques noms d’organisations signalés plus bas.",
   fichiers: "Les fichiers du jour",
   /** While the data is not published by the project's organization (chantier 3): no link, no account's name. */
   sansLiens: "Les liens de téléchargement ne sont pas disponibles pour le moment.",

@@ -1,50 +1,81 @@
-// What the page (Globe.tsx) and its live scene (moteur.ts, dessin.ts) say to each other.
-import type { Jetons } from "@/lib/design/tokens";
+// What the page (Globe.tsx) and its live scene (moteur.ts, rendu.ts, etiquettes.ts) say to each other.
 import type { CarteEcrite, Fil } from "./geo";
+import type { Boite, Cadre, Vue } from "./vue";
 
 export type Etat = { lat: number; lon: number; zoom: number };
 
-/** What the page asks of the scene; the page owns the loop, the pointer and the labels. */
+/** What the page asks of the live scene: it owns its loop and its size, the page owns the pointer. Positions in CSS pixels. */
 export type Scene = {
-  /** Moves the globe on by `dt` seconds and draws it if anything changed (or in any case, with `encore`): true when an image was drawn. */
-  dessiner(t: number, dt: number, encore?: boolean): boolean;
-  taille(largeur: number, hauteur: number, dpr: number): void;
+  /** Turns the globe with the pointer, by so many pixels; `lacher`: the pointer has left it, it goes on for a moment. */
   glisser(dx: number, dy: number): void;
   lacher(): void;
-  /** The country under a pointer position (normalised, -1 to 1): a point or a thread within `tolerance` pixels first, then the land. */
-  trouver(nx: number, ny: number, tolerance?: number): string | null;
-  /** Lights the thread of a country (null: none). */
-  survoler(code: string | null): void;
-  centrer(code: string | null): void;
+  /** Zooms by a factor (more than 1 comes closer); the place under the pointer stays under it. */
+  zoomer(facteur: number, x?: number, y?: number): void;
   recentrer(): void;
-  /** Zooms by a factor (more than 1 comes closer), towards a pointer position when given. */
-  zoomer(facteur: number, nx?: number, ny?: number): void;
-  /** The view (the zoom is its target) and what the labels need to place themselves. */
-  etat(): Etat & { distance: number; aspect: number };
-  /** The greatest zoom: the camera at its nearest (the round window on a region). */
-  zoomMax: number;
-  /** Has nothing been asked of the globe yet (no turn, zoom, flight or recentring)? */
-  enRepos(): boolean;
-  /** Is the scene on the graphics card? No while the browser has taken the card back. */
-  prete(): boolean;
-  /** A small image of the globe as drawn now (a data address), for the next page to show at once. */
+  /** Is this point of the scene on the planet? */
+  surLaTerre(x: number, y: number): boolean;
+  /** The country under the pointer: a point or a thread within `tolerance` pixels first, then the land. */
+  trouver(x: number, y: number, tolerance: number): string | null;
+  /** Lights the thread and the name of a country (null: none). */
+  survoler(code: string | null): void;
+  /** Reads the names of the page again, once they have changed. */
+  remesurer(): void;
+  /** The view; the zoom is the one it goes to. */
+  etat(): Etat;
+  /** A small image of the globe as it is (a data address), for the next page to show at once. */
   instantane(largeurMax: number): string | null;
   liberer(): void;
 };
+
+/** The live scene as the tests read it (`window.__sovermap3d`). */
+export type Mesure = {
+  pret: boolean;
+  /** How many images were drawn, the density of the last one, the frame rates of the moves. */
+  images: number;
+  dpr: number;
+  fps: number[];
+  /** The whole camera, and the names as placed. */
+  vue(): Vue & { zoom: number };
+  noms(): Boite[];
+};
+declare global {
+  interface Window {
+    __sovermap3d?: Mesure;
+    /** Set by the filming script only: a steady quality, whatever the frame rate. */
+    __sovermapQualiteFixe?: boolean;
+  }
+}
+
+/** The names over the globe (etiquettes.ts). */
+export type Etiquettes = {
+  /** Reads the names again: their sizes and the places the stylesheet gives them. */
+  mesurer(): void;
+  /** Places the names for a view, and gives back the boxes of those that are seen. */
+  placer(v: Vue, zoom: number, allume: string | null): Boite[];
+};
+
 export type Options = {
-  canvas: HTMLCanvasElement;
+  boite: HTMLElement;
+  toile: HTMLCanvasElement;
   carte: CarteEcrite;
-  fils: Fil[];
   origine: Fil;
-  jetons: Jetons;
+  fils: readonly Fil[];
+  /** The place of the globe at rest in the box, and whether it stands behind the text (a computer) or under it. */
+  repos: () => Cadre & { large: boolean };
+  etiquettes: Etiquettes;
+  /** The visitor asked for less motion: the globe answers, it never glides. */
   reduit: boolean;
   /** The view of the previous page of the session (the language switch keeps it), or null. */
   reprise: Etat | null;
-  /** The view left the resting one (or a thread was lit): the live lines have taken over from the poster's. */
-  surMouvement?: () => void;
-  /** « Recentrer » has landed on the resting view. */
-  surRetour?: () => void;
+  /** The live scene shows something else than the still image (true), or the browser took the graphics card back (false): the
+      still image then returns. */
+  surImage: (dessinee: boolean) => void;
+  /** The card is not given back: the still image stays for good. */
+  surEchec: () => void;
 };
 
-/** Easing used by the centring. */
-export const adoucir = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+/** Where the inside of a box starts in the window: what is placed in it is counted from there, not from its border. */
+export function coinDe(boite: HTMLElement): { left: number; top: number } {
+  const r = boite.getBoundingClientRect();
+  return { left: r.left + boite.clientLeft, top: r.top + boite.clientTop };
+}

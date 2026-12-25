@@ -34,6 +34,17 @@ export function nomCourt(nom: string): string {
  */
 export const nomUsuel = (nom: string): string => (nom.split(",")[0] ?? nom).trim();
 
+/**
+ * A ministry's official name in three pieces, for a list where they all begin alike: its first words (« Ministère de l' »),
+ * its usual name, and what follows the first comma.
+ */
+export function nomEnMorceaux(nom: string): { avant: string; usuel: string; suite: string } {
+  const avant = /^Ministère (?:de la |de l['’]|des |du |de )/u.exec(nom)?.[0] ?? "";
+  const virgule = nom.indexOf(",");
+  const fin = virgule < 0 ? nom.length : virgule;
+  return { avant, usuel: nom.slice(avant.length, fin), suite: nom.slice(fin) };
+}
+
 /** A ministry's address: its name without accents, apostrophes or spaces (« ministere-de-la-culture »), 90 characters. */
 export function slugMinistere(nom: string): string {
   const s = nom
@@ -74,11 +85,25 @@ export function lireMinisteres(valeur: unknown): Ministere[] | null {
 }
 
 /** A domain as a ministry's page shows it: the company that serves its web name, the category of that company's seat. */
-export type DomaineServi = { domaine: string; societe: string | null; categorie: Categorie; motif?: Motif | null };
+export type DomaineServi = {
+  domaine: string;
+  societe: string | null;
+  categorie: Categorie;
+  motif?: Motif | null;
+  /** The two measures of the day do not name the same operator: it is not settled. */
+  desaccord?: true;
+};
 /** Why a domain has no category, said apart in the words of the Radiographie. */
 export type Motif = "mere-non-trouvee" | "exploitant-inconnu" | "ne-repond-pas";
 export type Ligne = Categorie | Motif;
-export type Groupe = { societe: string | null; nom: string | null; categorie: Categorie; domaines: string[] };
+export type Groupe = {
+  societe: string | null;
+  nom: string | null;
+  categorie: Categorie;
+  domaines: string[];
+  /** No known operator because none of its sites answered that day: another thing than an unknown operator. */
+  muets?: boolean;
+};
 
 /**
  * The domains grouped by the company that serves their web name (the one that delivers it when a CDN does, otherwise
@@ -86,6 +111,7 @@ export type Groupe = { societe: string | null; nom: string | null; categorie: Ca
  */
 export function groupesDe(domaines: readonly DomaineServi[], societes: IndexSocietes): Groupe[] {
   const parSociete = new Map<string | null, Groupe>();
+  const sansSociete: DomaineServi[] = [];
   for (const d of domaines) {
     const cle = d.societe !== null && societes.has(d.societe) ? d.societe : null;
     const g = parSociete.get(cle) ?? {
@@ -96,7 +122,10 @@ export function groupesDe(domaines: readonly DomaineServi[], societes: IndexSoci
     };
     g.domaines.push(d.domaine);
     parSociete.set(cle, g);
+    if (cle === null) sansSociete.push(d);
   }
+  const inconnu = parSociete.get(null);
+  if (inconnu !== undefined && sansSociete.every((d) => d.motif === "ne-repond-pas")) inconnu.muets = true;
   const ordre = new Intl.Collator("fr", { sensitivity: "base", numeric: true });
   return [...parSociete.values()]
     .map((g) => ({ ...g, domaines: [...g.domaines].sort() }))
@@ -104,7 +133,13 @@ export function groupesDe(domaines: readonly DomaineServi[], societes: IndexSoci
 }
 
 /** A row of « who serves its sites »: one operator, its seat and its number of sites. */
-export type Rang = { societe: string | null; nom: string | null; categorie: Categorie; sites: number };
+export type Rang = {
+  societe: string | null;
+  nom: string | null;
+  categorie: Categorie;
+  sites: number;
+  muets?: boolean;
+};
 
 /** How many operators the table names before it adds the others up in one line. */
 export const RANGS_MONTRES = 10;
@@ -120,7 +155,13 @@ export function rangsDesExploitants(groupes: readonly Groupe[]): {
 } {
   const ordre = new Intl.Collator("fr", { sensitivity: "base", numeric: true });
   const tous = groupes
-    .map((g): Rang => ({ societe: g.societe, nom: g.nom, categorie: g.categorie, sites: g.domaines.length }))
+    .map((g): Rang => ({
+      societe: g.societe,
+      nom: g.nom,
+      categorie: g.categorie,
+      sites: g.domaines.length,
+      ...(g.muets === true ? { muets: true } : {}),
+    }))
     .sort((a, b) => b.sites - a.sites || (a.nom === null ? 1 : b.nom === null ? -1 : ordre.compare(a.nom, b.nom)));
   const coupe = tous.length <= RANGS_MONTRES + 1 ? tous.length : RANGS_MONTRES;
   const reste = tous.slice(coupe);
@@ -167,4 +208,26 @@ export function parCategorie(domaines: readonly DomaineServi[]): [Ligne, number]
     domaines.filter((d) => (d.motif ?? d.categorie) === ligne).length,
     rang,
   ]).flatMap(([ligne, n, rang]) => (rang < 4 || n > 0 ? [[ligne, n] as [Ligne, number]] : []));
+}
+
+/** The columns of the ministries' table after its total, in their order. */
+export const PARTS = ["horsUE", "france", "resteUE", "inconnu", "sansReponse"] as const;
+export type Part = (typeof PARTS)[number];
+
+const PART_DE: Readonly<Record<Ligne, Part>> = {
+  France: "france",
+  "UE hors France": "resteUE",
+  "Europe hors UE": "horsUE",
+  "hors d'Europe": "horsUE",
+  "mere-non-trouvee": "inconnu",
+  "exploitant-inconnu": "inconnu",
+  "non déterminé": "inconnu",
+  "ne-repond-pas": "sansReponse",
+};
+
+/** The split of a ministry's page (parCategorie), its lines added up into the columns of the ministries' table. */
+export function parPart(domaines: readonly DomaineServi[]): Record<Part, number> {
+  const parts: Record<Part, number> = { horsUE: 0, france: 0, resteUE: 0, inconnu: 0, sansReponse: 0 };
+  for (const [ligne, n] of parCategorie(domaines)) parts[PART_DE[ligne]] += n;
+  return parts;
 }

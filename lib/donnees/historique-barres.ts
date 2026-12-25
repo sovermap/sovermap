@@ -1,52 +1,79 @@
-// The bars of the figure's history: one bar for each comparable day, all of them on one scale that starts at
-// zero, with no axis. Pure, shared by the server's drawing and by its tests.
-import { joursEntre, type JourPublie } from "./historique";
+// The bars of the figure's history: one thin bar for each comparable day, all of them on one scale that starts at zero.
+// Pure, shared by the server's drawing and by its tests.
+import { type EffetDesPreuves, EFFET_MIN, joursEntre, type JourPublie } from "./historique";
 
 /** At most this many calendar days are drawn, the last ones. */
 export const FENETRE_BARRES = 60;
-/** The drawing's own unit: 100 wide, 40 high; the tallest bar fills the height. */
-export const LARGEUR = 100;
-export const HAUTEUR = 40;
-/** A bar is never wider than this (a short history does not make fat bars). */
-export const LARGEUR_MAX_BARRE = 4;
 
-/** One bar: where it stands, and how tall (never taller than the box). */
+/** One bar: its place in the calendar (0 for the first day drawn), and its height in percent of the drawing. */
 export type Barre = {
   date: string;
   valeur: number;
-  x: number;
-  largeur: number;
+  place: number;
   hauteur: number;
   /** The day was replayed with the rules of today. */
   rejoue?: true;
+  /** The proofs moved the figure that day: how high the day before stands, and whether they made it rise. */
+  cran?: { hauteur: number; monte: boolean };
 };
 
+/** The proofs' part of a day's move, on the days shown: from how much to how much, once told apart from the rules'. */
+export type EffetMontre = EffetDesPreuves & { avantMontre: number; apresMontre: number; compte: boolean };
+
+const arrondi = (n: number) => Math.round(n * 100) / 100;
+
 /**
- * The bars of the last days of a series (in date order). The first bar starts at the left edge and the last one ends at
- * the right edge, so that the figure written at each end is above its bar; the days between stand in proportion to the
- * calendar. A calendar day without a comparable figure has no bar and no mark: its place stays empty, so the time is
- * never squeezed and a missing day is never filled. The scale starts at zero (a bar's height is its figure over the
- * tallest figure of the window), so a small gap between two days stays small.
+ * What the proofs did, read on the days shown beside it. The sentence gives the figures published at the time; a day replayed
+ * since stands at another height. What the replay already gives the day before is the work of the new rules, not of the
+ * proofs of that day: it is taken off, and the day counts (`compte`) only when the proofs that remain still make half of the
+ * move shown. A day whose neighbour is not shown says nothing.
  */
-export function barresDe(jours: readonly JourPublie[]): Barre[] {
+export function effetsMontres(
+  jours: readonly JourPublie[],
+  effets: readonly EffetDesPreuves[],
+): Map<string, EffetMontre> {
+  const montres = new Map<string, EffetMontre>();
+  for (const e of effets) {
+    const i = jours.findIndex((j) => j.date === e.date);
+    const [jour, veille] = [jours[i], jours[i - 1]];
+    if (jour === undefined || veille === undefined) continue;
+    const [avantMontre, apresMontre] = [veille.chiffreTitre.auMoinsPourcent, jour.chiffreTitre.auMoinsPourcent];
+    const points = ((e.apres > e.avant ? 100 : -100) * e.sites) / Math.max(1, jour.chiffreTitre.domaines);
+    const preuves = points - (avantMontre - e.avant) + (apresMontre - e.apres);
+    const ecart = arrondi(apresMontre - avantMontre);
+    const compte = Math.abs(ecart) >= EFFET_MIN && preuves / ecart >= 0.5;
+    montres.set(e.date, { ...e, avantMontre, apresMontre, compte });
+  }
+  return montres;
+}
+
+/**
+ * The bars of the last days of a series (in date order), at equal steps of the calendar. A calendar day without a
+ * comparable figure has no bar: its place stays empty, so the time is never squeezed and a missing day is never filled.
+ * The scale starts at zero (a bar's height is its figure over the tallest one of the window), so a small gap between two
+ * days stays small.
+ */
+export function barresDe(jours: readonly JourPublie[], effets: readonly EffetDesPreuves[] = []): Barre[] {
   const dernier = jours[jours.length - 1];
   if (dernier === undefined) return [];
   const visibles = jours.filter((j) => joursEntre(j.date, dernier.date) < FENETRE_BARRES);
   const premier = visibles[0] ?? dernier;
-  const etendue = joursEntre(premier.date, dernier.date);
   const haut = Math.max(...visibles.map((j) => j.chiffreTitre.auMoinsPourcent));
-  const largeur = Math.min(LARGEUR_MAX_BARRE, (LARGEUR / (etendue + 1)) * 0.7);
-  const arrondi = (n: number) => Math.round(n * 100) / 100;
-  return visibles.map((j) => ({
-    date: j.date,
-    valeur: j.chiffreTitre.auMoinsPourcent,
-    x: arrondi(
-      etendue === 0 ? (LARGEUR - largeur) / 2 : (joursEntre(premier.date, j.date) / etendue) * (LARGEUR - largeur),
-    ),
-    largeur: arrondi(largeur),
-    hauteur: haut <= 0 ? 0 : arrondi((j.chiffreTitre.auMoinsPourcent / haut) * HAUTEUR),
-    ...(j.rejoue === true ? { rejoue: true as const } : {}),
-  }));
+  const hauteur = (v: number) => (haut <= 0 ? 0 : arrondi((v / haut) * 100));
+  const montres = effetsMontres(visibles, effets);
+  return visibles.map((j) => {
+    const e = montres.get(j.date);
+    return {
+      date: j.date,
+      valeur: j.chiffreTitre.auMoinsPourcent,
+      place: joursEntre(premier.date, j.date),
+      hauteur: hauteur(j.chiffreTitre.auMoinsPourcent),
+      ...(j.rejoue === true ? { rejoue: true as const } : {}),
+      ...(e?.compte === true
+        ? { cran: { hauteur: hauteur(e.avantMontre), monte: e.apresMontre > e.avantMontre } }
+        : {}),
+    };
+  });
 }
 
 /**
@@ -61,18 +88,26 @@ export function graduationsDe(haut: number): number[] {
   return valeurs;
 }
 
-/** A date written under the bars: where its bar's middle stands, in percent; the ends hug the edges of the drawing. */
-export type Repere = { date: string; position: number; bord: "debut" | "milieu" | "fin" };
+/** A date written under the bars: its place in the calendar; `large`: only where the screen is wide enough for all. */
+export type Repere = { date: string; place: number; large: boolean };
 
-/** At most this many bars each carry their date; beyond, the first, the middle and the last only. */
-export const REPERES_TOUS = 6;
+/** At most this many steps between the dates written; on a phone, every other one beyond four. */
+const PAS_ECRITS = 7;
+const PAS_ECRITS_TELEPHONE = 4;
 
+/** The dates written under the bars, at equal steps counted back from the last day, whose own is always written. */
 export function reperesDe(barres: readonly Barre[]): Repere[] {
-  const n = barres.length;
-  const gardes = barres.filter((_, i) => n <= REPERES_TOUS || i === 0 || i === n - 1 || i === Math.floor(n / 2));
-  return gardes.map((b, i): Repere => {
-    const position = Math.round(((b.x + b.largeur / 2) / LARGEUR) * 10000) / 100;
-    const bord = gardes.length === 1 ? "milieu" : i === 0 ? "debut" : i === gardes.length - 1 ? "fin" : "milieu";
-    return { date: b.date, position: bord === "debut" ? 0 : position, bord };
-  });
+  const dernier = barres[barres.length - 1];
+  if (dernier === undefined) return [];
+  const pas = [1, 2, 3, 5, 7].find((p) => dernier.place / p <= PAS_ECRITS) ?? 10;
+  const reperes: Repere[] = [];
+  for (let place = dernier.place, rang = 0; place >= 0; place -= pas, rang++) {
+    const date = new Date(Date.parse(`${dernier.date}T00:00:00Z`) - (dernier.place - place) * 86_400_000);
+    reperes.unshift({
+      date: date.toISOString().slice(0, 10),
+      place,
+      large: rang % 2 === 1 && dernier.place / pas > PAS_ECRITS_TELEPHONE,
+    });
+  }
+  return reperes;
 }

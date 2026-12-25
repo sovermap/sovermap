@@ -63,7 +63,7 @@ C : conforme ; NA : sans objet.
 
 | Critère | Résultat | Preuve |
 |---|---|---|
-| 3.1 Information pas donnée par la seule couleur | C | La catégorie « hors UE » est écrite en texte (colonne du pays du siège) ; le tableau des exploitants écrit le siège de chacun. |
+| 3.1 Information pas donnée par la seule couleur | C | Chaque liste écrit le siège en mots : « hors de l’Union », « dans l’Union » (`tests/sieges.test.ts`). |
 | 3.2 Contraste du texte | C | 4,5:1 au moins, mesuré. |
 | 3.3 Contraste des composants et des graphiques | C | 3:1 au moins, mesuré, dont le globe rendu (14,37:1 contre la page). |
 
@@ -76,7 +76,7 @@ C : conforme ; NA : sans objet.
 | 4.9 Alternative pertinente | C | Les mêmes chiffres. |
 | 4.10 Son déclenché automatiquement | NA | Aucun son. |
 | 4.11 Média temporel contrôlable | NA | Aucun. |
-| 4.12 Média non temporel contrôlable au clavier | C | Les boutons « Recentrer » et « Explorer le globe » ; le tableau des pays pour le reste. |
+| 4.12 Média non temporel contrôlable au clavier | C | Flèches, « + », « − » et « Recentrer » ; chaque nom de pays affiché est un lien ; le tableau des pays pour le reste. |
 | 4.13 Compatible avec les technologies d’assistance | C | Le globe a son nom ; son équivalent est en texte. |
 
 ### 5. Tableaux
@@ -195,7 +195,7 @@ C : conforme ; NA : sans objet.
 | 13.5 Contenu cryptique | NA | Aucun. |
 | 13.6 Alternative d’un contenu cryptique | NA | Aucun. |
 | 13.7 Flashs | C | Aucun. |
-| 13.8 Contenu en mouvement contrôlable | C | « Explorer le globe » arrête la rotation et « Terminer l’exploration » la relance ; le tableau des pays donne tout sans mouvement ; le mouvement réduit fige le globe. |
+| 13.8 Contenu en mouvement contrôlable | C | Au repos, rien ne bouge : le globe ne tourne que sous la main ou au clavier. Le tableau des pays donne tout sans mouvement. |
 | 13.9 Orientation | C | Portrait et paysage. |
 | 13.10 Gestes complexes | C | Glisser sur le globe : ses boutons et son tableau font la même chose. |
 | 13.11 Actions déclenchées au relâchement | C | Des clics et des touches. |

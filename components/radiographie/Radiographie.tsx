@@ -4,8 +4,6 @@ import { Lien } from "@/components/texte/Lien";
 import { Texte } from "@/components/texte/Texte";
 import { Valeur } from "@/components/texte/Valeur";
 import { niveauMin, type Raison } from "@/pipeline/types";
-import { Chaine, type Etape } from "./Chaine";
-import { CoucheLue } from "./CoucheLue";
 import { Verifier } from "./Verifier";
 import {
   type Categorie,
@@ -20,12 +18,14 @@ import {
   type SocieteVue,
   type SourcesRadiographie,
 } from "@/lib/donnees/radiographie";
+import { niveauDuSiege } from "@/lib/donnees/fil";
 import { slugMinistere } from "@/lib/donnees/ministeres";
 import { slugDuCode } from "@/lib/donnees/pays";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Dictionnaire, type Langue } from "@/lib/i18n/langue";
 import { nomAffiche } from "@/lib/i18n/noms";
+import { point } from "@/lib/i18n/reponses";
 
 export type Mode = "simple" | "expert";
 
@@ -253,405 +253,333 @@ export function VueRadiographie({
     so,
     mere: so.mere,
     jusquALaMere: niveauMin(...exploitants.flatMap((e) => (e.societe?.cle === so.cle ? [e.niveau] : []))),
+    duSiege: niveauMin(...exploitants.flatMap((e) => (e.societe?.cle === so.cle ? [niveauDuSiege(e, so)] : []))),
   }));
   const niveauDesExploitants = niveauCommun(exploitants.map((e) => e.niveauSociete));
   const niveauDesMeres = niveauCommun(meres.map(({ mere, jusquALaMere }) => (mere === null ? null : jusquALaMere)));
-  // The chain, from the site to the country of a seat (its forms: Chaine.tsx): each company's retained seat, the farther
-  // of its own and its ultimate parent's, as the collection published it.
-  const paysRetenus = [...new Set(lesSocietes.flatMap((so) => (so.paysRetenu === null ? [] : [pays(so.paysRetenu)])))];
-  // The countries of the companies whose parent was not found: shown, never ranked (D.7, method 0.4).
-  const paysSansMere = [
-    ...new Set(lesSocietes.flatMap((so) => (so.categorie === "non déterminé" ? [pays(so.pays)] : []))),
-  ];
   // Two measurements that disagree conclude nothing, and nothing takes the accent.
   const conclue = web !== null && web.niveau !== "non déterminé";
-  const etapes: Etape[] = [
-    { couche: 1, libelle: t.site, valeur: r.nomWeb, brute: true, horsUE: null },
-    {
-      couche: 2,
-      libelle: t.serveurs.titre,
-      valeur: t.liste(societesDesHotes(r.serveurs.hotes).map((x) => nomAffiche(x.nom, langue))) || t.nonDetermine,
-      brute: false,
-      horsUE: null,
-    },
-    {
-      couche: 4,
-      libelle: t.reseau.titre,
-      valeur: t.liste([...new Set((web?.reseaux ?? []).map((x) => `AS${x.as}`))]) || t.nonDetermine,
-      brute: true,
-      horsUE: null,
-    },
-    {
-      couche: 5,
-      libelle: t.exploitant.titre,
-      valeur: t.liste(lesSocietes.map((x) => nomAffiche(x.nom, langue))) || t.nonDetermine,
-      brute: false,
-      horsUE: null,
-    },
-    {
-      couche: 6,
-      libelle: t.mere.titre,
-      valeur:
-        t.liste(
-          // The operator has just been named: the chain never names it again as its own parent, and leaves the day of a
-          // search to the layer.
-          meres.map(({ mere }) =>
-            mere === null
-              ? t.mere.nonTrouvee(null)
-              : mere === "sommet"
-                ? t.mere.aucune
-                : mere.nom === null
-                  ? t.mere.nomNonPublie
-                  : nomAffiche(mere.nom, langue),
-          ),
-        ) || t.nonDetermine,
-      brute: false,
-      horsUE: null,
-    },
-    {
-      couche: 7,
-      libelle: t.pays.titre,
-      valeur:
-        web === null
-          ? t.nonDetermine
-          : paysRetenus.length > 0
-            ? t.pays.valeur(t.liste(paysRetenus), categorie(web.categorie))
-            : paysSansMere.length > 0
-              ? t.pays.valeurSansMere(t.liste(paysSansMere))
-              : categorie(web.categorie),
-      brute: false,
-      // The collection's verdict: the company that serves the site, or its parent, outside the EU.
-      horsUE: conclue ? web.horsUE : null,
-    },
-  ];
+  // The site's level is the best of its proofs. Beside a seat that is less well proven, each seat says its own.
+  const chaqueSiege = conclue && meres.length > 1 && meres.some(({ duSiege }) => duSiege !== web.niveau);
   return (
-    <div className="radiographie">
-      <nav className="radiographie-modes" aria-label={t.modes.libelle}>
-        {/* The page's two clean addresses (G.9): the simple view has no query, any other would answer a 308. */}
-        <Lien
-          href={chemin(langue, `/radiographie/${r.domaine}`)}
-          aria-current={expert ? undefined : "page"}
-          defiler={false}
-        >
-          {t.modes.simple}
-        </Lien>
-        <Lien
-          href={chemin(langue, `/radiographie/${r.domaine}?mode=expert`)}
-          rel="nofollow"
-          aria-current={expert ? "page" : undefined}
-          defiler={false}
-        >
-          {t.modes.expert}
-        </Lien>
-      </nav>
-      <div className="radiographie-colonnes">
-        <section className="radiographie-couches" aria-labelledby="titre-couches">
-          <h2 id="titre-couches" className="etiquette-capitales">
-            {t.couches}
-          </h2>
-          {web?.partiel ? <p className="releve-note">{t.partiel}</p> : null}
-          <ol className="couches">
-            <Couche
-              m={mots}
-              numero={1}
-              titre={t.domaine.titre}
-              source={t.listeLongue(
-                [...provenances(web?.provenances ?? [], s.dila)].map(([source, dates]) =>
-                  t.domaine.copies(t.domaine.provenances[source], dates.map(date)),
+    <>
+      <section className="releve" aria-labelledby="titre-couches">
+        <h2 id="titre-couches">{t.couches}</h2>
+        <nav className="radiographie-modes" aria-label={t.modes.libelle}>
+          {/* The page's two clean addresses: the simple view has no query, any other would answer a 308. */}
+          <Lien
+            href={chemin(langue, `/radiographie/${r.domaine}`)}
+            aria-current={expert ? undefined : "page"}
+            defiler={false}
+          >
+            {t.modes.simple}
+          </Lien>
+          <Lien
+            href={chemin(langue, `/radiographie/${r.domaine}?mode=expert`)}
+            rel="nofollow"
+            aria-current={expert ? "page" : undefined}
+            defiler={false}
+          >
+            {t.modes.expert}
+          </Lien>
+        </nav>
+        {web?.partiel ? <p className="releve-note">{t.partiel}</p> : null}
+        <ol className="couches">
+          <Couche
+            m={mots}
+            numero={1}
+            titre={t.domaine.titre}
+            source={t.listeLongue(
+              [...provenances(web?.provenances ?? [], s.dila)].map(([source, dates]) =>
+                t.domaine.copies(t.domaine.provenances[source], dates.map(date)),
+              ),
+            )}
+            date={null}
+            niveau={null}
+          >
+            <p className="valeur">
+              <Valeur texte={r.domaine} />
+            </p>
+            <p>
+              {t.avecRaisons(
+                r.perimetre === "État" ? t.domaine.etat : t.domaine.horsEtat,
+                r.raisons.map((x) =>
+                  x in t.domaine.raisons ? t.domaine.raisons[x as keyof typeof t.domaine.raisons] : x,
                 ),
               )}
-              date={null}
-              niveau={null}
-            >
-              <p className="valeur">
-                <Valeur texte={r.domaine} />
-              </p>
+            </p>
+            {r.ministeres.length > 0 ? (
+              <ul className="couche-liste">
+                {r.ministeres.map((m) => (
+                  <li key={m}>
+                    {/^[0-9a-f-]{36}$/.test(m) ? (
+                      m
+                    ) : (
+                      <Lien
+                        href={chemin(langue, `/ministeres/${slugs.get(m) ?? slugMinistere(m)}`)}
+                        lang={langueDesDonnees(langue)}
+                      >
+                        {m}
+                      </Lien>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {expert ? <p className="valeur">{t.champ(t.domaine.nomWeb, r.nomWeb)}</p> : null}
+            {expert && r.autresNoms > 0 ? <p>{t.domaine.autresNoms(r.autresNoms)}</p> : null}
+          </Couche>
+          <Couche
+            m={mots}
+            numero={2}
+            titre={t.serveurs.titre}
+            source={t.serveurs.source}
+            date={dates.domaine}
+            niveau={r.serveurs.niveau}
+          >
+            <p>{t.serveurs.valeur(r.serveurs.ns.length)}</p>
+            <Societes liste={societesDesHotes(r.serveurs.hotes)} m={mots} />
+            {expert ? <Valeurs valeurs={r.serveurs.ns} /> : null}
+            <RaisonNote raison={r.serveurs.raison} m={mots} />
+            {r.serveurs.dnssec === null ? null : (
               <p>
-                {t.avecRaisons(
-                  r.perimetre === "État" ? t.domaine.etat : t.domaine.horsEtat,
-                  r.raisons.map((x) =>
-                    x in t.domaine.raisons ? t.domaine.raisons[x as keyof typeof t.domaine.raisons] : x,
-                  ),
-                )}
+                {r.serveurs.dnssec ? t.serveurs.dnssecOui : t.serveurs.dnssecNon}{" "}
+                <Lien href={chemin(langue, "/questions-frequentes#glossaire")}>
+                  <Texte texte={t.serveurs.dnssecLien} />
+                </Lien>
               </p>
-              {r.ministeres.length > 0 ? (
-                <ul className="couche-liste">
-                  {r.ministeres.map((m) => (
-                    <li key={m}>
-                      {/^[0-9a-f-]{36}$/.test(m) ? (
-                        m
-                      ) : (
-                        <Lien
-                          href={chemin(langue, `/ministeres/${slugs.get(m) ?? slugMinistere(m)}`)}
-                          lang={langueDesDonnees(langue)}
-                        >
-                          {m}
-                        </Lien>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              {expert ? <p className="valeur">{t.champ(t.domaine.nomWeb, r.nomWeb)}</p> : null}
-              {expert && r.autresNoms > 0 ? <p>{t.domaine.autresNoms(r.autresNoms)}</p> : null}
-            </Couche>
-            <Couche
-              m={mots}
-              numero={2}
-              titre={t.serveurs.titre}
-              source={t.serveurs.source}
-              date={dates.domaine}
-              niveau={r.serveurs.niveau}
-            >
-              <p>{t.serveurs.valeur(r.serveurs.ns.length)}</p>
-              <Societes liste={societesDesHotes(r.serveurs.hotes)} m={mots} />
-              {expert ? <Valeurs valeurs={r.serveurs.ns} /> : null}
-              <RaisonNote raison={r.serveurs.raison} m={mots} />
-              {r.serveurs.dnssec === null ? null : (
-                <p>
-                  {r.serveurs.dnssec ? t.serveurs.dnssecOui : t.serveurs.dnssecNon}{" "}
-                  <Lien href={chemin(langue, "/questions-frequentes#glossaire")}>{t.serveurs.dnssecLien}</Lien>
-                </p>
-              )}
-            </Couche>
-            <Couche
-              m={mots}
-              numero={3}
-              titre={t.adresses.titre}
-              source={t.adresses.source}
-              date={dates.nom}
-              niveau={web === null ? null : niveauAdresses(web)}
-            >
-              {web === null ? (
-                <p>{t.nonDetermine}</p>
-              ) : (
-                <>
-                  <p>{etatAdresses(web, t, expert)}</p>
-                  {web.familleEnEchec === null ? null : <p>{t.adresses.familleEnEchec(web.familleEnEchec)}</p>}
-                  {web.controle === null ? null : (
+            )}
+          </Couche>
+          <Couche
+            m={mots}
+            numero={3}
+            titre={t.adresses.titre}
+            source={t.adresses.source}
+            date={dates.nom}
+            niveau={web === null ? null : niveauAdresses(web)}
+          >
+            {web === null ? (
+              <p>{t.nonDetermine}</p>
+            ) : (
+              <>
+                <p>{etatAdresses(web, t, expert)}</p>
+                {web.familleEnEchec === null ? null : <p>{t.adresses.familleEnEchec(web.familleEnEchec)}</p>}
+                {web.controle === null ? null : (
+                  <p>
+                    {t.adresses.controle(
+                      web.controle.resolveur in t.resolveurs
+                        ? t.resolveurs[web.controle.resolveur as keyof typeof t.resolveurs]
+                        : web.controle.resolveur,
+                      web.controle.accord,
+                    )}
+                  </p>
+                )}
+                {expert && web.cname.length > 0 ? (
+                  <>
+                    <p>{t.adresses.cname}</p>
+                    <Valeurs valeurs={web.cname} />
+                  </>
+                ) : null}
+                {expert && web.reseaux.some((x) => x.plage !== null) ? (
+                  <>
+                    <p>{t.adresses.plages}</p>
+                    <Valeurs valeurs={web.reseaux.flatMap((x) => (x.plage === null ? [] : [plage(x.plage, t)]))} />
+                  </>
+                ) : null}
+              </>
+            )}
+          </Couche>
+          <Couche m={mots} numero={4} titre={t.reseau.titre} source={t.reseau.source} date={s.ris} niveau={null}>
+            {web === null || web.reseaux.length === 0 ? (
+              <p>{t.reseau.aucun}</p>
+            ) : (
+              <ul className="couche-liste">
+                {[...new Map(web.reseaux.map((x) => [x.as, x])).values()].map((x) => (
+                  <li key={x.as}>
+                    <span className="valeur">{t.as(x.as)}</span>
+                    {x.titulaire === null ? null : `\u00a0· ${x.titulaire}`}
+                    {expert && x.pays !== null ? (
+                      <p className="releve-note">{t.reseau.enregistre(pays(x.pays))}</p>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Couche>
+          <Couche
+            m={mots}
+            numero={5}
+            titre={t.exploitant.titre}
+            source={t.exploitant.source}
+            lien={chemin(langue, "/methode")}
+            date={null}
+            niveau={niveauDesExploitants}
+          >
+            {exploitants.length === 0 ? (
+              <p>{t.exploitant.aucune}</p>
+            ) : (
+              <ul className="couche-liste">
+                {exploitants.map((e, i) => (
+                  <li key={`${e.role}-${e.societe?.cle ?? i}`}>
                     <p>
-                      {t.adresses.controle(
-                        web.controle.resolveur in t.resolveurs
-                          ? t.resolveurs[web.controle.resolveur as keyof typeof t.resolveurs]
-                          : web.controle.resolveur,
-                        web.controle.accord,
+                      {t.exploitant.role[e.role]}{" "}
+                      {e.societe === null ? (
+                        t.exploitant.sansSociete
+                      ) : (
+                        <LienSociete langue={langue} cle={e.societe.cle}>
+                          <Texte texte={t.societe(nomAffiche(e.societe.nom, langue), pays(e.societe.pays))} />
+                        </LienSociete>
                       )}
                     </p>
-                  )}
-                  {expert && web.cname.length > 0 ? (
-                    <>
-                      <p>{t.adresses.cname}</p>
-                      <Valeurs valeurs={web.cname} />
-                    </>
-                  ) : null}
-                  {expert && web.reseaux.some((x) => x.plage !== null) ? (
-                    <>
-                      <p>{t.adresses.plages}</p>
-                      <Valeurs valeurs={web.reseaux.flatMap((x) => (x.plage === null ? [] : [plage(x.plage, t)]))} />
-                    </>
-                  ) : null}
-                </>
-              )}
-            </Couche>
-            <Couche m={mots} numero={4} titre={t.reseau.titre} source={t.reseau.source} date={s.ris} niveau={null}>
-              {web === null || web.reseaux.length === 0 ? (
-                <p>{t.reseau.aucun}</p>
-              ) : (
-                <ul className="couche-liste">
-                  {[...new Map(web.reseaux.map((x) => [x.as, x])).values()].map((x) => (
-                    <li key={x.as}>
-                      <span className="valeur">{t.as(x.as)}</span>
-                      {x.titulaire === null ? null : `\u00a0· ${x.titulaire}`}
-                      {expert && x.pays !== null ? (
-                        <p className="releve-note">{t.reseau.enregistre(pays(x.pays))}</p>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Couche>
-            <Couche
-              m={mots}
-              numero={5}
-              titre={t.exploitant.titre}
-              source={t.exploitant.source}
-              lien={chemin(langue, "/methode")}
-              date={null}
-              niveau={niveauDesExploitants}
-            >
-              {exploitants.length === 0 ? (
-                <p>{t.exploitant.aucune}</p>
-              ) : (
-                <ul className="couche-liste">
-                  {exploitants.map((e, i) => (
-                    <li key={`${e.role}-${e.societe?.cle ?? i}`}>
-                      <p>
-                        {t.exploitant.role[e.role]}{" "}
-                        {e.societe === null ? (
-                          t.exploitant.sansSociete
-                        ) : (
-                          <LienSociete langue={langue} cle={e.societe.cle}>
-                            <Texte texte={t.societe(nomAffiche(e.societe.nom, langue), pays(e.societe.pays))} />
-                          </LienSociete>
-                        )}
+                    {niveauDesExploitants === null ? (
+                      <p className="releve-note">{t.champ(t.niveau, niveau(e.niveauSociete))}</p>
+                    ) : null}
+                    {/* The evidence is the collection's own words (« plage … de la liste officielle »). */}
+                    {expert ? (
+                      <p className="releve-note">
+                        <AvecValeurFrancaise
+                          langue={langue}
+                          phrase={(preuve) => t.champ(t.exploitant.preuve, preuve)}
+                          valeur={e.preuve}
+                        />
                       </p>
-                      {niveauDesExploitants === null ? (
-                        <p className="releve-note">{t.champ(t.niveau, niveau(e.niveauSociete))}</p>
-                      ) : null}
-                      {/* The evidence is the collection's own words (« plage … de la liste officielle »). */}
-                      {expert ? (
-                        <p className="releve-note">
-                          <AvecValeurFrancaise
-                            langue={langue}
-                            phrase={(preuve) => t.champ(t.exploitant.preuve, preuve)}
-                            valeur={e.preuve}
-                          />
-                        </p>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Couche>
-            <Couche
-              m={mots}
-              numero={6}
-              titre={t.mere.titre}
-              source={t.exploitant.source}
-              lien={chemin(langue, "/methode")}
-              date={null}
-              niveau={niveauDesMeres}
-            >
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Couche>
+          <Couche
+            m={mots}
+            numero={6}
+            titre={t.mere.titre}
+            source={t.exploitant.source}
+            lien={chemin(langue, "/methode")}
+            date={null}
+            niveau={niveauDesMeres}
+          >
+            {meres.length === 0 ? (
+              <p>{t.nonDetermine}</p>
+            ) : (
+              <ul className="couche-liste">
+                {meres.map(({ so, mere, jusquALaMere }) => (
+                  <li key={so.cle}>
+                    {mere === null ? (
+                      majuscule(t.mere.nonTrouvee(so.mereCherchee === null ? null : date(so.mereCherchee)))
+                    ) : mere === "sommet" ? (
+                      <LienSociete langue={langue} cle={so.cle}>
+                        {so.nature === null
+                          ? t.mere.sommet(nomAffiche(so.nom, langue))
+                          : t.mere.nature(nomAffiche(so.nom, langue), dictionnaire(langue).reponses.natures[so.nature])}
+                      </LienSociete>
+                    ) : mere.page && mere.nom !== null ? (
+                      <LienSociete langue={langue} cle={mere.cle}>
+                        <Texte texte={t.societe(nomAffiche(mere.nom, langue), pays(mere.pays))} />
+                      </LienSociete>
+                    ) : (
+                      <Texte
+                        texte={t.societe(
+                          mere.nom === null ? t.mere.nomNonPublie : nomAffiche(mere.nom, langue),
+                          pays(mere.pays),
+                        )}
+                      />
+                    )}
+                    {mere === null || niveauDesMeres !== null ? null : (
+                      <p className="releve-note">{t.champ(t.niveau, niveau(jusquALaMere))}</p>
+                    )}
+                    {expert && so.maillons.length > 0 ? (
+                      <p className="releve-note">
+                        <Texte
+                          texte={point(t.mere.chaine([so, ...so.maillons].map((x) => nomAffiche(x.nom, langue))))}
+                        />
+                      </p>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Couche>
+          <Couche
+            m={mots}
+            numero={7}
+            titre={t.pays.titre}
+            source={t.exploitant.source}
+            lien={chemin(langue, "/methode")}
+            date={null}
+            niveau={chaqueSiege ? null : (web?.niveau ?? null)}
+          >
+            <>
               {meres.length === 0 ? (
-                <p>{t.nonDetermine}</p>
+                <p>{web === null ? t.nonDetermine : categorie(web.categorie)}</p>
               ) : (
                 <ul className="couche-liste">
-                  {meres.map(({ so, mere, jusquALaMere }) => (
-                    <li key={so.cle}>
-                      {mere === null ? (
-                        majuscule(t.mere.nonTrouvee(so.mereCherchee === null ? null : date(so.mereCherchee)))
-                      ) : mere === "sommet" ? (
-                        <LienSociete langue={langue} cle={so.cle}>
-                          {so.nature === null
-                            ? t.mere.sommet(nomAffiche(so.nom, langue))
-                            : t.mere.nature(
-                                nomAffiche(so.nom, langue),
-                                dictionnaire(langue).reponses.natures[so.nature],
-                              )}
-                        </LienSociete>
-                      ) : mere.page && mere.nom !== null ? (
-                        <LienSociete langue={langue} cle={mere.cle}>
-                          <Texte texte={t.societe(nomAffiche(mere.nom, langue), pays(mere.pays))} />
-                        </LienSociete>
-                      ) : (
+                  {meres.map(({ so, mere, duSiege }) => (
+                    <li key={so.cle} className={conclue && estHorsUE(so.categorie) ? "hors-ue" : undefined}>
+                      {/* The retained seat (the farther of the company's and its parent's), then both seats
+                        when they differ, or the parent left undetermined. */}
+                      {so.categorie === "non déterminé" ? (
                         <Texte
-                          texte={t.societe(
-                            mere.nom === null ? t.mere.nomNonPublie : nomAffiche(mere.nom, langue),
-                            pays(mere.pays),
+                          texte={t.pays.societeSeule(
+                            pays(so.pays),
+                            so.mereCherchee === null ? null : date(so.mereCherchee),
                           )}
                         />
+                      ) : so.paysRetenu === null ? (
+                        <Texte texte={t.pays.valeur(pays(so.pays), categorie(so.categorie))} />
+                      ) : (
+                        <LienPays langue={langue} code={so.paysRetenu}>
+                          <Texte texte={t.pays.valeur(pays(so.paysRetenu), categorie(so.categorie))} />
+                        </LienPays>
                       )}
-                      {mere === null || niveauDesMeres !== null ? null : (
-                        <p className="releve-note">{t.champ(t.niveau, niveau(jusquALaMere))}</p>
-                      )}
-                      {expert && so.maillons.length > 0 ? (
+                      {mere === null ? (
+                        so.categorie === "non déterminé" ? null : (
+                          <p className="releve-note">{t.pays.sansMere}</p>
+                        )
+                      ) : mere !== "sommet" && mere.pays !== null && mere.pays !== so.pays ? (
                         <p className="releve-note">
-                          <Texte
-                            texte={`${t.mere.chaine([so, ...so.maillons].map((x) => nomAffiche(x.nom, langue)))}.`}
-                          />
+                          <Texte texte={t.pays.deuxSieges(pays(so.pays), pays(mere.pays))} />
                         </p>
+                      ) : null}
+                      {chaqueSiege && so.categorie !== "non déterminé" ? (
+                        <p className="releve-note">{t.champ(t.niveau, niveau(duSiege))}</p>
                       ) : null}
                     </li>
                   ))}
                 </ul>
               )}
-            </Couche>
-            <Couche
-              m={mots}
-              numero={7}
-              titre={t.pays.titre}
-              source={t.exploitant.source}
-              lien={chemin(langue, "/methode")}
-              date={null}
-              niveau={web?.niveau ?? null}
-            >
-              <>
-                {meres.length === 0 ? (
-                  <p>{web === null ? t.nonDetermine : categorie(web.categorie)}</p>
-                ) : (
-                  <ul className="couche-liste">
-                    {meres.map(({ so, mere }) => (
-                      <li key={so.cle} className={conclue && estHorsUE(so.categorie) ? "hors-ue" : undefined}>
-                        {/* The retained seat (the farther of the company's and its parent's), then both seats
-                          when they differ, or the parent left undetermined. */}
-                        {so.categorie === "non déterminé" ? (
-                          <Texte
-                            texte={t.pays.societeSeule(
-                              pays(so.pays),
-                              so.mereCherchee === null ? null : date(so.mereCherchee),
-                            )}
-                          />
-                        ) : so.paysRetenu === null ? (
-                          <Texte texte={t.pays.valeur(pays(so.pays), categorie(so.categorie))} />
-                        ) : (
-                          <LienPays langue={langue} code={so.paysRetenu}>
-                            <Texte texte={t.pays.valeur(pays(so.paysRetenu), categorie(so.categorie))} />
-                          </LienPays>
-                        )}
-                        {mere === null ? (
-                          so.categorie === "non déterminé" ? null : (
-                            <p className="releve-note">{t.pays.sansMere}</p>
-                          )
-                        ) : mere !== "sommet" && mere.pays !== null && mere.pays !== so.pays ? (
-                          <p className="releve-note">
-                            <Texte texte={t.pays.deuxSieges(pays(so.pays), pays(mere.pays))} />
-                          </p>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <RaisonNote raison={web?.raison ?? null} m={mots} />
-              </>
-            </Couche>
-            <Couche
-              m={mots}
-              numero={8}
-              titre={t.cdn.titre}
-              source={t.cdn.source}
-              lien={chemin(langue, "/methode")}
-              date={dates.nom}
-              niveau={null}
-            >
-              <p>
-                {web?.cdn
-                  ? t.liste([
-                      web.cdn.nom,
-                      t.cdn.methode[web.cdn.methode as keyof typeof t.cdn.methode] ?? web.cdn.methode,
-                    ])
-                  : t.cdn.aucun}
-              </p>
-            </Couche>
-            <Couche
-              m={mots}
-              numero={9}
-              titre={t.secnumcloud.titre}
-              source={t.secnumcloud.source}
-              date={null}
-              niveau={null}
-            >
-              <p>{t.secnumcloud.valeur}</p>
-            </Couche>
-          </ol>
-        </section>
-        <aside className="radiographie-chaine" aria-labelledby="titre-chaine">
-          <h2 id="titre-chaine" className="etiquette-capitales">
-            {t.chaine}
-          </h2>
-          <Chaine etapes={etapes} />
-        </aside>
-        <CoucheLue />
-      </div>
+              <RaisonNote raison={web?.raison ?? null} m={mots} />
+            </>
+          </Couche>
+          <Couche
+            m={mots}
+            numero={8}
+            titre={t.cdn.titre}
+            source={t.cdn.source}
+            lien={chemin(langue, "/methode")}
+            date={dates.nom}
+            niveau={null}
+          >
+            <p>
+              {web?.cdn
+                ? t.liste([
+                    web.cdn.nom,
+                    t.cdn.methode[web.cdn.methode as keyof typeof t.cdn.methode] ?? web.cdn.methode,
+                  ])
+                : t.cdn.aucun}
+            </p>
+          </Couche>
+          <Couche
+            m={mots}
+            numero={9}
+            titre={t.secnumcloud.titre}
+            source={t.secnumcloud.source}
+            date={null}
+            niveau={null}
+          >
+            <p>{t.secnumcloud.valeur}</p>
+          </Couche>
+        </ol>
+      </section>
       <section className="releve" aria-labelledby="titre-messagerie">
         <h2 id="titre-messagerie">{t.messagerie.titre}</h2>
         {r.messagerie.etat === "aucun" ? (
@@ -670,6 +598,6 @@ export function VueRadiographie({
         )}
       </section>
       <Verifier langue={langue} nomWeb={r.nomWeb} domaine={r.domaine} />
-    </div>
+    </>
   );
 }

@@ -20,6 +20,13 @@ describe("which items of a page stay", () => {
     expect(visibles(liste, "c.ex")).toEqual([false, false, true, false]);
     expect(visibles(liste, "zzz")).toEqual([false, false, false, false]);
   });
+
+  it("finds the words of a seat as a keyboard writes them", () => {
+    const sieges = [`Suisse${NBSP}· hors${NBSP}de${NBSP}l’Union`, `Irlande${NBSP}· dans${NBSP}l’Union`];
+    expect(visibles(sieges, "hors de l'Union")).toEqual([true, false]);
+    expect(visibles(sieges, "dans l’union")).toEqual([false, true]);
+    expect(visibles(sieges, "Suisse  · hors")).toEqual([true, false]);
+  });
 });
 
 describe("the status line of the search", () => {

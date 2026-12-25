@@ -1,6 +1,8 @@
 import { notFound, permanentRedirect, redirect } from "next/navigation";
+import { Cartouche } from "@/components/coque/Cartouche";
 import { Coque } from "@/components/coque/Coque";
-import { FilAriane } from "@/components/coque/FilAriane";
+import { TetePage } from "@/components/coque/TetePage";
+import { Chaine } from "@/components/radiographie/Chaine";
 import { FiltreListe } from "@/components/societes/FiltreListe";
 import { Citer } from "@/components/texte/Citer";
 import { DernierMouvement } from "@/components/texte/DernierChangement";
@@ -13,11 +15,13 @@ import { societeALIndex } from "@/lib/a-l-index";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { lireMinisteres } from "@/lib/donnees/ministeres";
+import { filDeLaSociete } from "@/lib/donnees/fil";
 import { natureDe } from "@/lib/donnees/nature";
 import { siegeHorsUE, slugDuCode } from "@/lib/donnees/pays";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
-import { descriptionDeLaSociete, type NombresServis, phrasesDeLaSociete } from "@/lib/donnees/phrases";
-import { type IndexSocietes, lireIndexSocietes, nomPays } from "@/lib/donnees/radiographie";
+import { ouvertureDeLaSociete } from "@/lib/donnees/ouvertures";
+import { descriptionDeLaSociete, type NombresServis } from "@/lib/donnees/phrases";
+import { type IndexSocietes, lireIndexSocietes } from "@/lib/donnees/radiographie";
 import {
   aDesVues,
   adresseSociete,
@@ -173,86 +177,54 @@ export async function rendreSociete({
   // The accent arc of the logo: a headquarters outside the European Union, its own or its parent's (said in words under
   // the title). Its own is enough, even when its parent was not found.
   const horsUE = siegeHorsUE(s);
-  // A public body, an association or a foundation at the head of its own chain: what it is, in place of « no parent ».
-  const nature = s.mere === cle ? natureDe(s.controle) : null;
+  const fil = filDeLaSociete(cle, index, langue);
   const controle = s.controle === null ? null : phraseDeControle(cle, s, langue);
   // The country of its retained headquarters has a page: the other operators of the same country are there.
   const pays = s.paysRetenu === null ? null : slugDuCode(s.paysRetenu);
   const ou = dansLePays(s.paysRetenu, langue);
+  const ouverture = ouvertureDeLaSociete(cle, index, servis, langue);
   return (
     <Coque
       langue={langue}
       entete={enTeteDeSociete(langue, cle, index, servis, valeurs)}
       traduction={adresseSociete(cle, p.page, filtre)}
     >
-      <FilAriane
+      <TetePage
         langue={langue}
         miettes={[
           { nom: d.coque.navigation.societes, chemin: chemin(langue, "/societes") },
           { nom, chemin: chemin(langue, `/societes/${cle}`) },
         ]}
-      />
-      <p className="etiquette-capitales">{t.surtitre}</p>
-      <TitrePage mesure={nom} horsUE={horsUE}>
-        {nom}
-      </TitrePage>
-      {horsUE ? <p className="marque-fil hors-ue">{d.coque.filExploitantHorsUE}</p> : null}
-      <p className="chapo">
-        <Texte texte={phrasesDeLaSociete(cle, index, servis, langue).join(" ")} />
-      </p>
-      {preparee ? <DernierMouvement duGroupe={(x) => x === cle} seul langue={langue} /> : null}
+        nature={t.surtitre}
+        titre={
+          <TitrePage mesure={nom} horsUE={horsUE}>
+            {nom}
+          </TitrePage>
+        }
+        marque={horsUE ? d.coque.filExploitantHorsUE : null}
+        cartouche={<Cartouche cases={ouverture.cases} />}
+        phrases={ouverture.phrases}
+        // Without a retained seat (its parent not found), there is nothing to explain.
+        {...(s.paysRetenu === null ? {} : { note: t.siegeExplication })}
+      >
+        {preparee ? <DernierMouvement duGroupe={(x) => x === cle} seul langue={langue} /> : null}
+      </TetePage>
       <section className="releve" aria-labelledby="titre-chaine">
         <h2 id="titre-chaine">{t.chaine}</h2>
-        <p>{t.pays(nomPays(s.pays, langue) ?? s.pays)}</p>
+        {fil === null ? null : <Chaine fil={fil} nom={t.chaine} langue={langue} nue />}
         {s.mere === null ? (
-          <>
-            <p>{t.mereInconnue}</p>
-            {s.mereCherchee === null ? null : <p className="releve-note">{t.mereCherchee(dateDite(s.mereCherchee))}</p>}
-          </>
-        ) : s.mere === cle ? (
-          <p>{nature === null ? t.sommet : d.reponses.societe.organisme(d.reponses.natures[nature], null)}</p>
-        ) : s.maillons.length === 0 ? (
-          <p>{t.chaineNonPubliee}</p>
-        ) : (
-          <ol className="chaine">
-            {s.maillons.map((m) => (
-              <li key={m.cle}>
-                {index.has(m.cle) ? (
-                  <Lien href={chemin(langue, `/societes/${m.cle}`)}>{nomAffiche(m.nom, langue)}</Lien>
-                ) : (
-                  <span>{nomAffiche(m.nom, langue)}</span>
-                )}
-                <span>{nomPays(m.pays, langue) ?? m.pays}</span>
-              </li>
-            ))}
-          </ol>
-        )}
-        {s.categorie === "non déterminé" ? null : s.paysRetenu === null ? (
-          // A seat not established (its parent not found; a company outside Europe by its own seat): its own country and
-          // its category, with the parent company said not found: no « retained seat », nothing to explain.
-          <p>
-            {t.siegeSansMere(
-              t.siegeCourt(
-                nomPays(s.pays, langue) ?? d.radiographie.categories[s.categorie],
-                d.radiographie.categories[s.categorie],
-              ),
-            )}
+          <p className="releve-note">
+            {t.mereInconnue}
+            {s.mereCherchee === null ? null : ` ${t.mereCherchee(dateDite(s.mereCherchee))}`}
           </p>
-        ) : (
-          <>
-            <p>
-              {t.siege(
-                nomPays(s.paysRetenu, langue) ?? d.radiographie.categories[s.categorie],
-                d.radiographie.categories[s.categorie],
-              )}
-            </p>
-            <p className="releve-note">{t.siegeExplication}</p>
-            {pays === null || ou === null ? null : (
-              <p className="releve-note">
-                <Lien href={chemin(langue, `/pays/${pays}`)}>{t.versPays(ou)}</Lien>
-              </p>
-            )}
-          </>
+        ) : s.mere !== cle && s.maillons.length === 0 ? (
+          <p className="releve-note">{t.chaineNonPubliee}</p>
+        ) : null}
+        {/* No seat is retained when the parent was not found: no country to go to. The head's note says what a seat is. */}
+        {s.paysRetenu === null || pays === null || ou === null ? null : (
+          <p className="releve-note">
+            <Lien href={chemin(langue, `/pays/${pays}`)}>{t.versPays(ou)}</Lien>
+          </p>
         )}
         {s.controle === null ? null : (
           <>

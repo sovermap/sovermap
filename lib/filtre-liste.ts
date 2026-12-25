@@ -10,10 +10,16 @@ export type TextesFiltre = {
 /** The longest typed text the sentence repeats: a long one is cut, the field still holds it whole. */
 const LONGUEUR_REPETEE = 40;
 
-/** Which of the items contain what is typed (case does not matter, nor the spaces around it); all when nothing is typed. */
+/** A text as a keyboard writes it: small letters, a straight apostrophe, plain spaces. */
+const auClavier = (texte: string): string => texte.toLowerCase().replaceAll("’", "'").replace(/\s+/g, " ").trim();
+
+/**
+ * Which of the items contain what is typed (case does not matter, nor the spaces around it, nor the shape of an apostrophe
+ * or of a space); all when nothing is typed.
+ */
 export function visibles(textes: readonly string[], saisie: string): boolean[] {
-  const recherche = saisie.trim().toLowerCase();
-  return textes.map((t) => recherche === "" || t.toLowerCase().includes(recherche));
+  const recherche = auClavier(saisie);
+  return textes.map((t) => recherche === "" || auClavier(t).includes(recherche));
 }
 
 /** The status line: empty while nothing is typed, otherwise « N shown of M », or that none contains the text. */

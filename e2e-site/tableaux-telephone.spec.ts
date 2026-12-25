@@ -1,5 +1,5 @@
 // Every table holds on a narrow phone: at 360 px no page scrolls sideways, no table is wider than its
-// place, and the short words of the home table's last column (« outside the EU ») stay on one line.
+// place, and the short words of the home table's zones (« outside the EU ») stay on one line.
 import { expect, test } from "@playwright/test";
 import { telephone } from "./appareil";
 
@@ -44,7 +44,7 @@ for (const chemin of PAGES) {
             `${table.getAttribute("aria-labelledby") ?? table.getAttribute("aria-label")} +${Math.round(exces)}`,
           );
       }
-      const coupes = [...document.querySelectorAll(".atlas-haut ~ .releve tbody td:last-child")].filter((cellule) => {
+      const coupes = [...document.querySelectorAll(".atlas-haut ~ .releve tbody td.s")].filter((cellule) => {
         const r = document.createRange();
         r.selectNodeContents(cellule);
         return new Set([...r.getClientRects()].map((c) => Math.round(c.top / 8))).size > 1;

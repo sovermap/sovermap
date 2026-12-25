@@ -7,8 +7,8 @@ import { PAGES } from "./pages";
 // text of any size that is not a step of the scale. On the made-up published state of scripts/donnees-essai.ts.
 //
 // A computer (from 62 rem) and a phone each have their one size for the title of a page; every other level has the same
-// size on both. The exceptions, which keep their own size: the big figure of the home and those of the Quality page
-// (`--text-chiffre`), and the labels of the globe and of the map (12 px).
+// size on both, but the seat that a record's thread ends with. The exceptions, which keep their own size: the big figure of
+// the home (`--text-chiffre`), and the labels of the map (12 px).
 
 type Niveau = {
   nom: string;
@@ -21,6 +21,8 @@ type Niveau = {
   /** The size, in px, on a computer (from 62 rem) and on a phone. */
   ordi: number;
   tel: number;
+  /** On a phone of 24 rem at most, when it is another. */
+  etroit?: number;
   /** On how many pages (of the 31 families, in each language) the level must be found at least, so that the test never passes empty. */
   pages: number;
 };
@@ -28,12 +30,24 @@ type Niveau = {
 const NIVEAUX: Niveau[] = [
   {
     nom: "titre de la page",
-    selecteur: "h1.titre-page:not(.titre-long, .titre-tres-long, .titre-immense)",
-    saufTel: ".mot-long, .mot-tres-long",
+    selecteur: "h1.titre-page:not(.titre-long)",
+    saufTel: ".nom-insecable",
     ordi: 52,
     tel: 32,
     pages: 24,
   },
+  // The pages whose title is a question or an official name: a ministry, a territory.
+  {
+    nom: "titre long",
+    selecteur: "h1.titre-long",
+    saufTel: ".nom-insecable",
+    ordi: 38,
+    tel: 28,
+    etroit: 26,
+    pages: 10,
+  },
+  { nom: "chiffre du cartouche", selecteur: ".cartouche .case-mesure", ordi: 24, tel: 24, pages: 20 },
+  { nom: "nom du cartouche", selecteur: ".cartouche :is(.case-nom, .case-adresse)", ordi: 18, tel: 16, pages: 10 },
   {
     nom: "titre de section",
     selecteur: ".releve > h2, .texte-section > h2, .texte-sources > h2",
@@ -43,7 +57,8 @@ const NIVEAUX: Niveau[] = [
   },
   {
     nom: "sous-titre",
-    selecteur: ".couche-titre, .groupe-ministere h3, .carte-panneau h3, .entree-nom, .demarche-nom",
+    selecteur:
+      ".couche-titre, .groupes h3, .carte-panneau h3, .entree-nom, .demarche-nom, .texte-sommaire h2, .definitions dt, .tete-de-liste > p:first-child, .atlas-parts .part",
     sauf: ".niveau-couche, .couche-numero",
     ordi: 18,
     tel: 18,
@@ -55,6 +70,7 @@ const NIVEAUX: Niveau[] = [
     selecteur: [
       ".texte-section p",
       ".texte-section li",
+      ".definitions dd",
       ".texte-sommaire li",
       ".releve:not(.citer):not(.comparer) > p:not(.releve-note):not(.etiquette-capitales):not(.chapo)",
       ".paires dt",
@@ -64,7 +80,8 @@ const NIVEAUX: Niveau[] = [
       ".liste-societes a",
       ".carte-panneau p:not(.releve-note)",
       ".demarche > p",
-      ".atlas-sous-chiffres li",
+      ".entree-phrase",
+      ".atlas-parts dt",
       ".note",
       ".fraicheur-retard",
     ].join(", "),
@@ -73,7 +90,15 @@ const NIVEAUX: Niveau[] = [
     tel: 16,
     pages: 30,
   },
-  { nom: "texte des tableaux", selecteur: "main table td, main table th", ordi: 14, tel: 14, pages: 10 },
+  {
+    // A name, its number, and on a computer who serves it: the running text. Their second lines are the small text, below.
+    nom: "nom et nombre d'un tableau",
+    selecteur: ".fiche tbody th, .fiche tbody th + .n",
+    sauf: ".d",
+    ordi: 16,
+    tel: 16,
+    pages: 12,
+  },
   {
     nom: "petit texte",
     selecteur: [
@@ -86,27 +111,33 @@ const NIVEAUX: Niveau[] = [
       ".pied p",
       ".pied-liens a",
       ".etiquette-capitales",
-      ".texte-sommaire h2",
+      ".cartouche dt, .cartouche dd > span",
       ".legende-mesure",
-      ".legende-preuve li",
       ".couche-meta",
-      ".liste-controle",
+      ".fiche thead th",
+      ".fiche .d",
       ".hist-graphe span",
+      ".chaine-mot",
+      ".chaine-corps > p:not(.chaine-nom)",
+      ".pays-autres",
+      ".etiquette-pays",
       "label",
     ].join(", "),
     ordi: 14,
     tel: 14,
     pages: 30,
   },
+  // The answer of a record, at the end of its thread: larger than a section's title on a computer, the same on a phone.
+  { nom: "siège retenu", selecteur: ".chaine-fin:not([data-trait]) .chaine-nom", ordi: 32, tel: 24, pages: 6 },
   { nom: "code", selecteur: "pre.commande, code, kbd, samp", ordi: 14, tel: 14, pages: 3 },
 ];
 
 /** The steps of the scale, by context: a text anywhere else is a defect. */
 const PALIERS_ORDI = [14, 16, 18, 24];
 const PALIERS_TEL = [14, 16, 18, 24];
-/** The title of a page, with its steps for a long name (lib/titre.ts). */
-const TITRES_ORDI = [52, 38, 30, 24];
-const TITRES_TEL = [32, 24, 20, 18, 16];
+/** The title of a page, its two steps, and the size of a long word on the narrowest phones (lib/titre.ts). */
+const TITRES_ORDI = [52, 38];
+const TITRES_TEL = [32, 28, 26];
 
 /** Two pages more than `PAGES`: the page of an unknown address (404), and the Expert view of a domain prepared at build (/vues/radiographie). */
 const AUTRES_PAGES = ["/une-adresse-qui-n-existe-pas", "/radiographie/relais.gouv.fr?mode=expert"];
@@ -118,7 +149,7 @@ type Lecture = {
   niveaux: Record<string, { tailles: number[]; elements: number }>;
   /** The texts whose size is not a step of the scale. */
   hors: string[];
-  /** The big figure of the home or of the Quality page, if there is one. */
+  /** The big figure of the home, if there is one. */
   chiffres: number[];
 };
 
@@ -150,16 +181,16 @@ async function lire(page: Page, ordi: boolean): Promise<Lecture> {
         }
         lecture.niveaux[n.nom] = { tailles: [...tailles], elements };
       }
-      for (const e of document.querySelectorAll(".chiffre-titre, .hist-nombre")) {
+      for (const e of document.querySelectorAll(".chiffre-titre")) {
         if (montre(e)) lecture.chiffres.push(taille(e));
       }
       // Every text, wherever it is: a step of the scale, or one of the exceptions.
       for (const p of porteurs(document.body)) {
         const t = taille(p);
         const dans = (s: string) => p.closest(s) !== null;
-        if (dans(".chiffre-titre, .hist-nombre")) continue; // the big figures keep their own size
-        if (t === 12 && dans(".etiquette-pays, .carte-credit, .carte-medaillon-nom, .carte-entete .legende-classes"))
-          continue;
+        if (dans(".chiffre-titre")) continue; // the big figure keeps its own size
+        if (t === 32 && dans(".chaine-ligne .chaine-fin:not([data-trait]) .chaine-nom")) continue; // the retained seat, a level above
+        if (t === 12 && dans(".carte-credit, .carte-medaillon-nom, .carte-entete .legende-classes")) continue;
         if (t === 20 && dans(".carte-outils .bouton-zoom")) continue; // the two signs « − » and « + » of the map's zoom keys, nothing else
         if (t === 0 && dans(".navigation-compacte")) continue; // « Menu », read by assistive technology only, on a very narrow phone
         if (dans("h1.titre-page") ? titres.includes(t) : paliers.includes(t)) continue;
@@ -200,7 +231,7 @@ async function verifier(page: Page, ordi: boolean) {
     }
   }
   for (const n of NIVEAUX) {
-    const attendu = ordi ? n.ordi : n.tel;
+    const attendu = ordi ? n.ordi : (page.viewportSize()?.width ?? 0) <= 384 ? (n.etroit ?? n.tel) : n.tel;
     const parTaille = vus.get(n.nom) ?? new Map<number, string[]>();
     expect(trouves.get(n.nom) ?? 0, `« ${n.nom} » : trouvé sur assez de pages`).toBeGreaterThanOrEqual(n.pages);
     // One size for the level, the same on every page; the message lists the pages that stray.
@@ -227,7 +258,7 @@ for (const largeur of [1366, 1920, 2560]) {
     await page.setViewportSize({ width: largeur, height: 1000 });
     const chiffres = await verifier(page, true);
     // The big figures keep their size, 52 px on a computer.
-    expect(chiffres.length, "les grands chiffres de l'accueil et de la page Qualité").toBeGreaterThan(0);
+    expect(chiffres.length, "le grand chiffre de l'accueil").toBeGreaterThan(0);
     for (const c of chiffres) expect(c, "grand chiffre").toMatch(/ : 52$/);
   });
 }
@@ -253,7 +284,8 @@ test("échelle : sur le téléphone du projet, chaque niveau a la même taille s
   await verifier(page, false);
 });
 
-// The steps of a long name (lib/titre.ts): fixed, two sizes each, a phone's and a computer's, never in between.
+// The steps of the title (lib/titre.ts): fixed, two sizes each, a phone's and a computer's, never in between; and a name
+// with a long word, smaller on a phone only.
 for (const [largeur, ordi] of [
   [360, false],
   [800, false],
@@ -261,19 +293,23 @@ for (const [largeur, ordi] of [
   [1920, true],
   [2560, true],
 ] as const) {
-  test(`échelle : les paliers du titre d'un nom long sont fixes à ${largeur} px`, async ({ page }, testInfo) => {
+  test(`échelle : les paliers du titre sont fixes à ${largeur} px`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.use.hasTouch === true, "la largeur est posée par le test : un seul projet suffit");
     await page.setViewportSize({ width: largeur, height: 900 });
     await page.goto("/ministeres/ministere-de-l-exemple");
     const tailles = await page.evaluate(() => {
       const h1 = document.querySelector("h1")!;
-      return ["titre-page", "titre-page titre-long", "titre-page titre-tres-long", "titre-page titre-immense"].map(
-        (c) => {
-          h1.className = c;
-          return Number.parseFloat(getComputedStyle(h1).fontSize);
-        },
-      );
+      return [
+        "titre-page",
+        "titre-page titre-long",
+        "titre-page nom-insecable",
+        "titre-page nom-insecable mot-long",
+      ].map((c) => {
+        h1.className = c;
+        return Number.parseFloat(getComputedStyle(h1).fontSize);
+      });
     });
-    expect(tailles, `à ${largeur} px`).toEqual(ordi ? [52, 38, 30, 24] : [32, 20, 18, 16]);
+    const petit = largeur <= 384 ? 26 : 28;
+    expect(tailles, `à ${largeur} px`).toEqual(ordi ? [52, 38, 52, 52] : [32, petit, petit, 20]);
   });
 }

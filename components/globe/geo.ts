@@ -44,24 +44,10 @@ export function lignesDe(chemin: string): number[][] {
 }
 
 /**
- * A thread from France to the country of the headquarters of the ultimate parents, thicker with more sites. `horsUE`
+ * A thread from France to the country of the headquarters of the ultimate parents, thicker with more domains. `horsUE`
  * says whether that country is outside the European Union: only those threads take the accent.
  */
 export type Fil = { code: string; nom: string; lat: number; lon: number; sites: number; horsUE: boolean };
-
-const RAD = Math.PI / 180;
-
-/** Position on a sphere: longitude 0 faces +z, east is +x, north is +y. */
-export function surSphere(lat: number, lon: number, r = 1): [number, number, number] {
-  const phi = lat * RAD;
-  const lam = lon * RAD;
-  return [r * Math.cos(phi) * Math.sin(lam), r * Math.sin(phi), r * Math.cos(phi) * Math.cos(lam)];
-}
-
-export function versLatLon(x: number, y: number, z: number): { lat: number; lon: number } {
-  const r = Math.hypot(x, y, z) || 1;
-  return { lat: Math.asin(y / r) / RAD, lon: Math.atan2(x, z) / RAD };
-}
 
 type Boite = { code: string; minX: number; maxX: number; minY: number; maxY: number; anneaux: number[][] };
 /** Point-in-polygon search over the countries, with bounding boxes. */
@@ -101,20 +87,4 @@ export function indexPays(monde: Pick<Monde, "pays">): (lat: number, lon: number
     }
     return null;
   };
-}
-
-/** Graticule lines every `pas` degrees, as polylines of [lon, lat] pairs. */
-export function graticule(pas = 15, finesse = 2): number[][] {
-  const lignes: number[][] = [];
-  for (let lat = -75; lat <= 75; lat += pas) {
-    const l: number[] = [];
-    for (let lon = -180; lon <= 180; lon += finesse) l.push(lon, lat);
-    lignes.push(l);
-  }
-  for (let lon = -180; lon < 180; lon += pas) {
-    const l: number[] = [];
-    for (let lat = -85; lat <= 85; lat += finesse) l.push(lon, lat);
-    lignes.push(l);
-  }
-  return lignes;
 }

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
+import { Cartouche } from "@/components/coque/Cartouche";
 import { Coque } from "@/components/coque/Coque";
-import { FilAriane } from "@/components/coque/FilAriane";
+import { TetePage } from "@/components/coque/TetePage";
 import { CarteDescente } from "@/components/territoires/CarteDescente";
 import { Domaines } from "@/components/territoires/Domaines";
 import { TableDeTerritoires } from "@/components/territoires/TableDeTerritoires";
@@ -9,7 +10,9 @@ import { territoireALIndex } from "@/lib/a-l-index";
 import { dansLeFondDeCarte, type LigneDeListe } from "@/lib/donnees/carte-territoires";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
-import { descriptionDuTerritoire, phrasesDuTerritoire } from "@/lib/donnees/phrases";
+import { ouvertureDuTerritoire } from "@/lib/donnees/ouvertures";
+import { descriptionDuTerritoire } from "@/lib/donnees/phrases";
+import { sitesServis } from "@/lib/donnees/sites-servis";
 import { adresseDepartement, adresseRegion, codeDeAdresse } from "@/lib/donnees/territoires";
 import {
   domainesDuTerritoire,
@@ -25,7 +28,6 @@ import { dansLeTerritoire } from "@/lib/i18n/lieux";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageStatique } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
-import { Texte } from "@/components/texte/Texte";
 
 // A département (D.2; address: spec EX-26): where it lies in its région, its council's sites, then its communes and
 // its groups of communes in the order of their names, each with its sites. The build prepares the right address of each
@@ -61,7 +63,7 @@ export async function PageDepartement({ langue, params }: PropsPageStatique<"cle
   const { repartition, premier } = departement;
   // With its number: overseas, a région and its département have one name.
   const nom = t.departement(departement.nom, code);
-  const phrases = phrasesDuTerritoire(
+  const ouverture = ouvertureDuTerritoire(
     dansLeTerritoire("departement", departement, langue),
     repartition,
     langue,
@@ -81,7 +83,7 @@ export async function PageDepartement({ langue, params }: PropsPageStatique<"cle
       traduction={adresse}
       large
     >
-      <FilAriane
+      <TetePage
         langue={langue}
         miettes={[
           { nom: d.coque.navigation.territoires, chemin: chemin(langue, "/territoires") },
@@ -90,18 +92,18 @@ export async function PageDepartement({ langue, params }: PropsPageStatique<"cle
             : [{ nom: region.nom, chemin: chemin(langue, adresseRegion(region.code, region.nom)) }]),
           { nom: departement.nom, chemin: chemin(langue, adresse) },
         ]}
-      />
-      <p className="etiquette-capitales">{collectivite ? t.surtitres.collectivite : t.surtitres.departement}</p>
-      <TitrePage mesure={t.titrePage(nom)}>{t.titrePage(nom)}</TitrePage>
-      {phrases.length === 0 ? null : (
-        <>
-          <p className="chapo">
-            <Texte texte={phrases.join(" ")} />
-          </p>
-          <p className="releve-note">{d.reponses.siegeRetenu}</p>
-        </>
-      )}
-      <DernierChangement duGroupe={(x) => siens.has(x)} societes={await societesDuJour()} langue={langue} />
+        nature={collectivite ? t.surtitres.collectivite : t.surtitres.departement}
+        titre={
+          <TitrePage longue mesure={nom}>
+            {t.titrePage(nom)}
+          </TitrePage>
+        }
+        cartouche={<Cartouche cases={ouverture.cases} />}
+        phrases={ouverture.phrases}
+        {...(ouverture.phrases.length + ouverture.cases.length === 0 ? {} : { note: d.reponses.siegeRetenu })}
+      >
+        <DernierChangement duGroupe={(x) => siens.has(x)} societes={await societesDuJour()} langue={langue} />
+      </TetePage>
       {surLaCarte ? (
         <section className="releve" aria-labelledby="departement-carte">
           <h2 id="departement-carte">{d.carteTerritoires.carte.section}</h2>
@@ -116,7 +118,13 @@ export async function PageDepartement({ langue, params }: PropsPageStatique<"cle
       ) : null}
       <section className="releve" aria-labelledby="departement-conseil">
         <h2 id="departement-conseil">{collectivite ? t.conseilCollectivite : t.conseilDepartemental}</h2>
-        <Domaines domaines={fichier.conseil} titre="departement-conseil" langue={langue} etat={deLEtat} />
+        <Domaines
+          domaines={fichier.conseil}
+          titre="departement-conseil"
+          langue={langue}
+          etat={deLEtat}
+          servis={await sitesServis(fichier.conseil.map((x) => x.domaine))}
+        />
       </section>
       <section className="releve" aria-labelledby="departement-communes">
         <h2 id="departement-communes">{t.communes}</h2>

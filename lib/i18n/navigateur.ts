@@ -11,21 +11,21 @@ export const NAVIGATEUR_FR = {
   globe: {
     titre: "Les fils de la France vers les pays des sièges",
     honnetete:
-      "Chaque fil va de la France vers un pays où des exploitants de sites de l’État ont leur siège retenu. Plus il est épais, plus il y a de domaines.",
-    lireTitre: "Comment lire ce globe",
-    lire: `L’exploitant et sa maison mère n’ont pas toujours leur siège dans le même pays. Sovermap retient alors celui qui vient en dernier dans cet ordre${NBSP}: France, reste de l’Union européenne, reste de l’Europe, reste du monde. Le globe montre ces pays, jamais l’emplacement des serveurs.`,
+      "Chaque fil va vers le pays du siège d’un exploitant ou de sa maison mère. Plus il est épais, plus il compte de domaines : site, serveurs de noms ou courriel.",
+    lireTitre: "Comment lire ce globe",
+    lire: `L’exploitant et sa maison mère n’ont pas toujours leur siège dans le même pays. Sovermap retient alors le plus lointain, dans cet ordre${NBSP}: France, reste de l’Union européenne, reste de l’Europe, reste du monde. Le globe montre ces pays, jamais l’emplacement des serveurs. L’Union européenne y est plus claire.`,
     descriptionScene: `Globe${NBSP}: des fils partent de la France vers les pays des sièges retenus des exploitants. La liste des pays suit.`,
     etiquettes: "Les pays du globe",
     etiquette: (nom: string, n: string) => `${nom}${NBSP}· ${n}${NBSP}${n === "1" ? "domaine" : "domaines"}`,
+    unite: (n: string) => (n === "1" ? "domaine" : "domaines"),
     survol: (nom: string, n: string, ue: string) =>
       `${nom}${NBSP}: ${n}${NBSP}${n === "1" ? "domaine" : "domaines"}, ${ue}`,
     recentrer: "Recentrer",
     zoomPlus: "Zoom avant",
     zoomMoins: "Zoom arrière",
-    /** What the zoom buttons show (their names are above); what separates a country from its figure on a plate. */
+    /** What the zoom buttons show (their names are above). */
     signeZoomPlus: "+",
     signeZoomMoins: "−",
-    separateurPlaque: `${NBSP}· `,
     aideClavier: `Flèches${NBSP}: tourner. Plus et moins${NBSP}: zoomer. Début${NBSP}: recentrer. Tabulation, puis Entrée${NBSP}: ouvrir la page d’un pays.`,
     repli: `Image fixe${NBSP}: la 3D n’est pas affichée ici.`,
   },
@@ -37,16 +37,9 @@ export const NAVIGATEUR_FR = {
     mereNonTrouvee: (pourcent: string) => `Maison mère non trouvée${NBSP}: ${pourcent}`,
     nonDetermine: (pourcent: string) => `Non déterminé${NBSP}: ${pourcent}`,
     collecte: (date: string) => `Collecte du ${date}`,
-    sousChiffres: "Autres chiffres",
-    gouvFr: (pourcent: string, domaines: string) =>
-      `Sites en .gouv.fr${NBSP}: au moins ${pourcent} des ${domaines} qui répondent`,
-    serveursDeNoms: (pourcent: string, domaines: string) =>
-      `Serveurs de noms${NBSP}: au moins ${pourcent} des ${domaines}${NBSP}domaines`,
-    messagerie: (pourcent: string, domaines: string) =>
-      `Courriel${NBSP}: au moins ${pourcent} des ${domaines}${NBSP}domaines`,
     tableau: "Les pays des sièges, en tableau",
     /** What the table's numbers count, above it: wider than the headline figure, which it must not be read as. */
-    tableauBase: `Un domaine compte ici dès que son site, ses serveurs de noms ou son courriel passent par un exploitant de ce pays. Il peut donc compter pour plusieurs pays. Les résultats confirmés et probables sont réunis. Le chiffre du haut est plus strict${NBSP}: il ne compte que les sites, et seulement les résultats confirmés.`,
+    tableauBase: `Un domaine compte ici dès que son site, ses serveurs de noms ou son courriel passent par un exploitant dont le siège retenu est dans ce pays. Il peut donc compter pour plusieurs pays. Un exploitant dont la maison mère n’est pas trouvée n’est rangé dans aucun pays, même si son propre siège est connu. Sa maison mère pourrait être ailleurs. Les résultats confirmés et probables sont réunis. Le chiffre du haut est plus strict${NBSP}: il ne compte que les sites, et seulement les résultats confirmés.`,
     colonnes: {
       pays: "Pays du siège",
       domaines: "Domaines de l’État",
@@ -93,20 +86,20 @@ export const NAVIGATEUR_EN = {
   globe: {
     titre: "Threads from France to the countries of headquarters",
     honnetete:
-      "Each thread links France to a country where operators of these sites have their reference headquarters. The thicker, the more domains.",
-    lireTitre: "How to read this globe",
-    lire: "An operator and its parent company are not always headquartered in the same country. Sovermap then keeps the one that comes last in this order: France, the rest of the European Union, the rest of Europe, the rest of the world. The globe shows these countries, never the location of the servers.",
+      "Each line runs to the country where an operator or its parent company is headquartered. The thicker it is, the more domains it counts: website, name servers or email.",
+    lireTitre: "How to read this globe",
+    lire: "An operator and its parent company are not always headquartered in the same country. Sovermap then keeps the farther one, in this order: France, the rest of the European Union, the rest of Europe, the rest of the world. The globe shows these countries, never the location of the servers. The European Union is lighter on it.",
     descriptionScene:
       "Globe: threads run from France to the countries of the operators’ reference headquarters. The list of countries follows.",
     etiquettes: "Countries of the globe",
     etiquette: (nom: string, n: string) => `${nom} · ${n} ${n === "1" ? "domain" : "domains"}`,
+    unite: (n: string) => (n === "1" ? "domain" : "domains"),
     survol: (nom: string, n: string, ue: string) => `${nom}: ${n} ${n === "1" ? "domain" : "domains"}, ${ue}`,
     recentrer: "Recentre",
     zoomPlus: "Zoom in",
     zoomMoins: "Zoom out",
     signeZoomPlus: "+",
     signeZoomMoins: "−",
-    separateurPlaque: " · ",
     aideClavier: "Arrow keys: rotate. Plus and minus: zoom. Home: recentre. Tab, then Enter: open a country’s page.",
     repli: "Still image: the 3D view is not shown here.",
   },
@@ -118,18 +111,12 @@ export const NAVIGATEUR_EN = {
     mereNonTrouvee: (pourcent: string) => `Parent company not found: ${pourcent}`,
     nonDetermine: (pourcent: string) => `Undetermined: ${pourcent}`,
     collecte: (date: string) => `Collection of ${date}`,
-    sousChiffres: "Other figures",
-    gouvFr: (pourcent: string, domaines: string) =>
-      `.gouv.fr sites: at least ${pourcent} of the ${domaines} that answer`,
-    serveursDeNoms: (pourcent: string, domaines: string) =>
-      `Name servers: at least ${pourcent} of the ${domaines} domains`,
-    messagerie: (pourcent: string, domaines: string) => `Email: at least ${pourcent} of the ${domaines} domains`,
     tableau: "Countries of headquarters, as a table",
     tableauBase:
-      "A domain counts here as soon as its site, its name servers or its email use an operator of that country. It can therefore count for several countries. Confirmed and probable results are counted together. The figure at the top is stricter: it counts websites only, and confirmed results only.",
+      "A French government domain counts here if its site, its name servers or its email use an operator whose reference headquarters is in that country. It can therefore count for several countries. An operator whose parent company has not been found is placed in no country, even if its own headquarters is known. Its parent company could be elsewhere. Confirmed and probable results are counted together. The figure at the top is stricter: it counts websites only, and confirmed results only.",
     colonnes: {
       pays: "Country of headquarters",
-      domaines: "French government domains",
+      domaines: "Domains",
       categorie: "European Union",
     },
     horsUE: "outside the EU",

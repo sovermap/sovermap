@@ -3,7 +3,7 @@
 // scale is refused where it is written, even in a state that no page of the tests shows.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { classeDuNom, morceauxDuNom } from "@/lib/titre";
+import { classeDeTitre, classeDuNom, morceauxDuNom } from "@/lib/titre";
 import { ecartsDuRythme, espaceVoulu, type Rythme } from "@/scripts/lib/rythme";
 
 type Declaration = { selecteur: string; propriete: string; valeur: string; bloc: number };
@@ -48,13 +48,16 @@ describe("l'échelle des espaces (app/globals.css)", () => {
   const DESSINS: Readonly<Record<string, string>> = {
     ".titre-marque | gap": "0.4em",
     ".titre-marque > .signe | margin-top": "calc((1lh - 0.8em) / 2)",
-    ".titre-page.titre-immense > .signe | margin-inline-end": "0.4em",
-    // The keys of the globe and their two spaces: 4 + 44 + 8 px.
-    ".scene | margin-bottom": "3.5rem",
-    // The swatch of a seat and its space: 12 + 8 px.
-    ".serveurs-table td:not(.nombre) | padding-inline-start": "1.25rem",
-    // The labels of the globe, at their own small size.
-    ".etiquette-pays | padding": "0.125rem 0.4rem",
+    ".titre-page.titre-long > .signe | margin-inline-end": "0.4em",
+    // The scene of the globe is as wide as the window, wherever the column stands, and its clear edge one pixel beyond.
+    ".scene | margin-inline": "calc(50% - 50vw - 1px)",
+    // A hairline hides under the edge of its panel: above the first row of each half, under the last row of a table.
+    ":is(.paires, .groupes) > div | margin-top": "-1px",
+    ".fiche > :last-child | margin-bottom": "-1px",
+    // The room of the drawing of the days: its graduations on the left.
+    ".hist-jours | margin": "1rem 0 2rem 3.5rem",
+    // Where the thread of a site divides, between its name and the branches.
+    ".chaine-fourche.chaine-ligne > :first-child | padding-right": "6.5rem",
     ".geste-lueur | margin": "-16vmax 0 0 -16vmax",
   };
   const espaces = feuille.filter((d) => /^(margin|padding|gap|row-gap|column-gap)(-|$)/.test(d.propriete));
@@ -171,9 +174,13 @@ describe("le nom d'un site dans son titre (lib/titre.ts)", () => {
 
   it("prend un titre plus petit au téléphone quand un mot est long, et seulement alors", () => {
     expect(classeDuNom("un-nom-tres-long-fait-de-mots-courts.example")).toBe("");
-    expect(classeDuNom(`${"a".repeat(15)}.gouv.example`)).toBe(" mot-long");
+    // The dot that ends the word counts: it stays on its line.
     expect(classeDuNom(`${"a".repeat(14)}.gouv.example`)).toBe("");
-    expect(classeDuNom(`${"a".repeat(19)}.gouv.example`)).toBe(" mot-long");
-    expect(classeDuNom(`${"a".repeat(20)}.gouv.example`)).toBe(" mot-tres-long");
+    expect(classeDuNom(`${"a".repeat(15)}.gouv.example`)).toBe(" nom-insecable");
+    expect(classeDuNom(`${"a".repeat(20)}.gouv.example`)).toBe(" nom-insecable mot-long");
+    expect(classeDeTitre("Électricité de l’Exemple")).toBe("");
+    expect(classeDeTitre("Telecommunications Exemple")).toBe(" nom-insecable");
+    // A name breaks after its hyphens and at its no-break spaces, which the title may use.
+    expect(classeDeTitre("Exemple-la-Très-Jolie-Ville\u00a0(75)")).toBe("");
   });
 });

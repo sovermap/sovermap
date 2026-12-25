@@ -57,7 +57,6 @@ describe("the Quality page's figures", () => {
       couverture: { nomsMesures: 101827, domaines: 41720, domainesEtat: 1903 },
       echecs: { noms: 1133, pannesConfirmees: 256, pannesPourcent: 0.61, nonConfirmesPourcent: 0.07 },
       temoinsConcordants: true,
-      debit: { secondesAuDela: 5, secondes: 9204, max: 19 },
     });
     // A code that is not a code, and a source without an identity, are left out.
     expect(Object.keys(q.echecs.parCode)).toEqual(["SERVFAIL", "ZONE_MUETTE"]);
@@ -72,12 +71,11 @@ describe("the Quality page's figures", () => {
       date: "2026-11-21",
       sommes: {},
       collecte: { fin: "hier" },
-      qualite: { couverturePourcent: "100", debitMaxParServeur: "rapide" },
+      qualite: { couverturePourcent: "100" },
     });
     const q = qualiteDe(etat!);
     expect(q.collecte).toEqual({ fin: null });
     expect(q.couverture.pourcent).toBeNull();
-    expect(q.debit).toBeNull();
     expect(q.temoinsConcordants).toBeNull();
     expect(q.sources).toEqual([]);
     expect(q.methode).toBeNull();
@@ -97,6 +95,9 @@ describe("the Quality page's figures", () => {
     expect(ageEnJours("2026-11-20T00:00:00.000Z", construction)).toBe(29);
     expect(ageEnJours("2026-11-20", construction)).toBe(29);
     expect(ageEnJours("2026-12-19T03:00:00.000Z", construction)).toBe(0);
+    // Counted from day to day: the hour of a date changes nothing, two copies of one page count from the same day.
+    expect(ageEnJours("2026-12-17T23:50:00.000Z", construction)).toBe(2);
+    expect(ageEnJours("2026-12-17", construction)).toBe(2);
     expect(ageEnJours("2026-12-30T00:00:00.000Z", construction)).toBe(0);
     expect(ageEnJours("pas une date", construction)).toBeNull();
     // A state that is not renewed keeps ageing: the same date, built a year later.

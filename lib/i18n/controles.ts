@@ -2,6 +2,7 @@
 // sources and figures (referentiels/societes.json, « controle »); the pages say it in one short sentence, and a
 // company's own page keeps the statement one click away. Nothing is added to what the statement says. A company that
 // gains a statement gains its sentence here (tests/controles.test.ts).
+import { natureDe } from "@/lib/donnees/nature";
 import type { Langue } from "./langue";
 
 const PARTICULIERS = ["Contrôlée par des particuliers.", "Controlled by private individuals."] as const;
@@ -147,7 +148,7 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   "overkill-alpha-sro": UNE_PERSONNE,
   "dif-value-add-iv": [
     "Fonds d’investissement : aucune société ne l’inclut dans ses comptes, selon lui.",
-    "Investment fund that, it says, no company includes in its accounts.",
+    "Investment fund; by its own account, no company includes it in its accounts.",
   ],
   "automattic-inc": [
     "Société non cotée et indépendante, selon elle.",
@@ -222,7 +223,7 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   ],
   "caisse-des-depots": [
     "Établissement public, personne morale de droit public.",
-    "Public body, a legal person under public law.",
+    "Public body under French public law.",
   ],
   edizione: PARTICULIERS,
   "groupe-isa": PARTICULIERS,
@@ -259,7 +260,7 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   ],
   enix: [
     "Détenue par des particuliers, avec une société minoritaire.",
-    "Owned by private individuals, with a minority company.",
+    "Owned by private individuals; one company holds a minority.",
   ],
   mezcalito: SALARIES,
   "gigalis-gip": ["Groupement d’intérêt public.", "Public interest group."],
@@ -276,7 +277,7 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
     "Owned by private individuals and two funds, with no known majority.",
   ],
   "amedia-solutions": UNE_PERSONNE,
-  ladn: ["Détenue d’abord par les salariés de son groupe.", "Owned first of all by the employees of its group."],
+  ladn: ["Détenue d’abord par les salariés de son groupe.", "Owned mainly by the employees of its group."],
   "ielo-liazo-group": [
     "Détenue par des particuliers et une société, sans majorité connue.",
     "Owned by private individuals and one company, with no known majority.",
@@ -289,7 +290,7 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   vinci: SANS_MAJORITAIRE,
   "canal-plus-sa": [
     "Société cotée ; Bolloré SE, premier actionnaire, n’en a pas le contrôle, selon elle.",
-    "Listed company; its largest shareholder, Bolloré SE, does not control it, it says.",
+    "Listed company; by its own account, not controlled by its largest shareholder, Bolloré SE.",
   ],
   "shm-lightning-investors-llc": ["Associés non publiés.", "Members not published."],
   "corilis-digital-infrastructure-limited": SANS_MAJORITAIRE,
@@ -318,12 +319,8 @@ export function controleSimple(cle: string, langue: Langue): string | null {
   return langue === "en" ? phrase[1] : typographie(phrase[0]);
 }
 
-/** The sentence of a public body (an établissement public, a groupement d'intérêt public, an organisme public…). */
-const ORGANISME_PUBLIC =
-  /^(?:Établissement public|Groupement d|Organisme public|National public|Local public|Public body|Public interest)/;
-
 /** English sentences that start with a proper adjective keep their capital. */
-const NOM_PROPRE = /^(?:French|Swiss|Austrian|Vietnamese|European|Spanish|Latvian|Japanese|Swedish)\b/;
+const NOM_PROPRE = /^(?:Luxembourg|French|Swiss|Austrian|Vietnamese|European|Spanish|Latvian|Japanese|Swedish)\b/;
 
 /**
  * The sentence for a company of the day's index. The published statement is the one of the head of its chain
@@ -331,7 +328,7 @@ const NOM_PROPRE = /^(?:French|Swiss|Austrian|Vietnamese|European|Spanish|Latvia
  */
 export function phraseDeControle(
   cle: string,
-  societe: { mere: string | null; maillons: readonly { cle: string; nom: string }[] },
+  societe: { mere: string | null; maillons: readonly { cle: string; nom: string }[]; controle: string | null },
   langue: Langue,
 ): string | null {
   const tete = societe.mere ?? cle;
@@ -345,8 +342,41 @@ export function phraseDeControle(
   if (PHRASES[tete] === SANS_MERE)
     return langue === "en" ? `Parent company: ${nom}${point}` : `Maison mère\u00a0: ${nom}${point}`;
   const suite = NOM_PROPRE.test(phrase) ? phrase : phrase.charAt(0).toLowerCase() + phrase.slice(1);
-  // A public body at the head of a group is not a « parent company »: the tone of the site writes its nature, never « company ».
-  if (ORGANISME_PUBLIC.test(phrase))
+  // A public body or a foundation at the head of a group is not a « parent company »: the site writes its nature.
+  if (natureDe(societe.controle) !== null)
     return langue === "en" ? `${nom}, which controls it: ${suite}` : `${nom}, qui la contrôle\u00a0: ${suite}`;
   return langue === "en" ? `${nom}, its parent company: ${suite}` : `${nom}, sa maison mère\u00a0: ${suite}`;
+}
+
+/** What a table says of who holds a company, a word and its value: its parent, who controls it, or what it is itself. */
+export type Detention = { sorte: "mere" | "controle" | "statut"; texte: string };
+
+const sansPoint = (phrase: string): string => phrase.replace(/(?<!\bInc)\.$/u, "");
+const enSuite = (phrase: string): string =>
+  sansPoint(NOM_PROPRE.test(phrase) ? phrase : phrase.charAt(0).toLowerCase() + phrase.slice(1));
+
+/**
+ * The same facts as phraseDeControle, for the second line of a name in a table: null when nothing is written. `texte` is
+ * empty when the company has no parent and nothing else is said of it.
+ */
+export function detentionDe(
+  cle: string,
+  societe: { mere: string | null; maillons: readonly { cle: string; nom: string }[]; controle: string | null },
+  langue: Langue,
+): Detention | null {
+  const tete = societe.mere ?? cle;
+  const phrase = controleSimple(tete, langue);
+  const seule = PHRASES[tete] === SANS_MERE;
+  const nature = natureDe(societe.controle);
+  if (tete === cle) {
+    // The head of its own chain with nothing more to say: no parent, as its thread says.
+    if (phrase === null) return societe.mere === cle && nature === null ? { sorte: "mere", texte: "" } : null;
+    return seule ? { sorte: "mere", texte: "" } : { sorte: "statut", texte: enSuite(phrase) };
+  }
+  const nom = societe.maillons.find((m) => m.cle === tete)?.nom;
+  if (nom === undefined) return null;
+  return {
+    sorte: nature === null ? "mere" : "controle",
+    texte: phrase === null || seule ? nom : `${nom}, ${enSuite(phrase)}`,
+  };
 }

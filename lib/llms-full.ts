@@ -34,7 +34,7 @@ const fermeeAuxRobots = (vers: string): boolean => CHEMINS_SANS_IA.includes(vers
 function segment(s: Segment, origine: string, langue: Langue): string {
   if (typeof s === "string") return s;
   if ("valeur" in s) return s.valeur;
-  if ("lien" in s) return fermeeAuxRobots(s.vers) ? MARQUE_FERMEE : `[${s.lien}](${origine}${s.vers})`;
+  if ("lien" in s) return fermeeAuxRobots(s.vers) ? MARQUE_FERMEE : `[${s.lien}](${new URL(s.vers, origine).href})`;
   if ("citation" in s) return langue === "en" ? `“${s.citation}”` : `« ${s.citation} »`;
   const complet = mots(langue).complet;
   return s.donnee === "jour"

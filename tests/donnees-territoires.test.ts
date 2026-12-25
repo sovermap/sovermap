@@ -11,9 +11,7 @@ import {
   departementDeCommune,
   lireFichierDepartement,
   lireIndexTerritoires,
-  repartitionDesSites,
   territoiresVides,
-  type DomaineTerritoire,
 } from "@/lib/donnees/territoires";
 
 const INDEX = {
@@ -156,41 +154,5 @@ describe("the territories' addresses", () => {
     expect(deLaRegion("99")).toEqual([]);
     expect(dansLeFondDeCarte("35")).toBe(true);
     expect(dansLeFondDeCarte("977")).toBe(false);
-  });
-});
-
-describe("how a territory's sites divide", () => {
-  const site = (domaine: string, categorie: DomaineTerritoire["categorie"], repond = true): DomaineTerritoire => ({
-    domaine,
-    categorie,
-    horsUE: categorie === "hors d'Europe" ? true : false,
-    repond,
-    raison: null,
-  });
-
-  it("counts the sites by part in a fixed order, those that did not answer apart, the empty parts left out", () => {
-    const parts = repartitionDesSites([
-      site("b.example", "hors d'Europe"),
-      site("a.example", "France"),
-      site("c.example", "France"),
-      site("d.example", "non déterminé", false),
-      site("e.example", "non déterminé"),
-    ]);
-    expect(parts).toEqual([
-      ["France", 2],
-      ["hors d'Europe", 1],
-      ["non déterminé", 1],
-      ["ne répond pas", 1],
-    ]);
-    expect(repartitionDesSites([])).toEqual([]);
-  });
-
-  it("loses no site: the parts add up to the sites", () => {
-    const sites = [
-      site("a.example", "France"),
-      site("b.example", "UE hors France"),
-      site("c.example", "France", false),
-    ];
-    expect(repartitionDesSites(sites).reduce((somme, [, n]) => somme + n, 0)).toBe(sites.length);
   });
 });

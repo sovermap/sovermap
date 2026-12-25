@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
+import { Cartouche } from "@/components/coque/Cartouche";
 import { Coque } from "@/components/coque/Coque";
-import { FilAriane } from "@/components/coque/FilAriane";
+import { TetePage } from "@/components/coque/TetePage";
 import { Serveurs } from "@/components/ministeres/Serveurs";
 import { Citer } from "@/components/texte/Citer";
 import { DernierChangement } from "@/components/texte/DernierChangement";
@@ -10,23 +11,25 @@ import { langueDesDonnees } from "@/components/texte/Francais";
 import { traductionMinistere } from "@/lib/i18n/ministeres-en";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Paires } from "@/components/texte/Paires";
+import { Siege } from "@/components/texte/Siege";
 import { Valeur } from "@/components/texte/Valeur";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { domainesServis, estSlug, ministereDe } from "@/lib/donnees/ministere-lecture";
 import { estUnMinistere, groupesDe, libelleLigne, nomUsuel, parCategorie } from "@/lib/donnees/ministeres";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
-import { descriptionDuMinistere, phrasesDesSites } from "@/lib/donnees/phrases";
-import { estHorsUE, lireIndexSocietes, nomPays } from "@/lib/donnees/radiographie";
+import { ouvertureDesSites } from "@/lib/donnees/ouvertures";
+import { descriptionDuMinistere } from "@/lib/donnees/phrases";
+import { estHorsUE, lireIndexSocietes } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin } from "@/lib/i18n/langue";
 import { nomAffiche } from "@/lib/i18n/noms";
+import { siegeDeSociete } from "@/lib/i18n/sieges";
 import { lienRadiographie } from "@/lib/liens";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
-import { Texte } from "@/components/texte/Texte";
 
 // A ministry's page (D.2, R8): its domains, how many fall in each category of seat, and the domains grouped by the
 // company that serves them, each leading to its Radiographie (in English, to the French one beyond the « État »
@@ -55,8 +58,9 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
   if (deLEtat === "indisponible") indisponible();
   const groupes = groupesDe(domaines, societes);
   const siens = new Set(m.domaines);
+  const ouverture = ouvertureDesSites(domaines, groupes, societes, m.nom, langue);
   const mots = {
-    categories: d.radiographie.categories,
+    categories: d.fiche.zones,
     raisons: d.radiographie.raisonsCourtes,
     neRepondPas: d.territoires.neRepondPas,
   };
@@ -70,30 +74,35 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
         partage: "ministere",
       }}
     >
-      <FilAriane
+      <TetePage
         langue={langue}
         miettes={[
           { nom: d.coque.navigation.ministeres, chemin: chemin(langue, "/ministeres") },
           { nom: m.nom, chemin: chemin(langue, `/ministeres/${m.slug}`), francais: true },
         ]}
-      />
-      <p className="etiquette-capitales">{estUnMinistere(m.nom) ? t.surtitre : t.surtitreService}</p>
-      {/* The ministry's official name stays in French on the English page: said so to screen readers (RGAA 8.7). */}
-      <TitrePage mesure={m.nom} lang={langueDesDonnees(langue)}>
-        {m.nom}
-      </TitrePage>
-      {/* A short descriptive translation, never an official name (F.15). */}
-      {langue === "en" && traductionMinistere(m.nom) !== null ? (
-        <p className="releve-note">{t.traduction(traductionMinistere(m.nom) ?? "")}</p>
-      ) : null}
-      <p className="chapo">
-        <Texte texte={phrasesDesSites(domaines, groupes, langue).join(" ")} />
-      </p>
-      <p className="releve-note">{d.reponses.siegeRetenu}</p>
-      <DernierChangement duGroupe={(x) => siens.has(x)} societes={societes} langue={langue} />
-      <p className="rangee-liens">
-        <Lien href={adresseComparer(langue, m.slug)}>{t.comparer.lienDepuis}</Lien>
-      </p>
+        // The crumb of the ministries says it of a ministry already.
+        nature={estUnMinistere(m.nom) ? undefined : t.surtitreService}
+        // The ministry's official name stays in French on the English page: said so to screen readers (RGAA 8.7).
+        titre={
+          <TitrePage longue mesure={m.nom} lang={langueDesDonnees(langue)}>
+            {m.nom}
+          </TitrePage>
+        }
+        // A short descriptive translation, never an official name (F.15).
+        precision={
+          langue === "en" && traductionMinistere(m.nom) !== null ? (
+            <p className="releve-note">{t.traduction(traductionMinistere(m.nom) ?? "")}</p>
+          ) : null
+        }
+        cartouche={<Cartouche cases={ouverture.cases} />}
+        phrases={ouverture.phrases}
+        note={d.reponses.siegeRetenu}
+      >
+        <DernierChangement duGroupe={(x) => siens.has(x)} societes={societes} langue={langue} />
+        <p className="rangee-liens">
+          <Lien href={adresseComparer(langue, m.slug)}>{t.comparer.lienDepuis}</Lien>
+        </p>
+      </TetePage>
       <section className="releve" aria-labelledby="titre-repartition">
         <h2 id="titre-repartition">{t.repartition}</h2>
         <p>{t.domaines(domaines.length, nombre(domaines.length))}</p>
@@ -110,50 +119,56 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
       {domaines.length === 0 ? null : (
         <section className="releve" aria-labelledby="titre-serveurs">
           <h2 id="titre-serveurs">{t.serveurs.titre}</h2>
-          <Serveurs total={domaines.length} groupes={groupes} titre="titre-serveurs" langue={langue} />
+          <Serveurs
+            total={domaines.length}
+            groupes={groupes}
+            societes={societes}
+            titre="titre-serveurs"
+            langue={langue}
+          />
         </section>
       )}
       <section className="releve" aria-labelledby="titre-groupes">
         <h2 id="titre-groupes">{t.groupes}</h2>
-        {groupes.map((g) => (
-          <div key={g.societe ?? "aucune"} className="groupe-ministere">
-            <h3>
-              {g.societe === null ? (
-                t.sansSociete
-              ) : (
-                <Lien href={chemin(langue, `/societes/${g.societe}`)}>{nomAffiche(g.nom ?? "", langue)}</Lien>
-              )}
-            </h3>
-            {g.societe === null ? null : (
-              <p className="releve-note">
-                {g.categorie !== "non déterminé" && societes.get(g.societe)?.paysRetenu != null
-                  ? d.radiographie.pays.valeur(
-                      nomPays(societes.get(g.societe)?.paysRetenu ?? null, langue) ??
-                        d.radiographie.categories[g.categorie],
-                      d.radiographie.categories[g.categorie],
-                    )
-                  : d.societes.siegeSansMere(
-                      g.categorie === "non déterminé"
-                        ? (nomPays(societes.get(g.societe)?.pays ?? null, langue) ?? d.radiographie.nonDetermine)
-                        : d.societes.siegeCourt(
-                            nomPays(societes.get(g.societe)?.pays ?? null, langue) ??
-                              d.radiographie.categories[g.categorie],
-                            d.radiographie.categories[g.categorie],
-                          ),
-                    )}
-              </p>
-            )}
-            <ul className="liste-domaines">
-              {g.domaines.map((x) => (
-                <li key={x}>
-                  <LienDuSite lien={lienRadiographie(langue, x, deLEtat)} className="valeur">
-                    <Valeur texte={x} />
-                  </LienDuSite>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        <div className="groupes">
+          {groupes.map((g) => {
+            const societe = g.societe === null ? undefined : societes.get(g.societe);
+            // The seat shown is the parent's when it is the farther one: the parent is then named beside it.
+            const mereAilleurs =
+              societe === undefined || societe.paysRetenu === null || societe.paysRetenu === societe.pays
+                ? undefined
+                : societe.maillons.at(-1)?.nom;
+            return (
+              <div key={g.societe ?? "aucune"}>
+                <h3>
+                  {g.societe === null ? (
+                    t[g.muets === true ? "sansReponse" : "sansSociete"]
+                  ) : (
+                    <Lien href={chemin(langue, `/societes/${g.societe}`)}>{nomAffiche(g.nom ?? "", langue)}</Lien>
+                  )}
+                </h3>
+                <p>{t.domaines(g.domaines.length, nombre(g.domaines.length))}</p>
+                {societe === undefined ? null : (
+                  <p className="releve-note">
+                    {t.serveurs.colonnes.siege}
+                    {d.fiche.deuxPoints}
+                    <Siege siege={siegeDeSociete(societe, langue)} />
+                    {mereAilleurs === undefined ? null : t.parSaMere(nomAffiche(mereAilleurs, langue))}
+                  </p>
+                )}
+                <ul className="liste-domaines">
+                  {g.domaines.map((x) => (
+                    <li key={x}>
+                      <LienDuSite lien={lienRadiographie(langue, x, deLEtat)} className="valeur">
+                        <Valeur texte={x} />
+                      </LienDuSite>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
         <p className="releve-note">{t.source}</p>
       </section>
       {etat.statut === "ok" ? (

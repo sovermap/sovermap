@@ -2,8 +2,10 @@
 // (« RENATER (groupement d'intérêt public) »): a sentence leaves it to the tables of the page. A name that begins with a
 // common noun takes its article, as anyone would say it: « la Direction interministérielle du numérique », « le Sénat ».
 // tests/noms.test.ts holds these rules to every name of the referential.
+import { nomUsuel } from "@/lib/donnees/ministeres";
 import { typographie } from "@/lib/typographie";
 import type { Langue } from "./langue";
+import { traductionMinistere } from "./ministeres-en";
 
 /** The nature written after a name, in the referential's words. */
 const NATURE =
@@ -69,18 +71,21 @@ export const nomAffiche = (nom: string, langue: Langue): string =>
     ? typographie(nom)
     : EN_ANGLAIS.reduce((dit, [francais, anglais]) => dit.replace(francais, anglais), typographie(nom));
 
+/** The same without its nature, for a line that says it in its own words. */
+export const nomSansNature = (nom: string, langue: Langue): string => nomAffiche(nom.replace(NATURE, ""), langue);
+
 /** Its acronym, when the name ends with it in brackets: « DINUM ». */
 const sigleDe = (nom: string): string | undefined => / \(([A-Z]{3,})\)$/.exec(nom.replace(NATURE, ""))?.[1];
 
 /** The name in the title of a tab: without its nature, and by its acronym alone when it is longer than `place`. */
 export function nomDOnglet(nom: string, langue: Langue, place: number): string {
-  const court = nomAffiche(nom.replace(NATURE, ""), langue);
+  const court = nomSansNature(nom, langue);
   return court.length <= place ? court : (sigleDe(nom) ?? court);
 }
 
 /** « la Direction interministérielle du numérique (DINUM) », « RENATER », « OVH SAS »; `debut`: at the start of a sentence. */
 export function nomDansLaPhrase(nom: string, langue: Langue, debut = false): string {
-  const court = nomAffiche(nom.replace(NATURE, ""), langue);
+  const court = nomSansNature(nom, langue);
   const premier = court.split(" ")[0] ?? "";
   const article = ARTICLES.get(premier) ?? (langue === "fr" ? SIGLES.get(premier) : undefined);
   // A plural name stays without its article as a subject: it is one public body, and its verb is singular.
@@ -88,6 +93,26 @@ export function nomDansLaPhrase(nom: string, langue: Langue, debut = false): str
   const avant = langue === "fr" ? article : "the ";
   const suite = langue === "fr" ? court.replace(/^Ministère/, "ministère") : court;
   return `${debut ? avant.charAt(0).toUpperCase() + avant.slice(1) : avant}${suite}`;
+}
+
+/** The nouns that begin the names of the ministries and services of the State, and « of » before each. */
+const DU_MINISTERE: ReadonlyMap<string, string> = new Map([
+  ["Ministère", "du "],
+  ["Premier", "du "],
+  ["Secrétariat", "du "],
+  ["Centre", "du "],
+  ["Médiation", "de la "],
+]);
+
+/**
+ * « du ministère de la Justice », « du Premier ministre », by its name in use; in English by its descriptive translation
+ * when it has one. Null for a French name that begins with a noun this table does not know: no article is guessed.
+ */
+export function duMinistere(nom: string, langue: Langue): string | null {
+  const usuel = nomUsuel(nom);
+  if (langue === "en") return `of the ${traductionMinistere(nom) ?? usuel}`;
+  const avant = DU_MINISTERE.get(usuel.split(" ")[0] ?? "");
+  return avant === undefined ? null : `${avant}${usuel.replace(/^Ministère/, "ministère")}`;
 }
 
 /**

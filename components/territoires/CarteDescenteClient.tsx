@@ -12,7 +12,7 @@
 // buttons do what a click on a shape does). On a phone, at the starting scale one finger scrolls the page and two move the map;
 // once the map is zoomed one finger moves it too, and the page scrolls by everything outside the map. The frame holds everything
 // about the map: its legend, « How to read this map » and the credit of the base map above it, its commands under it.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { Lien } from "@/components/texte/Lien";
 import {
   type LigneDeListe,
@@ -182,6 +182,27 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
     if (x.classe === "peu") return t.commun.chiffrePeu(x.nom, domaines);
     return t.commun.chiffre(x.nom, domaines, formats(langue).pourcent(pourcentDesSites(x) ?? 0, 1));
   };
+  /** The bubble's: the name and the figures on one line, the words of the share are the legend's and the panel's. */
+  const texteDeLaBulle = (x: TerritoireCarte): string => {
+    const domaines = t.commun.domaines(x.total, nombre(x.total));
+    return x.classe === "aucune" || x.classe === "peu"
+      ? t.commun.chiffreSansPart(x.nom, domaines)
+      : t.commun.bulle(x.nom, domaines, formats(langue).pourcent(pourcentDesSites(x) ?? 0, 1));
+  };
+  /** The end of the lines under the list's names, in percent: the five above the largest share, the same at every level. */
+  const echelle = useMemo(
+    () =>
+      5 *
+      Math.ceil(
+        Math.max(
+          5,
+          ...[...regions, ...departements].map((x) =>
+            x.classe === "peu" || x.classe === "aucune" ? 0 : (pourcentDesSites(x) ?? 0),
+          ),
+        ) / 5,
+      ),
+    [regions, departements],
+  );
   /** A région of one département (an overseas one) is chosen as that département: there is nothing between the two. */
   const uniqueDep = (region: string | null): TerritoireCarte | undefined => {
     if (region === null) return undefined;
@@ -389,6 +410,7 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       };
     };
 
+    const zoneMedaillons = conteneur.querySelector(".carte-medaillons");
     let survole = "";
     // The bubble is placed in the next frame, from the last pointer position: reading the layout in the handler would
     // force the page's style and layout there, and the frame would do them again after the choice's own changes.
@@ -399,7 +421,10 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       if (bubble.hidden) return;
       const r = cadre.getBoundingClientRect();
       const px = Math.min(Math.max(dernierPointeur.x - r.left + 14, 0), Math.max(0, r.width - bubble.offsetWidth));
-      const py = Math.max(0, dernierPointeur.y - r.top - bubble.offsetHeight - 12);
+      // Above the pointer, and above the row of medallions: the bubble never hides the ones beside.
+      const rangee = zoneMedaillons?.getBoundingClientRect();
+      const bas = rangee !== undefined && dernierPointeur.y >= rangee.top ? rangee.top - 4 : dernierPointeur.y - 12;
+      const py = Math.max(0, bas - r.top - bubble.offsetHeight);
       bubble.style.transform = `translate(${px.toFixed(0)}px, ${py.toFixed(0)}px)`;
     };
     const montrerBulle = (texte: string, e: PointerEvent) => {
@@ -408,10 +433,13 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       dernierPointeur = { x: e.clientX, y: e.clientY };
       if (placement === 0) placement = window.requestAnimationFrame(placerBulle);
     };
-    const cacherBulle = () => {
+    const fermerBulle = () => {
       window.cancelAnimationFrame(placement);
       placement = 0;
       bubble.hidden = true;
+    };
+    const cacherBulle = () => {
+      fermerBulle();
       survole = "";
       surligner([]);
     };
@@ -503,7 +531,10 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
         survole = info.x.code + info.x.region;
         surligner(info.codes);
       }
-      montrerBulle(texteDe(info.x), e);
+      // What the panel is showing already, the bubble does not repeat over the map.
+      const c = choixRef.current;
+      if (info.x.code === (c.dep ?? c.region)) fermerBulle();
+      else montrerBulle(texteDeLaBulle(info.x), e);
     };
     let dernierType = "mouse";
     const surPointeurBas = (e: PointerEvent) => {
@@ -549,6 +580,7 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
             ? { region: dep.region, dep: null, ouvert: true }
             : { region: dep.region, dep: dep.code, ouvert: false };
       else suivant = { region: dep.region, dep: null, ouvert: false };
+      if (dernierType === "mouse") fermerBulle();
       if (!memeChoix(suivant, c)) setChoix(suivant);
     };
     let clicEnAttente = 0;
@@ -572,7 +604,7 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       if ((e as PointerEvent).pointerType === "touch") {
         const info = cible === null ? null : territoireDe(cible);
         if (info !== null) {
-          montrerBulle(texteDe(info.x), e as PointerEvent);
+          montrerBulle(texteDeLaBulle(info.x), e as PointerEvent);
           window.clearTimeout(bulleEnAttente);
           bulleEnAttente = window.setTimeout(cacherBulle, 2600);
         }
@@ -597,7 +629,7 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       if (dep === undefined) return;
       choisirForme(dep);
       if ((e as PointerEvent).pointerType === "touch") {
-        montrerBulle(texteDe(dep), e as PointerEvent);
+        montrerBulle(texteDeLaBulle(dep), e as PointerEvent);
         window.clearTimeout(bulleEnAttente);
         bulleEnAttente = window.setTimeout(cacherBulle, 2600);
       }
@@ -631,7 +663,6 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
     const surSortie = (e: PointerEvent) => {
       if (e.pointerType === "mouse") cacherBulle();
     };
-    const zoneMedaillons = conteneur.querySelector(".carte-medaillons");
     svg.addEventListener("pointermove", surPointeurBouge);
     svg.addEventListener("pointerdown", surPointeurBas);
     svg.addEventListener("pointerup", surPointeurHaut);
@@ -770,29 +801,35 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       seul === undefined ? { region: code, dep: null, ouvert: false } : { region: code, dep: seul.code, ouvert: false },
     );
   };
-  const ligne = (x: TerritoireCarte, auClic: () => void, codes: string[], choisie: boolean) => (
-    <li key={x.code}>
-      <button
-        type="button"
-        className="carte-ligne"
-        onClick={auClic}
-        aria-current={choisie ? "true" : undefined}
-        onMouseEnter={() => api.current?.surligner(codes)}
-        onMouseLeave={() => api.current?.surligner([])}
-        onFocus={() => api.current?.surligner(codes)}
-        onBlur={() => api.current?.surligner([])}
-      >
-        <span className={`pastille part-${x.classe}`} aria-hidden="true" />
-        <span className="carte-ligne-nom">{x.nom}</span>
-        <span className="carte-ligne-chiffre">
-          {t.commun.domaines(x.total, nombre(x.total))}
-          {x.classe === "peu" || x.classe === "aucune"
-            ? ""
-            : ` · ${formats(langue).pourcent(pourcentDesSites(x) ?? 0, 1)}`}
-        </span>
-      </button>
-    </li>
-  );
+  const ligne = (x: TerritoireCarte, auClic: () => void, codes: string[], choisie: boolean) => {
+    const part = x.classe === "peu" || x.classe === "aucune" ? null : (pourcentDesSites(x) ?? 0);
+    return (
+      <li key={x.code}>
+        <button
+          type="button"
+          className="carte-ligne"
+          style={part === null ? undefined : ({ "--p": `${(100 * part) / echelle}%` } as CSSProperties)}
+          onClick={auClic}
+          aria-current={choisie ? "true" : undefined}
+          onMouseEnter={() => api.current?.surligner(codes)}
+          onMouseLeave={() => api.current?.surligner([])}
+          onFocus={() => api.current?.surligner(codes)}
+          onBlur={() => api.current?.surligner([])}
+        >
+          <span className={`pastille part-${x.classe}`} aria-hidden="true" />
+          <span className="carte-ligne-nom">{x.nom}</span>
+          <span className="carte-ligne-chiffre">{t.commun.domaines(x.total, nombre(x.total))}</span>
+          {part === null ? (
+            <span className="carte-ligne-part" aria-hidden="true">
+              {x.classe === "peu" ? t.carte.sansChiffre : null}
+            </span>
+          ) : (
+            <span className="carte-ligne-part">{formats(langue).pourcent(part, 1)}</span>
+          )}
+        </button>
+      </li>
+    );
+  };
   const titreListe =
     niveauListe === "regions"
       ? t.carte.regions
@@ -942,15 +979,36 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
                 {t.carte.descendre.communes}
               </button>
             ) : null}
-            <p className="carte-liens">
-              <Lien href={chemin(langue, courant.adresse)}>
-                {depChoisi === undefined ? t.carte.pageRegion : t.carte.pageDepartement}
-              </Lien>
-            </p>
+            {/* On its own page, a région or a département has no link to itself. */}
+            {(depChoisi === undefined ? depart.dep === null && depart.region : depart.dep) === courant.code ? null : (
+              <p className="carte-liens">
+                <Lien href={chemin(langue, courant.adresse)}>
+                  {depChoisi === undefined ? t.carte.pageRegion : t.carte.pageDepartement}
+                </Lien>
+              </p>
+            )}
           </div>
         )}
+        {/* Before the list, which is longer than the panel: a field under it would be out of sight. */}
+        <RechercheCommune
+          langue={langue}
+          onChoisir={(c) => {
+            const dep = depParCode.get(c.dep);
+            // A commune of a collectivity that the base map does not draw: its page opens.
+            if (dep === undefined) return false;
+            setCommune(c.code);
+            setChoix({ region: dep.region, dep: dep.code, ouvert: true }, true);
+            return true;
+          }}
+        />
         <div className="carte-liste-bloc">
           <Titre>{titreListe}</Titre>
+          {sansPart || niveauListe === "communes" ? null : (
+            <div className="carte-echelle" aria-hidden="true">
+              <span>0</span>
+              <span>{formats(langue).pourcent(echelle, 0)}</span>
+            </div>
+          )}
           {enEchec ? (
             <button type="button" className="bouton bouton-petit" onClick={() => setEchec(null)}>
               {t.commun.recherche.reessayer}
@@ -1003,17 +1061,6 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
             </ul>
           )}
         </div>
-        <RechercheCommune
-          langue={langue}
-          onChoisir={(c) => {
-            const dep = depParCode.get(c.dep);
-            // A commune of a collectivity that the base map does not draw: its page opens.
-            if (dep === undefined) return false;
-            setCommune(c.code);
-            setChoix({ region: dep.region, dep: dep.code, ouvert: true }, true);
-            return true;
-          }}
-        />
       </div>
     </div>
   );
@@ -1052,7 +1099,7 @@ function Repartition({ x, langue }: { x: TerritoireCarte; langue: Langue }) {
           </li>
         ))}
       </ul>
-      <p className="releve-note">{x.total < SEUIL_PEU_DE_DOMAINES ? t.peu(nombre(SEUIL_PEU_DE_DOMAINES)) : null}</p>
+      {x.total < SEUIL_PEU_DE_DOMAINES ? <p className="releve-note">{t.peu(nombre(SEUIL_PEU_DE_DOMAINES))}</p> : null}
     </div>
   );
 }

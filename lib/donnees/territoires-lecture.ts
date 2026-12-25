@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { indisponible } from "./indisponible";
 import { enLots } from "./lots";
 import { lecteur } from "./lecture";
-import type { PremierDuTerritoire } from "./phrases";
+import type { PremierDuTerritoire } from "./ouvertures";
 import { type IndexSocietes, lireIndexSocietes } from "./radiographie";
 import {
   type FichierDepartement,

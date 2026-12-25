@@ -1,6 +1,5 @@
-import type { ReactNode } from "react";
 import { Coque } from "@/components/coque/Coque";
-import { FilAriane } from "@/components/coque/FilAriane";
+import { TetePage } from "@/components/coque/TetePage";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Texte } from "@/components/texte/Texte";
 import { Valeur } from "@/components/texte/Valeur";
@@ -9,7 +8,7 @@ import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { cheminFrancais, type Langue } from "@/lib/i18n/langue";
 import { enTeteDeTexte, jsonLdQuestions } from "@/lib/referencement";
-import { type CleDonnee, type PageDeTexte, questionsEnTexte, type Segment } from "@/lib/textes";
+import { type CleDonnee, type PageDeTexte, questionsEnTexte, type Segment, terme } from "@/lib/textes";
 import { TitrePage } from "@/components/coque/TitrePage";
 
 /** The number of titled sections from which a text page opens with its contents (F.9). */
@@ -54,7 +53,7 @@ export function Segments({
           // A link to a page in another language says that language (an English legal page's French version); its
           // words stay in the page's language.
           <LienDuSite key={i} lien={s.langue === undefined ? { href: s.vers } : { href: s.vers, hrefLang: s.langue }}>
-            {s.lien}
+            <Texte texte={s.lien} />
           </LienDuSite>
         ),
       )}
@@ -71,20 +70,17 @@ function chiffre(donnees: Donnees | undefined, cle: CleDonnee): string {
 
 /**
  * A text page of the site (part E): its title, its sections, its sources and, on the two legal pages, the day of its
- * last revision. A page that reads the day's state (the sources page) gives that part as its children, after its sections.
- * In its language (plan K), with the same page in the other one.
+ * last revision. In its language (plan K), with the same page in the other one.
  */
 export function PageTexte({
   page,
   langue,
   donnees,
-  children,
 }: {
   page: PageDeTexte;
   langue: Langue;
   /** The day's figures, for a page whose sentences name some (the pages of answers). */
   donnees?: Donnees;
-  children?: ReactNode;
 }) {
   const t = dictionnaire(langue).textes;
   // A long page (five titled sections or more) opens with its contents: each title leads to its section (F.9), by the
@@ -101,20 +97,23 @@ export function PageTexte({
       : null;
   return (
     <Coque langue={langue} entete={enTeteDeTexte(page, langue)}>
-      <FilAriane langue={langue} miettes={[{ nom: page.titre, chemin: page.chemin }]} />
+      <TetePage
+        langue={langue}
+        miettes={[{ nom: page.titre, chemin: page.chemin }]}
+        titre={<TitrePage>{page.titre}</TitrePage>}
+        // A translated legal page's notice, at its head (plan K): the French version is authoritative.
+        precision={
+          page.avis === undefined ? null : (
+            <p className="releve-note">
+              <Segments segments={page.avis} donnees={donnees} langue={langue} />
+            </p>
+          )
+        }
+        phrases={[page.chapo]}
+      />
       {questions === null ? null : (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdQuestions(questions) }} />
       )}
-      <TitrePage>{page.titre}</TitrePage>
-      {/* A translated legal page's notice, at its head (plan K): the French version is authoritative. */}
-      {page.avis === undefined ? null : (
-        <p className="note texte-avis">
-          <Segments segments={page.avis} donnees={donnees} langue={langue} />
-        </p>
-      )}
-      <p className="chapo">
-        <Texte texte={page.chapo} />
-      </p>
       {sommaire ? (
         <nav className="texte-sommaire" aria-labelledby="texte-sommaire">
           <h2 id="texte-sommaire">{t.sommaire}</h2>
@@ -146,6 +145,17 @@ export function PageTexte({
               <p key={j}>
                 <Segments segments={b.paragraphe} donnees={donnees} langue={langue} />
               </p>
+            ) : b.termes === true ? (
+              <dl key={j} className="definitions">
+                {b.liste.map(terme).map(({ mot, sens }) => (
+                  <div key={mot}>
+                    <dt>{mot}</dt>
+                    <dd>
+                      <Segments segments={sens} donnees={donnees} langue={langue} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             ) : (
               <ul key={j}>
                 {b.liste.map((e, k) => (
@@ -158,7 +168,6 @@ export function PageTexte({
           )}
         </section>
       ))}
-      {children}
       {/* One source is one line: it needs no heading of its own. */}
       <section
         className="texte-sources"

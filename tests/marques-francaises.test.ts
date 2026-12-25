@@ -144,7 +144,7 @@ describe("the list of the ministries", () => {
     // Under each name, its translation, then its nature when it is not a ministry. No translation for a name that has none,
     // and never two brackets in a row, nor one inside another.
     const nature = dictionnaireAnglais.ministeres.surtitreService;
-    expect([...en.matchAll(/<span class="liste-controle">([^<]*)<\/span>/g)].map(([, texte]) => texte)).toEqual([
+    expect([...en.matchAll(/<span class="d">([^<]*)<\/span>/g)].map(([, texte]) => texte)).toEqual([
       "National Counter-Terrorism Centre",
       nature,
       "Ministry of Culture",
@@ -152,7 +152,7 @@ describe("the list of the ministries", () => {
     ]);
     expect(en).not.toMatch(/\)\s*\(/);
     expect(en).not.toMatch(/\([^)]*\([^)]*\)/);
-    expect(en).toContain("The translation under each name is ours, not an official name.");
+    expect(en).toContain(dictionnaireAnglais.ministeres.traductionNote);
   });
 
   it("marks and translates nothing on the French page", async () => {
@@ -161,7 +161,7 @@ describe("the list of the ministries", () => {
     });
     const fr = await rendre(await liste("fr"));
     expect(marques(fr)).toBe(0);
-    expect(fr).not.toContain('liste-controle">Ministry');
+    expect(fr).not.toContain('class="d">Ministry');
   });
 });
 
@@ -180,7 +180,7 @@ describe("a ministry's page", () => {
     expect(html).toContain(`<span aria-current="page" lang="fr">${CULTURE}</span>`);
     // The landmark of the title (an aria-hidden drawing) comes first in the heading, and the name stays marked French.
     expect(html).toMatch(
-      /<h1 lang="fr" data-titre-page="" class="titre-page titre-marque"><svg [^>]*aria-hidden="true"/,
+      /<h1 lang="fr" data-titre-page="" class="titre-page titre-marque titre-long"><svg [^>]*aria-hidden="true"/,
     );
     expect(html).toContain(`</svg><span>${CULTURE}</span></h1>`);
     expect(html).toContain("In English: Ministry of Culture (our translation, not an official name).");

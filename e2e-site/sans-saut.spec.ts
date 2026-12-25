@@ -53,8 +53,9 @@ test("sans saut : les vues d'une liste de sites (« tous », « sites de l'État
   await page.setViewportSize({ width: 1366, height: 600 });
   await page.goto("/societes");
   const cles = await page
-    .locator(".liste-societes a[href^='/societes/']")
+    .locator("#societes-lignes th a[href^='/societes/']")
     .evaluateAll((liens) => liens.map((l) => (l as HTMLAnchorElement).getAttribute("href") ?? ""));
+  test.setTimeout(30_000 + cles.length * 2_000);
   let essayee = 0;
   for (const cle of cles) {
     await page.goto(cle);

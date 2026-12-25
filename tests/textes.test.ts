@@ -1,9 +1,10 @@
 // Tests of the text pages: each has a real day of revision, at least one source, its own address, links
 // to pages of the site only, a description of about 155 characters, and French typography; and the typography helper.
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fr } from "@/lib/i18n/fr";
 import { methode, PAGES_DE_TEXTE, typographie } from "@/lib/i18n/fr-textes";
+import { DEPOT } from "@/lib/llms";
 import { liensDe, type PageDeTexte } from "@/lib/textes";
 
 /** Every sentence of a page, its sources' included. */
@@ -79,6 +80,13 @@ describe("the text pages", () => {
       expect(chemins.has(p.chemin), p.chemin).toBe(false);
       chemins.add(p.chemin);
       for (const lien of liensDe(p)) {
+        // The one place outside the site: a document of the public repository, which must be there.
+        if (lien.startsWith(`${DEPOT}/blob/main/`)) {
+          expect(existsSync(new URL(`../${lien.slice(`${DEPOT}/blob/main/`.length)}`, import.meta.url)), lien).toBe(
+            true,
+          );
+          continue;
+        }
         expect(lien, p.chemin).toMatch(/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*|radiographie\/[a-z0-9.-]+)?(#[a-z0-9-]+)?$/);
       }
       expect(p.description.length, p.chemin).toBeGreaterThanOrEqual(50);

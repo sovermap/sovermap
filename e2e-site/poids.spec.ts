@@ -21,6 +21,8 @@ import { telephone } from "./appareil";
 // The home's fell from 325 to 320 (311.4 measured), and an operator's from 157 to 156 (154.4 measured: the page no longer
 // carries the globe's texts for the field above its list). The home's fell again from 320 to 190 ko the same day (179.6
 // measured, 312.8 before): the globe is drawn by the site's own code, a few hundred lines, without a 3D library.
+// The style sheet budget rose from 14.5 to 17 ko on 25/12/2026 (16.5 measured, one sheet for every family): the tables that
+// fold on a phone, the thread of a chain and the head of the pages. The home as a whole weighs 19 ko less than before.
 
 type Budget = { js: number; css: number; polices: number; images: number };
 // Fonts: the two weights of the monospace are preloaded on every page since 16/12/2026 (app/fonts.ts).
@@ -28,31 +30,31 @@ type Famille = { nom: string; chemin: string; budget: Budget; sceneVivante?: boo
 
 const FAMILLES: readonly Famille[] = [
   // The home: the page's own code, the drawing of the live globe with it (its map is data, asked for once the page is loaded).
-  { nom: "accueil", chemin: "/", budget: { js: 190, css: 14.5, polices: 80, images: 0 }, sceneVivante: true },
+  { nom: "accueil", chemin: "/", budget: { js: 190, css: 17, polices: 80, images: 0 }, sceneVivante: true },
   {
     nom: "accueil (anglais)",
     chemin: "/en",
-    budget: { js: 190, css: 14.5, polices: 80, images: 0 },
+    budget: { js: 190, css: 17, polices: 80, images: 0 },
     sceneVivante: true,
   },
   {
     nom: "ministère",
     chemin: "/ministeres/ministere-de-l-exemple",
-    budget: { js: 155, css: 14.5, polices: 80, images: 0 },
+    budget: { js: 155, css: 17, polices: 80, images: 0 },
   },
-  { nom: "société", chemin: "/societes/hebergeur-fr", budget: { js: 156, css: 14.5, polices: 80, images: 0 } },
-  { nom: "région", chemin: "/regions/53-bretagne", budget: { js: 172, css: 14.5, polices: 80, images: 0 } },
+  { nom: "société", chemin: "/societes/hebergeur-fr", budget: { js: 156, css: 17, polices: 80, images: 0 } },
+  { nom: "région", chemin: "/regions/53-bretagne", budget: { js: 172, css: 17, polices: 80, images: 0 } },
   {
     nom: "département",
     chemin: "/departements/35-ille-et-vilaine",
-    budget: { js: 172, css: 14.5, polices: 80, images: 0 },
+    budget: { js: 172, css: 17, polices: 80, images: 0 },
   },
   {
     nom: "radiographie",
     chemin: "/radiographie/service.example",
-    budget: { js: 155, css: 14.5, polices: 80, images: 0 },
+    budget: { js: 155, css: 17, polices: 80, images: 0 },
   },
-  { nom: "journal", chemin: "/journal", budget: { js: 155, css: 14.5, polices: 80, images: 0 } },
+  { nom: "journal", chemin: "/journal", budget: { js: 155, css: 17, polices: 80, images: 0 } },
 ];
 
 const ko = (octets: number): number => Math.round(octets / 100) / 10;
@@ -127,6 +129,8 @@ const TRAJETS = [
   { de: "/methode", vers: "/", lien: 'header a[href="/"]' },
 ];
 test.describe("ce qu'un clic demande au serveur", () => {
+  // Firefox also tells as a request a file it reads again from its own cache, and its tap opens no link.
+  test.skip(({ browserName }) => browserName === "firefox", "les demandes au serveur ne s'y lisent pas");
   for (const { de, vers, lien: selecteur } of TRAJETS) {
     test(`de ${de} à ${vers} : la page une seule fois, et son code avec elle`, async ({ page }, info) => {
       await page.goto(de);

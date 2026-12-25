@@ -5,4 +5,3 @@
 // (components/design/preparer.ts). Taken from their own modules, they would be cut into other files, and received twice.
 export { Globe } from "@/components/globe/Globe";
 export { Recherche } from "@/components/recherche/Recherche";
-export { CommentLireGlobe } from "./CommentLireGlobe";

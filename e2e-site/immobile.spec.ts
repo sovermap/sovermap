@@ -79,7 +79,7 @@ for (const chemin of PAGES) {
     test.skip(telephone(info), "le survol n'existe qu'avec un pointeur fin");
     const accueil = chemin === "/" || chemin === "/en";
     // The home's globe is drawn by software on a runner without a graphics card: every step waits for a frame.
-    test.slow(accueil);
+    test.setTimeout(accueil ? 120_000 : 90_000);
     // The globe's own animations are no answer to the pointer: they are held back for the measure.
     if (accueil) await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(chemin);

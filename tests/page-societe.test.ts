@@ -296,17 +296,26 @@ describe("a company's page and the « État » index", () => {
 
 describe("what a company's page says first", () => {
   it("says how many domains it serves, how many are the State's, and where its headquarters is", async () => {
-    const chapo = (html: string) =>
-      /<p class="chapo">([^<]*)<\/p>/.exec(sansAttaches(html))?.[1]?.replaceAll(NBSP, " ") ?? "";
-    expect(chapo(await page("exemple", "fr"))).toMatch(
-      /^Exemple SA sert cinq domaines d’organismes publics, dont trois de l’État\. Ce compte réunit les sites, les serveurs de noms et le courriel\. Le siège de cet exploitant est en France\./,
-    );
-    expect(chapo(await page("exemple", "en"))).toMatch(
-      /^Exemple SA serves five French public-sector domains, including three government domains\. This count covers websites, name servers and email\. /,
-    );
+    const faits = (html: string) =>
+      [...sansAttaches(html).matchAll(/<dt>([^<]*)<\/dt><dd><b class="case-[a-z]+">([^<]*)<\/b>/g)].map(
+        ([, mot, valeur]) => `${mot} : ${valeur}`.replaceAll(NBSP, " "),
+      );
+    expect(faits(await page("exemple", "fr"))).toEqual([
+      "Domaines d’organismes publics servis : 5",
+      "Dont domaines de l’État : 3",
+      "Siège de l’exploitant : France",
+    ]);
+    expect(faits(await page("exemple", "en"))).toEqual([
+      "French public-sector domains served : 5",
+      "Of these, government domains : 3",
+      "Operator’s headquarters : France",
+    ]);
     // Without the « État » index, it does not say « 0 »: it leaves the State out.
     donnees.fichiers.set("index/domaines.json", "indisponible");
-    expect(chapo(await page("exemple", "fr"))).toMatch(/^Exemple SA sert cinq domaines d’organismes publics\. /);
+    expect(faits(await page("exemple", "fr"))).toEqual([
+      "Domaines d’organismes publics servis : 5",
+      "Siège de l’exploitant : France",
+    ]);
   });
 
   it("says the last day a domain came to it or left it, on the prepared page only", async () => {
