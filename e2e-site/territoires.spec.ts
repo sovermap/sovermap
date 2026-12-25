@@ -936,6 +936,46 @@ test("carte : un clic choisit la région à l'échelle de départ, le départeme
   await expect(titre).toHaveText("Bretagne");
 });
 
+test("carte : la bulle tient sur une ligne sous la souris ; sous un doigt, elle ne couvre pas la région choisie", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/territoires");
+  await pret(page);
+  const bulle = page.locator(".carte-bulle");
+  const interligne = () => bulle.evaluate((b) => b.clientHeight / parseFloat(getComputedStyle(b).lineHeight));
+  if (!telephone(testInfo)) {
+    await page.locator("#t-21").hover();
+    await expect(bulle).toBeVisible();
+    // One line and its two half-line margins.
+    expect(await interligne()).toBeLessThan(2);
+    return;
+  }
+  for (const dep of ["35", "21", "2A"]) {
+    await page.locator(`#t-${dep}`).tap();
+    await expect(bulle).toBeVisible();
+    // The bubble is placed in the frame after the tap.
+    await page.evaluate(() => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f))));
+    const [b, formes, cadre] = await Promise.all([
+      bulle.boundingBox(),
+      page
+        .locator(`svg.carte-terr path[data-dep="${dep}"]`)
+        .first()
+        .evaluate((f) => {
+          const region = (f as SVGPathElement).dataset["reg"];
+          const boites = [...document.querySelectorAll(`svg.carte-terr path[id][data-reg="${region}"]`)].map((x) =>
+            x.getBoundingClientRect(),
+          );
+          return { haut: Math.min(...boites.map((x) => x.top)), bas: Math.max(...boites.map((x) => x.bottom)) };
+        }),
+      page.locator(".carte-cadre").boundingBox(),
+    ]);
+    expect(b!.y + b!.height <= formes.haut || b!.y >= formes.bas, `la bulle sur la région de ${dep}`).toBe(true);
+    expect(b!.x).toBeGreaterThanOrEqual(cadre!.x - 1);
+    expect(b!.x + b!.width).toBeLessThanOrEqual(cadre!.x + cadre!.width + 1);
+    expect(await interligne()).toBeLessThan(3);
+  }
+});
+
 test("carte : le médaillon France métropolitaine ramène la métropole entière et choisit la France, comme ceux de l'outre-mer", async ({
   page,
 }, testInfo) => {

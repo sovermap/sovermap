@@ -4272,13 +4272,15 @@
   top: 0;
   left: 0;
   z-index: 2;
-  max-width: 20rem;
+  width: max-content;
+  max-width: 100%;
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-trait);
   background: var(--color-encre);
   color: var(--color-sur-accent);
   font-size: var(--text-sm);
   line-height: var(--ligne-sm);
+  white-space: pre-line;
   pointer-events: none;
   font-variant-numeric: tabular-nums;
 }
