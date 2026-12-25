@@ -1,5 +1,5 @@
 // Replays every published day with the method and the referentials of the last published state, and writes the file the site
-// reads apart from the day's state (rejeu/historique-rejoue.json, K.2). Offline: no DNS, no HTTP; it reads git only.
+// reads apart from the day's state (rejeu/historique-rejoue.json). Offline: no DNS, no HTTP; it reads git only.
 //   npx tsx scripts/historique/rejeu.ts --sortie <fichier> [--depot <dossier>] [--depot-ref <ref>]
 //                                       [--donnees <dossier>] [--ref <ref>] [--precedent <fichier>] [--tmp <dossier>]
 // --depot, --depot-ref  the repository whose history holds the referentials (referentiels/*.json), and the ref to read it from.

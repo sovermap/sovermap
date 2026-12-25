@@ -1,4 +1,4 @@
-// The Radiographie of a domain (D.2; spec R2, R3, R5): what its page shows, assembled from the day's records (checked
+// The Radiographie of a domain: what its page shows, assembled from the day's records (checked
 // against their schemas by lib/donnees/fiches.ts), the day's indexes (checked here, at the border: they are outside
 // inputs too) and two referentials of the repository (the countries' names, the CDN's names). Pure: the page
 // reads the files, this module assembles them.
@@ -133,7 +133,7 @@ const NOMS_PAYS: Readonly<Record<Langue, ReadonlyMap<string, string>>> = {
   en: new Map(pays.pays.map((p) => [p.a2, p.en])),
 };
 /**
- * A country's name in a language (French, or English: plan K), from its ISO code; null for a code that is not a
+ * A country's name in a language (French, or English), from its ISO code; null for a code that is not a
  * country's (« EU » in a registry).
  */
 export const nomPays = (code: string | null, langue: Langue = "fr"): string | null =>
@@ -198,7 +198,7 @@ export type Radiographie = {
     cdn: { id: string; nom: string; methode: string } | null;
     exploitants: ExploitantVu[];
     categorie: Categorie;
-    /** The collection's verdict (rule C2-4): a company serving it, or its ultimate parent, outside the EU. */
+    /** The collection's verdict: a company serving it, or its ultimate parent, outside the EU. */
     horsUE: boolean | null;
     niveau: Niveau;
     controle: { resolveur: string; accord: boolean } | null;
@@ -298,7 +298,7 @@ export function societeVue(cle: string | null, societes: IndexSocietes): Societe
 }
 
 /**
- * The parent's country, when it and not the company's own seat gives the category (rule C2-4): a company of France filed
+ * The parent's country, when it and not the company's own seat gives the category: a company of France filed
  * « UE hors France » for its parent in the Netherlands. Null otherwise.
  */
 export const paysMereQuiClasse = (s: Pick<SocieteVue, "pays" | "paysRetenu">): string | null =>

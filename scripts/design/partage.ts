@@ -1,7 +1,7 @@
 // npx tsx scripts/design/partage.ts
 // Draws the share images of the full site, one per kind of page and per
 // language, with Edge and no other tool: public/partage/<type>.png in French, public/partage/en/<type>.png in English
-// (plan K), 1200 × 630, on the site's background: the wordmark, the kind of page in capitals, its question in large
+// 1200 × 630, on the site's background: the wordmark, the kind of page in capitals, its question in large
 // type, one sentence (texts from the language's dictionary, lib/i18n/fr.ts and lib/i18n/en.ts), the logo at the right.
 // The finish of Brume geste (DESIGN.md §4): the wordmark spaced as in the header, the titles tightened as on the pages, one
 // engraved rule under the wordmark (a dark hairline and, under it, a light one) and the soft light of the pointer at its

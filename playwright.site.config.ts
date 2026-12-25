@@ -1,8 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 import { DONNEES_ESSAI } from "./e2e-site/donnees";
 
-// The end-to-end tests of the full site (D.8): the door and indexing open (to test the robots rule of each page and the
-// sitemaps, D.7), on a small made-up published state (written by scripts/donnees-essai.ts with the collection's own
+// The end-to-end tests of the full site: the door and indexing open (to test the robots rule of each page and the
+// sitemaps), on a small made-up published state (written by scripts/donnees-essai.ts with the collection's own
 // publication code) read from a local folder instead of GitHub, with a made-up account name: no network, no real data.
 // Port 3101, never 3100 nor 3000; a production build, never deployed. The door-closed tests keep their own configuration
 // (playwright.config.ts).

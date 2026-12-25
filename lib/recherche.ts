@@ -1,8 +1,8 @@
-// The search (D.2, R4): one index of the day's domains, companies, ministries and countries, loaded whole at its first
+// The search: one index of the day's domains, companies, ministries and countries, loaded whole at its first
 // use (never piecemeal, which would tell what is typed), searched in the browser. The beginnings of words first, then,
 // from 3 characters only, the inside of words; each result with its real category (a public body is never « Société »:
-// its category is its nature, which the index gives: D.3, correction 1). Pure: shared by the server, which builds the
-// index, and the browser. Each result leads to its page in the search's language (plan K: the English index, at
+// its category is its nature, which the index gives). Pure: shared by the server, which builds the
+// index, and the browser. Each result leads to its page in the search's language (the English index, at
 // /en/recherche/index.json, lists only the domains that have an English Radiographie).
 import { type Nature, NATURES } from "./donnees/nature";
 import { chemin, type Langue } from "./i18n/langue";

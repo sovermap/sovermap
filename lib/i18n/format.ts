@@ -76,6 +76,19 @@ export function dateFrDite(iso: string): string {
   return `${quantieme === 1 ? "1er" : quantieme}${INSECABLE}${MOIS_FR[d.getUTCMonth()] ?? ""}${INSECABLE}${d.getUTCFullYear()}`;
 }
 
+/**
+ * What two days have in common is said once: « du 11 au 23 décembre 2026 », « du 28 novembre au 23 décembre 2026 »,
+ * « du 30 décembre 2026 au 2 janvier 2027 ». An unreadable day gives « ».
+ */
+function intervalle(debut: string, fin: string, dire: (iso: string) => string, [du, au]: readonly [string, string]) {
+  const [a, b] = [jour(debut), jour(fin)];
+  if (a === null || b === null) return "";
+  const memeAnnee = a.getUTCFullYear() === b.getUTCFullYear();
+  const mots = dire(debut).split(INSECABLE);
+  const dits = !memeAnnee ? mots : a.getUTCMonth() === b.getUTCMonth() ? mots.slice(0, 1) : mots.slice(0, 2);
+  return `${du}${INSECABLE}${dits.join(INSECABLE)} ${au}${INSECABLE}${dire(fin)}`;
+}
+
 /** An ISO time as a French sentence says it: « 11 h 04 » (UTC), never cut. */
 export function heureFrDite(iso: string): string {
   const d = jour(iso);
@@ -145,6 +158,8 @@ export type Formats = {
   /** In a sentence: the day in full words, and the hour (« 21 novembre 2026 », « 11 h 04 »; « 21 November 2026 », « 11:04 »). */
   dateDite: (iso: string) => string;
   heureDite: (iso: string) => string;
+  /** From one day to another, in a sentence: « du 11 au 23 décembre 2026 », « from 11 to 23 December 2026 ». */
+  intervalleDit: (debut: string, fin: string) => string;
 };
 
 const FORMATS: Readonly<Record<Langue, Formats>> = {
@@ -157,6 +172,7 @@ const FORMATS: Readonly<Record<Langue, Formats>> = {
     dateCourte: dateFr,
     dateDite: dateFrDite,
     heureDite: heureFrDite,
+    intervalleDit: (debut, fin) => intervalle(debut, fin, dateFrDite, ["du", "au"]),
   },
   en: {
     nombre: nombreEn,
@@ -167,6 +183,7 @@ const FORMATS: Readonly<Record<Langue, Formats>> = {
     dateCourte: dateEnCourte,
     dateDite: dateEn,
     heureDite: heureUtc,
+    intervalleDit: (debut, fin) => intervalle(debut, fin, dateEn, ["from", "to"]),
   },
 };
 

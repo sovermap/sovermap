@@ -1,4 +1,4 @@
-// The file of the replayed history (K.2): written with its own checksum, read back only when it is sound and made with the same
+// The file of the replayed history: written with its own checksum, read back only when it is sound and made with the same
 // rules, and accepted by the site's reading (lib/donnees/lecture.ts checks the same sum). Made-up days, no git, no network.
 import { describe, expect, it } from "vitest";
 import { lireRejeu } from "@/lib/donnees/historique";
@@ -29,7 +29,7 @@ const corps = (jours: JourSerie[]): CorpsRejeu => ({
   exclus: [{ date: "2026-11-21", pourquoi: "schéma 2 : le jour ne se rejoue pas" }],
 });
 
-describe("the replayed history's file (K.2)", () => {
+describe("the replayed history's file", () => {
   it("is written in date order, in canonical form, with the checksum of the rest of it", () => {
     const texte = ecrireFichier(corps([jour("2026-12-03"), jour("2026-12-02")]));
     expect(texte.endsWith("}\n")).toBe(true);

@@ -4,7 +4,7 @@
 
 /**
  * Every workflow of the repository that starts by itself, at a time or after another one ends: each check enables them
- * all again (E.7; the 60-day rule of GitHub). The merge of the updates (fusion-planifiee.yml) starts after the freshness
+ * all again (the 60-day rule of GitHub). The merge of the updates (fusion-planifiee.yml) starts after the freshness
  * check ends: it is on the list so that a state other than « active » never leaves it off unseen.
  */
 export const WORKFLOWS_PLANIFIES = [
@@ -24,7 +24,7 @@ export const WORKFLOWS_PLANIFIES = [
 ];
 
 /**
- * What each check does with a scheduled workflow (E.7), from its state: an active one is enabled again, as prevention
+ * What each check does with a scheduled workflow, from its state: an active one is enabled again, as prevention
  * (« enable »); one GitHub disabled for inactivity is enabled again and said (« reactiver »); one disabled by hand is a
  * decision (the collection's politeness lever) and is left as it is (« laisser »), except
  * the workflow of a trial, disabled on purpose to prove the enabling; any other state is read again next time.
@@ -52,7 +52,7 @@ export const TITRES = {
   securite: "Next.js ou React : une alerte de sécurité",
   archive: "Archive du mois absente",
   nonConcluant: "Production : contrôle non concluant",
-  // Never « rouge »: a probe that could not run says nothing of the production (the second review of PR 5).
+  // Never « rouge »: a probe that could not run says nothing of the production.
   impossible: "Production : contrôle impossible",
   domaine: "Domaine : l'échéance approche",
   pause: "Production : Vercel a mis le projet en pause",
@@ -75,7 +75,7 @@ export function dateFr(date) {
 }
 
 /**
- * The open pull requests of Dependabot that wait for a reason that lasts (A.5). The merge of the updates
+ * The open pull requests of Dependabot that wait for a reason that lasts. The merge of the updates
  * (.github/workflows/fusion-planifiee.yml) takes the corrective and minor ones of npm by itself, those of the collection
  * after a real trial: a pull request it has not merged yet is no alert by itself. What is said here: a major version (never
  * merged by the robot: it stays open, the site goes on), a check in failure, an update of GitHub Actions (the robot may
@@ -184,9 +184,9 @@ export function workflowsFragiles(runs, seuil = 3) {
 }
 
 /**
- * The deadlines of scripts/controle/echeances.json the monthly check warns of (E.7): a token or a key at least 30 days
+ * The deadlines of scripts/controle/echeances.json the monthly check warns of: a token or a key at least 30 days
  * before, the end of life of Node.js 90 days. The check runs once a month: a deadline is said as soon as its warning
- * time begins before the next check (the fresh review of PR 5: 31 days left on the 2nd of a month, and no word until 3
+ * time begins before the next check (31 days left on the 2nd of a month, and no word until 3
  * days were left). A passed deadline is said for one more month at most (one or two checks), then it is dropped, and the
  * issue closes by itself: a date that nobody moves must not ring for ever, and what a passed date breaks has its own issue.
  */
@@ -254,7 +254,7 @@ export function deploiementBloque(creee, maintenant) {
   return Number.isFinite(debut) && maintenant.getTime() - debut >= DEPLOIEMENT_BLOQUE_JOURS * JOUR;
 }
 
-/** A certificate that ends in fewer than 20 days (E.7: a renewal refused by the CAA records fails silently). */
+/** A certificate that ends in fewer than 20 days (a renewal refused by the CAA records fails silently). */
 export function certificatAlerte(fin, maintenant) {
   return joursAvant(fin, maintenant) < 20;
 }
@@ -281,7 +281,7 @@ export function moisArchive(maintenant) {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
-/** The major versions waiting (A.5): the dependencies whose latest major is higher than the one in package.json. */
+/** The major versions waiting: the dependencies whose latest major is higher than the one in package.json. */
 export function majeuresEnAttente(dependances, dernieres) {
   const majeure = (v) => Number(/^\D*(\d+)/.exec(String(v))?.[1] ?? Number.NaN);
   return Object.entries(dependances)
@@ -379,7 +379,7 @@ export function expirationRdap(reponse) {
  * The domain's renewal is automatic: the registrar (Cloudflare) first tries about 30 days before the end, then three more
  * times if the payment fails (its page « Renew domains », read on 19/12/2026). The date a registry gives moves a year
  * ahead once it has renewed. So: from 45 days before the end, a line in an issue (no e-mail: it is the normal course
- * between 45 and 30 days); under 21 days, the first attempt and its retries have failed, and only the owner can pay: one
+ * between 45 and 30 days); under 21 days, the first attempt and its retries have failed, and only the maintainer can pay: one
  * e-mail; under 7 days, a second one.
  */
 export const DOMAINE_ISSUE_JOURS = 45;

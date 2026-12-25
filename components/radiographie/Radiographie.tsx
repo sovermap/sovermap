@@ -57,11 +57,15 @@ function verdictDe(c: { niveau: Niveau; categorie: Categorie; raison: Raison | n
     : t.liste([t.champ(t.niveau, m.niveau(c.niveau)), categorie]);
 }
 
-/** Why a verdict is « non déterminé » (D.7): one line, never a guess; nothing when the verdict is determined. */
+/** « Pourquoi ? », then why a verdict is « non déterminé »: never a guess; nothing when the verdict is determined. */
 function RaisonNote({ raison, m }: { raison: Raison | null; m: Mots }) {
   if (raison === null) return null;
   const { t } = m;
-  return <p className="releve-note">{t.champ(t.raisonTitre, t.raisons[raison])}</p>;
+  return (
+    <p className="releve-note">
+      {t.raisonTitre} {t.raisons[raison]}
+    </p>
+  );
 }
 
 /** A company's name leading to its page (every company of the day's index has one). */
@@ -552,7 +556,9 @@ export function VueRadiographie({
                       )}
                       {expert && so.maillons.length > 0 ? (
                         <p className="releve-note">
-                          {t.mere.chaine([so, ...so.maillons].map((x) => nomAffiche(x.nom, langue)))}
+                          <Texte
+                            texte={`${t.mere.chaine([so, ...so.maillons].map((x) => nomAffiche(x.nom, langue)))}.`}
+                          />
                         </p>
                       ) : null}
                     </li>

@@ -1,4 +1,4 @@
-// The clean address of a page (G.9): a made-up key, a value a page does not use, a repeated key, each answers a 308 to
+// The clean address of a page: a made-up key, a value a page does not use, a repeated key, each answers a 308 to
 // the page's one address, so that the CDN keeps one entry per page and view, never one per made-up address.
 import { readFileSync } from "node:fs";
 import path from "node:path";

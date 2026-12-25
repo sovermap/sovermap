@@ -1,4 +1,4 @@
-// The text pages of the site (part E): their structure, shared by the dictionaries that hold their words
+// The text pages of the site: their structure, shared by the dictionaries that hold their words
 // (lib/i18n/fr-textes.ts, lib/i18n/en-textes.ts), the component that shows them (components/texte/PageTexte.tsx) and the
 // tests. A text is never HTML: plain sentences, raw values and links of the site, nothing else.
 import type { Langue } from "@/lib/i18n/langue";
@@ -53,7 +53,7 @@ export type Bloc = { paragraphe: readonly Segment[] } | { liste: readonly (reado
 export type Section = { titre?: string; ancre?: string; blocs: readonly Bloc[] };
 
 export type PageDeTexte = {
-  /** The address of the page (spec.md, EX-26). */
+  /** The address of the page. */
   chemin: string;
   /** Its name: its heading, and the word for it in the menu, the footer, the breadcrumb and the site map. */
   titre: string;
@@ -61,7 +61,7 @@ export type PageDeTexte = {
   description: string;
   /**
    * A notice at the head of the page, before its lead and its sections: a translated legal page's, that the French
-   * version is authoritative, with the link to it (plan K).
+   * version is authoritative, with the link to it.
    */
   avis?: readonly Segment[];
   chapo: string;

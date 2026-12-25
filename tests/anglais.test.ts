@@ -1,4 +1,4 @@
-// The English pages (plan K): their addresses, the French ones after /en; their links to a Radiographie, English for the
+// The English pages: their addresses, the French ones after /en; their links to a Radiographie, English for the
 // « État » perimeter only; the countries' names in English.
 import { describe, expect, it } from "vitest";
 import { filsDe, origineDe } from "@/lib/donnees/atlas";
@@ -83,7 +83,7 @@ const texteDe = (p: PageDeTexte): string =>
     .join(" ")
     .replace(/\s/g, " ");
 
-describe("the English site map (plan K)", () => {
+describe("the English site map", () => {
   it("says that the English profiles and the English search keep to the « État » perimeter, the French one unchanged", () => {
     expect(texteDe(planDuSiteEn)).toContain("One hosting profile in English for each French government domain");
     expect(texteDe(planDuSiteEn)).toContain("The profiles of the other measured domains are in French only");

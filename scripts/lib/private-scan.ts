@@ -23,7 +23,7 @@ export type ScanContext = {
 
 export type Finding = { where: string; kind: string };
 
-// Any letter, accented or not, and the full-width at sign too (« ＠ »; the fresh audit of the whole site, G.9).
+// Any letter, accented or not, and the full-width at sign too (« ＠ »).
 const EMAIL = /[\p{L}\p{N}._%+-]+[@＠][\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/gu;
 
 /** Addresses that may appear anywhere: no-reply addresses, the project's own domain, examples. */
@@ -34,7 +34,7 @@ export const emailAllowed = adressePermise;
  * address that is not allowed, a private key or a token (the shapes of motifs-secrets.ts), the Windows user name, a
  * forbidden word or a hash of an archived repository. Line by line, so that a finding says where, never what. In
  * public data (`donnees: true`: the copies of the referentials), the words marked « ~ » (a first name, a common word,
- * a word of the data) are not searched (B.1, point 2); a hash always is.
+ * a word of the data) are not searched; a hash always is.
  */
 export function scanText(
   text: string,

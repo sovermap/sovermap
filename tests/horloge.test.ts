@@ -43,7 +43,7 @@ const run = (r: Partial<Execution> & { cree: number }): Execution => ({
 const executions = (o: Record<string, Execution[]>) => new Map(Object.entries(o));
 const fichiersDe = (r: { fichier: string }[]) => r.map((x) => x.fichier);
 /** Every workflow the clock may start, read without a run, then the given runs over them (a workflow left unread is
- * never started: the fresh review of PR 17). */
+ * never started). */
 const lus = (o: Record<string, Execution[]> = {}) =>
   executions({ ...Object.fromEntries(HORAIRES.filter((h) => h.relance).map((h) => [h.fichier, []])), ...o });
 type Envoi = (message: {
@@ -79,7 +79,7 @@ describe("the clock's table", () => {
     }
   });
 
-  it("searches a time hour by hour, cheaply enough for the free plan's 10 ms of processor (the fresh review of PR 17)", () => {
+  it("searches a time hour by hour, cheaply enough for the free plan's 10 ms of processor", () => {
     const ensemble = lus({
       "collecte.yml": [run({ cree: jour(2, 5, 46), statut: "queued", conclusion: null })],
       "fraicheur.yml": [run({ cree: jour(2, 6, 50), statut: "queued", conclusion: null })],
@@ -106,11 +106,11 @@ describe("the clock's table", () => {
   });
 });
 
-describe("the collection's own rule: the clock starts it while the day is not published (B.3)", () => {
+describe("the collection's own rule: the clock starts it while the day is not published", () => {
   const AUJOURDHUI = "2026-12-02";
   const HIER = "2026-12-01";
 
-  it("starts the day from midnight UTC, when it is not published and nothing ran (chantier 6, A.0)", () => {
+  it("starts the day from midnight UTC, when it is not published and nothing ran", () => {
     // A whole collection lasts about 4 h 30: only a start at midnight publishes before 05:00 and leaves the morning for a
     // second try. The day that ends at 23:45 is the published one: nothing to start.
     expect(collecteARelancer(jour(1, 23, 45), [], HIER)).toBe(false);
@@ -158,7 +158,7 @@ describe("the collection's own rule: the clock starts it while the day is not pu
     expect(collecteARelancer(jour(2, 8, 59), courteDeLHorloge, HIER)).toBe(false);
   });
 
-  it("a scheduled run cancelled under an older run never delays the retry, whatever time it waited (fresh review)", () => {
+  it("a scheduled run cancelled under an older run never delays the retry, whatever time it waited", () => {
     // The clock cancels at its next turn: the wait lasted 0 to 15 minutes. 14 minutes: a threshold of 12 would have kept it.
     const tenait = run({
       cree: jour(2, 6, 0),
@@ -274,7 +274,7 @@ describe("the collection's own rule: the clock starts it while the day is not pu
   });
 });
 
-describe("a start of the day that remains possible: the alert « Collecte bloquée » waits for none (point 12, 04/12/2026)", () => {
+describe("a start of the day that remains possible: the alert « Collecte bloquée » waits for none", () => {
   const J = "2026-12-04";
   const SHA = "a".repeat(40);
   const cache = (cle: string, h: number, m = 0) => ({
@@ -445,7 +445,7 @@ describe("the runs it starts again", () => {
     // A trial that ended neither covers the time nor makes the day done.
     const essaiFini = lus({ "collecte.yml": [run({ cree: jour(2, 3, 30), evenement: "pull_request" })] });
     expect(fichiersDe(aRelancer(jour(2, 4, 5), essaiFini))).toContain("collecte.yml");
-    // A trial that runs or waits: never two measurements at once (B.3; the fresh review of PR 17), even 5 h late.
+    // A trial that runs or waits: never two measurements at once, even 5 h late.
     for (const statut of ["in_progress", "queued"]) {
       const essai = lus({
         "collecte.yml": [run({ cree: jour(2, 5, 20), evenement: "pull_request", statut, conclusion: null })],
@@ -475,14 +475,14 @@ describe("the runs it starts again", () => {
     const echoue = lus({ "collecte.yml": [run({ cree: jour(1, 0, 30), conclusion: "failure" })] });
     expect(fichiersDe(aRelancer(jour(1, 0, 59), echoue))).not.toContain("archives.yml");
     expect(fichiersDe(aRelancer(jour(2, 0, 59), lus({})))).not.toContain("archives.yml");
-    // Never while a collection runs: a late run of the month's last day would publish after it (the second fresh review).
+    // Never while a collection runs: a late run of the month's last day would publish after it.
     const derniereEnRetard = lus({
       "collecte.yml": [run({ cree: Date.UTC(2026, 10, 30, 20, 17), statut: "in_progress", conclusion: null })],
     });
     expect(fichiersDe(aRelancer(jour(1, 0, 59), derniereEnRetard))).not.toContain("archives.yml");
   });
 
-  it("starts the monthly archive again beside the 1st's collection while it has not published (chantier 6)", () => {
+  it("starts the monthly archive again beside the 1st's collection while it has not published", () => {
     // The clock starts the collection of the 1st at midnight: the archive's net (00:58 to 05:13) must still hold.
     const veille = "2026-11-30";
     const collecteDuPremier = lus({
@@ -658,7 +658,7 @@ describe("its one e-mail and its enablings", () => {
     expect(aReactiver(toutes)).toHaveLength(REACTIVATIONS_MAX);
   });
 
-  it("tells the day's delay at 08:00 and at 12:00 UTC, in the first turn of the hour, while the day is not published (B.2)", () => {
+  it("tells the day's delay at 08:00 and at 12:00 UTC, in the first turn of the hour, while the day is not published", () => {
     expect(etapeDuRetard(jour(2, 8, 0), "2026-12-01")).toBe("08h");
     expect(etapeDuRetard(jour(2, 8, 14), "2026-12-01")).toBe("08h");
     expect(etapeDuRetard(jour(2, 8, 15), "2026-12-01")).toBeNull();
@@ -830,7 +830,7 @@ describe("one turn against a made-up GitHub", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it("starts the collection at the first turn after midnight when the day is not published, and not when it is (B.3)", async () => {
+  it("starts the collection at the first turn after midnight when the day is not published, and not when it is", async () => {
     const sans = github({ "collecte.yml": [] }, "2026-12-01T08:07:00Z", { etatDate: "2026-12-01" });
     await tour(jour(1, 23, 45), env());
     const collecte = (appels: { adresse: string; corps?: unknown }[]) =>
@@ -971,7 +971,7 @@ describe("one turn against a made-up GitHub", () => {
     expect(appels.filter((a) => a.adresse.endsWith("/collecte.yml/dispatches"))).toHaveLength(1);
   });
 
-  it("asks for a line in the issue at 08:00 and at 12:00 UTC when the day is not published, and writes no e-mail (B.2)", async () => {
+  it("asks for a line in the issue at 08:00 and at 12:00 UTC when the day is not published, and writes no e-mail", async () => {
     const fraicheur = (appels: { adresse: string; corps?: unknown }[]) =>
       // (the clock also starts a skipped scheduled « Fraîcheur » itself, without input: only the delay lines carry « etape »)
       appels.filter(
@@ -1297,7 +1297,7 @@ describe("one turn against a made-up GitHub", () => {
   });
 });
 
-describe("the guard of the clock's deployment (chantier 6, B.3)", () => {
+describe("the guard of the clock's deployment", () => {
   const SHA = "a".repeat(40);
   /** A made-up git: each answer by its arguments; an Error is thrown; an unknown call throws too. */
   const faux =
@@ -1336,7 +1336,7 @@ describe("the guard of the clock's deployment (chantier 6, B.3)", () => {
   });
 });
 
-describe("the day's delay in the workflow « Fraîcheur » (chantier 6, B.2)", () => {
+describe("the day's delay in the workflow « Fraîcheur »", () => {
   const fraicheur = readFileSync(".github/workflows/fraicheur.yml", "utf8");
   const debut = fraicheur.indexOf("\n  retard-du-jour:\n");
   const tache = fraicheur.slice(debut, fraicheur.indexOf("\n  entretien:\n", debut));

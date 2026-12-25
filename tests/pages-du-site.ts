@@ -1,4 +1,4 @@
-// The tests' view of the site's pages (plan K): each page is a component of components/pages/, rendered by its route in
+// The tests' view of the site's pages: each page is a component of components/pages/, rendered by its route in
 // each language (app/(fr)/…/page.tsx and app/(en)/en/…/page.tsx), which gives it its language and nothing else. The tests
 // that read a page's code read its component, wherever it lives. A helper, not a test file.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -15,7 +15,7 @@ export function fichiers(nom: string, dossier = "app"): string[] {
 
 /**
  * The French address of a page or a route of app/, its values as « :x » (a route group and the English « en » add
- * nothing to the French address: plan K).
+ * nothing to the French address).
  */
 export function adresseDe(fichier: string): string {
   const segments = fichier.split(path.sep).slice(1, -1);

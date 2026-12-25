@@ -1,7 +1,7 @@
 // The uncertainty of a published day, layer by layer, for the « État » domains and for all domains:
 // how many are confirmé, probable, « maison mère non trouvée », « non déterminé » or « ne répond pas », and the reasons of
 // the last two, by number of domains. Read from git only (the branch `donnees` of a repository): no DNS, no HTTP.
-//   npx tsx scripts/mesures/incertitude-c6.ts [--depot <dossier>] [--ref <ref>] [--sortie <fichier.json>]
+//   npx tsx scripts/mesures/incertitude.ts [--depot <dossier>] [--ref <ref>] [--sortie <fichier.json>]
 // The same measure before and after a change (a new set of referentials, the second opinion) is made with the same command
 // on two refs; the replayed series of the Qualité page (rejeu) says the same for the days before.
 import { execFileSync, spawn } from "node:child_process";

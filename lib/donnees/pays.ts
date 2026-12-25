@@ -1,4 +1,4 @@
-// A country's page (D.2, R7): the companies whose ultimate parent has its seat there, and the domains they serve, from
+// A country's page: the companies whose ultimate parent has its seat there, and the domains they serve, from
 // the day's indexes (index/pays.json, checked here; index/exploitants.json, read by radiographie.ts). Pure.
 import type { Langue } from "@/lib/i18n/langue";
 import pays from "@/referentiels/pays.json";
@@ -21,7 +21,7 @@ const HORS_UE = new Set(pays.pays.filter((p) => !p.ue).map((p) => p.a2));
 const PAR_CODE = new Map(pays.pays.map((p) => [p.a2, { slug: slugPays(p.fr), nom: p.fr }]));
 const NOM_PAR_CODE = new Map(pays.pays.map((p) => [p.a2, { fr: p.fr, en: p.en }]));
 
-/** The country an address names, with its name in a language (plan K), or null. */
+/** The country an address names, with its name in a language, or null. */
 export function paysDuSlug(slug: string, langue: Langue = "fr"): { code: string; nom: string } | null {
   const p = PAR_SLUG.get(slug);
   return p === undefined ? null : { code: p.code, nom: langue === "en" ? p.en : p.nom };

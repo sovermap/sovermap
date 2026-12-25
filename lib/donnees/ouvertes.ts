@@ -48,7 +48,7 @@ export function nomDuFichier(fichier: FichierOuvert, noms: Readonly<Record<Conte
 }
 
 /**
- * The project's GitHub organization (chantier 3): the only account a page names, and the one that publishes the data.
+ * The project's GitHub organization: the only account a page names, and the one that publishes the data.
  */
 export const ORGANISATION = "sovermap";
 

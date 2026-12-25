@@ -2,8 +2,8 @@ import { expect, type Page, test } from "@playwright/test";
 import { PAGES } from "./pages";
 
 // One column of content, centred, for every family of pages, the same width on all of them, the bar and the foot from one edge
-// of the screen to the other, and the language switch drawn straight (decisions of 18/12/2026 and of 19/12/2026, « Une colonne
-// large »), on the made-up published state of scripts/donnees-essai.ts.
+// of the screen to the other, and the language switch drawn straight,
+// on the made-up published state of scripts/donnees-essai.ts.
 //
 // The column: the content of each page (its title, its text, its tables and maps) sits in one block, centred on the page at
 // 1366, 1920 and 2560 px, and nothing sits at the side of it: no contents list. On a computer every page, of text or of
@@ -124,11 +124,8 @@ for (const largeur of [1366, 1920, 2560]) {
 async function mesurerBarres(page: Page) {
   return page.evaluate(() => {
     const vue = document.documentElement.getBoundingClientRect().width;
-    const boite = (s: string, cote: "left" | "right", dernier = false) => {
-      const tous = document.querySelectorAll(s);
-      const e = dernier ? tous[tous.length - 1] : tous[0];
-      return e === undefined ? NaN : e.getBoundingClientRect()[cote];
-    };
+    const boite = (s: string, cote: "left" | "right") =>
+      document.querySelector(s)?.getBoundingClientRect()[cote] ?? NaN;
     /** The texts of a bar that run on more than one line. */
     const coupes = (racine: string) => {
       const trouves: string[] = [];
@@ -147,7 +144,8 @@ async function mesurerBarres(page: Page) {
     return {
       vue,
       barreG: boite(".entete .logo", "left"),
-      barreD: boite(".entete .navigation-barre .langue", "right", true),
+      // The key of the two languages itself: the last half of it ends inside its border.
+      barreD: boite(".entete .navigation-barre .langues", "right"),
       piedG: boite(".pied .pied-marque", "left"),
       piedD: boite(".pied > :last-child", "right"),
       hauteurBarre: document.querySelector(".entete")!.getBoundingClientRect().height,
@@ -170,7 +168,7 @@ async function mesurerBarres(page: Page) {
 
 // The bar and the foot, from 62 rem: a fixed margin of 1.5 rem (24 px, about half a centimetre) on each side, the same left and
 // right, in the top bar and in the bottom bar, whatever the width: near the edge without touching it, nothing overflowing,
-// nothing wrapping to a new line (decision of 20/12/2026). The widths are those of the screens of 1280 to 2560 px and of
+// nothing wrapping to a new line. The widths are those of the screens of 1280 to 2560 px and of
 // Windows' zoom: 125 % and 150 % turn a 1920 px screen into 1536 and 1280 px, a 2560 px one into 2048 and 1707 px. A
 // classic scrollbar takes 17 px of the page: each width is tried with it too (the narrowest case, English the longest).
 // 1024 px (64 rem, the narrowest width with the foot on one row), 1100 and 1250 px (1083 and 1233 with the scrollbar) are

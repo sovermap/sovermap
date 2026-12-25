@@ -13,13 +13,13 @@ import { attendrePlaques } from "./plaques";
 import { PAGES } from "./pages";
 import { saisir, telephone } from "./appareil";
 
-// Every kind of page of the full site (D.8), door and indexing open, on the made-up published state of
+// Every kind of page of the full site, door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts: its status, its title, no request to another domain, no console error, no serious or
-// critical axe violation, no horizontal scroll, on a computer and a Pixel 7. And the foundations of indexing (D.7): one
+// critical axe violation, no horizontal scroll, on a computer and a Pixel 7. And the foundations of indexing: one
 // H1, a title that ends with the site's name, a description, an absolute canonical address without its query, the
 // robots rule of the indexing policy, the sitemaps and the site's structured data.
 
-// The text pages (E.6): their sources and the day of their revision, only where the law or a licence asks for them.
+// The text pages: their sources and the day of their revision, only where the law or a licence asks for them.
 for (const p of PAGES_DE_TEXTE) {
   test(`texte : ${p.chemin} donne ses sources et sa date seulement s'il le doit`, async ({ page }) => {
     await page.goto(p.chemin);
@@ -58,7 +58,7 @@ const ROBOTS: [string, string][] = [
 // The publisher's name: the made-up one of playwright.site.config.ts, on the legal
 // notices and nowhere else: not in another page, nor in the sitemaps, the Atom feed or llms.txt.
 test("le nom de l'éditeur n'est que sur les mentions légales, en français et en anglais", async ({ page, request }) => {
-  // Every page of the list, in both languages since plan K: more than the default 30 seconds.
+  // Every page of the list, in both languages: more than the default 30 seconds.
   test.setTimeout(120_000);
   const nom = ["Camille", "Exemple"].join(" ");
   const NBSP = " ";
@@ -119,7 +119,7 @@ function surveiller(page: Page, origine: string) {
   return { etrangeres, erreurs };
 }
 
-// The links (E.6): every link of the site's own pages leads to a page that answers, on every kind of page. The links
+// The links: every link of the site's own pages leads to a page that answers, on every kind of page. The links
 // to other sites are never followed here (no request leaves the machine in a test). A crawl of every kind of page,
 // long by nature: two minutes, and once only (the links are the same on a phone).
 test("liens : chaque lien interne de chaque type de page mène à une page qui répond", async ({
@@ -430,7 +430,7 @@ test("site complet : une page qui ne trouve rien (404) ne porte jamais une règl
   }
 });
 
-test("site complet : un site servi par la filiale américaine d'un groupe français montre ses deux sièges (C2-4)", async ({
+test("site complet : un site servi par la filiale américaine d'un groupe français montre ses deux sièges", async ({
   page,
 }) => {
   // The retained seat, the farther one, gives the category and the link; both seats are written below it.
@@ -514,7 +514,7 @@ test("site complet : une adresse interne renvoie vers l'adresse publique, qui re
   }
 });
 
-test("site complet : l'accueil et chaque Radiographie disent ce que le site montre et ne montre pas (EX-25)", async ({
+test("site complet : l'accueil et chaque Radiographie disent ce que le site montre et ne montre pas", async ({
   page,
 }) => {
   const versMethode = "/methode#ce-que-sovermap-montre";
@@ -544,7 +544,7 @@ test("territoires : une adresse au mauvais nom (région, département) ou un ter
 // Each page and view rendered on demand has one address, so that the CDN keeps
 // one entry for it, never one per made-up address. A key a page does not read, a value it does not use, a domain in capitals or encoded:
 // a 308 to the clean address; a page of a list past its end: a 307. A segment that is not one of the site's: « not
-// found ». What Next.js cleans before the page (an empty pair, its own keys) is not seen here (pieges-connus.md, 92).
+// found ». What Next.js cleans before the page (an empty pair, its own keys) is not seen here.
 test("adresses propres : une clé inventée ou une valeur inutile renvoie vers l'adresse propre de la page", async ({
   request,
 }) => {
@@ -743,7 +743,7 @@ test("citer : une Radiographie, un ministère, une société et un pays donnent 
   }
 });
 
-// The démarches (C.8, D.2): the most used first; a measured name with the company that serves it and the country of
+// The démarches: the most used first; a measured name with the company that serves it and the country of
 // its seat, a name the day does not measure, a démarche without a usable address; reached from the ministries' list,
 // and credited on the open data's page with its edition.
 test("démarches : les plus utilisées d'abord, chacune avec le nom de son adresse et qui le sert", async ({ page }) => {
@@ -773,7 +773,7 @@ test("démarches : les plus utilisées d'abord, chacune avec le nom de son adres
   await expect(page.locator("main")).toContainText(t.source("15", "octobre 2026"));
   await page.goto("/ministeres");
   await expect(page.getByRole("link", { name: t.lien })).toHaveAttribute("href", "/demarches");
-  // The attribution of card 55, on both pages that list the attributions the licences require.
+  // The attribution of the démarches, on both pages that list the attributions the licences require.
   for (const chemin of ["/donnees", "/sources"]) {
     await page.goto(chemin);
     await expect(page.locator(".attributions").first()).toContainText(
@@ -782,14 +782,14 @@ test("démarches : les plus utilisées d'abord, chacune avec le nom de son adres
   }
 });
 
-// « Comparer deux ministères » (R13, E.3): a form of two closed lists, then the two ministries side by side.
+// « Comparer deux ministères »: a form of two closed lists, then the two ministries side by side.
 test("comparer : deux ministères côte à côte, chacun avec ses domaines et ses exploitants", async ({ page }) => {
   const t = fr.ministeres.comparer;
   await page.goto("/ministeres");
   await page.getByRole("link", { name: t.lien }).click();
   await expect(page).toHaveURL(/\/ministeres\/comparer$/);
   await expect(page.locator("main")).toContainText(t.choisir);
-  // The two lists in the reverse order of the pair's page: the page of the pair is the same (D.2).
+  // The two lists in the reverse order of the pair's page: the page of the pair is the same.
   await page.getByLabel(t.premier).selectOption("ministere-du-second-exemple");
   await page.getByLabel(t.second).selectOption("ministere-de-l-exemple");
   await page.getByRole("button", { name: t.bouton }).click();
@@ -799,7 +799,7 @@ test("comparer : deux ministères côte à côte, chacun avec ses domaines et se
   await expect(page.getByLabel(t.second)).toHaveValue("ministere-du-second-exemple");
   const tableau = page.locator("main table");
   await expect(tableau.locator("thead th")).toHaveCount(3);
-  // Short names in the narrow header, the full name in the headings below (D.2).
+  // Short names in the narrow header, the full name in the headings below.
   await expect(tableau.locator("thead th").nth(1)).toHaveText("Exemple");
   await expect(tableau.locator("thead th").nth(2)).toHaveText("Second Exemple");
   await expect(tableau.locator("tfoot td").nth(0)).toHaveText("3");
@@ -973,7 +973,7 @@ test("confidentialité : rien n'est écrit dans le navigateur, sur aucun type de
   await page.getByRole("link", { name: fr.radiographie.modes.expert, exact: true }).click();
   await page.waitForURL(/mode=expert/);
   await rienEcrit("après le menu, le globe, la recherche et le mode Expert");
-  // The territories' map (chantier 4): the descent from the région to the département and the search of a commune write
+  // The territories' map: the descent from the région to the département and the search of a commune write
   // nothing either (its state lives in the history entry and the language link's fragment, never in the browser's storage).
   await page.goto("/territoires");
   await expect(page.locator(".carte-descente")).toHaveAttribute("data-pret", "oui");

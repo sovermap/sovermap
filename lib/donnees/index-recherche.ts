@@ -1,8 +1,8 @@
-// The search's index (D.2, R4), for its route in each language (app/(fr)/recherche/index.json, its English twin under
+// The search's index, for its route in each language (app/(fr)/recherche/index.json, its English twin under
 // /en): prepared at build from the day's publication and served by the CDN until the next one, loaded whole by the
 // browser at the search's first use. The route checks the door and its address first; this module reads. The English
 // index names the countries in English and lists only the domains of the « État » perimeter, the ones that have an
-// English Radiographie (plan K): about 1,900 rather than 34,000.
+// English Radiographie: about 1,900 rather than 34,000.
 import "server-only";
 import type { Langue } from "@/lib/i18n/langue";
 import { nomAffiche } from "@/lib/i18n/noms";
@@ -74,7 +74,7 @@ export async function indexDeRecherche(langue: Langue): Promise<Response> {
     ...domaines.flatMap(([d, e]): Entree[] => (langue === "fr" || e === 1 ? [["d", d, e]] : [])),
   ];
   // Shared 6 hours by the CDN (the data change once a day): about 750 KB rendered at most 4 times a day and a region,
-  // rather than 24 (plan § 11, D.4: the Fast Origin Transfer is the tightest quota).
+  // rather than 24 (the Fast Origin Transfer is the tightest quota).
   return Response.json(
     { date: etat.donnees.date, entrees },
     { headers: { "Cache-Control": "public, max-age=0, s-maxage=21600, stale-while-revalidate=86400" } },

@@ -1,7 +1,7 @@
 // A degraded run or trial: its failing domains (its artifact's diagnostic.json),
 // sorted by the operator of their zone's name servers, by the question that failed, by parent zone, and by what serves
 // their web name (its CNAME target's zone and its operator, from the run's own records, which keep the published day's
-// values for a failed name: trap 65). Does one operator hold the failures? Local files only; asks nothing.
+// values for a failed name). Does one operator hold the failures? Local files only; asks nothing.
 //   npx tsx scripts/mesures/diagnostic-echecs.ts <dossier du fichier joint décompressé> [premiers=12]
 import { readFileSync } from "node:fs";
 import path from "node:path";

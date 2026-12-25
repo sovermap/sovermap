@@ -21,7 +21,7 @@ if (cles.length !== 1) {
 }
 const cle = cles[0].slice(0, -4);
 
-// At least one second between two requests to the same host, the site's and IndexNow's (CLAUDE.md), counted from one
+// At least one second between two requests to the same host, the site's and IndexNow's, counted from one
 // start to the next on the monotonic clock: a timer may fire a few milliseconds early, so the wait loops until the
 // second has passed.
 const derniere = new Map();

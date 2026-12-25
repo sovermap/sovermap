@@ -6,7 +6,7 @@ import { securityTxt } from "../lib/securite-txt";
 import { readFileSync } from "node:fs";
 import { SIGNES_DE_DONNEES } from "../scripts/lib/porte-controle";
 
-// The small files of the site (C.8, E.4, H.5): security.txt, llms.txt and the IndexNow key.
+// The small files of the site: security.txt, llms.txt and the IndexNow key.
 describe("security.txt (RFC 9116)", () => {
   it("gives the contact, an expiry 360 days after the build, the languages, its canonical address and the policy", () => {
     const texte = securityTxt(new Date("2026-11-29T01:30:00.123Z"));

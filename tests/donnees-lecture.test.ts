@@ -109,7 +109,7 @@ function lecteur(g: GitHub, options: Options = {}) {
   return { l, journal, horloge };
 }
 
-describe("the site's reading of the data (B.9)", () => {
+describe("the site's reading of the data", () => {
   it("reads nothing at all behind the closed door", async () => {
     for (const env of [{ SOVERMAP_GITHUB_OWNER: COMPTE }, { SITE_PUBLIC: "Open", SOVERMAP_GITHUB_OWNER: COMPTE }]) {
       const g = github();
@@ -137,7 +137,7 @@ describe("the site's reading of the data (B.9)", () => {
     for (const compte of ["a/b", "-a", "a.b", "a".repeat(40)]) {
       expect(adresseDonnees("etat.json", { ...OUVERT, SOVERMAP_GITHUB_OWNER: compte })).toBeNull();
     }
-    // No account configured (or an empty one): the project's organization publishes the data (chantier 3).
+    // No account configured (or an empty one): the project's organization publishes the data.
     for (const env of [{ SITE_PUBLIC: "open" }, { SITE_PUBLIC: "open", SOVERMAP_GITHUB_OWNER: " " }]) {
       expect(compteDonnees(env)).toBe("sovermap");
       expect(adresseDonnees("etat.json", env)).toBe(

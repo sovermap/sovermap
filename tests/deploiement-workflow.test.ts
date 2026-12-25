@@ -24,7 +24,7 @@ describe("the production's workflow", () => {
     expect(workflow).toContain("  workflow_dispatch:\n");
     expect(workflow).toMatch(/^permissions: \{\}$/m);
     expect(workflow).toMatch(/concurrency:\n {2}group: deploiement-production\n {2}cancel-in-progress: false\n/);
-    // A run waits its turn, never replaced by a later one (the fresh review of PR 118).
+    // A run waits its turn, never replaced by a later one.
     expect(workflow).toMatch(/\n {2}queue: max\n/);
   });
 
@@ -34,7 +34,7 @@ describe("the production's workflow", () => {
     expect(decider).toMatch(/permissions:\n {6}actions: read(?: #[^\n]*)?\n/);
     expect(decider).toContain('curl -fsSL --max-redirs 3 --max-time 30 "$ORIGINE/"');
     expect(decider).not.toMatch(/secrets\./);
-    // An unread version (Vercel's Checkpoint) never deploys blindly each day (the fresh review of PR 5).
+    // An unread version (Vercel's Checkpoint) never deploys blindly each day.
     expect(decider).toMatch(
       /if \[ -z "\$servi" \]; then\n(?:\s+#.*\n)*\s+echo "::warning::[^\n]*\n\s+echo "deployer=false"/,
     );
@@ -61,7 +61,7 @@ describe("the production's workflow", () => {
     expect(tache("signaler")).not.toMatch(/outputs:/);
   });
 
-  // Chantier 7, B.1: most pages are prepared at build from the day's publication.
+  // Most pages are prepared at build from the day's publication.
   it("follows each publication, builds from that very commit of « donnees », and checks that the pages come from it", () => {
     expect(workflow).toMatch(
       /workflow_run:[^\n]*\n {4}workflows: \[Collecte, Fraîcheur\]\n {4}types: \[completed\]\n {4}branches: \[main\]/,
@@ -96,12 +96,12 @@ describe("the production's workflow", () => {
     expect(workflow).toContain("needs.deployer.result == 'cancelled'");
   });
 
-  it("keeps the CLI of Vercel out of the public log, and its token away from every other package's code (G.9)", () => {
+  it("keeps the CLI of Vercel out of the public log, and its token away from every other package's code", () => {
     const deployer = tache("deployer");
     expect(deployer).toContain("environment: production");
     expect(deployer).toContain('VERCEL_TELEMETRY_DISABLED: "1"');
     // The job that holds the token runs no npm and no package launcher, and builds nothing: the CLI is two exact files
-    // checked by their digests, in a step that holds no secret (the reviews of PR 8). Read without its comments, so that
+    // checked by their digests, in a step that holds no secret. Read without its comments, so that
     // a call kept in a comment proves nothing.
     const sansCommentaires = (texte: string) =>
       texte
@@ -524,7 +524,7 @@ describe("the production's workflow", () => {
     60_000,
   );
 
-  it("checks the production at its own domain, and every other address as a permanent redirect to it (C.2, C.6)", () => {
+  it("checks the production at its own domain, and every other address as a permanent redirect to it", () => {
     expect(tache("decider")).toContain("ORIGINE: https://sovermap.com\n");
     expect(tache("deployer")).toContain("NEXT_PUBLIC_SITE_URL: https://sovermap.com\n");
     const sonder = tache("sonder");
@@ -559,7 +559,7 @@ describe("the production's workflow", () => {
   });
 });
 
-describe("the CLI of Vercel's install script (the two reviews of PR 8)", () => {
+describe("the CLI of Vercel's install script", () => {
   const script = readFileSync("scripts/deploiement/cli-vercel.sh", "utf8");
   const code = script
     .split("\n")
@@ -568,8 +568,8 @@ describe("the CLI of Vercel's install script (the two reviews of PR 8)", () => {
 
   it("takes two exact files of the npm registry, checks their pinned digests before unpacking them, runs no npm", () => {
     // Its code, line for line (the version and the digests aside): a file left unchecked, a download beside the two, an
-    // unpacking before the check or a check that tolerates a malformed line would each change a line (the third review
-    // of PR 8). An update changes only the three values.
+    // unpacking before the check or a check that tolerates a malformed line would each change a line.
+    // An update changes only the three values.
     const lignes = code
       .split("\n")
       .filter((l) => l.trim() !== "")
@@ -608,7 +608,7 @@ describe("the CLI of Vercel's install script (the two reviews of PR 8)", () => {
   });
 
   it("finds no configuration that the CLI would compile and run beside the token, at the root", () => {
-    // The CLI 68 runs a vercel.ts, .mts, .js, .mjs or .cjs of the project's root (the third review of PR 8): only
+    // The CLI 68 runs a vercel.ts, .mts, .js, .mjs or .cjs of the project's root: only
     // vercel.json, which is read, never run.
     for (const fichier of ["vercel.ts", "vercel.mts", "vercel.cts", "vercel.js", "vercel.mjs", "vercel.cjs"]) {
       expect(existsSync(fichier), fichier).toBe(false);

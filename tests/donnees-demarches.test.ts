@@ -1,4 +1,4 @@
-// Tests of the reading of the démarches' index by the site (C.8, D.2): made-up démarches, documentation names only
+// Tests of the reading of the démarches' index by the site: made-up démarches, documentation names only
 // (RFC 2606); every entry checked, the most used first.
 import { describe, expect, it } from "vitest";
 import { editionDemarches, lireIndexDemarches, servieDe } from "@/lib/donnees/demarches";
@@ -24,7 +24,7 @@ const mesure = {
   cdn: "cloudflare",
 };
 
-describe("the démarches' index, as the site reads it (C.8, D.2)", () => {
+describe("the démarches' index, as the site reads it", () => {
   it("puts the most used first, those without a volume last, then by name", () => {
     const lu = lireIndexDemarches({
       source,
@@ -111,7 +111,7 @@ describe("the « served by » cell of a démarche (servieDe)", () => {
   });
 });
 
-describe("the démarches' edition, for the attribution of card 55 (editionDemarches)", () => {
+describe("the démarches' edition, for the attribution (editionDemarches)", () => {
   it("gives the edition of a readable index, nothing without an index, an error for one that does not read", () => {
     expect(editionDemarches({ statut: "ok", donnees: { source, demarches: [] }, date: "2026-11-24" })).toEqual({
       statut: "ok",

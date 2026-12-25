@@ -1,4 +1,4 @@
-// Proposal A of the globe: the labels' placement and the camera's geometry, pure and measured.
+// The globe: the labels' placement and the camera's geometry, pure and measured.
 import { afterAll, describe, expect, it } from "vitest";
 import {
   nouvelleMemoire,
@@ -41,14 +41,14 @@ const FILS: Fil[] = [
 ];
 
 describe("vue (the camera as numbers)", () => {
-  it("a short thread lies flat, a long one rises, and the highest never passes a tenth of the radius (D.2)", () => {
+  it("a short thread lies flat, a long one rises, and the highest never passes a tenth of the radius", () => {
     expect(hauteurArc(0.05)).toBeLessThan(0.005);
     expect(hauteurArc(1.17)).toBeGreaterThan(0.04);
     expect(hauteurArc(Math.PI)).toBeLessThanOrEqual(0.1 + 1e-9);
     for (let omega = 0; omega <= Math.PI; omega += 0.05) expect(hauteurArc(omega)).toBeLessThanOrEqual(0.1 + 1e-9);
   });
 
-  it("the thickness of a thread follows the square root of its domains: 1 px for one, 4 px for the heaviest (D.2)", () => {
+  it("the thickness of a thread follows the square root of its domains: 1 px for one, 4 px for the heaviest", () => {
     // The tube's radius, in radii of the globe: its width in pixels on a globe 200 pixels in radius is 400 times that.
     const px = (sites: number, maximum: number) => 400 * rayonFil(sites, maximum);
     expect(px(444, 444)).toBeCloseTo(4, 6);
@@ -76,7 +76,7 @@ describe("vue (the camera as numbers)", () => {
     const d = distanceDeRepos(FRANCE, FILS);
     for (const f of [FRANCE, ...FILS]) {
       const q = projeter([Math.cos(f.lat * (Math.PI / 180)) * Math.sin(f.lon * (Math.PI / 180)), Math.sin(f.lat * (Math.PI / 180)), Math.cos(f.lat * (Math.PI / 180)) * Math.cos(f.lon * (Math.PI / 180))], pose, d, 1);
-      // France at the centre; the United States, 69 degrees away, at the edge of the globe but in view (D.1).
+      // France at the centre; the United States, 69 degrees away, at the edge of the globe but in view.
       expect(q.face).toBeGreaterThan(f.code === "US" ? 0.05 : 0.25);
       expect(q.x).toBeGreaterThan(0.05);
       expect(q.x).toBeLessThan(0.95);

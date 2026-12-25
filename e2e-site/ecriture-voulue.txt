@@ -1,10 +1,8 @@
 # Changements d’écriture voulus, lus par la CI : un chemin de page par ligne, la raison au-dessus.
 # Ce fichier ne garde que les pages de la PR en cours, mesurées contre main (Edge, 1280 et 360 px) : il se réécrit à chaque PR
 # qui l’édite ; des pages restées sur la liste sans avoir changé ne seraient plus comparées pour rien.
-# 24/12/2026 : un seul rythme sur tout le site (DESIGN.md, « Le rythme ») : les espaces et les interlignes de chaque page
-# changent, et l’espace fine des nombres prend sa vraie largeur.
-/
-/en
+# 24/12/2026 : des phrases plus courtes et plus simples sur tout le site, en français et en anglais. L’accueil ne change pas :
+# il reste comparé.
 /donnees
 /en/donnees
 /ministeres

@@ -1,4 +1,4 @@
-// Tests of the open data's page (F.1, D.7): what it reads of the published state, the files' addresses, and its
+// Tests of the open data's page: what it reads of the published state, the files' addresses, and its
 // Dataset structured data. A made-up account name and state, no network.
 import { describe, expect, it } from "vitest";
 import { referenceACiter } from "../pipeline/citer";
@@ -23,7 +23,7 @@ const etat = (brut: Record<string, unknown>): EtatPublie => ({
   brut,
 });
 
-describe("the open data's page (F.1)", () => {
+describe("the open data's page", () => {
   it("reads the method's version and the dated sources, and leaves out what is not one", () => {
     const d = donneesOuvertesDe(
       etat({
@@ -91,7 +91,7 @@ describe("the open data's page (F.1)", () => {
     expect(donnees["@type"]).toBe("Dataset");
     expect(donnees["url"]).toBe("https://sovermap.com/donnees");
     expect(String(donnees["description"]).length).toBeGreaterThanOrEqual(50);
-    // H.3: its creator, its temporal coverage (the day the files describe), free access, CSV and JSON files only.
+    // Its creator, its temporal coverage (the day the files describe), free access, CSV and JSON files only.
     expect(donnees["creator"]).toEqual({ "@type": "Organization", name: "Sovermap", url: "https://sovermap.com/" });
     expect(donnees["temporalCoverage"]).toBe("2026-11-22");
     expect(donnees["isAccessibleForFree"]).toBe(true);

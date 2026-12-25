@@ -1,4 +1,4 @@
-// « Comparer deux ministères » (R13): which pair an address names, and each side's facts.
+// « Comparer deux ministères »: which pair an address names, and each side's facts.
 import { describe, expect, it } from "vitest";
 import { coteDe, paireDe, PREMIERES_SOCIETES } from "@/lib/donnees/comparaison";
 import type { DomaineServi, Ministere } from "@/lib/donnees/ministeres";

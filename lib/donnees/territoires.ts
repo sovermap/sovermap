@@ -1,4 +1,4 @@
-// The territories' pages (D.2; decision C2-2; addresses: spec EX-26): the régions, départements, communes and groups
+// The territories' pages: the régions, départements, communes and groups
 // of communes, from the day's indexes (index/territoires.json and index/territoires/<département>.json, written by the
 // collection: pipeline/territoires-index.ts), checked here at the border. Facts, never a ranking: lists in the order of
 // their codes or names, never by a share outside the EU. Pure.
@@ -7,7 +7,7 @@ import { RAISONS, type Raison } from "@/pipeline/types";
 import { typographie } from "@/lib/typographie";
 
 /**
- * What the domains of a territory are, by the category of their retained seat (the territories' map, chantier 4): counted
+ * What the domains of a territory are, by the category of their retained seat (the territories' map): counted
  * by the collection and written into index/territoires.json (`repartition`), never counted by the site. `total` is the
  * territory's number of domains, each counted once.
  */
@@ -60,10 +60,10 @@ export type DomaineTerritoire = {
   horsUE: boolean | null;
   /** false: the web name did not answer that day (shown as such, never as « undetermined »); absent in older files: true. */
   repond: boolean;
-  /** Why the category is « non déterminé » (D.7); absent in older files, when determined, or when it did not answer. */
+  /** Why the category is « non déterminé »; absent in older files, when determined, or when it did not answer. */
   raison: Raison | null;
 };
-/** How a territory's sites divide: by the category of their retained seat, those that did not answer apart (D.2). */
+/** How a territory's sites divide: by the category of their retained seat, those that did not answer apart. */
 export type PartDeSites =
   "France" | "UE hors France" | "Europe hors UE" | "hors d'Europe" | "non déterminé" | "ne répond pas";
 const PARTS: readonly PartDeSites[] = [
@@ -272,7 +272,7 @@ export function slugTerritoire(nom: string): string {
   return coupe.slice(0, coupe.lastIndexOf("-") > 0 ? coupe.lastIndexOf("-") : 90);
 }
 
-/** The addresses of spec EX-26: the official code first (two communes may share a name), then the name. */
+/** The addresses of a territory: the official code first (two communes may share a name), then the name. */
 export const adresseRegion = (code: string, nom: string) => `/regions/${code}-${slugTerritoire(nom)}`;
 export const adresseDepartement = (code: string, nom: string) =>
   `/departements/${code.toLowerCase()}-${slugTerritoire(nom)}`;

@@ -1,4 +1,4 @@
-// Tests of the foundations of indexing (D.7): the robots rule, the sitemaps, the site's structured data, the domains'
+// Tests of the foundations of indexing: the robots rule, the sitemaps, the site's structured data, the domains'
 // index and the canonical page of a company's list. Made-up values, no network.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -23,7 +23,7 @@ import {
   robotsDe,
 } from "@/lib/referencement";
 
-describe("the robots rule of a page (D.7)", () => {
+describe("the robots rule of a page", () => {
   it("closes every page until the door and indexing are open, then follows the indexing policy", () => {
     const ferme = {};
     const porteSeule = { SITE_PUBLIC: "open", SITE_INDEXING: "closed" };
@@ -36,7 +36,7 @@ describe("the robots rule of a page (D.7)", () => {
   });
 });
 
-describe("the sitemaps (D.7)", () => {
+describe("the sitemaps", () => {
   it("says nothing while closed: an empty sitemap, as the door expects", () => {
     expect(PLAN_VIDE).toContain("<urlset");
     expect(PLAN_VIDE).not.toMatch(/<url>|<sitemap>/);
@@ -71,7 +71,7 @@ describe("the sitemaps (D.7)", () => {
     expect(plan("https://sovermap.com", enFrancais).match(/<url>/g)?.length).toBe(ADRESSES_PAR_PLAN);
   });
 
-  it("lists each page in both languages, each with the alternates of both, the French one by default (plan K)", () => {
+  it("lists each page in both languages, each with the alternates of both, the French one by default", () => {
     const xml = plan("https://sovermap.com", [{ chemin: "/", date: "2026-11-21" }, { chemin: "/ministeres" }]);
     expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
     expect([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])).toEqual([
@@ -90,7 +90,7 @@ describe("the sitemaps (D.7)", () => {
   });
 });
 
-describe("the site's structured data (D.7, H.3)", () => {
+describe("the site's structured data", () => {
   it("gives the site's name and home page, and Sovermap as an organization, as JSON that no « < » can close", () => {
     const texte = jsonLdSite("https://sovermap.com");
     expect(texte).not.toContain("<");
@@ -141,7 +141,7 @@ describe("the legal notices, out of the indexes", () => {
     }
   });
 
-  it("are the only pages kept out, in both languages, and the header's list says the same (plan K)", () => {
+  it("are the only pages kept out, in both languages, and the header's list says the same", () => {
     const horsIndex = [...PAGES_DE_TEXTE, ...PAGES_DE_TEXTE_EN]
       .filter((p) => p.horsIndex === true)
       .map((p) => p.chemin);
@@ -172,7 +172,7 @@ describe("the legal notices, out of the indexes", () => {
   });
 });
 
-describe("the domains' index (D.2, D.7)", () => {
+describe("the domains' index", () => {
   it("keeps the domains, their perimeter and the day of their last confirmed change, and leaves out what is not one", () => {
     expect(
       lireIndexDomaines({
@@ -195,7 +195,7 @@ describe("the domains' index (D.2, D.7)", () => {
   });
 });
 
-describe("the page of a company's list (D.7, canonical address)", () => {
+describe("the page of a company's list (canonical address)", () => {
   it("is the one asked when it exists, otherwise the first", () => {
     expect(numeroDePage(450, 2)).toBe(2);
     expect(numeroDePage(450, 3)).toBe(3);

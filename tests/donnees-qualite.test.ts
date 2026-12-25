@@ -1,4 +1,4 @@
-// Tests of the Quality page's figures (part D, lib/donnees/qualite.ts): a made-up published state, shaped as the
+// Tests of the Quality page's figures (lib/donnees/qualite.ts): a made-up published state, shaped as the
 // collection writes etat.json, and malformed fields.
 import { describe, expect, it } from "vitest";
 import { lireEtatPublie } from "@/lib/donnees/lecture";
@@ -44,7 +44,7 @@ const ETAT = {
   },
 };
 
-describe("the Quality page's figures (part D)", () => {
+describe("the Quality page's figures", () => {
   it("reads what etat.json publishes about the day's collection", () => {
     const etat = lireEtatPublie(ETAT);
     expect(etat).not.toBeNull();

@@ -1,6 +1,6 @@
 // The site's security.txt (RFC 9116), written at build time. It holds no data, so it answers
 // behind a closed door too (lib/porte.ts). Its Expires date is the build's date plus 360 days: the monthly check
-// deploys at least once a month (E.7), so the date is never passed. Pure, with no import: the route, probe:prod and the
+// deploys at least once a month, so the date is never passed. Pure, with no import: the route, probe:prod and the
 // tests share it. No `@/` alias here: scripts read this file too.
 import { CONTACT_SECURITE } from "./editeur";
 

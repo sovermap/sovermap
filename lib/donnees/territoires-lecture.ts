@@ -1,4 +1,4 @@
-// The reading of the territories' indexes for their pages (D.2): behind a closed door, or before the indexes were ever
+// The reading of the territories' indexes for their pages: behind a closed door, or before the indexes were ever
 // published, the page answers « not found »; a file that cannot be read, or does not pass its checks, is an error
 // (lib/donnees/indisponible.ts), never an empty page kept by the CDN.
 import { notFound } from "next/navigation";

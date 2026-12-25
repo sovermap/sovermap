@@ -1,4 +1,4 @@
-// The foundations of search-engine indexing (D.7; docs/referencement.md): the robots rule of a page, the sitemaps and
+// The foundations of search-engine indexing (docs/referencement.md): the robots rule of a page, the sitemaps and
 // the site's structured data. Pure: the pages, the sitemap routes and the tests share it.
 import type { Viewport } from "next";
 import type { EnTeteDePage, EnTeteEcrit } from "@/lib/entete";
@@ -49,10 +49,10 @@ export function enTeteEcrit(entete: EnTeteDePage, env: Env = process.env): EnTet
 /** At most 50,000 addresses a sitemap (the sitemaps protocol; Google's documentation, read on 22/11/2026). */
 export const ADRESSES_PAR_PLAN = 50_000;
 
-/** The sitemaps the index lists, by their paths (spec.md, EX-26). */
+/** The sitemaps the index lists, by their paths. */
 export const PLANS = ["/plans/pages.xml", "/plans/radiographies.xml"] as const;
 
-/** The sitemaps are shared an hour by the CDN, and served stale a day while they are read again (D.4). */
+/** The sitemaps are shared an hour by the CDN, and served stale a day while they are read again. */
 export const CACHE_PLANS = "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400";
 
 const ENTETE = '<?xml version="1.0" encoding="UTF-8"?>';
@@ -112,9 +112,9 @@ export function plan(origine: string, adresses: readonly AdressePlan[]): string 
 }
 
 /**
- * The open data's structured data (schema.org Dataset, for Google Dataset Search; D.7): its name, its description, its
+ * The open data's structured data (schema.org Dataset, for Google Dataset Search): its name, its description, its
  * page, its licence, the day it was last published and its CSV files, as the text of a script that is never executed;
- * in the page's language (plan K).
+ * in the page's language.
  */
 export function jsonLdDataset(
   origine: string,
@@ -133,7 +133,7 @@ export function jsonLdDataset(
     isAccessibleForFree: true,
     creator: { "@type": "Organization", name: fr.site.name, url: `${origine}/` },
     dateModified: date,
-    // The day the listed files describe (H.3): each is the state of that day, replaced every day; the series of the days
+    // The day the listed files describe: each is the state of that day, replaced every day; the series of the days
     // lives in the « donnees » branch, which is no downloadable file.
     temporalCoverage: date.slice(0, 10),
     spatialCoverage: "France",
@@ -154,7 +154,7 @@ export function titreDePage(chemin: string, titre: string, langue: Langue = "fr"
 }
 
 /**
- * What a text page (part E) says of itself: its title, its description, its address; for a page kept out of the
+ * What a text page says of itself: its title, its description, its address; for a page kept out of the
  * indexes (the legal notices, which name the publisher), « noindex, follow » once indexing opens.
  * Never the publisher's name: it is in the page's body only.
  */

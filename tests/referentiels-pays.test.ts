@@ -47,7 +47,7 @@ describe("the country table (referentiels/pays.json)", () => {
       if (l.ue) expect(l.eee).toBe(true);
       if (l.europeHorsUe) expect(l.ue).toBe(false);
     }
-    // The collection still classifies with its own lists (pipeline/societes.ts) until the method 0.3 (C.2): the
+    // The collection still classifies with its own lists (pipeline/societes.ts) until the method 0.3: the
     // table adds seven territories of the EU with their own code, and eight countries or territories of Europe.
     // Jersey, Guernsey, the Isle of Man and Gibraltar entered the collection's list on 08/12/2026 (referentials 0.13).
     const ue = codes((l) => l.ue);

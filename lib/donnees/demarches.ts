@@ -1,4 +1,4 @@
-// The démarches' page (C.8, D.2): the online démarches the DINUM's Observatoire follows, the most used first (the
+// The démarches' page: the online démarches the DINUM's Observatoire follows, the most used first (the
 // volume its edition gives), each with the name of its address and what serves it that day. From the day's index
 // (index/demarches.json, checked here, entry by entry). Pure.
 import type { Etat } from "@/pipeline/mesure";
@@ -19,7 +19,7 @@ export type MesureDemarche = {
   categorie: Categorie;
   horsUE: boolean | null;
   niveau: Niveau;
-  /** Why the category is « non déterminé » (D.7); null when determined and in the files of earlier days. */
+  /** Why the category is « non déterminé »; null when determined and in the files of earlier days. */
   raison: Raison | null;
   /** The keys of the companies that serve its web name, as index/exploitants.json names them. */
   societes: string[];
@@ -182,7 +182,7 @@ export function periodeDite(periode: string, langue: Langue): string {
 }
 
 /**
- * The démarches' edition and its period, for the attribution of card 55 (the open data's page, the Sources page):
+ * The démarches' edition and its period, for its attribution (the open data's page, the Sources page):
  * « ok » when their index is published and reads; « absent » when it is not published (no attribution); « indisponible »
  * when it is published but does not read (the page answers an error, never cached without the attribution).
  */

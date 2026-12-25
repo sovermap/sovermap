@@ -1,4 +1,4 @@
-// The companies' pages (D.2, R9): the list of the companies that host or deliver the measured sites, and each company's
+// The companies' pages: the list of the companies that host or deliver the measured sites, and each company's
 // page, from the day's indexes (index/exploitants.json, read by lib/donnees/radiographie.ts; index/exploitants/<key>.json,
 // read here), checked at the border. Pure.
 import type { Regles } from "@/lib/adresse-propre";
@@ -19,7 +19,7 @@ export function lireDomainesSociete(valeur: unknown, cle: string): string[] | nu
 }
 
 /**
- * The keys of a company's address, in this order (G.9): the view of its list (the « État » perimeter's domains, or the
+ * The keys of a company's address, in this order: the view of its list (the « État » perimeter's domains, or the
  * others; every domain has no key), then the page of the list past the first, written as a number.
  */
 export const REGLES_SOCIETE: Regles = {
@@ -27,7 +27,7 @@ export const REGLES_SOCIETE: Regles = {
   page: (valeur) => (/^[1-9]\d{0,5}$/.test(valeur) && valeur !== "1" ? valeur : null),
 };
 
-/** The views of a long list (F.5): every domain, the « État » perimeter's, or the others. */
+/** The views of a long list: every domain, the « État » perimeter's, or the others. */
 export type FiltrePerimetre = "tout" | "etat" | "autres";
 
 /** The view an address asks for (its values are those kept by REGLES_SOCIETE); every domain when it names none. */

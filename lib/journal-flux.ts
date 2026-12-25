@@ -1,7 +1,7 @@
 // The Journal's Atom feed (RFC 4287): one entry per published day, the latest first, with
 // what the journal says of it (the initial state, new rules, or its confirmed changes, counted then each in the same
 // sentence as the day's page); its address and the day's page. Built from the published days only
-// (lib/donnees/journal.ts checks each against its schema), every text escaped for XML. One feed per language (plan K),
+// (lib/donnees/journal.ts checks each against its schema), every text escaped for XML. One feed per language,
 // at the journal's address in that language.
 import { CHEMIN_FLUX } from "@/lib/entete";
 import { parCouche, sansListe, type Jour } from "@/lib/donnees/journal";

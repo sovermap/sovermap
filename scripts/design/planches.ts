@@ -1,13 +1,13 @@
 // Image boards for the design points (DESIGN.md §14): for each device (computer 1707 × 799 CSS px at scale 1.5, the
 // reference screen; phone, Pixel 9 profile), the screens of one or more directions side by side, optionally headed by
 // large flat swatches of their backgrounds. The screens are described in a JSON file, so that the same tool serves every
-// chantier. Captures are kept in a folder and can be reused: a board can join screens taken from two builds (run once
+// board. Captures are kept in a folder and can be reused: a board can join screens taken from two builds (run once
 // per build with --ecrans, then once with --composer).
 //   npx tsx scripts/design/planches.ts <description.json> <dossier> [--ecrans 0,1] [--composer]
 // Description: { "titre": "…", "origine": "http://localhost:3101", "aplats": [{ "nom": "…", "couleur": "#D7DADD" }],
 //   "lignes": [{ "nom": "…", "prefixe": "/" }], "ecrans": [{ "nom": "…", "chemin": "", "absolu": false,
 //   "bouton": "Expert", "attente": 1500, "pleinePage": false }] }
-// « pleinePage »: the whole page, not only its first screen (a long page whose proposals differ below the fold).
+// « pleinePage »: the whole page, not only its first screen (a long page whose variants differ below the fold).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";

@@ -9,7 +9,7 @@ name: Contrôle mensuel
 # aucune|AAAA-MM-JJ`. Then: security.txt of the production, whose Expires date gives the last deployment (none for 25
 # days: a deployment is started, so that the date is never passed); the major versions waiting; the size of the
 # repository; the month's archive; the runs in red. What no other issue carries goes in one issue, « Contrôle mensuel :
-# points ouverts », closed when nothing is left. An e-mail (alerte.yml) goes only for what the owner alone can do: the
+# points ouverts », closed when nothing is left. An e-mail (alerte.yml) goes only for what the maintainer alone can do: the
 # robot repairs what it can, and each issue says what happened.
 
 on:

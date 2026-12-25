@@ -114,7 +114,7 @@ describe("HistoriqueBarres", () => {
     const phrases = [
       "Le 2 décembre 2026, le chiffre de l’accueil est monté de 9,1 % à 10,7 %, surtout parce que 24 sites de plus sont confirmés par deux sources. Aucun de ces sites n’a changé d’hébergeur.",
       "Le 4 décembre 2026, le chiffre de l’accueil a baissé de 10,7 % à 10,5 %, surtout parce que quatre sites de moins sont confirmés par deux sources. Aucun de ces sites n’a changé d’hébergeur.",
-      "Le 2 décembre 2026 a été recalculé",
+      "Sovermap a recalculé le 2 décembre 2026 avec la méthode et les tables d’aujourd’hui.",
     ];
     expect(de("fr")).toContain(phrases.slice(0, 2).join(""));
     expect(phrases.map((p) => de("fr").indexOf(p))).toEqual(
@@ -127,6 +127,15 @@ describe("HistoriqueBarres", () => {
     expect(de("en")).toContain(
       "fell from 10.7% to 10.5%, mainly because four fewer sites are confirmed by two sources.",
     );
+  });
+  it("dit une fois le mois et l'année de deux jours qui les partagent, et en lettres un petit nombre de jours", () => {
+    const rejoues = { nombre: 13, premier: "2026-12-01", dernier: "2026-12-23" };
+    const de = (langue: "fr" | "en") =>
+      texte(renderToStaticMarkup(HistoriqueBarres({ serie: { ...serie, rejoues }, langue })));
+    expect(de("fr")).toContain("Sovermap a recalculé 13 jours, du 1er au 23 décembre 2026, avec la méthode");
+    expect(de("en")).toContain("Sovermap has recomputed 13 days, from 1 to 23 December 2026, with today’s method");
+    expect(de("fr")).toContain("Sur les deux jours montrés, le chiffre est resté entre 10,5 % et 10,7 %.");
+    expect(de("en")).toContain("Over the two days shown, the figure stayed between 10.5% and 10.7%.");
   });
   it("la méthode de la phrase est celle du fichier publié, jamais un numéro écrit à la main", () => {
     const s041 = lireSerie({ jours: [jour("2026-12-05", 10.4, "0.4.1"), jour("2026-12-06", 10.3, "0.4.1")] });

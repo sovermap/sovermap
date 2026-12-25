@@ -17,8 +17,7 @@
 // and « apercu » first, always. Identifiers, names, states, counts and codes only: the CLI's raw output can name the
 // team, so it goes to logs in the temporary folder, never shown. Only the
 // project sovermap's rules, never the team's. After a publication, probe:prod and the door's list in Edge prove
-// the rule (REFUS_DU_PARE_FEU, lib/robots-ia.ts); around a merge that changes what it refuses, the order of
-// specs/001-sovermap/tasks.md (I.0 bis).
+// the rule (REFUS_DU_PARE_FEU, lib/robots-ia.ts); around a merge that changes what it refuses, the rule is published just before the merge, outside 19:20 to 23:00 UTC (scripts/entretien/README.md).
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

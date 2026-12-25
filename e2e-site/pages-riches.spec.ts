@@ -13,7 +13,7 @@ for (const [prefixe] of [[""], ["/en"]] as const) {
   }) => {
     await page.goto(`${prefixe}/communes/35238-rennes`);
     const phrase = await page.locator(".chapo").innerText();
-    expect(phrase).toContain(prefixe === "" ? "Siège retenu" : "Reference headquarters");
+    expect(phrase).toContain(prefixe === "" ? "siège retenu" : "reference headquarters");
     const liens = page.locator("nav[aria-labelledby='commune-liens'] a");
     await expect(liens).toHaveCount(3);
     await expect(liens.nth(0)).toHaveAttribute("href", new RegExp(`^${prefixe}/departements/35-`));

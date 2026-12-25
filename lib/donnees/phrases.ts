@@ -23,7 +23,7 @@ import {
   societeVue,
 } from "./radiographie";
 import { type DernierChangement, type DernierMouvement, operateurs } from "./recents";
-import type { Repartition } from "./territoires";
+import type { PartDeSites, Repartition } from "./territoires";
 import { pourcentDesSites, REPARTITION_VIDE, SEUIL_PEU_DE_DOMAINES } from "./territoires-parts";
 
 /** The longest description that the engines show whole. */
@@ -534,12 +534,18 @@ const enFin = (ou: string): string => ou.replace(/,$/, "");
  * answer. `part`: the share of those outside the Union, written beside their number.
  */
 function phrasesDesZones(z: Zones, langue: Langue, part: string | null = null): string[] {
+  const lieux = lieuxDe(z, langue).map(({ ou, n, lieu }) => ({ ou, n, part: lieu === "horsUE" ? part : null }));
+  return phrasesDesLieux(lieux, z, langue);
+}
+function phrasesDesLieux(
+  lieux: readonly { ou: string; n: number; part: string | null }[],
+  { inconnus, muets }: Pick<Zones, "inconnus" | "muets">,
+  langue: Langue,
+): string[] {
   const t = dictionnaire(langue).reponses.sieges;
-  const lieux = lieuxDe(z, langue);
   const [premier, second] = lieux;
-  const total = z.inconnus + z.muets + lieux.reduce((somme, { n }) => somme + n, 0);
-  const ecrit = (n: number) => compte(n, langue, total);
-  if (z.muets === total) return [t.muets(ecrit(total), true)];
+  const total = inconnus + muets + lieux.reduce((somme, { n }) => somme + n, 0);
+  if (muets === total) return [t.muets(compte(total, langue), true)];
   const sieges =
     premier === undefined
       ? [t.aucun]
@@ -547,15 +553,12 @@ function phrasesDesZones(z: Zones, langue: Langue, part: string | null = null): 
         ? [t.tous(enFin(premier.ou), total)]
         : total === 2 && second !== undefined
           ? [t.lUnLAutre(enFin(premier.ou), second.ou)]
-          : [
-              t.phrase(
-                lieux.map(({ ou, n, lieu }, i) => t.lieu(ou, ecrit(n), i === 0, lieu === "horsUE" ? part : null)),
-              ),
-            ];
+          : [t.phrase(lieux.map(({ ou, n, part }, i) => t.lieu(ou, compte(n, langue, total), i === 0, part)))];
+  // Each of these numbers is alone in its sentence.
   return [
     ...sieges,
-    ...(premier === undefined || z.inconnus === 0 ? [] : [t.inconnus(ecrit(z.inconnus))]),
-    ...(z.muets === 0 ? [] : [t.muets(ecrit(z.muets), false)]),
+    ...(premier === undefined || inconnus === 0 ? [] : [t.inconnus(compte(inconnus, langue))]),
+    ...(muets === 0 ? [] : [t.muets(compte(muets, langue), false)]),
   ];
 }
 
@@ -710,6 +713,35 @@ export function phrasesDuTerritoire(
 }
 
 /**
+ * What a commune's page says first: how many sites, then where the retained headquarters are, each of the five places
+ * by its name (a commune has few sites), those it is not known for, and those that do not answer.
+ */
+export function phrasesDeLaCommune(parts: readonly (readonly [PartDeSites, number])[], langue: Langue): string[] {
+  const { reponses, territoires } = dictionnaire(langue);
+  const { resume } = territoires;
+  const de = (part: PartDeSites) => parts.find(([p]) => p === part)?.[1] ?? 0;
+  const total = parts.reduce((somme, [, n]) => somme + n, 0);
+  if (total === 0) return [];
+  const lieux = parts.flatMap(([part, n]) =>
+    part === "non déterminé" || part === "ne répond pas" ? [] : [{ ou: resume.lieux[part], n, part: null }],
+  );
+  const [seul] = lieux;
+  const zones = { inconnus: de("non déterminé"), muets: de("ne répond pas") };
+  return [
+    resume.sites(total, compte(total, langue).texte),
+    ...(total > 1
+      ? phrasesDesLieux(lieux, zones, langue)
+      : [
+          seul !== undefined
+            ? resume.un(seul.ou)
+            : zones.muets === 1
+              ? reponses.sieges.muetSeul
+              : reponses.sieges.inconnuSeul,
+        ]),
+  ];
+}
+
+/**
  * The description of a territory's page: its name as its title says it (a région and a département may have the same),
  * the number of its sites, then where the retained headquarters are, in the page's own words when they fit.
  */
@@ -766,9 +798,9 @@ export function phrasesDesDemarches(
       ? [t.premier(nomDansLaPhrase(nom, langue, true), ecrit(tete[1]).texte)]
       : []),
     ...(lieux.length === 0 ? [] : [sieges.phrase(lieux.map(({ ou, n }, i) => t.lieu(ou, ecrit(n), i === 0)))]),
-    ...(z.inconnus === 0 ? [] : [t.inconnues(ecrit(z.inconnus))]),
-    ...(z.muets === 0 ? [] : [t.muettes(ecrit(z.muets))]),
-    ...(nonMesurees === 0 ? [] : [t.nonMesurees(ecrit(nonMesurees))]),
+    ...(z.inconnus === 0 ? [] : [t.inconnues(compte(z.inconnus, langue))]),
+    ...(z.muets === 0 ? [] : [t.muettes(compte(z.muets, langue))]),
+    ...(nonMesurees === 0 ? [] : [t.nonMesurees(compte(nonMesurees, langue))]),
   ];
 }
 

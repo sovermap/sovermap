@@ -1,4 +1,4 @@
-// Tests of the démarches of the Observatoire (C.8; docs/sources.md, card 55): one dated edition, deposited by hand,
+// Tests of the démarches of the Observatoire (docs/sources.md): one dated edition, deposited by hand,
 // with only what Sovermap takes of a démarche, never its marks.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -45,13 +45,13 @@ describe("the démarches of the Observatoire (referentiels/demarches.json)", () 
       expect(d.hote === null, d.id).toBe(d.domaine === null);
       if (d.hote !== null && d.domaine !== null) {
         expect(d.hote).toMatch(NOM);
-        // The domain is the one the pinned Public Suffix List gives: never a public suffix alone (the review of C.8).
+        // The domain is the one the pinned Public Suffix List gives: never a public suffix alone.
         expect(domaineEnregistrable(d.hote, SUFFIXES), d.id).toBe(d.domaine);
       }
     }
   });
 
-  it("bring no unit outside the DINUM's, the SIG's and the MESR's lists but the ones named here (the review of C.8)", () => {
+  it("bring no unit outside the DINUM's, the SIG's and the MESR's lists but the ones named here", () => {
     // Each démarche's address is measured every day (method 0.3.1): a domain that none of the lists has becomes a new
     // unit, measured and published. A new edition that brings one updates this list, after a look at what it is (a
     // platform, a video or a form service would be a third party, never a unit).
@@ -98,7 +98,7 @@ describe("the démarches of the Observatoire (referentiels/demarches.json)", () 
     expect(() => lireReferentielDemarches(avec({ nom: `Écrire à ${adresse}` }))).toThrow(/personne/);
     expect(() => lireReferentielDemarches(avec({ perimetre: "Cabinet de M. Exemple" }))).toThrow(/personne/);
     expect(() => lireReferentielDemarches(avec({ administration: "Mme Exemple" }))).toThrow(/personne/);
-    // Every field checked, never quietly emptied (the review of the index).
+    // Every field checked, never quietly emptied.
     for (const changement of [
       { volumeTotal: -1 },
       { volumeEnLigne: 1.5 },

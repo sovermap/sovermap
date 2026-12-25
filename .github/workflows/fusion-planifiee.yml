@@ -1,79 +1,116 @@
 name: Fusion planifiée de Dependabot
 
-# The one path that merges a pull request of Dependabot. GitHub's automatic merge is never turned on any more: it merges
-# the moment the checks are green, with no trial and at any hour, and the names that a pull request announces are not
-# what its lock file holds. This workflow merges a patch or minor update of npm, one at a time, from what its files show
-# (scripts/fusion/regles.mjs), and only when ALL of this is true at that moment:
-#   - every commit of the pull request has the bot's own account for its author (never a name written in the commit),
-#     GitHub's web service (« web-flow ») for its committer, and a signature that GitHub verified with the reason « valid »
-#     (the author alone is written by whoever makes the commit), and the list ends at the head that was read (a commit by
-#     another hand, an unsigned one or a list that may be cut short refuses it: the job « lire » reads it, with a token
-#     that cannot write);
-#   - the three checks that main requires are green for the pull request's exact head (« check », « e2e-public »,
-#     « mots-interdits »), and GitHub's own rules, which stay the last word, accept the merge;
-#   - the checks have been green for two hours, whatever it touches (an end date that cannot be read is no proof);
-#   - the latest merge of a pull request of Dependabot is a day old at least (one production a day: docs/quotas.md); its
-#     date is read from one page of the closed pull requests, and when it cannot be read, nothing is merged. A security
-#     update does not wait for it;
-#   - if it touches nothing of the collection (the report of its files says so in plain words; one that does not say it
-#     is judged as if it touched the collection): it is merged at any hour of the day, unless an update of the collection
-#     is ready with a trial that is running, or green for less than two days (the merge of this one would change the lock
-#     file under that trial, which would be older than main from then on: it waits for it). A security update never
-#     waits for it: it is told by GitHub's own database of advisories (an advisory that touched the old versions of the
-#     packages that change, and touches none of the new ones), never by the title or the text of the pull request;
-#   - if it touches what the collection runs on (dns-packet, @leichtgewicht/ip-codec, hyparquet, tsx, esbuild, fsevents,
-#     @esbuild/*: scripts/controle/regles.mjs), all of the following too:
-#       - the trial of the collection (collecte.yml, event pull_request) for that same commit ended well, whole: its jobs
-#         « jour », « mesurer-1 », « mesurer-2 » and « assembler » are green, its report holds every guard of the
-#         collection and every one is green (but the witnesses, which the sample may miss), and it is not a partial trial
-#         (`etatDeLEssai`); a report that cannot be downloaded is read again at the next turn, without any trial made
-#         again for it, and is read as red only after 18 hours;
-#       - the trial began after the last commit of main that touched pipeline/, referentiels/, package.json,
-#         package-lock.json or .github/workflows/collecte.yml: an older trial proves nothing about the main that the merge
-#         would change. A run made again keeps its first merge commit, so such a trial is not run again: only a new commit
-#         of the bot (a rebase, which Dependabot makes on a conflict) brings a current one; until then the pull request
-#         waits, and if nothing comes, the close at 60 days ends it and Dependabot opens a new one. Every update that is
-#         merged here changes package-lock.json on main, so every other pull request that is waiting on a trial has a trial
-#         that is stale from then on, until Dependabot pushes a new commit to it (nothing here asks it to);
-#       - it is between 12:00 and 01:30 UTC, never from 02:00 to 12:00: those are the hours of the collection and of its
-#         trials, and a merge moves main under them (this holds for what touches the collection only; the job that
-#         merges reads the hour again), the day's collection is published (before 12:00 UTC: the day just ended), and no
-#         collection of the day runs or waits (asked for by status: in progress, queued, waiting, requested, pending; the
-#         trials, of the event « pull_request », are not collections).
-# Every pull request that has GitHub's automatic merge on (armed before, or by hand) has it turned off again, unless
-# this turn merges the pull request itself (the job « desarmer »); the one that this turn merges has it turned off just
-# before the merge, by the job that merges: the merge made here, tied to the exact head that was read, with a fixed
-# subject and body, is the only way to main. A security update meets the same conditions as any other but two: it does not
-# wait for a day since the last merge, and its merge starts the deployment at once (the job « deployer »).
-# The seven days of delay are Dependabot's own (`cooldown` of .github/dependabot.yml, which a security update skips: it
-# comes at once, and is merged as soon as the same conditions hold). A trial that was refused by its slot
-# (pipeline/creneau.ts: it never starts during a collection, nor within 100 minutes before 03:17, 09:47 and 15:17 UTC, nor
-# within 120 minutes after), failed or ended partial is run again, one at a time, a trial an hour after the last at
-# the earliest, four attempts at most for one commit, and only in a slot that the collection's own rule allows
-# (`creneauEssaiLibre`, never copied). A required check that failed at its first attempt is run again once. A pull request of
-# Dependabot open for 60 days is closed with a word: GitHub pauses Dependabot (for version and security updates alike) when
-# one of its pull requests stays open for more than 90 days without a user touching one.
-# Never a major version, never an update of GitHub Actions (a merge made with GITHUB_TOKEN may not touch
-# .github/workflows/), never a pull request that changes another file than package.json and package-lock.json, that adds a
-# dependency or a script, or that takes a package from elsewhere than npm's registry: all of it is read from the files,
-# never from the title, the text or the commit message of the pull request, which are words of third parties. For each
-# entry of the lock file that changes or enters: a plain package of the registry at the exact address of its name and
-# version; no package of a new name, none carried inside another package's archive (« inBundle »), no new install script
-# (any value that npm reads as true counts as one: a value that is no real boolean is refused), no field that this
-# repository's own lock file does not carry;
-# no name of dependency (dependencies, optionalDependencies, peerDependencies) and no name of command (« bin ») that
-# the version it replaces did not have (dropping one is plain; a path of a command may move when « bin » is an object),
-# the same carried packages (« bundleDependencies »), the same platforms (« os », « cpu », « libc »: identical as sets), the same
-# flags (« dev », « optional », « peer »), every range a plain range of versions (never an address, a path, a tag or a
-# workspace; an alias of npm stays only in the place where that package already wrote one, for the same package).
-# Who holds what: the job « lire » reads with a token that cannot write and runs the rules (plain Node.js, no npm ci:
-# the token never meets a package; main's own code, never the pull request's); each job that follows holds only the rights
-# its fixed commands need, and runs them on numbers and hashes it checks first. The squash's subject and body are fixed.
-# It starts after each freshness check (fraicheur.yml: 00:41, 06:41, 12:41 and 18:41 UTC, and the clock's own starts) and
-# by hand, and has no schedule of its own: a scheduled workflow is switched off by GitHub after 60 days without activity,
-# and the freshness check is enabled again by every collection (scripts/controle/controle.mjs). A merge made with
-# GITHUB_TOKEN starts no workflow, and none is needed: the production of the day, after the collection, serves the new main
-# (deploiement.yml).
+# The one path that merges a pull request of Dependabot.
+#
+# Why. GitHub's automatic merge is never turned on. It merges the moment the checks are green, with no trial and at any
+# hour. And the names that a pull request announces are not what its lock file holds.
+#
+# What. This workflow merges a patch or minor update of npm, one at a time. It judges from what the files show
+# (scripts/fusion/regles.mjs), never from the title, the text or the commit message of the pull request: those are
+# words of third parties.
+#
+# When. It merges only when ALL of this is true at that moment.
+#
+# Every pull request:
+#   - Every commit has the bot's own account as author (never a name written in the commit). Its committer is GitHub's
+#     web service (« web-flow »). Its signature was verified by GitHub with the reason « valid ». The author alone is
+#     written by whoever makes the commit, so it proves nothing.
+#   - The list of commits ends at the head that was read. A commit by another hand, an unsigned one, or a list that may
+#     be cut short refuses the pull request. The job « lire » reads it with a token that cannot write.
+#   - The three checks that main requires are green for the exact head: « check », « e2e-public », « mots-interdits ».
+#     GitHub's own rules stay the last word and must accept the merge.
+#   - The checks have been green for two hours, whatever the pull request touches. An end date that cannot be read is
+#     no proof.
+#   - The latest merge of a pull request of Dependabot is a day old at least (one production a day: docs/quotas.md).
+#     Its date is read from one page of the closed pull requests. When it cannot be read, nothing is merged. A
+#     security update does not wait for this day.
+#
+# A pull request that touches nothing of the collection:
+#   - The report of its files says so in plain words. One that does not say it is judged as if it touched the
+#     collection.
+#   - It is merged at any hour of the day.
+#   - One exception: an update of the collection is ready, with a trial that is running or green for less than two days.
+#     Merging this one would change the lock file under that trial, which would be older than main from then on. So it
+#     waits.
+#   - A security update never waits for it. GitHub's own database of advisories tells it: an advisory that touched the
+#     old versions of the packages that change, and touches none of the new ones. The title or the text of the pull
+#     request never tell it.
+#
+# A pull request that touches what the collection runs on (dns-packet, @leichtgewicht/ip-codec, hyparquet, tsx, esbuild,
+# fsevents, @esbuild/*: scripts/controle/regles.mjs). All of the following too:
+#   - The trial of the collection (collecte.yml, event pull_request) for that same commit ended well, whole. Its jobs
+#     « jour », « mesurer-1 », « mesurer-2 » and « assembler » are green. Its report holds every guard of the
+#     collection, and every one is green but the witnesses, which the sample may miss. It is not a partial trial
+#     (`etatDeLEssai`). A report that cannot be downloaded is read again at the next turn, without any trial made again
+#     for it, and is read as red only after 18 hours.
+#   - The trial began after the last commit of main that touched pipeline/, referentiels/, package.json,
+#     package-lock.json or .github/workflows/collecte.yml. An older trial proves nothing about the main that the merge
+#     would change.
+#   - A run made again keeps its first merge commit, so such a trial is not run again. Only a new commit of the bot (a
+#     rebase, which Dependabot makes on a conflict) brings a current one. Until then the pull request waits. If nothing
+#     comes, the close at 60 days ends it and Dependabot opens a new one.
+#   - Every update merged here changes package-lock.json on main. So every other pull request that waits on a trial has
+#     a stale trial from then on, until Dependabot pushes a new commit to it (nothing here asks it to).
+#   - It is between 12:00 and 01:30 UTC, never from 02:00 to 12:00. Those are the hours of the collection and of its
+#     trials, and a merge moves main under them. This holds for what touches the collection only. The job that merges
+#     reads the hour again.
+#   - The day's collection is published (before 12:00 UTC: the day just ended).
+#   - No collection of the day runs or waits (asked for by status: in progress, queued, waiting, requested, pending).
+#     The trials, of the event « pull_request », are not collections.
+#
+# Automatic merge. Every pull request that has GitHub's automatic merge on (armed before, or by hand) has it turned off
+# again (the job « desarmer »), unless this turn merges that pull request itself. The one that this turn merges has it
+# turned off just before the merge, by the job that merges. The merge made here is tied to the exact head that was read,
+# with a fixed subject and body. It is the only way to main.
+#
+# Security updates. A security update meets the same conditions as any other, but two. It does not wait for a day since
+# the last merge. And its merge starts the deployment at once (the job « deployer »).
+#
+# Delay and trials:
+#   - The seven days of delay are Dependabot's own (`cooldown` of .github/dependabot.yml). A security update skips it: it
+#     comes at once, and is merged as soon as the same conditions hold.
+#   - A trial that was refused by its slot, failed or ended partial is run again. The slot rule is pipeline/creneau.ts:
+#     a trial never starts during a collection, nor within 100 minutes before 03:17, 09:47 and 15:17 UTC, nor within 120
+#     minutes after.
+#   - One trial at a time, an hour after the last at the earliest, four attempts at most for one commit, and only in a
+#     slot that the collection's own rule allows (`creneauEssaiLibre`, never copied).
+#   - A required check that failed at its first attempt is run again once.
+#   - A pull request of Dependabot open for 60 days is closed with a word. GitHub pauses Dependabot (for version and
+#     security updates alike) when one of its pull requests stays open for more than 90 days without a user touching
+#     one.
+#
+# Never:
+#   - a major version;
+#   - an update of GitHub Actions (a merge made with GITHUB_TOKEN may not touch .github/workflows/);
+#   - a pull request that changes another file than package.json and package-lock.json, that adds a dependency or a
+#     script, or that takes a package from elsewhere than npm's registry.
+#
+# What is read in the lock file. All of it comes from the files. For each entry that changes or enters:
+#   - a plain package of the registry, at the exact address of its name and version;
+#   - no package of a new name, none carried inside another package's archive (« inBundle »);
+#   - no new install script (any value that npm reads as true counts as one; a value that is no real boolean is
+#     refused);
+#   - no field that this repository's own lock file does not carry;
+#   - no name of dependency (dependencies, optionalDependencies, peerDependencies) and no name of command (« bin ») that
+#     the version it replaces did not have (dropping one is plain; a path of a command may move when « bin » is an
+#     object);
+#   - the same carried packages (« bundleDependencies »);
+#   - the same platforms (« os », « cpu », « libc »: identical as sets);
+#   - the same flags (« dev », « optional », « peer »);
+#   - every range a plain range of versions (never an address, a path, a tag or a workspace; an alias of npm stays only
+#     in the place where that package already wrote one, for the same package).
+#
+# Who holds what. The job « lire » reads with a token that cannot write, and runs the rules (plain Node.js, no npm ci:
+# the token never meets a package; main's own code, never the pull request's). Each job that follows holds only the
+# rights its fixed commands need, and runs them on numbers and hashes it checks first. The squash's subject and body are
+# fixed.
+#
+# Start. It starts after each freshness check (fraicheur.yml: 00:41, 06:41, 12:41 and 18:41 UTC, and the clock's own
+# starts) and by hand. It has no schedule of its own: GitHub switches off a scheduled workflow after 60 days without
+# activity, and the freshness check is enabled again by every collection (scripts/controle/controle.mjs).
+#
+# Deployment. A merge made with GITHUB_TOKEN starts no workflow, and none is needed: the production of the day, after the
+# collection, serves the new main (deploiement.yml).
 
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers] runs main only, checks out nothing of the triggering run, reads nothing it made

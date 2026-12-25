@@ -1,5 +1,5 @@
-// Tests of the formats (DESIGN.md § 6): in French, narrow no-break spaces, decimal comma, dates and UTC times; in English
-// (plan K), commas between thousands, a decimal point, « % » glued to its number, dates in words, never cut.
+// Tests of the formats (DESIGN.md § 6): in French, narrow no-break spaces, decimal comma, dates and UTC times; in English,
+// commas between thousands, a decimal point, « % » glued to its number, dates in words, never cut.
 import { describe, expect, it } from "vitest";
 import {
   dateEn,
@@ -68,6 +68,30 @@ describe("the English formats", () => {
       const { nombreDit, nombre: enChiffres } = formats(langue);
       expect([1, 9, 10, 1435].map(nombreDit)).toEqual([un, neuf, "10", enChiffres(1435)]);
     }
+  });
+});
+
+describe("from one day to another, in a sentence", () => {
+  const dit = (langue: "fr" | "en", debut: string, fin: string) =>
+    formats(langue).intervalleDit(debut, fin).replaceAll(INSECABLE, " ");
+
+  it("says once the month and the year that the two days share", () => {
+    expect(dit("fr", "2026-12-11", "2026-12-23")).toBe("du 11 au 23 décembre 2026");
+    expect(dit("en", "2026-12-11", "2026-12-23")).toBe("from 11 to 23 December 2026");
+    expect(dit("fr", "2027-01-01", "2027-01-03")).toBe("du 1er au 3 janvier 2027");
+    expect(dit("fr", "2026-11-28", "2026-12-23")).toBe("du 28 novembre au 23 décembre 2026");
+    expect(dit("en", "2026-11-28", "2026-12-23")).toBe("from 28 November to 23 December 2026");
+  });
+
+  it("writes both days in full in two different years, the same month included", () => {
+    expect(dit("fr", "2026-12-30", "2027-01-02")).toBe("du 30 décembre 2026 au 2 janvier 2027");
+    expect(dit("en", "2026-12-11", "2027-12-23")).toBe("from 11 December 2026 to 23 December 2027");
+  });
+
+  it("never cuts a day, and never writes an unreadable one", () => {
+    expect(formats("fr").intervalleDit("2026-12-11", "2026-12-23").split(" ")).toHaveLength(2);
+    expect(dit("fr", "hier", "2026-12-23")).toBe("");
+    expect(dit("en", "2026-12-11", "")).toBe("");
   });
 });
 

@@ -1,6 +1,6 @@
 // Tests of the SecNumCloud survey: the qualified services of the ANSSI's catalogue, dated, with the
 // mandatory sentence of the method, and nothing that is only « being qualified »; a service linked to a company of the
-// referential only by its decision of qualification, read, and the Sirene register (C.4).
+// referential only by its decision of qualification, read, and the Sirene register.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import secnumcloud from "@/referentiels/secnumcloud.json";

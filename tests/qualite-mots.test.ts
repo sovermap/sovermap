@@ -72,8 +72,8 @@ describe("the Quality page, in plain words", () => {
     it("fr : dit la date et l'âge d'une copie, et laisse une source du jour avec sa seule date", () => {
       const html = sourcesRendues("fr");
       expect(html).toContain(`copie du 20/11/2026, il y a 29${NBSP}jours`);
-      expect(html).toContain("copie du 18/12/2026, d’hier");
-      expect(html).toContain("copie du 19/12/2026, d’aujourd’hui");
+      expect(html).toContain("copie d’hier, 18/12/2026");
+      expect(html).toContain("copie d’aujourd’hui, 19/12/2026");
       expect(html).toContain(`copie du 24/11/2026, il y a 25${NBSP}jours`);
       // A source downloaded that day keeps its bare date, and a source without a date an empty cell.
       expect(html).toContain("<td>19/12/2026</td>");
@@ -85,8 +85,8 @@ describe("the Quality page, in plain words", () => {
       const html = sourcesRendues("en");
       const { date } = formats("en");
       expect(html).toContain(`copy of ${date("2026-11-20")}, 29${NBSP}days old`);
-      expect(html).toContain(`copy of ${date("2026-12-18")}, from yesterday`);
-      expect(html).toContain(`copy of ${date("2026-12-19")}, from today`);
+      expect(html).toContain(`yesterday’s copy, ${date("2026-12-18")}`);
+      expect(html).toContain(`today’s copy, ${date("2026-12-19")}`);
       expect(html).toContain("dated copy");
       expect(html).not.toMatch(/il y a|copie/);
     });
@@ -129,8 +129,8 @@ describe("the Quality page, in plain words", () => {
       );
       expect(html.replaceAll("\u00a0", " ")).toContain(
         langue === "fr"
-          ? "Collecte du 11 décembre 2026, publiée le même jour"
-          : "Collection of 11 December 2026, published the same day",
+          ? "La collecte du 11 décembre 2026 a été publiée le même jour. Cela fait trois jours publiés de suite."
+          : "The collection of 11 December 2026 was published the same day. That makes three days published in a row.",
       );
       expect(html).not.toMatch(/\d\d:\d\d|UTC/);
     });

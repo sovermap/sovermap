@@ -1,4 +1,4 @@
-// The official names of the ministries on the English pages (F.15; WCAG 3.1.2, language of parts): each one stays in
+// The official names of the ministries on the English pages (WCAG 3.1.2, language of parts): each one stays in
 // French and is marked as such wherever it is shown (the list, a ministry's page and its breadcrumb, the comparison's
 // columns, options and heading, a company's block, a Radiographie); on a French page, nothing is marked. A made-up day
 // (documentation names), the reader of the data and Next's navigation replaced; nothing is read from the network.

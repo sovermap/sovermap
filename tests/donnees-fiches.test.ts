@@ -1,4 +1,4 @@
-// Tests of the records for the pages (part D, lib/donnees/fiches.ts): fragments written by the collection's own
+// Tests of the records for the pages (lib/donnees/fiches.ts): fragments written by the collection's own
 // function (pipeline/publication.ts), from made-up records (RFC 2606 names, RFC 5398 AS numbers), no network.
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -32,7 +32,7 @@ function memeSeau(combien: number): string[] {
   return noms;
 }
 
-describe("the records for the pages (part D)", () => {
+describe("the records for the pages", () => {
   it("finds the path of a key's bucket as the collection writes it", () => {
     const h = createHash("sha256").update("www.d0.example", "utf8").digest("hex");
     expect(cheminSeau("noms", "www.d0.example")).toBe(`noms/${h.slice(0, 2)}/${h.slice(2, 4)}.json`);

@@ -1,4 +1,4 @@
-// Tests of the local reader of published data (D.8: the full site's end-to-end tests): it reads a file of its folder,
+// Tests of the local reader of published data (the full site's end-to-end tests): it reads a file of its folder,
 // and never a path that leaves it. A temporary folder, no network.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -15,7 +15,7 @@ afterAll(() => rmSync(racine, { recursive: true, force: true }));
 
 const adresse = (chemin: string) => `https://raw.githubusercontent.com/exemple/sovermap/donnees/${chemin}`;
 
-describe("the local reader of published data (D.8)", () => {
+describe("the local reader of published data", () => {
   const lire = fetchLocal(dossier);
 
   it("reads a file of its folder by the address the reader builds", async () => {

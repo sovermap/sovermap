@@ -7,7 +7,7 @@
 //      forbids everything, the empty sitemap; after: the robots policy of robots.txt (lib/robots-ia.ts);
 //   4. until the launch (unless --porte-ouverte): the closed production door at every address of lib/porte.ts: the waiting
 //      page at the root, the 404 page everywhere else, the English pages included, and
-//      nowhere a sign of data; after: the clean addresses, and the English pages named by the French ones (plan K);
+//      nowhere a sign of data; after: the clean addresses, and the English pages named by the French ones;
 //   5. no source map, no cookie, nothing served that must not be (/.env, /.git), a real 404;
 //   6. each --alias (www, http, the project's default address) sends to the same page of the origin,
 //      by permanent redirects (308), in two hops at most.
@@ -218,8 +218,8 @@ async function main() {
         ),
       );
     }
-    // Behind an open door, IndexNow's key (H.5: the engines read it before taking the changed addresses) and llms.txt
-    // (E.4: one sentence until indexing opens, then the day's whole files).
+    // Behind an open door, IndexNow's key (the engines read it before taking the changed addresses) and llms.txt
+    // (one sentence until indexing opens, then the day's whole files).
     const cle = await get(`${origin}${CHEMIN_CLE_INDEXNOW}`);
     if (cle.status !== 200 || cle.text.trim() !== CLE_INDEXNOW) {
       problems.push(`${CHEMIN_CLE_INDEXNOW} répond ${cle.status}, sans la clé IndexNow`);
@@ -303,7 +303,7 @@ async function main() {
     }
   }
 
-  // The clean addresses (G.9): behind an open door, the Radiographie of a State site under .gouv.fr is prepared at build
+  // The clean addresses: behind an open door, the Radiographie of a State site under .gouv.fr is prepared at build
   // and ignores a made-up key (the same page, from the same file); its Expert view is the one address of it computed on
   // demand, which the routing sends the key « mode » to (lib/vues.ts): a value that is not « expert » answers a 308 to the
   // page's own address, and « expert » the Expert view itself (each would be a new entry of the CDN). Any other domain
@@ -343,7 +343,7 @@ async function main() {
       const recue = await get(`${origin}${cherchee}`);
       if (recue.status !== attendu) problems.push(`${cherchee} répond ${recue.status}, pas ${attendu}`);
     }
-    // The index of the communes of the territories' map (chantier 4; the browser loads it at the first search): JSON, in
+    // The index of the communes of the territories' map (the browser loads it at the first search): JSON, in
     // the format the browser checks, with the day's communes (the whole of France has about 20 000 of them).
     const communes = await get(`${origin}/territoires/communes.json`);
     let lues: ReturnType<typeof lireIndexCommunes> = null;
@@ -365,7 +365,7 @@ async function main() {
       const encodee = await get(`${origin}${chemin}`);
       if (encodee.status !== 404) problems.push(`${chemin} répond ${encodee.status}, pas 404`);
     }
-    // The English pages (plan K): the English home page answers in English, and the French one names it (hreflang).
+    // The English pages: the English home page answers in English, and the French one names it (hreflang).
     const anglaise = await get(`${origin}/en`);
     if (anglaise.status !== 200 || !/<html lang="en"/.test(anglaise.text)) {
       problems.push(`/en répond ${anglaise.status}, pas la page d'accueil anglaise`);
@@ -376,7 +376,7 @@ async function main() {
   }
 
   // The named keys that Next.js cleans before a page, each a new entry of the CDN, and the methods that the CDN does
-  // not keep: the firewall's permanent rule refuses them, whatever the door (I.0 bis, lib/robots-ia.ts): a 403 of the
+  // not keep: the firewall's permanent rule refuses them, whatever the door (lib/robots-ia.ts): a 403 of the
   // firewall, never the page again. The browser script of the door's list asks the same requests (REFUS_DU_PARE_FEU)
   // and judges them the same way.
   for (const adresse of [...REFUS_DU_PARE_FEU, ...REFUS_DU_PARE_FEU_PAR_AGENT]) {

@@ -40,7 +40,7 @@ import {
   workflowsFragiles,
 } from "../scripts/controle/regles.mjs";
 
-// The rules of the daily and monthly checks (E.7, A.5): which pull request of Dependabot needs someone and which one is
+// The rules of the daily and monthly checks: which pull request of Dependabot needs someone and which one is
 // closed, which deadline is near, the month's archive, the domain's expiry, the caches the robot may delete.
 const maintenant = new Date("2026-12-02T20:23:00Z");
 const pr = (numero: number, titre: string, branche: string, creee: string, echecs = 0) => ({
@@ -306,7 +306,7 @@ describe("the checks' rules (scripts/controle/regles.mjs)", () => {
   });
 });
 
-// C.3 of chantier 4: a failure explained and repaired no longer rings for a month, and none is ever hidden.
+// A failure explained and repaired no longer rings for a month, and none is ever hidden.
 const execution = (workflow: number, nom: string, conclusion: string | null, creee: string) => ({
   workflow_id: workflow,
   name: nom,
@@ -314,7 +314,7 @@ const execution = (workflow: number, nom: string, conclusion: string | null, cre
   created_at: creee,
 });
 
-describe("the red runs of the month (C.3)", () => {
+describe("the red runs of the month", () => {
   it("counts a workflow whose latest run with a verdict is red, and only it", () => {
     const runs = [
       execution(1, "Collecte", "failure", "2026-12-03T02:16:00Z"),
@@ -361,7 +361,7 @@ describe("the red runs of the month (C.3)", () => {
   });
 });
 
-describe("the security and size thresholds of the daily check (chantier 6, B.3 and B.6)", () => {
+describe("the security and size thresholds of the daily check", () => {
   it("watches Next.js and React at the exact versions of package.json, and leaves out one it cannot read", () => {
     expect(paquetsSurveilles({ next: "16.5.0", react: "19.3.1", "react-dom": "19.3.1", autre: "1.0.0" })).toEqual([
       "next@16.5.0",
@@ -526,7 +526,7 @@ describe("the domain's expiry and a project paused by Vercel", () => {
     expect(niveauDomaine(fin, avant(44))).toBe("proche");
     expect(niveauDomaine(fin, avant(30))).toBe("proche");
     expect(niveauDomaine(fin, avant(22))).toBe("proche");
-    // Its retries have failed: only the owner can pay.
+    // Its retries have failed: only the maintainer can pay.
     expect(niveauDomaine(fin, avant(20))).toBe("courriel");
     expect(niveauDomaine(fin, avant(8))).toBe("courriel");
     expect(niveauDomaine(fin, avant(6))).toBe("dernier");
@@ -561,7 +561,7 @@ describe("the domain's expiry and a project paused by Vercel", () => {
   });
 });
 
-describe("what the collection runs on (chantier 6, B.6)", () => {
+describe("what the collection runs on", () => {
   it("names, from the lock file, every package the collection's runtime needs (dns-packet, hyparquet, tsx and what they load)", () => {
     const lock = (
       JSON.parse(readFileSync("package-lock.json", "utf8")) as {

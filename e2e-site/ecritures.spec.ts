@@ -201,8 +201,13 @@ test.describe("les écritures du site", () => {
   test.skip(({ viewport }) => (viewport?.width ?? 0) < 1000, "les tailles attendues sont celles de l’ordinateur");
 
   test("écriture : la page ne se montre qu’avec ses polices", async ({ page }) => {
+    // The fonts wait for the first reading, not for a delay: on a busy machine a delay ends before the page is read.
+    let laisserPasser = () => {};
+    const passage = new Promise<void>((fini) => {
+      laisserPasser = fini;
+    });
     await page.route("**/*.woff2", async (route) => {
-      await new Promise((fini) => setTimeout(fini, RETARD));
+      await passage;
       await route.continue();
     });
     await page.goto("/donnees", { waitUntil: "domcontentloaded" });
@@ -212,6 +217,7 @@ test.describe("les écritures du site", () => {
         polices: ["600 1em titre", "400 1em texte", "400 1em mono"].every((f) => document.fonts.check(f)),
       }));
     expect(await lue(), "avant les polices").toEqual({ visible: false, polices: false });
+    laisserPasser();
     await expect.poll(async () => (await lue()).visible).toBe(true);
     expect(await lue(), "quand la page se montre").toEqual({ visible: true, polices: true });
   });

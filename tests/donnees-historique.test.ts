@@ -1,4 +1,4 @@
-// Tests of the figures' history (D.2, the time slider): made-up days, no network.
+// Tests of the figures' history (the time slider): made-up days, no network.
 import { describe, expect, it } from "vitest";
 import {
   effetsDesPreuves,
@@ -18,7 +18,7 @@ const figure = {
   perimetre: "État",
 };
 
-describe("the figures' history (D.2)", () => {
+describe("the figures' history", () => {
   it("reads the published days in date order, leaving out what is not a day", () => {
     const jours = lireHistorique({
       jours: [
@@ -92,7 +92,7 @@ describe("the days when the proofs moved the figure", () => {
   });
 });
 
-describe("the replayed days (K.2)", () => {
+describe("the replayed days", () => {
   const regles: RegleDuJour = { cdn: "0.2", as: "0.4", societes: "0.15", methode: "0.5", fournisseurs: [] };
   const jour = (date: string, pourcent: number, plus: Record<string, unknown> = {}) => ({
     date,

@@ -251,7 +251,7 @@ describe("the folder of the search index (the 500 of 05/12/2026 on Vercel)", () 
 });
 
 describe("an encoded segment", () => {
-  // The French rule and the English one (plan K): the same families, after /en.
+  // The French rule and the English one: the same families, after /en.
   const regles = [REECRITURE_ENCODEE, REECRITURE_ENCODEE_ANGLAISE].map((r) =>
     getPathMatch(r.source, { strict: true, removeUnnamedParams: true }),
   );

@@ -1,4 +1,4 @@
-// The figures' history (agregats/historique.json; D.2), checked at the border: a day that is not one is left out. Shown on
+// The figures' history (agregats/historique.json), checked at the border: a day that is not one is left out. Shown on
 // the Quality page (components/historique/Barres.tsx) as a series of comparable days only (`lireSerie`). Pure.
 
 export type FigureJour = {
@@ -14,7 +14,7 @@ export type JourPublie = {
   methode: string;
   reglesChangees: boolean;
   chiffreTitre: FigureJour;
-  /** True for a day replayed with the rules of today (K.2), never written by the collection itself. */
+  /** True for a day replayed with the rules of today, never written by the collection itself. */
   rejoue?: true;
   /** The sites that the proofs alone took into the figure that day, and out of it (pipeline/publication.ts). */
   parLesPreuves?: { gagnes: number; perdus: number };
@@ -92,7 +92,7 @@ export function lireHistorique(valeur: unknown): JourPublie[] {
 export type Serie = {
   /** The comparable days, in date order. */
   jours: JourPublie[];
-  /** The days replayed with the rules of today among them (K.2): how many, and from which day to which; absent without any. */
+  /** The days replayed with the rules of today among them: how many, and from which day to which; absent without any. */
   rejoues?: { nombre: number; premier: string; dernier: string };
   /** Days before the first one are left out: the sentence dates them. */
   ecartes: boolean;
@@ -180,7 +180,7 @@ function reglesLues(r: unknown): RegleDuJour | null {
 }
 
 /**
- * The replayed series (rejeu/historique-rejoue.json, K.2), once its own checksum is checked (lecture.ts): the rules it was
+ * The replayed series (rejeu/historique-rejoue.json), once its own checksum is checked (lecture.ts): the rules it was
  * replayed with, and its days, each marked as replayed. Null when it is not one.
  */
 export function lireRejeu(valeur: unknown): { regles: RegleDuJour; jours: JourPublie[]; exclus: string[] } | null {
@@ -199,7 +199,7 @@ export function lireRejeu(valeur: unknown): { regles: RegleDuJour; jours: JourPu
 }
 
 /**
- * The figure's series with the replayed days (K.2): the days measured with the rules of today (those of the file the
+ * The figure's series with the replayed days: the days measured with the rules of today (those of the file the
  * collection writes), and, before them and wherever they are missing, the days replayed with the rules of today from the data
  * published that day. A replay made with other rules than the ones of the state is not comparable: it is left out, and
  * the series is the measured one alone. A day measured and a day replayed on the same date make one day: the measured one.

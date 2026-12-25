@@ -142,7 +142,7 @@ describe("the description of a name", () => {
       "Exemple SA sert 1 200 domaines d’organismes publics, dont 30 de l’État. Cet exploitant, dont le siège est en France, n’a pas de maison mère.",
     );
     expect(descriptionDuSite(site("impots.gouv.fr", "Alpha"), "fr")).toMatch(
-      /^impots\.gouv\.fr est hébergé par Alpha, dont le siège est en France\. Cet exploitant a pour maison mère Alpha Holding, dont le siège est aux Pays-Bas\./,
+      /^impots\.gouv\.fr est hébergé par Alpha, dont le siège est en France\. Sa maison mère est Alpha Holding, dont le siège est aux Pays-Bas\./,
     );
     // « Hosted » is said of a site; a company « serves »: its count holds the operators of the name servers and of the mail too.
     for (const langue of LANGUES)

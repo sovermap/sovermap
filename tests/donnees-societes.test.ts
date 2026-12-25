@@ -1,4 +1,4 @@
-// Tests of the companies' pages' data (D.2): made-up indexes, documentation names (RFC 2606), no network.
+// Tests of the companies' pages' data: made-up indexes, documentation names (RFC 2606), no network.
 import { describe, expect, it } from "vitest";
 import { adressePropre } from "@/lib/adresse-propre";
 import { lireIndexSocietes } from "@/lib/donnees/radiographie";
@@ -16,7 +16,7 @@ import {
   societesTriees,
 } from "@/lib/donnees/societes";
 
-describe("the companies' pages (D.2)", () => {
+describe("the companies' pages", () => {
   it("accepts a referential key only, as the address of a company", () => {
     expect(estCleSociete("ovh-sas")).toBe(true);
     expect(estCleSociete("OVH")).toBe(false);
@@ -56,7 +56,7 @@ describe("the companies' pages (D.2)", () => {
     expect(pageDe([], 1)).toEqual({ elements: [], page: 1, pages: 1 });
   });
 
-  it("narrows a long list to the « État » perimeter's domains or to the others, keeping the order (F.5)", () => {
+  it("narrows a long list to the « État » perimeter's domains or to the others, keeping the order", () => {
     const liste = ["a.gouv.example", "b.example", "c.gouv.example", "d.example"];
     const etat = new Set(["a.gouv.example", "c.gouv.example", "z.gouv.example"]);
     expect(filtrerPerimetre(liste, etat, "tout")).toEqual(liste);
@@ -65,14 +65,14 @@ describe("the companies' pages (D.2)", () => {
     expect(filtrerPerimetre([], etat, "etat")).toEqual([]);
   });
 
-  it("says when a list has views: some domains of the « État » perimeter, and some that are not (F.5)", () => {
+  it("says when a list has views: some domains of the « État » perimeter, and some that are not", () => {
     expect(aDesVues(5, 3)).toBe(true);
     expect(aDesVues(5, 0)).toBe(false);
     expect(aDesVues(5, 5)).toBe(false);
     expect(aDesVues(0, 0)).toBe(false);
   });
 
-  it("counts a list's domains by ministry: every one that holds a domain, in alphabetical order, never ranked (F.5)", () => {
+  it("counts a list's domains by ministry: every one that holds a domain, in alphabetical order, never ranked", () => {
     const ministere = (nom: string, domaines: string[]) => ({ id: nom, nom, slug: nom.toLowerCase(), domaines });
     const ministeres = [
       ministere("Ministère D", ["c.example"]),
@@ -91,7 +91,7 @@ describe("the companies' pages (D.2)", () => {
     ]);
   });
 
-  it("keeps every ministry, with no cap: a list of 30 ministries shows 30 (F.5)", () => {
+  it("keeps every ministry, with no cap: a list of 30 ministries shows 30", () => {
     const trente = Array.from({ length: 30 }, (_, i) => ({
       id: `m${i}`,
       nom: `Ministère ${String(i).padStart(2, "0")}`,
@@ -103,7 +103,7 @@ describe("the companies' pages (D.2)", () => {
     expect(ministeres.map((x) => x.ministere.nom)).toEqual(trente.map((x) => x.nom));
   });
 
-  it("says how many domains have no ministry, counted from the data and never from a figure written elsewhere (F.5)", () => {
+  it("says how many domains have no ministry, counted from the data and never from a figure written elsewhere", () => {
     const ministere = (nom: string, domaines: string[]) => ({ id: nom, nom, slug: nom.toLowerCase(), domaines });
     const ministeres = [
       ministere("Ministère A", ["a.example", "b.example", "elsewhere.example"]),
@@ -121,7 +121,7 @@ describe("the companies' pages (D.2)", () => {
     expect(parMinistere(["a.example", "a.example"], ministeres).total).toBe(1);
   });
 
-  it("writes the address of a page by its own keys, the view first and the page past the first only (G.9)", () => {
+  it("writes the address of a page by its own keys, the view first and the page past the first only", () => {
     expect(adresseSociete("ovh", 1)).toBe("/societes/ovh");
     expect(adresseSociete("ovh", 2)).toBe("/societes/ovh?page=2");
     expect(adresseSociete("ovh", 1, "etat")).toBe("/societes/ovh?perimetre=etat");
@@ -129,7 +129,7 @@ describe("the companies' pages (D.2)", () => {
     expect(adresseSociete("ovh", 1, "tout")).toBe("/societes/ovh");
   });
 
-  it("keeps in the address the view and the page it names, in the order of its rules, and drops the rest (G.9)", () => {
+  it("keeps in the address the view and the page it names, in the order of its rules, and drops the rest", () => {
     const adresse = (requete: Record<string, string | string[] | undefined>) =>
       adressePropre("/societes/ovh", requete, REGLES_SOCIETE);
     expect(adresse({})).toMatchObject({ adresse: "/societes/ovh", propre: true });

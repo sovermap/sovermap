@@ -5,7 +5,7 @@ import { type Etat, index } from "@/pipeline/publication";
 // the index of the démarches, and only they are left out; without a list, the method's default rules decide.
 // indexDemarches alone has its tests in pipeline/publication.test.ts; this one proves index()'s wiring. The collection's
 // own passing of its list (pipeline/cli/collecter.ts) is checked by its trials only.
-describe("index/demarches.json through the publication's index (C.8)", () => {
+describe("index/demarches.json through the publication's index", () => {
   const etat: Etat = { noms: new Map(), domaines: new Map() };
   const details: Parameters<typeof index>[1] = {
     as: new Map(),

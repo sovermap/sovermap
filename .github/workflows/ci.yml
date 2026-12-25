@@ -25,7 +25,7 @@ jobs:
           fetch-depth: 0
       # The workflows' static analysis: zizmor, from PyPI, at a fixed version whose file is checked by
       # its hash (pip --require-hashes), offline (no token): red on any finding of high severity. Its findings of lower
-      # severity and the two justified exceptions (« zizmor: ignore » comments) are in SECURITY.md.
+      # severity and the five justified exceptions (« zizmor: ignore » comments) are in SECURITY.md.
       - name: zizmor
         env:
           ZIZMOR: zizmor==1.33.1 --hash=sha256:49eb92a95347e7da58c3123e4d5b297dbb6fe8ecc328e9db68df14c08e25e151
@@ -86,7 +86,7 @@ jobs:
       - run: google-chrome --version
       - run: /usr/bin/firefox --version
       - run: npx playwright test --project=desktop --project=pixel-7
-      # The full site, door open, on a made-up published state read from a local folder (D.8): no network, no real data.
+      # The full site, door open, on a made-up published state read from a local folder: no network, no real data.
       - run: npm run e2e:site
       # The writing of the pages against main’s, picture by picture (e2e-site/ecritures-images.spec.ts): main is built here,
       # its pages are photographed, then the branch’s are compared with them, on the same machine and browsers. An update of

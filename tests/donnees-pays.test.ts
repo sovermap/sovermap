@@ -1,4 +1,4 @@
-// Tests of a country's page's data (D.2): the countries' table of the repository and made-up indexes, no network.
+// Tests of a country's page's data: the countries' table of the repository and made-up indexes, no network.
 import { describe, expect, it } from "vitest";
 import {
   lireIndexPays,
@@ -11,7 +11,7 @@ import {
 } from "@/lib/donnees/pays";
 import { lireIndexSocietes } from "@/lib/donnees/radiographie";
 
-describe("a country's page (D.2)", () => {
+describe("a country's page", () => {
   it("gives a country a readable address from its French name, both ways", () => {
     expect(slugPays("États-Unis")).toBe("etats-unis");
     expect(paysDuSlug("etats-unis")).toEqual({ code: "US", nom: "États-Unis" });

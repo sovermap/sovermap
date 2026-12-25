@@ -10,7 +10,7 @@ import type { Langue } from "@/lib/i18n/langue";
 export function EnTete({ q, f, langue }: { q: Qualite; f: Fraicheur; langue: Langue }) {
   const d = dictionnaire(langue);
   const t = d.qualite;
-  const { dateDite } = formats(langue);
+  const { dateDite, nombreDit } = formats(langue);
   const fin = q.collecte.fin;
   return (
     <>
@@ -20,7 +20,8 @@ export function EnTete({ q, f, langue }: { q: Qualite; f: Fraicheur; langue: Lan
         </p>
       ) : null}
       <p className="releve-note">
-        {fin === null ? t.nonPublie : t.entete(dateDite(q.date), dateDite(fin))} · {t.jours(q.jours)}
+        {fin === null ? `${t.nonPublie} ·` : t.entete(dateDite(q.date), dateDite(fin))}{" "}
+        {t.jours(q.jours, nombreDit(q.jours))}
       </p>
     </>
   );
@@ -46,7 +47,7 @@ export function Sources({
   const t = dictionnaire(langue).qualite;
   const { date } = formats(langue);
   const noms: Readonly<Record<string, string>> = (langue === "en" ? anglais : francais).nomsDesSources;
-  /** « copie du 20/11/2026, il y a 29 jours », or the bare date when its age does not read. */
+  /** « copie d’hier, 23/12/2026 », « copie du 20/11/2026, il y a 29 jours », or the bare date when its age does not read. */
   const datee = (jour: string) => {
     const age = ageEnJours(jour, maintenant);
     return age === null ? date(jour) : t.sources.copie(date(jour), age);

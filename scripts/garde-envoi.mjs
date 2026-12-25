@@ -75,7 +75,7 @@ if ((essai("for-each-ref", "refs/replace/") ?? "").trim() !== "" || (commun !== 
 if (versOrganisation) {
   const aides = (essai("config", "--get-all", "credential.https://github.com/sovermap.helper") ?? "").split(/\r?\n/);
   if (aides[0] !== "" || aides[1] !== AIDE_ROBOT || aides.filter((a) => a !== "").length !== 1) {
-    refuse("l'aide aux identifiants du robot n'est pas posée exactement (B.2) ; rien ne part vers l'organisation");
+    refuse("l'aide aux identifiants du robot n'est pas posée exactement ; rien ne part vers l'organisation");
   }
 }
 

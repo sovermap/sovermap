@@ -1192,7 +1192,7 @@ describe("the workflow Rotation", () => {
     }
   });
 
-  it("the public words of the workflow, its tool and its notes name nobody's session, assistant or work chantier", () => {
+  it("the public words of the workflow, its tool and its notes name nobody's session or assistant", () => {
     for (const fichier of [
       ".github/workflows/rotation.yml",
       "scripts/entretien/rotation-ci.mjs",

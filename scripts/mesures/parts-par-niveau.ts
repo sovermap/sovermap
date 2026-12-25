@@ -1,7 +1,7 @@
-// The shares of C.10, at each point: the web names that answer of the « État » domains, by level (confirmé, probable,
+// The shares of the web names that answer of the « État » domains, by level (confirmé, probable,
 // non déterminé), then the same for every domain, read in a published state (a local copy of « donnees », or the
 // « sortie » folder of a run's artifact). Local files only.
-//   npx tsx scripts/mesures/parts-c10.ts <dossier de l'état publié>
+//   npx tsx scripts/mesures/parts-par-niveau.ts <dossier de l'état publié>
 import { chaine, type Fiche, lireFiches } from "./etat-publie";
 
 const [dossier = "."] = process.argv.slice(2);

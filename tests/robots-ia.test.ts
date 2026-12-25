@@ -58,10 +58,10 @@ async function robotsTxt(): Promise<string> {
   return [...lignes, `Sitemap: ${String(sitemap)}`].join("\n");
 }
 
-// The robots policy (C3-2, E.4): the robots that train AI models are kept out of the radiographies, by robots.txt and
+// The robots policy: the robots that train AI models are kept out of the radiographies, by robots.txt and
 // by one rule of Vercel's firewall; no search engine and no assistant that reads a page for a person is ever refused.
 // The user agents below are those the companies publish (their pages, read on 29/11/2026). Their contact addresses are
-// assembled at run time: scan:prive refuses any e-mail address written in a file (.claude/rules/tests.md).
+// assembled at run time: scan:prive refuses any e-mail address written in a file.
 const A = "@";
 const ENTRAINEMENT = [
   "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.3; +https://openai.com/gptbot)",
@@ -187,7 +187,7 @@ describe("the training robots (lib/robots-ia.ts)", { timeout: 60_000 }, () => {
     expect(JSON.parse(bloc)).toEqual(REGLE_PARE_FEU_ENTRAINEMENT);
   });
 
-  it("refuses a training robot only on the radiographies, in French and in English (plan K)", () => {
+  it("refuses a training robot only on the radiographies, in French and in English", () => {
     const gptbot = ENTRAINEMENT[0] ?? "";
     expect(refuseeParLePareFeu("/radiographie/impots.gouv.fr", gptbot)).toBe(true);
     expect(refuseeParLePareFeu("/en/radiographie/impots.gouv.fr", gptbot)).toBe(true);
@@ -203,7 +203,7 @@ describe("the training robots (lib/robots-ia.ts)", { timeout: 60_000 }, () => {
     }
   });
 
-  it("also refuses the named keys that Next.js cleans before a page, never one of the site's (I.0 bis)", () => {
+  it("also refuses the named keys that Next.js cleans before a page, never one of the site's", () => {
     // The groups that follow the robots' ones, in this order: Vercel matches any group.
     expect(REGLE_PARE_FEU_ENTRAINEMENT.conditionGroup.slice(CHEMINS_SANS_ENTRAINEMENT.length)).toEqual([
       ...GROUPES_ADRESSES_NETTOYEES,
@@ -237,7 +237,7 @@ describe("the training robots (lib/robots-ia.ts)", { timeout: 60_000 }, () => {
     }
   });
 
-  it("refuses Meta's network and ElevenLabs' crawler on every address, never a person's link preview (quota, 12/12/2026)", () => {
+  it("refuses Meta's network and ElevenLabs' crawler on every address, never a person's link preview", () => {
     const navigateur =
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
     // Meta's network, with the ordinary name of a browser: refused on the pages and on the other files alike.
@@ -485,7 +485,7 @@ describe("robots.txt (app/robots.ts)", () => {
     for (const jeton of ROBOTS_ASSISTANTS) expect(entrainement.has(jeton.toLowerCase())).toBe(false);
   });
 
-  it("names the legal notices nowhere in llms.txt (G.4)", async () => {
+  it("names the legal notices nowhere in llms.txt", async () => {
     const { llmsTxt } = await import("../lib/llms");
     const texte = llmsTxt("https://sovermap.com", true);
     expect(texte).not.toMatch(/mentions-legales|legal-notice|mentions l[ée]gales/i);

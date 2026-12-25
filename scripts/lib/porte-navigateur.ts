@@ -33,7 +33,7 @@ export function enAscii(texte: string): string {
  * The script made to run in the background of the tab, its result left in `window.__porte` (« en cours » until then):
  * The browser tool's JavaScript runner waits for no promise and stops a run after 45 seconds, and the list lasts about a
  * minute. Read the result afterwards with `JSON.stringify(window.__porte)`. A second launch while the first runs does
- * nothing (one pass at a time, CLAUDE.md).
+ * nothing (one pass at a time).
  */
 export function enArrierePlan(script: string): string {
   if (!script.startsWith("await ")) throw new Error("le script ne commence pas par await");
@@ -55,7 +55,7 @@ export function enArrierePlan(script: string): string {
  */
 export function scriptNavigateur(espacementMs = 1_000): string {
   return enAscii(`await (async () => {
-  // A script run by tsx names its functions with __name (specs/001-sovermap/pieges-connus.md, 30).
+  // A script run by tsx names its functions with __name.
   const __name = (f) => f;
   const TEXTES_PORTE = ${JSON.stringify(TEXTES_PORTE)};
   const SIGNES_DE_DONNEES = [${SIGNES_DE_DONNEES.map(String).join(", ")}];
@@ -85,7 +85,7 @@ export function scriptNavigateur(espacementMs = 1_000): string {
       headers: { ...adresse.entetes },
     });
     const version = document.querySelector('meta[name="sovermap-version"]')?.getAttribute("content") ?? null;
-    // Vercel's Security Checkpoint: neither green nor red; stop at once and say where (CLAUDE.md).
+    // Vercel's Security Checkpoint: neither green nor red; stop at once and say where.
     if (r.status === 403 && r.headers.get("x-vercel-mitigated") === "challenge") {
       return { origine: location.origin, version, adresses: adresses.length, checkpoint: nommer(adresse), ecarts, pareFeu };
     }

@@ -1,4 +1,4 @@
-// The records of the published data, for the pages (part D): the record of a measured name or of a registered domain,
+// The records of the published data, for the pages: the record of a measured name or of a registered domain,
 // found in its bucket (the first four hexadecimal digits of the SHA-256 of its key, as the collection writes them:
 // pipeline/publication.ts) and, if need be, in the bucket's numbered parts. Every fragment is checked against its
 // schema (pipeline/schemas.ts) at the border, besides its checksum (lib/donnees/lecture.ts). Server only.

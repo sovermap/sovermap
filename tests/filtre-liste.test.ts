@@ -1,4 +1,4 @@
-// The search of a long list's page (F.5): which items stay, and the status line that says how many (WCAG 4.1.3). The
+// The search of a long list's page: which items stay, and the status line that says how many (WCAG 4.1.3). The
 // field itself runs in the browser; its logic is here, in the two languages.
 import { describe, expect, it } from "vitest";
 import { messageFiltre, reafficher, visibles } from "@/lib/filtre-liste";
@@ -7,7 +7,7 @@ import { LISTES_EN, LISTES_FR } from "@/lib/i18n/navigateur-listes";
 const NBSP = " ";
 const liste = ["a.gouv.example", "b.gouv.example", "C.Example", "d.example"];
 
-describe("which items of a page stay (F.5)", () => {
+describe("which items of a page stay", () => {
   it("keeps all of them while nothing is typed, even spaces", () => {
     expect(visibles(liste, "")).toEqual([true, true, true, true]);
     expect(visibles(liste, "   ")).toEqual([true, true, true, true]);
@@ -22,7 +22,7 @@ describe("which items of a page stay (F.5)", () => {
   });
 });
 
-describe("the status line of the search (F.5)", () => {
+describe("the status line of the search", () => {
   const fr = LISTES_FR.filtreListe;
   const en = LISTES_EN.filtreListe;
 
