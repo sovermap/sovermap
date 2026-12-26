@@ -383,6 +383,40 @@ export function basesCodeqlASupprimer(caches) {
 }
 
 /**
+ * What the collection leaves in the cache each day (its halves, its marks, its previous day, its second opinion), by the
+ * day written in the key. A start reads only its own day and the latest day before it: the older ones serve nothing.
+ */
+const CACHE_DE_COLLECTE =
+  /^collecte-(veille|commencee|tranche-1-complete|tranche-1|tranche-2|second-avis)-(\d{4}-\d{2}-\d{2})-/;
+export const CACHES_DE_COLLECTE_JOURS = 3;
+
+/**
+ * The caches of the collection to delete: the days more than CACHES_DE_COLLECTE_JOURS before `maintenant` (ms), except the
+ * two latest days of each kind, whatever their age: after a long stop, the collection still finds its previous day.
+ * @returns {{ id: number, octets: number }[]}
+ */
+export function cachesDeCollecteASupprimer(caches, maintenant) {
+  const limite = new Date(maintenant - CACHES_DE_COLLECTE_JOURS * 86_400_000).toISOString().slice(0, 10);
+  const lus = caches.flatMap((c) => {
+    const [, genre, jour] = CACHE_DE_COLLECTE.exec(String(c?.key)) ?? [];
+    if (jour === undefined || !Number.isInteger(c.id) || typeof c.size_in_bytes !== "number") return [];
+    // A trial's caches (a pull request) are read by no other run: they never count among the latest days.
+    return [{ id: c.id, octets: c.size_in_bytes, genre, jour, principale: c.ref === "refs/heads/main" }];
+  });
+  const gardes = new Set(
+    [...new Set(lus.map((c) => c.genre))].flatMap((genre) =>
+      [...new Set(lus.filter((c) => c.genre === genre && c.principale).map((c) => c.jour))]
+        .sort()
+        .slice(-2)
+        .map((jour) => `${genre} ${jour}`),
+    ),
+  );
+  return lus
+    .filter((c) => c.jour < limite && !(c.principale && gardes.has(`${c.genre} ${c.jour}`)))
+    .map(({ id, octets }) => ({ id, octets }));
+}
+
+/**
  * The caches to delete when the Actions cache holds `total` bytes of its `limite`: the ones listed as disposable
  * (CACHES_JETABLES), the least recently read first, and only as many as bring the total back under half of the limit.
  * `caches`: { id, key, size_in_bytes, last_accessed_at } as the API lists them.

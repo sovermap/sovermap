@@ -44,6 +44,7 @@ import {
   alertesSecurite,
   BASES_CODEQL,
   basesCodeqlASupprimer,
+  cachesDeCollecteASupprimer,
   cachesAVider,
   CADENCE_MENSUELLE_JOURS,
   certificatAlerte,
@@ -443,38 +444,55 @@ async function viderLeCache(total) {
   return { supprimes, essayes: ids.length, octets, illisible: false };
 }
 
-/** The old databases of CodeQL (regles.mjs, basesCodeqlASupprimer), deleted; returns the bytes really freed. */
-async function supprimerVieillesBases() {
-  let liste;
+/** Every cache of a prefix, page after page (a page holds a hundred), or null when the list cannot be read. */
+async function listerLesCaches(prefixe) {
+  const caches = [];
   try {
-    liste = await api(`repos/${DEPOT}/actions/caches?key=${encodeURIComponent(BASES_CODEQL)}&per_page=100`);
+    for (let page = 1; page <= 10; page += 1) {
+      const lue = await api(
+        `repos/${DEPOT}/actions/caches?key=${encodeURIComponent(prefixe)}&per_page=100&page=${page}`,
+      );
+      const lot = lue?.actions_caches ?? [];
+      caches.push(...lot);
+      if (lot.length < 100) break;
+    }
+    return caches;
   } catch {
-    note("cache des Actions : la liste des bases de CodeQL ne se lit pas");
-    return 0;
+    note(`cache des Actions : la liste « ${prefixe} » ne se lit pas`);
+    return null;
   }
-  const aSupprimer = basesCodeqlASupprimer(liste?.actions_caches ?? []);
-  let supprimees = 0;
+}
+
+/**
+ * The caches that serve nothing any more (regles.mjs): the old databases of CodeQL, and the days of the collection before
+ * the last three. Deleted every day, whatever the total; returns the bytes really freed.
+ */
+async function supprimerLesVieuxCaches() {
+  const bases = basesCodeqlASupprimer((await listerLesCaches(BASES_CODEQL)) ?? []);
+  const jours = cachesDeCollecteASupprimer((await listerLesCaches("collecte-")) ?? [], Date.now());
+  const aSupprimer = [...bases, ...jours];
+  let supprimes = 0;
   let octets = 0;
-  for (const base of aSupprimer) {
+  for (const cache of aSupprimer) {
     try {
-      await api(`repos/${DEPOT}/actions/caches/${base.id}`, { methode: "DELETE" });
-      supprimees += 1;
-      octets += base.octets;
+      await api(`repos/${DEPOT}/actions/caches/${cache.id}`, { methode: "DELETE" });
+      supprimes += 1;
+      octets += cache.octets;
     } catch {
-      note(`cache ${base.id} : suppression impossible`);
+      note(`cache ${cache.id} : suppression impossible`);
     }
   }
   if (aSupprimer.length > 0)
     note(
-      `cache des Actions : ${supprimees} vieille(s) base(s) de CodeQL supprimée(s) sur ${aSupprimer.length}, ${gigaoctets(octets)} libérés`,
+      `cache des Actions : ${supprimes} vieille(s) entrée(s) supprimée(s) sur ${aSupprimer.length}, ${gigaoctets(octets)} libérés`,
     );
   return octets;
 }
 
 /**
  * The cache of the Actions (docs/quotas.md): GitHub keeps 10 GB a repository and evicts the oldest entries beyond; the
- * collection's markers and halves live there. Over half, the robot deletes the old databases of CodeQL, and a line in
- * the issue if it is still over half; over 7 GB (70 %), it deletes the caches of npm's packages too (the next run
+ * collection's markers and halves live there. Every day the robot deletes what serves nothing any more; a line in the
+ * issue if the rest is still over half; over 7 GB (70 %), it deletes the caches of npm's packages too (the next run
  * rebuilds them) and the issue says what it did. No e-mail.
  */
 async function cacheDesActions() {
@@ -484,7 +502,7 @@ async function cacheDesActions() {
   note(
     `cache des Actions : ${gigaoctets(octets)} sur ${gigaoctets(LIMITE_CACHE_OCTETS)} (${usage.active_caches_count ?? "?"} entrées)`,
   );
-  if (niveauQuota(octets, LIMITE_CACHE_OCTETS) !== "ok") octets -= await supprimerVieillesBases();
+  octets -= await supprimerLesVieuxCaches();
   const niveau = niveauQuota(octets, LIMITE_CACHE_OCTETS);
   if (octets >= SEUIL_CACHE_OCTETS) {
     const vide = await viderLeCache(octets);
@@ -497,7 +515,7 @@ async function cacheDesActions() {
         ? `Le robot a supprimé ${vide.supprimes} cache(s) de paquets npm, que la prochaine exécution refait seule.`
         : vide.illisible
           ? "Le robot n'a pas pu lire la liste des caches : il réessaie demain."
-          : "Le robot n'a trouvé aucun cache de paquets npm à supprimer. Les témoins et les moitiés de la collecte ne sont jamais supprimés par le robot : GitHub efface lui-même les plus anciens au-delà de sa limite, et la collecte refait ses témoins au départ suivant.",
+          : "Le robot n'a trouvé aucun cache de paquets npm à supprimer. Les témoins et les moitiés des derniers jours de la collecte ne sont jamais supprimés par le robot : GitHub efface lui-même les plus anciens au-delà de sa limite, et la collecte refait ses témoins au départ suivant.",
     ]);
   } else if (niveau === "moitie") {
     await signaler(TITRES.cache, [

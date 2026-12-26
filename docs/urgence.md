@@ -44,7 +44,7 @@ Aucun e-mail dans ces cas : personne ne peut faire plus que le robot.
 - une requête de reprise existe aussi dans l'API de Vercel (« Unpause a project ») ; son effet avec le jeton du projet n'est pas vérifié.
 
 **Le stockage des déploiements** (10 Go pour le compte ; au-delà, Vercel peut bloquer les déploiements) :
-- le robot garde trois productions au plus (`deploiement.yml`, tâches `liberer` et `nettoyer`, `docs/quotas.md`), soit environ 1 Go ;
+- le robot garde deux productions au plus (`deploiement.yml`, tâches `liberer` et `nettoyer`, `docs/quotas.md`), soit environ 1 Go ;
 - si la page Usage montre plus de 2 Go pour Sovermap (onglet « Projects »), ou si l'avertissement « déploiements qui attendent » apparaît dans le journal de la tâche `nettoyer` : `node --env-file=.env.local scripts/deploiement/nettoyer.mjs --essai` montre ce qui serait supprimé, puis la même ligne sans `--essai` le supprime ;
 - pour un déploiement précis, à la main : `scripts/entretien/supprimer-deploiement.mjs` ;
 - la conservation du projet (un jour, quatre types) se règle dans Edge, pages du projet, « Build and Deployment ».
