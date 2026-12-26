@@ -2539,7 +2539,7 @@
     text-wrap: pretty;
   }
 
-  /* A list of definitions: the term on a line of its own, then what it means; on a computer, two to a row. */
+  /* A list of definitions: the term on a line of its own, then what it means. */
   .definitions dt {
     font-family: var(--font-titre);
     font-size: var(--text-lg);
