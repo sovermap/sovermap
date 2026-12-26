@@ -636,7 +636,7 @@ export const pourquoi: PageDeTexte = soignee({
       "Congressional Research Service, note LSB11444 « The Impact of FISA Section 702’s Repeal », 22 juin 2026, reprise sur everycrsreport.com.",
     ],
     [
-      "Nextgov, 16 décembre 2026, « House passes bill to extend key FISA program through June ». Associated Press, 16 décembre 2026, « House approves short-term extension of divisive national security surveillance measure », reprise sur wsls.com.",
+      "Nextgov, 16 décembre 2026, « House passes bill to extend key FISA program through June ». Associated Press, 16 décembre 2026, « House approves short-term extension of divisive national security surveillance measure », reprise sur wsls.com. ",
       "Congrès des États-Unis, texte S. 1353 voté par les deux chambres, section 2, et son état au 26 décembre 2026 (votes, présentation au président), sur govinfo.gov.",
     ],
     [
@@ -673,7 +673,7 @@ export const pourquoi: PageDeTexte = soignee({
       "Commission européenne, enquêtes de marché sur le cloud au titre de la loi sur les marchés numériques, pages du 18 novembre 2025 et du 25 juin 2026, sur digital-markets-act.ec.europa.eu. Communiqué de presse IP/26/2704, 8 décembre 2026, sur europa.eu.",
     ],
     [
-      "Federal Register, volume 90, n° 28, 12 février 2025, pages 9369 à 9373, décret présidentiel n° 14203 du 6 février 2025, sur govinfo.gov.",
+      "Federal Register, volume 90, n° 28, 12 février 2025, pages 9369 à 9373, décret présidentiel n° 14203 du 6 février 2025, sur govinfo.gov. ",
       "Trésor des États-Unis, OFAC, annonce du 9 octobre 2026, « International Criminal Court Designation and General Licenses », sur ofac.treasury.gov.",
     ],
     [
