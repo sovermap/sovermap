@@ -118,7 +118,7 @@ L'offre Hobby garde 10 Go de déploiements pour tout le compte (https://vercel.c
 **Le stockage des déploiements** se compte en permanence. Ce que le robot fait seul pour rester sous 1 Go :
 - une seule mise en production par jour, après la collecte ; une fusion et le rejeu de l'historique l'attendent (`deploiement.yml`) ;
 - avant un déploiement, la tâche `liberer` supprime ce qu'un ménage précédent aurait laissé. Elle garde la production en cours et celle d'avant : si celle qui est en ligne est mauvaise, la bonne attend encore pendant que la suivante se construit. Le projet garde donc deux productions, trois le temps d'une construction (environ 1,2 Go) ;
-- après un déploiement réussi, la tâche `nettoyer` supprime le reste, un par un, en commençant par les plus anciens (quarante au plus à chaque passage). Elle ne touche jamais la production en cours ni celle d'avant, un déploiement qui porte une adresse ou qui se construit, ni une préversion de moins de douze heures ;
+- après un déploiement réussi et vérifié de l'extérieur, la tâche `nettoyer` supprime le reste, un par un, en commençant par les plus anciens (quarante au plus à chaque passage). Elle ne touche jamais la production en cours ni celle d'avant, un déploiement qui porte une adresse ou qui se construit, ni une préversion de moins de douze heures ;
 - la conservation du projet est d'un jour.
 
 Vercel garde un déploiement supprimé deux jours de plus avant de le retirer pour de bon (« Recently Deleted Deployments », réglages du projet, « Security »). `nettoyer.mjs --essai` montre ce qu'il supprimerait, sans rien supprimer.

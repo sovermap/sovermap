@@ -170,8 +170,10 @@ describe("the production's workflow", () => {
   it("deletes the old deployments after a deployment that succeeded, with the token in a step that runs no package", () => {
     const nettoyer = tache("nettoyer");
     // Only after a real deployment, in the production's environment (main only), with the least right.
-    expect(nettoyer).toContain("needs: deployer");
-    expect(nettoyer).toContain("if: needs.deployer.result == 'success'");
+    expect(nettoyer).toContain("needs: [deployer, sonder]");
+    expect(nettoyer).toContain("if: \"!cancelled() && needs.deployer.result == 'success'\"");
+    // A production refused by the outside check deletes nothing: the last good one is still there.
+    expect(nettoyer).toContain("name: Les anciens déploiements\n        if: needs.sonder.result == 'success'");
     expect(nettoyer).toContain("environment: production");
     expect(nettoyer).toMatch(/permissions:\n {6}contents: read\n/);
     expect(nettoyer).toContain("run: node scripts/deploiement/nettoyer.mjs");

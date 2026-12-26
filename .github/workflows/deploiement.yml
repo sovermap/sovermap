@@ -330,9 +330,10 @@ jobs:
   # built; the rest (older productions, previews, failed ones) is deleted, one by one, after Vercel itself has said that it
   # is this project's (scripts/deploiement/nettoyer.mjs). Plain Node.js and the project's own two scripts: no npm, no
   # package. A failed deletion is told in its log, never a reason to turn a deployment red: the next one tries again.
+  # It waits for the outside check, and deletes nothing after a refusal: the last good production is still there.
   nettoyer:
-    needs: deployer
-    if: needs.deployer.result == 'success'
+    needs: [deployer, sonder]
+    if: "!cancelled() && needs.deployer.result == 'success'"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     # Only « main » deploys to this environment (its rule); it holds the token.
@@ -351,6 +352,7 @@ jobs:
           node-version-file: .nvmrc
       # Never a reason to fail the run: the daily cap of automatic tries counts the failed runs of this workflow.
       - name: Les anciens déploiements
+        if: needs.sonder.result == 'success'
         continue-on-error: true
         env:
           JETON_VERCEL: ${{ secrets.VERCEL_TOKEN }}

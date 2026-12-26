@@ -143,7 +143,7 @@ async function principal() {
     if (!l.j.pagination?.next) break;
     suite = `&until=${l.j.pagination.next}`;
   }
-  const plan = planDeNettoyage({ deployments: tous }, projet.j?.targets?.production?.id, Date.now(), combien);
+  const plan = planDeNettoyage({ deployments: tous }, projet.j?.targets?.production?.id);
   if (plan === null) {
     console.log("nettoyer : la production en cours ne se lit pas : rien n'est supprimé");
     return 1;

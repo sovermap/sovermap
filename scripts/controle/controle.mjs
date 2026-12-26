@@ -465,7 +465,7 @@ async function listerLesCaches(prefixe) {
 
 /**
  * The caches that serve nothing any more (regles.mjs): the old databases of CodeQL, and the days of the collection before
- * the last three. Deleted every day, whatever the total; returns the bytes really freed.
+ * the last three (a trial's after seven), never the two latest days of a kind. Deleted every day, whatever the total; returns the bytes really freed.
  */
 async function supprimerLesVieuxCaches() {
   const bases = basesCodeqlASupprimer((await listerLesCaches(BASES_CODEQL)) ?? []);
