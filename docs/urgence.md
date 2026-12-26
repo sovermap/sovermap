@@ -29,8 +29,8 @@ Un quota de Vercel Hobby se compte sur 30 jours glissants. À 100 %, le compte e
 Pour un autre service que Vercel (GitHub, Cloudflare, Brevo, une source, le disque du PC), la colonne « Ce qui rattrape » de `docs/quotas.md` et le tableau de `docs/robot.md` (« Quand quelque chose tombe en panne ») disent quoi faire. Les points 2 et 4 ci-dessous valent pour tous.
 
 **Ce qui se fait sans personne** (le contrôle quotidien, `docs/quotas.md`) :
-- à plus de 50 % d'une ligne que le jeton des Actions lit (la taille du dépôt, le cache des Actions) : une ligne dans l'issue de cette ligne. Pour le cache, le robot supprime d'abord les vieilles bases de CodeQL, et garde les deux plus récentes ;
-- à plus de 70 % du cache des Actions : le robot supprime les caches de paquets npm (clé `node-cache-`, les moins lus d'abord, jusqu'à repasser sous la moitié). La prochaine exécution les refait. Jamais un témoin ni une moitié de la collecte. L'issue dit ce qu'il a fait ;
+- à plus de 50 % d'une ligne que le jeton des Actions lit (la taille du dépôt, le cache des Actions) : une ligne dans l'issue de cette ligne. Pour le cache, le robot supprime chaque jour, avant même ce seuil, les vieilles bases de CodeQL (il garde les deux plus récentes) et ce que la collecte a laissé il y a plus de trois jours ;
+- à plus de 70 % du cache des Actions : le robot supprime les caches de paquets npm (clé `node-cache-`, les moins lus d'abord, jusqu'à repasser sous la moitié). La prochaine exécution les refait. Jamais un témoin ni une moitié des derniers jours de la collecte. L'issue dit ce qu'il a fait ;
 - à plus de 70 % de la taille du dépôt : l'issue dit les faits, car rien ne s'y défait.
 
 Aucun e-mail dans ces cas : personne ne peut faire plus que le robot.
@@ -44,7 +44,7 @@ Aucun e-mail dans ces cas : personne ne peut faire plus que le robot.
 - une requête de reprise existe aussi dans l'API de Vercel (« Unpause a project ») ; son effet avec le jeton du projet n'est pas vérifié.
 
 **Le stockage des déploiements** (10 Go pour le compte ; au-delà, Vercel peut bloquer les déploiements) :
-- le robot garde deux productions au plus (`deploiement.yml`, tâches `liberer` et `nettoyer`, `docs/quotas.md`), soit environ 1 Go ;
+- le robot garde deux productions au plus (`deploiement.yml`, tâches `liberer` et `nettoyer`, `docs/quotas.md`), soit environ 0,8 Go (trois le temps d'une construction) ;
 - si la page Usage montre plus de 2 Go pour Sovermap (onglet « Projects »), ou si l'avertissement « déploiements qui attendent » apparaît dans le journal de la tâche `nettoyer` : `node --env-file=.env.local scripts/deploiement/nettoyer.mjs --essai` montre ce qui serait supprimé, puis la même ligne sans `--essai` le supprime ;
 - pour un déploiement précis, à la main : `scripts/entretien/supprimer-deploiement.mjs` ;
 - la conservation du projet (un jour, quatre types) se règle dans Edge, pages du projet, « Build and Deployment ».

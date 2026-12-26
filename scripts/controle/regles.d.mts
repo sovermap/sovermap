@@ -79,6 +79,7 @@ export function cachesAVider(
   limite: number,
 ): { ids: number[]; octets: number };
 export const CACHES_DE_COLLECTE_JOURS: number;
+export const CACHES_D_ESSAI_JOURS: number;
 export function cachesDeCollecteASupprimer(
   caches: readonly ({ id?: unknown; key?: unknown; ref?: unknown; size_in_bytes?: unknown } | null)[],
   maintenant: number,

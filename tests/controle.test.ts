@@ -479,7 +479,9 @@ describe("the security and size thresholds of the daily check", () => {
       c(9, "collecte-second-avis-2026-12-10-11"),
       c(10, "collecte-second-avis-2026-12-09-11"),
       // A trial's, never among the latest days.
-      c(11, "collecte-tranche-2-2026-12-21-11", "refs/pull/173/merge"),
+      c(11, "collecte-tranche-2-2026-12-18-11", "refs/pull/173/merge"),
+      // A trial of the last seven days may still be run again.
+      c(14, "collecte-tranche-2-2026-12-19-11", "refs/pull/174/merge"),
       c(12, "collecte-autre-2026-12-01-11"),
       c(13, "node-cache-Linux-x64-npm-1"),
     ];

@@ -156,7 +156,7 @@ describe("the production's workflow", () => {
     expect(liberer).toContain("if: needs.decider.outputs.deployer == 'true'");
     expect(liberer).toContain("environment: production");
     expect(liberer).toContain("continue-on-error: true");
-    expect(liberer).toContain("run: node scripts/deploiement/nettoyer.mjs --avant");
+    expect(liberer).toMatch(/run: node scripts\/deploiement\/nettoyer\.mjs\n/);
     expect(liberer).toMatch(/permissions:\n {6}contents: read\n/);
     expect(liberer.match(/secrets\./g)).toHaveLength(3);
     // The deployment waits for it but never depends on its success: a status function, and the decision alone counts.
