@@ -333,8 +333,7 @@ const ESPACES: Readonly<Record<string, Espace>> = {
   "* → titre": PIECES,
   "* → cartouche": PIECES,
   "* → chapô": PIECES,
-  // On a computer the note stands beside the text, on the base line of its first line.
-  "* → note du texte": { ordinateur: 28, telephone: COMMUN },
+  "* → note du texte": COMMUN,
   "cartouche → *": PIECES,
   "fil d’Ariane → date": 4,
   // The words that belong to the title: the thread outside the Union, a translation.

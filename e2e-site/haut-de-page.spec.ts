@@ -146,24 +146,24 @@ for (const [code, versLaPage] of [
           0,
         );
       }
-      // On a computer the day is at the right of the breadcrumb, and the note at the right of the text, on one edge; on a
-      // phone each is under it. A note without a text takes the place of the text.
+      // On a computer the day is at the right of the breadcrumb; on a phone it is under it. The note is under the text on
+      // both, as wide as it. A note without a text takes the place of the text.
       const [dessous, dessousNote] = [date.haut - fil.bas, note && chapo ? note.haut - chapo.bas : null];
       if (ordi) {
         expect(Math.abs(date.haut - fil.haut), `${adresse} : la date sur la ligne du fil`).toBeLessThan(TOLERANCE);
         expect(Math.abs(date.gauche - (h.colonne.droite - 320)), `${adresse} : la date à droite`).toBeLessThan(
           TOLERANCE,
         );
-        if (note && chapo) {
-          expect(Math.abs(note.gauche - date.gauche), `${adresse} : la note sous la date`).toBeLessThan(TOLERANCE);
-          expect(Math.abs(note.haut - chapo.haut), `${adresse} : la note en face du texte`).toBeLessThan(TOLERANCE);
-        }
       } else {
         expect(dessous, `${adresse} : la date sous le fil`).toBeCloseTo(4, 0);
-        if (dessousNote !== null) expect(dessousNote, `${adresse} : la note sous le texte`).toBeCloseTo(16, 0);
       }
+      if (dessousNote !== null) expect(dessousNote, `${adresse} : la note sous le texte`).toBeCloseTo(16, 0);
+      if (note && chapo)
+        expect(Math.abs(note.droite - chapo.droite), `${adresse} : la note large comme le texte`).toBeLessThan(
+          TOLERANCE,
+        );
       for (const [bloc, b] of Object.entries(h.boites)) {
-        if (!(ordi && (bloc === "date" || (bloc === "note" && chapo))))
+        if (!(ordi && bloc === "date"))
           expect(Math.abs(b.gauche - h.colonne.gauche), `${adresse} : « ${bloc} » au bord gauche`).toBeLessThan(
             TOLERANCE,
           );

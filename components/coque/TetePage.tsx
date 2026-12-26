@@ -6,8 +6,8 @@ import { Fraicheur } from "./Fraicheur";
 
 /**
  * The head of every page but the home: where one is and the day of the data, the title, its facts, then the text with its
- * note beside it, and what follows (the last change, the links). The code has the order of the eye; the two columns are
- * those of the layers and of the chain (app/globals.css). Nothing takes room when it has nothing to say.
+ * note under it, and what follows (the last change, the links). The code has the order of the eye. Nothing takes room when
+ * it has nothing to say.
  */
 export function TetePage({
   langue,

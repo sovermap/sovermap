@@ -500,7 +500,7 @@ export const fr = {
       "Les démarches en ligne les plus utilisées de l’État, l’adresse de chacune, l’exploitant qui la sert et le pays de son siège.",
     /** After the day's answer: what the list is. */
     chapo:
-      "La liste vient de la DINUM, la direction du numérique de l’État, qui suit ces démarches dans son Observatoire de la qualité des démarches en ligne. Les plus utilisées sont en haut de la liste. Sovermap ne dit rien de la qualité d’une démarche.",
+      "La liste vient de l’Observatoire de la qualité des démarches en ligne, où l’État suit ces démarches. Les plus utilisées sont en haut de la liste. Sovermap ne dit rien de la qualité d’une démarche.",
     /** The name of the list, above it. */
     tableau: "La liste des démarches",
     tris: { nom: "Nom de la démarche", volume: "Volume" },
@@ -513,7 +513,7 @@ export const fr = {
       precision: "Adresse · secteur ministériel",
     },
     /** What the volume is, in the words of the source, which writes no unit. */
-    noteVolume: `Le volume total est celui que la DINUM publie, sous le nom de «${NBSP}volumétrie totale${NBSP}». La source ne précise ni son unité ni sa période. Les démarches dont elle ne publie pas le volume viennent en dernier.`,
+    noteVolume: `Le volume total est celui que publie cet Observatoire, sous le nom de «${NBSP}volumétrie totale${NBSP}». La source ne précise ni son unité ni sa période. Les démarches dont elle ne publie pas le volume viennent en dernier.`,
     /** On the English page only: the source gives these names in French alone. */
     traductionNote: "Les noms des démarches et de leurs secteurs restent en français.",
     sansVolume: "non publié",
@@ -637,7 +637,7 @@ export const fr = {
     titre: COQUE_FR.coque.navigation.territoires,
     description: `Qui héberge les sites des communes, des départements et des régions de France${NBSP}: une carte, puis la page de chaque territoire.`,
     /** After the day's answer (reponses.territoire): how the page is made. */
-    chapo: "Choisissez une région sur la carte ou dans la liste, puis un département et une commune.",
+    chapo: "Choisissez un territoire sur la carte ou dans la liste, puis descendez jusqu’à une commune.",
     surtitres: {
       region: "Région",
       departement: "Département",

@@ -362,7 +362,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Le 16 décembre 2026, la Chambre des représentants a voté un texte qui prolongerait la section 702 jusqu’au 17 juin 2027, par 333 voix pour et 88 contre. À cette échéance, toute autorisation encore en vigueur prendrait fin. Le Sénat devait ensuite examiner ce texte (Nextgov et, pour le vote, Associated Press, 16 décembre 2026).",
+            "Le Congrès a ensuite voté un texte qui prolonge la section 702 jusqu’au 17 juin 2027 : la Chambre des représentants le 16 décembre 2026, par 333 voix contre 88, puis le Sénat le 20 décembre, par 73 voix contre 25. Le texte a été présenté au président des États-Unis le 21 décembre. Au 26 décembre, l’état officiel du texte ne montrait pas de signature. Une fois promulguée, la prolongation ne prendra effet qu’après la publication d’une décision de la FISC du 17 mars 2026 et d’autres démarches du gouvernement. À l’échéance, toute autorisation encore en vigueur prendra fin (texte S. 1353 et son état, sur govinfo.gov ; Associated Press, 16 décembre 2026, pour le vote de la Chambre).",
           ],
         },
       ],
@@ -472,7 +472,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Selon la DINUM, la direction du numérique de l’État, 99 % des commandes de cloud des administrations centrales, au sens strict, allaient en 2025 à des acteurs européens, surtout français. Elle l’a dit à la commission d’enquête à propos de l’hébergement des données. Selon le rapport, c’est 89 % en ajoutant les opérateurs de l’État. Sur l’ensemble du marché de l’Ugap, c’est 70 %. La même année, les offres qualifiées SecNumCloud ont reçu 49,7 % des commandes des administrations centrales sur le marché Nuage public (rapport n° 3054, 2026).",
+            "Selon la DINUM, alors direction du numérique de l’État, 99 % des commandes de cloud des administrations centrales, au sens strict, allaient en 2025 à des acteurs européens, surtout français. Elle l’a dit à la commission d’enquête à propos de l’hébergement des données. Selon le rapport, c’est 89 % en ajoutant les opérateurs de l’État. Sur l’ensemble du marché de l’Ugap, c’est 70 %. La même année, les offres qualifiées SecNumCloud ont reçu 49,7 % des commandes des administrations centrales sur le marché Nuage public (rapport n° 3054, 2026).",
           ],
         },
         {
@@ -482,7 +482,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Le Data Act supprime les frais de changement de fournisseur à compter du 12 janvier 2027, frais de sortie des données compris. Une transition, commencée le 11 janvier 2024, permet de les facturer jusque-là (Commission européenne, 27 novembre 2026, et Arcep, 2 et 24 juillet 2026). En France, un arrêté du 17 novembre 2025 fixe à zéro euro, jusqu’à la même date, le montant maximal des frais de transfert de données lors d’un changement. Proposé par l’Arcep, qui régule les télécoms, il a été publié le 30 novembre 2025 (Arcep, 2 juillet 2026).",
+            "Le Data Act supprime les frais de changement de fournisseur à compter du 12 janvier 2027, frais de sortie des données compris. Une transition, commencée le 11 janvier 2024, permettait de les facturer jusqu’à cette date (Commission européenne, 27 novembre 2026, et Arcep, 2 et 24 juillet 2026). En France, un arrêté du 17 novembre 2025 fixe à zéro euro, jusqu’à la même date, le montant maximal des frais de transfert de données lors d’un changement. Proposé par l’Arcep, qui régule les télécoms, il a été publié le 30 novembre 2025 (Arcep, 2 juillet 2026).",
           ],
         },
         {
@@ -507,7 +507,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Un décret présidentiel américain du 6 février 2025 permet de sanctionner des personnes liées à la Cour pénale internationale. Il interdit notamment de fournir des fonds, des biens ou des services aux personnes visées (décret n° 14203, Federal Register, 12 février 2025). Selon le rapport, cette interdiction pèse sur les personnes et les entreprises américaines, filiales comprises (rapport n° 3054, 2026).",
+            "Un décret présidentiel américain du 6 février 2025 permet de sanctionner des personnes liées à la Cour pénale internationale. Il interdit notamment de fournir des fonds, des biens ou des services aux personnes visées (décret n° 14203, Federal Register, 12 février 2025). Le 9 octobre 2026, la Cour elle-même a été ajoutée à la liste des sanctions, avec des autorisations pour certaines opérations (Trésor des États-Unis, OFAC). Selon le rapport, l’interdiction du décret pèse sur les personnes et les entreprises américaines, filiales comprises (rapport n° 3054, 2026).",
           ],
         },
         {
@@ -613,7 +613,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Chaque fait de cette page est écrit à la date de sa source. Le site ne suit pas ce que deviennent les textes cités, comme celui voté le 16 décembre 2026 par la Chambre des représentants. Ce qui a changé depuis ne s’y lit pas.",
+            "Chaque fait de cette page est écrit à la date de sa source. Le site ne suit pas ce que deviennent les textes cités, comme celui que le Congrès des États-Unis a voté en décembre 2026. Ce qui a changé depuis ne s’y lit pas.",
           ],
         },
         {
@@ -636,7 +636,8 @@ export const pourquoi: PageDeTexte = soignee({
       "Congressional Research Service, note LSB11444 « The Impact of FISA Section 702’s Repeal », 22 juin 2026, reprise sur everycrsreport.com.",
     ],
     [
-      "Nextgov, 16 décembre 2026, « House passes bill to extend key FISA program through June ». Associated Press, 16 décembre 2026, « House approves short-term extension of divisive national security surveillance measure », reprise sur wsls.com.",
+      "Nextgov, 16 décembre 2026, « House passes bill to extend key FISA program through June ». Associated Press, 16 décembre 2026, « House approves short-term extension of divisive national security surveillance measure », reprise sur wsls.com. ",
+      "Congrès des États-Unis, texte S. 1353 voté par les deux chambres, section 2, et son état au 26 décembre 2026 (votes, présentation au président), sur govinfo.gov.",
     ],
     [
       "Règlement (UE) 2016/679, dit RGPD, article 48. Comité européen de la protection des données, lignes directrices 02/2024 sur l’article 48, version 2.1, adoptée le 4 juin 2025, sur edpb.europa.eu.",
@@ -672,7 +673,8 @@ export const pourquoi: PageDeTexte = soignee({
       "Commission européenne, enquêtes de marché sur le cloud au titre de la loi sur les marchés numériques, pages du 18 novembre 2025 et du 25 juin 2026, sur digital-markets-act.ec.europa.eu. Communiqué de presse IP/26/2704, 8 décembre 2026, sur europa.eu.",
     ],
     [
-      "Federal Register, volume 90, n° 28, 12 février 2025, pages 9369 à 9373, décret présidentiel n° 14203 du 6 février 2025, sur govinfo.gov.",
+      "Federal Register, volume 90, n° 28, 12 février 2025, pages 9369 à 9373, décret présidentiel n° 14203 du 6 février 2025, sur govinfo.gov. ",
+      "Trésor des États-Unis, OFAC, annonce du 9 octobre 2026, « International Criminal Court Designation and General Licenses », sur ofac.treasury.gov.",
     ],
     [
       "Représentant des États-Unis pour le commerce, dit USTR, 2026 National Trade Estimate Report on Foreign Trade Barriers, 31 mars 2026, chapitre sur l’Union européenne, sur ustr.gov.",
@@ -880,7 +882,7 @@ export const methode: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Sovermap part de la liste officielle des noms de domaine du secteur public, tenue par la DINUM. D’autres sources ouvertes la complètent. Les noms internes ou techniques (réseau interministériel, préproduction, recette, outils) ne sont ni mesurés ni affichés.",
+            "Sovermap part de la liste officielle des noms de domaine du secteur public, que publie l’administration. D’autres sources ouvertes la complètent. Les noms internes ou techniques (réseau interministériel, préproduction, recette, outils) ne sont ni mesurés ni affichés.",
           ],
         },
         {

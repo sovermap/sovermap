@@ -9,7 +9,6 @@ import {
   cadreAuZoom,
   DISTANCE,
   matrice,
-  molettePourLaPage,
   projeter,
   REPOS,
   surSphere,
@@ -229,26 +228,5 @@ describe("a line and a box", () => {
     // Upright, and too short to reach it.
     expect(traverse({ x: 20, y: 0 }, { x: 20, y: 30 }, boite, 0)).toBe(true);
     expect(traverse({ x: 20, y: 0 }, { x: 20, y: 8 }, boite, 0)).toBe(false);
-  });
-});
-
-describe("the wheel is left to the page when the globe cannot zoom the way it turns (never a trap for the scroll)", () => {
-  it("lets the page scroll down from the whole globe, and up from the nearest zoom", () => {
-    expect(molettePourLaPage(120, 1)).toBe(true);
-    expect(molettePourLaPage(120, 1.0005)).toBe(true);
-    expect(molettePourLaPage(-120, ZOOM_MAX)).toBe(true);
-    expect(molettePourLaPage(-120, ZOOM_MAX - 0.0005)).toBe(true);
-  });
-  it("keeps the wheel for the globe where it can still zoom", () => {
-    expect(molettePourLaPage(-120, 1)).toBe(false);
-    expect(molettePourLaPage(120, ZOOM_MAX)).toBe(false);
-    for (const zoom of [1.2, 1.6, ZOOM_MAX - 0.2]) {
-      expect(molettePourLaPage(120, zoom), `down at ${zoom}`).toBe(false);
-      expect(molettePourLaPage(-120, zoom), `up at ${zoom}`).toBe(false);
-    }
-  });
-  it("never holds back a turn that is not a vertical one", () => {
-    expect(molettePourLaPage(0, 1)).toBe(true);
-    expect(molettePourLaPage(0, 1.5)).toBe(true);
   });
 });

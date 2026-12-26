@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test, type TestInfo } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { projeter, REPOS, surSphere, viser, ZOOM_MAX } from "../components/globe/vue";
+import { projeter, REPOS, surSphere, ZOOM_MAX } from "../components/globe/vue";
 import { en } from "../lib/i18n/en";
 import { fr } from "../lib/i18n/fr";
 import { codeLance, telephone } from "./appareil";
@@ -21,7 +21,7 @@ import {
 
 // The globe of the home page, door and indexing open, on the made-up published state of scripts/donnees-essai.ts, in both
 // languages, on a computer and a Pixel 7: the still image and the names are in the page before any script; a name is a real
-// link; a click on a country opens its page (a double click zooms, it never opens a page); the keyboard does what the
+// link; a click on a country opens its page at once (neither the wheel nor a double click zooms); the keyboard does what the
 // pointer does; the view is kept from one language to the other without writing anything in the browser; without WebGL
 // the still image stays, with its names; axe finds nothing on it.
 const LANGUES = [
@@ -268,29 +268,31 @@ for (const { code, accueil, mots } of LANGUES) {
   });
 }
 
-test("globe : la molette zoome sur la planète ; à côté d'elle, ou quand tout le globe est en vue, elle laisse la page défiler", async ({
-  page,
-}, info) => {
+test("globe : la molette fait défiler la page et ne zoome jamais, globe entier ou zoomé", async ({ page }, info) => {
   test.skip(telephone(info), "la molette est un geste de l'ordinateur");
   await page.goto("/");
   await attendreScene(page, "pret");
-  const p = await auMilieu(page);
-  await page.mouse.move(p.x, p.y);
-  await page.mouse.wheel(0, -400);
-  await expect.poll(async () => (await lireVue(page))?.zoom ?? 1).toBeGreaterThan(1.3);
-  expect(await page.evaluate(() => scrollY)).toBe(0);
-  // The whole globe in view again: the wheel that goes down is the page's.
-  await immobiliser(page, fr.globe.recentrer);
-  await page.mouse.move(p.x, p.y);
-  await page.mouse.wheel(0, 300);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
-  // Beside the planet, over the text, the wheel is never the globe's.
-  await page.evaluate(() => window.scrollTo({ top: 200, behavior: "instant" }));
-  const titre = (await page.locator(".atlas-definition").boundingBox())!;
-  await page.mouse.move(titre.x + 40, titre.y + titre.height / 2);
-  await page.mouse.wheel(0, -120);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(200);
-  expect((await lireVue(page))?.zoom).toBe(1);
+  const defilement = () => page.evaluate(() => scrollY);
+  for (const zoome of [false, true]) {
+    if (zoome) {
+      await page.locator(".scene").focus();
+      for (let i = 0; i < 3; i += 1) await page.keyboard.press("+");
+      await expect.poll(async () => (await lireVue(page))?.zoom ?? 1).toBeGreaterThan(1.3);
+      await attendreImmobile(page);
+    }
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    const avant = (await lireVue(page))?.zoom;
+    const p = await auMilieu(page);
+    await page.mouse.move(p.x, p.y);
+    await page.mouse.wheel(0, 200);
+    await expect.poll(defilement).toBeGreaterThan(100);
+    await page.waitForTimeout(300);
+    const bas = await defilement();
+    await page.mouse.wheel(0, -100);
+    await expect.poll(defilement).toBeLessThan(bas);
+    await page.waitForTimeout(300);
+    expect((await lireVue(page))?.zoom).toBe(avant);
+  }
 });
 
 test("globe : la vue du repos est la même à l'arrivée, puis après une rotation, un zoom et « Recentrer » ; la France y est en vue", async ({
@@ -334,34 +336,6 @@ test("globe : la vue du repos est la même à l'arrivée, puis après une rotati
   await page.waitForTimeout(2500);
   expect(await lireVue(page)).toEqual(repos);
 });
-
-test("globe : à son zoom maximal, un double clic recentre le globe (il ne zoome pas dans le vide)", async ({
-  page,
-}, info) => {
-  test.skip(telephone(info), "le double clic est un geste de l'ordinateur");
-  await page.goto("/");
-  await attendreScene(page);
-  test.skip(!(await scenePrete(page)), SANS_3D);
-  for (let i = 0; i < 8; i += 1) await page.getByRole("button", { name: fr.globe.zoomPlus }).click();
-  await expect.poll(async () => (await lireVue(page))?.zoom ?? 1, { timeout: 10_000 }).toBe(ZOOM_MAX);
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  await doubleClic(page, info, await auMilieu(page));
-  await expect.poll(async () => (await lireVue(page))?.zoom ?? 9, { timeout: 10_000 }).toBe(1);
-});
-
-/**
- * The Firefox of the workstation (WebDriver BiDi) sends two clicks of count 1 and never the dblclick event: it is sent by
- * hand after them, to the canvas, where a person's double click lands. The three go together: one waiting for the answer of
- * the one before would come after the delay that makes a click a single one.
- */
-async function doubleClic(page: Page, info: TestInfo, { x, y }: { x: number; y: number }) {
-  if (!info.project.name.startsWith("firefox")) return page.mouse.dblclick(x, y);
-  await Promise.all([
-    page.mouse.click(x, y),
-    page.mouse.click(x, y),
-    page.locator(".scene-toile").dispatchEvent("dblclick", { clientX: x, clientY: y, bubbles: true }),
-  ]);
-}
 
 test("globe : tourné et zoomé, jamais un nom sur un autre, jamais un trait dans un nom, jamais un nom à moitié effacé", async ({
   page,
@@ -711,31 +685,49 @@ test("globe : le pays survolé allume son nom et ne le redit pas ; un autre pays
   await expect(france).toHaveAttribute("data-allume", "non");
 });
 
-test("globe : un clic sur un pays de la planète ouvre sa page, un double clic zoome sans jamais l'ouvrir", async ({
+test("globe : un clic sur un pays de la planète ouvre sa page aussitôt, un double clic sur la mer ne zoome pas", async ({
   page,
 }, info) => {
   test.skip(telephone(info), "la souris est un geste de l'ordinateur");
   await page.goto("/");
   await attendreScene(page, "pret");
-  const p = await aLEcran(page, FRANCE.ly, FRANCE.lx);
-  const sur = await surLaToile(page, p.x, p.y);
-  // A double click on it: the globe comes closer, its place stays under the pointer, no page opens.
-  const lieu = async () => {
-    const [vue, boite] = [await lireVue(page), await boiteDeLaScene(page)];
-    return viser(sur.x - boite!.x, sur.y - boite!.y, vue!)!;
-  };
-  const avant = await lieu();
-  await doubleClic(page, info, sur);
+  // The middle of the Atlantic: no country, no thread's end.
+  const mer = await aLEcran(page, 30, -35);
+  const avant = await lireVue(page);
+  await page.mouse.dblclick(mer.x, mer.y);
   await page.waitForTimeout(700);
   expect(new URL(page.url()).pathname).toBe("/");
-  await expect.poll(async () => (await lireVue(page))?.zoom ?? 1).toBeGreaterThan(1.5);
-  await attendreImmobile(page);
-  const apres = await lieu();
-  expect(Math.hypot(apres.lat - avant.lat, apres.lon - avant.lon), "le lieu reste sous le pointeur").toBeLessThan(1);
-  await immobiliser(page, fr.globe.recentrer);
-  // A single click: the country's page, after the short wait that tells it from a double click.
+  expect(await lireVue(page)).toEqual(avant);
+  const p = await aLEcran(page, FRANCE.ly, FRANCE.lx);
+  const sur = await surLaToile(page, p.x, p.y);
+  // At once: the globe asks for the page within the click itself, with no wait for a second one.
+  await page.evaluate(() => {
+    const w = window as unknown as { attente?: number };
+    let clic = 0;
+    addEventListener("click", () => (clic = performance.now()), { capture: true });
+    const suite = history.pushState.bind(history);
+    history.pushState = (...a: Parameters<History["pushState"]>) => {
+      w.attente ??= performance.now() - clic;
+      suite(...a);
+    };
+  });
   await page.mouse.click(sur.x, sur.y);
   await page.waitForURL("**/pays/france");
+  expect(await page.evaluate(() => (window as unknown as { attente?: number }).attente)).toBeLessThan(300);
+});
+
+test("globe : « + » s'arrête au zoom maximal, au bouton comme au clavier", async ({ page }) => {
+  await page.goto("/");
+  await attendreScene(page);
+  test.skip(!(await scenePrete(page)), SANS_3D);
+  for (let i = 0; i < 8; i += 1) await page.getByRole("button", { name: fr.globe.zoomPlus }).click();
+  await expect.poll(async () => (await lireVue(page))?.zoom ?? 1, { timeout: 10_000 }).toBe(ZOOM_MAX);
+  // Two more presses change nothing: it is the nearest zoom.
+  await page.locator(".scene").focus();
+  await page.keyboard.press("+");
+  await page.keyboard.press("+");
+  await page.waitForTimeout(400);
+  expect((await lireVue(page))?.zoom).toBe(ZOOM_MAX);
 });
 
 test("globe : glissée à la souris, la planète tourne ; à côté d'elle, rien ne tourne et le texte se sélectionne", async ({
@@ -823,36 +815,6 @@ for (const { code, accueil, mots } of LANGUES) {
     await expect(page.locator(".scene-toile")).toBeVisible();
   });
 }
-
-test("globe : à son zoom maximal, la molette qui monte rend la page, comme celle qui descend du globe entier", async ({
-  page,
-}, info) => {
-  test.skip(telephone(info), "la molette est un geste de l'ordinateur");
-  await page.goto("/");
-  await attendreScene(page, "pret");
-  await page.locator(".scene").focus();
-  for (let i = 0; i < 8; i += 1) await page.keyboard.press("+");
-  await expect.poll(async () => (await lireVue(page))?.zoom ?? 0).toBe(ZOOM_MAX);
-  // Two more presses change nothing: it is the nearest zoom.
-  await page.keyboard.press("+");
-  await page.waitForTimeout(300);
-  expect((await lireVue(page))?.zoom).toBe(ZOOM_MAX);
-  // The page is scrolled down a little, the mouse is still over the globe: the wheel that goes up scrolls the page up.
-  await page.evaluate(() => window.scrollTo({ top: 200, behavior: "instant" }));
-  const p = await auMilieu(page);
-  await page.mouse.move(p.x, p.y);
-  await page.mouse.wheel(0, -100);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(200);
-  expect((await lireVue(page))?.zoom).toBe(ZOOM_MAX);
-  // Between the two limits the wheel is the globe's: it zooms out and the page keeps its place.
-  await page.waitForTimeout(500);
-  const entre = await page.evaluate(() => scrollY);
-  const q = await auMilieu(page);
-  await page.mouse.move(q.x, q.y);
-  await page.mouse.wheel(0, 200);
-  await expect.poll(async () => (await lireVue(page))?.zoom ?? 99).toBeLessThan(ZOOM_MAX);
-  expect(await page.evaluate(() => scrollY)).toBe(entre);
-});
 
 test("globe : l'image fixe et le globe vivant suivent la fenêtre quand elle change de taille", async ({
   page,

@@ -1,4 +1,4 @@
-// The territories' map that descends: the arithmetic of the view (wheel, pinch, framing) and the
+// The territories' map that descends: the arithmetic of the view (buttons, pinch, framing) and the
 // boxes of the territories on the base map.
 import { describe, expect, it } from "vitest";
 import {

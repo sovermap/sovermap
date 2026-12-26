@@ -180,10 +180,13 @@ const filmDUnClic = (page: Page, depuis: string, vers: string) =>
   film(page, async () => {
     await page.goto(depuis);
     await page.evaluate(() => document.fonts.ready);
-    // The map of the territories offers the page of a région once the région is chosen (a click on its shape).
+    // The map of the territories offers the page of a région once the région is chosen (its row in the list).
     if (depuis === "/territoires") {
       await expect(page.locator(".carte-descente")).toHaveAttribute("data-pret", "oui");
-      await page.locator("#t-35").click();
+      await page
+        .locator(".carte-panneau")
+        .getByRole("button", { name: /^Bretagne/ })
+        .click();
     }
     const liens = page.locator(`a[href="${vers}"]`);
     // A link in the menu: the lists around it that this screen shows are opened, the outer one first.

@@ -377,7 +377,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "On 16 December 2026, the House of Representatives voted for a bill that would extend section 702 until 17 June 2027, with 333 votes for and 88 against. On that expiry date, any authorisation still in force would end. The bill still had to go before the Senate (Nextgov and, for the vote, Associated Press, 16 December 2026).",
+            "Congress then passed a bill that extends section 702 until 17 June 2027: the House of Representatives on 16 December 2026, by 333 votes to 88, then the Senate on 20 December, by 73 votes to 25. The bill was presented to the President of the United States on 21 December. As of 26 December, the official status of the bill showed no signature. Once enacted, the extension will take effect only after the release of a FISC decision of 17 March 2026 and other steps by the government. On the expiry date, any authorisation still in force will end (bill S. 1353 and its status, on govinfo.gov; Associated Press, 16 December 2026, for the House vote).",
           ],
         },
       ],
@@ -487,7 +487,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "According to DINUM, the French government’s digital directorate, 99% of the cloud orders of central administrations, in the strict sense, went to European players in 2025, mostly French. It gave this figure to the committee of inquiry, when asked about data hosting. According to the report, the figure is 89% when state agencies are added. Across the whole Ugap market, it is 70%. In the same year, SecNumCloud-qualified offerings received 49.7% of the orders of central administrations on the Nuage public market (report 3054, 2026).",
+            "According to DINUM, then the French government’s digital directorate, 99% of the cloud orders of central administrations, in the strict sense, went to European players in 2025, mostly French. It gave this figure to the committee of inquiry, when asked about data hosting. According to the report, the figure is 89% when state agencies are added. Across the whole Ugap market, it is 70%. In the same year, SecNumCloud-qualified offerings received 49.7% of the orders of central administrations on the Nuage public market (report 3054, 2026).",
           ],
         },
         {
@@ -497,7 +497,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "The Data Act removes the charges for switching provider from 12 January 2027, data egress charges included. A transition that began on 11 January 2024 allows them to be charged until then (European Commission, 27 November 2026, and Arcep, 2 and 24 July 2026). In France, an order of 17 November 2025 sets at zero euros, until the same date, the maximum charge for transferring data when switching. Proposed by Arcep, the telecoms regulator, it was published on 30 November 2025 (Arcep, 2 July 2026).",
+            "The Data Act removes the charges for switching provider from 12 January 2027, data egress charges included. A transition that began on 11 January 2024 allowed them to be charged until that date (European Commission, 27 November 2026, and Arcep, 2 and 24 July 2026). In France, an order of 17 November 2025 sets at zero euros, until the same date, the maximum charge for transferring data when switching. Proposed by Arcep, the telecoms regulator, it was published on 30 November 2025 (Arcep, 2 July 2026).",
           ],
         },
         {
@@ -522,7 +522,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "A United States presidential order of 6 February 2025 allows sanctions on people linked to the International Criminal Court. Among other things, it forbids providing funds, goods or services to the people it targets (Executive Order 14203, Federal Register, 12 February 2025). According to the report, this ban applies to American persons and companies, subsidiaries included (report 3054, 2026).",
+            "A United States presidential order of 6 February 2025 allows sanctions on people linked to the International Criminal Court. Among other things, it forbids providing funds, goods or services to the people it targets (Executive Order 14203, Federal Register, 12 February 2025). On 9 October 2026 the Court itself was added to the sanctions list, with licences for certain transactions (US Treasury, OFAC). According to the report, the order’s ban applies to American persons and companies, subsidiaries included (report 3054, 2026).",
           ],
         },
         {
@@ -628,7 +628,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Each fact on this page is written as of the date of its source. The site does not follow what becomes of the texts it cites, such as the bill passed on 16 December 2026 by the House of Representatives. Anything that has changed since is not shown here.",
+            "Each fact on this page is written as of the date of its source. The site does not follow what becomes of the texts it cites, such as the bill that the United States Congress passed in December 2026. Anything that has changed since is not shown here.",
           ],
         },
         {
@@ -651,7 +651,8 @@ export const pourquoi: PageDeTexte = soignee({
       "Congressional Research Service, note LSB11444 “The Impact of FISA Section 702’s Repeal”, 22 June 2026, copy on everycrsreport.com.",
     ],
     [
-      "Nextgov, 16 December 2026, “House passes bill to extend key FISA program through June”. Associated Press, 16 December 2026, “House approves short-term extension of divisive national security surveillance measure”, copy on wsls.com.",
+      "Nextgov, 16 December 2026, “House passes bill to extend key FISA program through June”. Associated Press, 16 December 2026, “House approves short-term extension of divisive national security surveillance measure”, copy on wsls.com. ",
+      "United States Congress, bill S. 1353 as passed by both chambers, section 2, and its status as of 26 December 2026 (votes, presentation to the President), on govinfo.gov.",
     ],
     [
       "Regulation (EU) 2016/679, known as the GDPR, Article 48. European Data Protection Board, Guidelines 02/2024 on Article 48, version 2.1, adopted on 4 June 2025, on edpb.europa.eu.",
@@ -687,7 +688,8 @@ export const pourquoi: PageDeTexte = soignee({
       "European Commission, market investigations into cloud computing under the Digital Markets Act, pages of 18 November 2025 and 25 June 2026, on digital-markets-act.ec.europa.eu. Press release IP/26/2704, 8 December 2026, on europa.eu.",
     ],
     [
-      "Federal Register, volume 90, No. 28, 12 February 2025, pages 9369 to 9373, presidential Executive Order 14203 of 6 February 2025, on govinfo.gov.",
+      "Federal Register, volume 90, No. 28, 12 February 2025, pages 9369 to 9373, presidential Executive Order 14203 of 6 February 2025, on govinfo.gov. ",
+      "US Treasury, OFAC, notice of 9 October 2026, “International Criminal Court Designation and General Licenses”, on ofac.treasury.gov.",
     ],
     [
       "United States Trade Representative, or USTR, 2026 National Trade Estimate Report on Foreign Trade Barriers, 31 March 2026, chapter on the European Union, on ustr.gov.",
@@ -894,7 +896,7 @@ export const methode: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Sovermap starts from the official list of public-sector domain names, kept by DINUM. Other open sources add to it. Internal or technical names (interministerial network, pre-production, acceptance testing, tools) are neither measured nor displayed.",
+            "Sovermap starts from the official list of public-sector domain names, published by the French administration. Other open sources add to it. Internal or technical names (interministerial network, pre-production, acceptance testing, tools) are neither measured nor displayed.",
           ],
         },
         {
