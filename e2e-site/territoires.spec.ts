@@ -274,7 +274,7 @@ test("carte : l'outre-mer est en médaillons dans la carte, colorés et cliquabl
   await expect(carte(page)).toHaveAttribute("data-zoom", "non");
   // Zoomed on a région, the medallions are still there and still a choice.
   await fil(page).getByRole("button", { name: fr.carteTerritoires.carte.racine }).click();
-  await page.locator("#t-35").click();
+  await bouton(page, /^Bretagne/).click();
   await bouton(page, fr.carteTerritoires.carte.descendre.departements("2")).click();
   await expect(carte(page)).toHaveAttribute("data-zoom", "oui");
   await expect(medaillon).toBeVisible();
@@ -482,7 +482,7 @@ test("carte : l'état se garde sans rien écrire dans le navigateur, d'une langu
 }, testInfo) => {
   await page.goto("/territoires");
   await pret(page);
-  await page.locator("#t-35").click();
+  await bouton(page, /^Bretagne/).click();
   await bouton(page, fr.carteTerritoires.carte.descendre.departements("2")).click();
   await bouton(page, /^Ille-et-Vilaine/).click();
   await bouton(page, fr.carteTerritoires.carte.descendre.communes).click();
@@ -581,7 +581,7 @@ for (const [langue, racine] of [
     // For a reader who does not see the map: the régions in one list, with their figures.
     await expect(panneau(page).locator("ul.carte-liste")).toBeVisible();
     await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText(D[langue].carte.regions);
-    await page.locator("#t-35").click();
+    await bouton(page, /^Bretagne/).click();
     await sans("région");
     await bouton(page, D[langue].carte.descendre.departements(formats(langue).nombre(2))).click();
     await bouton(page, /^Ille-et-Vilaine/).click();
@@ -758,7 +758,7 @@ test("carte : si la liste des communes ne se charge pas, le panneau le dit et pr
   );
   await page.goto("/territoires");
   await pret(page);
-  await page.locator("#t-35").click();
+  await bouton(page, /^Bretagne/).click();
   await bouton(page, fr.carteTerritoires.carte.descendre.departements("2")).click();
   await bouton(page, /^Ille-et-Vilaine/).click();
   await bouton(page, fr.carteTerritoires.carte.descendre.communes).click();
@@ -792,7 +792,7 @@ test("carte : un département choisi avant l'arrivée de l'index attend l'index,
   });
   await page.goto("/territoires");
   await pret(page);
-  await page.locator("#t-35").click();
+  await bouton(page, /^Bretagne/).click();
   await bouton(page, fr.carteTerritoires.carte.descendre.departements("2")).click();
   await bouton(page, /^Ille-et-Vilaine/).click();
   await bouton(page, fr.carteTerritoires.carte.descendre.communes).click();
@@ -852,7 +852,7 @@ test("carte : un territoire d'outre-mer choisi s'affiche en grand à la place de
   await fil(page).getByRole("button", { name: fr.carteTerritoires.carte.racine }).click();
   await expect(titre).toHaveText(fr.carteTerritoires.carte.regions);
   await page.locator("#t-35").click();
-  await expect(titre).toHaveText("Bretagne");
+  await expect(titre).toHaveText("Ille-et-Vilaine");
   await expect.poll(() => visibilite(svg(page))).toBe("visible");
   await expect.poll(() => visibilite(grande)).toBe("hidden");
 });
@@ -982,7 +982,7 @@ test("carte : le médaillon France métropolitaine ramène la métropole entièr
   const large = await largeurDeVue(page);
   // Down on a région and a département: zoomed and chosen, so the médaillon is no longer the chosen one's... it is the
   // map of France that is shown, so it stays marked; the way back is to the whole metropole, at the starting scale.
-  await page.locator("#t-35").click();
+  await bouton(page, /^Bretagne/).click();
   await bouton(page, fr.carteTerritoires.carte.descendre.departements("2")).click();
   await vueImmobile(page);
   await expect(carte(page)).toHaveAttribute("data-zoom", "oui");
