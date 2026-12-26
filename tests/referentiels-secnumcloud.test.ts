@@ -44,8 +44,9 @@ describe("the SecNumCloud survey (referentiels/secnumcloud.json)", () => {
 
   it("gives each qualified service its supplier, types, dates and decision", () => {
     const services = secnumcloud.services;
-    expect(services).toHaveLength(30);
-    expect(new Set(services.map((s) => s.decision)).size).toBe(30);
+    expect(services).toHaveLength(32);
+    expect(new Set(services.map((s) => s.decision)).size).toBe(32);
+    expect(new Set(services.map((s) => s.fournisseur)).size).toBe(15);
     for (const s of services) {
       expect(s.fournisseur.trim()).not.toBe("");
       expect(s.service.trim()).not.toBe("");
@@ -86,10 +87,10 @@ describe("the SecNumCloud survey (referentiels/secnumcloud.json)", () => {
         expect(sirene, s.decision).toContain(t.ville);
       }
     }
-    expect(lies).toBe(6);
+    expect(lies).toBe(16);
     // A decision is read or not found, never both; a decision read is always recopied (its service's « titulaire »).
     const { decisionsLues, decisionsIntrouvables } = secnumcloud.rapprochement;
-    expect(decisionsLues.filter((d) => decisionsIntrouvables.includes(d))).toEqual([]);
+    expect(decisionsLues.filter((d) => (decisionsIntrouvables as string[]).includes(d))).toEqual([]);
     for (const d of decisionsLues) {
       expect(secnumcloud.services.find((s) => s.decision === d)?.titulaire ?? null, d).not.toBeNull();
     }
@@ -103,12 +104,21 @@ describe("the SecNumCloud survey (referentiels/secnumcloud.json)", () => {
 });
 
 describe("the qualifications in force on a day", () => {
-  it("drops an ended qualification on its own the day after its end (Outscale, 30/11/2026)", () => {
+  it("drops an ended qualification on its own the day after its end (OVH, 29/12/2026)", () => {
     const services = secnumcloud.services as { societe: string | null; service: string; debut: string; fin: string }[];
-    const outscale = services.filter((s) => s.societe === "outscale");
-    expect(outscale.map((s) => s.fin)).toEqual(["2026-11-30"]);
-    expect(societesQualifiees(services, "2026-11-30").has("outscale")).toBe(true);
-    expect(societesQualifiees(services, "2026-12-01").has("outscale")).toBe(false);
+    // Hosted Private Cloud ends; the two other services of the company keep it on the list.
+    const enCours = (jour: string) =>
+      servicesEnVigueur(services, jour)
+        .filter((s) => s.societe === "ovh-sas")
+        .map((s) => s.service);
+    expect(enCours("2026-12-29")).toEqual([
+      "Hosted Private Cloud powered by VMware",
+      "Bare Metal Pod",
+      "SNC Cloud Platform",
+    ]);
+    expect(enCours("2026-12-30")).toEqual(["Bare Metal Pod", "SNC Cloud Platform"]);
+    // Outscale, qualified again on 24/11/2026, counts at the day of the catalogue.
+    expect(societesQualifiees(services, secnumcloud.version).has("outscale")).toBe(true);
     // Both days of a decision count; before its start, nothing.
     const exemple = [{ societe: "exemple", service: "Service Exemple", debut: "2026-01-10", fin: "2029-01-10" }];
     expect(

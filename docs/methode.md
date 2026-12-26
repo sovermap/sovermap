@@ -495,6 +495,11 @@ Les maisons mères sont à confirmer par GLEIF et par un registre.
     - **relais** : OGO Security entre, reconnu par l'alias que sa documentation donne à ses clients. Ses serveurs sont chez d'autres, surtout chez OVH ;
     - **titres des preuves** : une liste de filiales déposée à la SEC, le corps d'un rapport annuel et un rapport semestriel le disent, car aucun n'est certifié.
     **Effet, sur la collecte du 24/12/2026 reclassée avec ces tables** : pour les sites de l'État, « Union européenne, probable » passe de 976 à 968 et « maison mère non trouvée » de 35 à 43 ; pour tous les sites, « non déterminé » de 413 à 164, « maison mère non trouvée » de 1 434 à 1 415, « Union européenne, probable » de 26 738 à 26 967, « hors de l'Union européenne, confirmé » de 5 921 à 5 956. Seize sites de l'État derrière OGO Security, dont la maison mère n'est pas trouvée, perdent la leur ; huit autres la retrouvent. **Aucun de ces sites n'a changé d'hébergeur.**
+35. **Les référentiels 0.25 et 0.17** (26/12/2026 : la table des sociétés en 0.25, celle des réseaux en 0.17 ; méthode 0.7) :
+    - **maison mère** : Muona est son propre sommet, « probable » : la page de sa marque Guardis la dit indépendante, et la société est la seule à le dire ;
+    - **réseaux** : les liens de l'AS20857 (Signet B.V.) et de l'AS206834 (Team Internet AG) passent à « confirmé » : chaque société écrit elle-même le nom que le registre inscrit, avec sa ville ;
+    - **SecNumCloud** : le catalogue de l'ANSSI du 17/12/2026, 32 services de 15 fournisseurs. Seize sont liés à huit sociétés de la table par leur décision de qualification (fiche 40).
+    **Aucun site ne change d'hébergeur de ce fait.**
 
 ## 10. Ce que la méthode ne dit pas
 

@@ -1,6 +1,6 @@
 {
-  "version": "0.24",
-  "date": "2026-12-25",
+  "version": "0.25",
+  "date": "2026-12-26",
   "statut": "Les sociétés et les organismes qui font tourner les réseaux, les relais et les serveurs vus dans les collectes, et leurs maisons mères. Une ligne n'entre ou ne change qu'avec une source lue, nommée et datée. Quand rien ne dit à qui est une société, la table l'écrit : « maison mère non trouvée », avec le jour de la recherche et ce qui a été lu. Aucune personne physique n'y est nommée. Ce que chaque version a changé est dans docs/methode.md, § 9.",
   "regle": "« sources » établit l'identité et le pays du siège ; « sources_mere » établit le lien vers la maison mère, ou le fait qu'il n'y en a pas au-dessus. Deux producteurs différents : « confirmé » (une relation ou une exception de GLEIF n'est jamais un second producteur d'un lien : règle du 04/12/2026) ; un seul : « probable » ; aucun : « non déterminé ». « non-determinee » marque une maison mère inconnue.",
   "producteurs": {
@@ -385,7 +385,7 @@
       "nom": "Direction interministérielle du numérique (DINUM)",
       "pays": "FR",
       "mere": null,
-      "controle": "administration centrale de l'État, rattachée au Premier ministre ; par décret du 27/11/2026, l'Autorité de référence de l'IA et du numérique de l'État lui succède le 01/01/2027",
+      "controle": "administration centrale de l'État, rattachée au Premier ministre ; par décret du 26/11/2026, l'Autorité de référence de l'IA et du numérique de l'État lui succède le 01/01/2027",
       "sources": [
         {
           "titre": "Référentiel de l'organisation administrative de l'État (DILA), version du 18/11/2026",
@@ -414,7 +414,7 @@
           "producteur": "insee"
         }
       ],
-      "note": "Le décret du 27/11/2026 est annoncé par la direction elle-même (https://www.numerique.gouv.fr/actualites/decret-ariane-autorite-ia-numerique-etat/, lu le 25/12/2026). Le nom gardé ici est celui du registre des réseaux, tant que le registre ne change pas. Dans les deux cas, c'est un service de l'État, en France."
+      "note": "Le décret n° 2026-1087 du 26/11/2026, publié au Journal officiel le 27/11/2026, est annoncé par la direction elle-même (https://www.numerique.gouv.fr/actualites/decret-ariane-autorite-ia-numerique-etat/, lu le 25/12/2026). Le nom gardé ici est celui du registre des réseaux, tant que le registre ne change pas. Dans les deux cas, c'est un service de l'État, en France."
     },
     "mae": {
       "nom": "Ministère de l'Europe et des Affaires étrangères",
@@ -8350,8 +8350,8 @@
     "muona": {
       "nom": "Muona",
       "pays": "FR",
-      "mere": "non-determinee",
-      "mere_cherchee_le": "2026-12-23",
+      "mere": null,
+      "controle": "société indépendante, selon elle ; deux associés",
       "sources": [
         {
           "titre": "Sirene : MUONA, SAS, SIREN 811873496, siège à Lissieu (69380), active, activité 62.02A, créée le 02/06/2015",
@@ -8366,8 +8366,15 @@
           "producteur": "ripe"
         }
       ],
-      "sources_mere": [],
-      "note": "Maison mère non trouvée au 23/12/2026. Essayé : Sirene (organes de direction inscrits : une présidence ou une direction n'est pas une détention). Lu à l'INPI le 23/12/2026 : ses statuts de 2023 et de 2024, sans liste des associés."
+      "sources_mere": [
+        {
+          "titre": "Guardis, marque de Muona, page « Groupe MUONA » : « groupe français indépendant », capital détenu par deux associés",
+          "url": "https://www.guardis.fr/groupe-muona/",
+          "lu_le": "2026-12-26",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Sommet « probable » : un seul producteur, la société elle-même, par la page de sa marque Guardis, qui donne sa raison sociale et son siège à Lissieu. Lu à l'INPI le 23/12/2026 : ses statuts de 2023 et de 2024, sans liste des associés. Sirene : une présidence ou une direction n'est pas une détention."
     },
     "alsatis-services": {
       "nom": "Alsatis Services",
@@ -9793,6 +9800,12 @@
           "url": "https://rdap.db.ripe.net/autnum/20857",
           "lu_le": "2026-12-12",
           "producteur": "ripe"
+        },
+        {
+          "titre": "Signetbreedband, politique de vie privée : nom commercial de « Signet B.V. » et de Breedband B.V., à Eindhoven et à Arnhem",
+          "url": "https://signetbreedband.nl/legal/privacybeleid/",
+          "lu_le": "2026-12-26",
+          "producteur": "elle-meme"
         }
       ],
       "sources_mere": [],
