@@ -1180,7 +1180,7 @@ async function poidsDuDeploiement() {
     .sort(([, a], [, b]) => b.octets - a.octets)
     .slice(0, 5);
   await signaler(TITRES.poids, [
-    `Le déploiement pèse ${mo(poids.octets)}, plus que son budget de ${mo(POIDS_MAX)} : la valeur atteinte le 23/12/2026 (${mo(POIDS_ATTEINT)}), plus 10 %.`,
+    `Le déploiement pèse ${mo(poids.octets)}, plus que son budget de ${mo(POIDS_MAX)} : la valeur atteinte le 26/12/2026 (${mo(POIDS_ATTEINT)}), plus 10 %.`,
     `Les familles les plus lourdes : ${lourdes.map(([nom, f]) => `${nom} (${mo(f.octets)})`).join(", ")}.`,
     "Rien n'est retenu : la publication du jour et les mises à jour de sécurité continuent. Trois productions sont gardées à la fois, sur 10 Go en tout (docs/quotas.md).",
   ]);

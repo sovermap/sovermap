@@ -55,23 +55,24 @@ Une adresse de ce tableau dont la requête n'est pas propre (une clé de plus, u
 
 Aucun `middleware` ni `proxy`, aucune route d'API : la recherche tourne dans le navigateur. « Comparer deux ministères » est préparé à la construction, une page par paire (276 par langue pour les 24 ministères du jour).
 
-**Ce que pèse un déploiement** (mesuré sur un PC le 23/12/2026, avec les données publiées du 22/12) : 4 767 pages, 24 600 fichiers, **306 Mo**. La même construction pèse **371 Mo** chez Vercel, qui range à côté de chaque fichier préparé ses réglages, et dans chaque route la liste de toutes les pages préparées.
+**Ce que pèse un déploiement** (la production du 26/12/2026, chez Vercel) : 5 074 pages, 41 032 fichiers, **396 Mo**. Le 23/12, avant les pages de 145 sociétés nouvellement connues, il en pesait 371 ; la même construction en pesait 306 sur un PC. L'écart vient de Vercel, qui range à côté de chaque fichier préparé ses réglages, et dans chaque route la liste de toutes les pages préparées.
 
-| Famille | Pages | Mo |
+| Famille (chez Vercel, le 26/12/2026) | Pages | Mo |
 |---|---|---|
-| Radiographies | 2 703 | 147 |
-| Ministères et leurs comparaisons | 650 | 43 |
-| Départements | 202 | 43 |
-| Sociétés et organismes | 580 | 36 |
-| Pays | 498 | 19 |
-| Régions | 36 | 5 |
-| Tout le reste (accueil, listes, textes, journal, scripts, plans, recherche) | 98 | 12 |
+| Radiographies | 2 703 | 158 |
+| Sociétés et organismes | 880 | 53 |
+| Ministères et leurs comparaisons | 650 | 48 |
+| Départements | 202 | 46 |
+| Pays | 498 | 21 |
+| Régions | 36 | 6 |
+| Le code du site et de ses routes | | 53 |
+| Tout le reste (accueil, listes, textes, journal, plans, recherche) | 105 | 11 |
 
 Chaque page est gardée trois fois : son texte, ses données de navigation et les morceaux de ces données. Ce qui est pareil partout ne voyage donc plus avec chacune : `scripts/entretien/README.md` dit comment.
 
-L'offre Hobby garde 10 Go de déploiements pour tout le compte (https://vercel.com/docs/deployment-storage, lu le 19/12/2026) ; au-delà, les déploiements sont bloqués. Elle conserve toujours les trois dernières productions réussies (https://vercel.com/docs/deployment-retention, lu le 19/12/2026) : trois déploiements de cette taille font un peu plus de 1 Go. **Une préversion pèse autant et compte aussi** : elle se supprime après son contrôle, sinon le robot la supprime au bout de douze heures. Ce que l'offre compte vraiment se lit dans la page Usage de Vercel.
+L'offre Hobby garde 10 Go de déploiements pour tout le compte (https://vercel.com/docs/deployment-storage, lu le 19/12/2026) ; au-delà, les déploiements sont bloqués. Elle conserve toujours les trois dernières productions réussies (https://vercel.com/docs/deployment-retention, lu le 19/12/2026) : trois déploiements de cette taille font environ 1,2 Go. **Une préversion pèse autant et compte aussi** : elle se supprime après son contrôle, sinon le robot la supprime au bout de douze heures. Ce que l'offre compte vraiment se lit dans la page Usage de Vercel.
 
-**Le budget** : la valeur atteinte chez Vercel, 371 Mo, plus 10 %, soit 408 Mo. Chez Vercel, la construction finit par se peser (`buildCommand` de `vercel.json`, `scripts/poids-deploiement.ts`) et dit son poids, famille par famille, dans une ligne de son journal. Après chaque mise en production, le workflow de déploiement relit cette ligne par l'API de Vercel (`scripts/deploiement/poids.mjs`) et ouvre l'issue « Le poids du déploiement » au-delà du budget, ou si la construction ne dit plus rien. Un fichier écrit après la construction ne serait pas servi : Vercel rassemble ce qu'il publie pendant `next build`, dans `.next/output` (essayé sur une préversion le 23/12/2026). **Un budget dépassé ne retient jamais rien**, ni la publication du jour ni une mise à jour de sécurité. La CI construit sur des données inventées, plus petites : elle tient donc la liste des familles préparées et le poids d'une page de chacune (`e2e-site/construction.spec.ts`). Préparer une famille de plus est un choix, que l'on pèse d'abord.
+**Le budget** : la valeur atteinte chez Vercel le 26/12/2026, 396 Mo, plus 10 %, soit 435 Mo. Il reste sous 500 Mo par déploiement et 1,5 Go pour les trois productions gardées. Chez Vercel, la construction finit par se peser (`buildCommand` de `vercel.json`, `scripts/poids-deploiement.ts`) et dit son poids, famille par famille, dans une ligne de son journal. Après chaque mise en production, le workflow de déploiement relit cette ligne par l'API de Vercel (`scripts/deploiement/poids.mjs`) et ouvre l'issue « Le poids du déploiement » au-delà du budget, ou si la construction ne dit plus rien. Un fichier écrit après la construction ne serait pas servi : Vercel rassemble ce qu'il publie pendant `next build`, dans `.next/output` (essayé sur une préversion le 23/12/2026). **Un budget dépassé ne retient jamais rien**, ni la publication du jour ni une mise à jour de sécurité. La CI construit sur des données inventées, plus petites : elle tient donc la liste des familles préparées et le poids d'une page de chacune (`e2e-site/construction.spec.ts`). Préparer une famille de plus est un choix, que l'on pèse d'abord.
 
 **Pourquoi pas toutes les fiches.** Les 41 786 Radiographies, les communes et les groupements feraient encore environ 6 Go par déploiement, dans les deux langues (54 Ko par Radiographie, 36 Ko par commune). Trois productions dépasseraient la limite du compte. Aucune de ces pages n'est à l'index : un moteur ne les garderait pas.
 
@@ -106,7 +107,7 @@ L'offre Hobby garde 10 Go de déploiements pour tout le compte (https://vercel.c
 | Transformations d'images | 5 000 (https://vercel.com/docs/image-optimization/limits-and-pricing) ; lectures du cache 300 000 ; écritures 100 000 | 402 pour les images nouvelles ; celles en cache restent | — |
 | Minutes de build | aucun quota publié pour Hobby ; un build dure 45 min au plus (https://vercel.com/docs/builds/managing-builds) | build interrompu après 45 min | — |
 | Déploiements par jour | 100 par jour, 100 par heure, 60 par 5 minutes (https://vercel.com/docs/limits) ; **Sovermap en fait un par jour**, celui qui suit la collecte (15 au plus un jour de travaux, préversions comprises, dont 2 gardés pour une urgence) | non publié | une fusion et le rejeu de l'historique attendent la mise en production du jour ; ne partent sans l'attendre qu'une reprise après un échec, une version de sécurité, une page clé fermée aux moteurs deux jours de suite (une seule fois) et un départ à la main (`deploiement.yml`) |
-| Stockage des déploiements | 10 Go pour tout le compte (https://vercel.com/docs/deployment-storage) ; **Sovermap vise moins de 1,5 Go en permanence** | déploiements bloqués, suppression immédiate des non protégés | le nettoyage de `deploiement.yml` (ci-dessous), la durée de conservation, et une seule mise en production par jour |
+| Stockage des déploiements | 10 Go pour tout le compte (https://vercel.com/docs/deployment-storage) ; **Sovermap vise moins de 1,5 Go** (une préversion ouverte le dépasse un peu, le temps de son contrôle) | déploiements bloqués, suppression immédiate des non protégés | le nettoyage de `deploiement.yml` (ci-dessous), la durée de conservation, et une seule mise en production par jour |
 | Conservation des déploiements (réglage du projet) | une durée par type de déploiement, à partir d'un jour (réglage du projet, « Build and Deployment », « Deployment Retention Policy », lu le 17/12/2026) | **un jour pour les quatre types** (annulés, en erreur, préversions, productions) ; Vercel garde en plus, quoi qu'on règle, les trois dernières productions prêtes et les trois derniers déploiements créés ; les déploiements plus vieux sont supprimés par Vercel | rien à faire |
 | Règles personnalisées du pare-feu | 3 par projet, dont au plus 1 de limitation de débit (https://vercel.com/docs/vercel-firewall/vercel-waf/usage-and-pricing) | non publié | pour un robot de plus : un groupe de plus dans la règle permanente (`GROUPES_ROBOTS_GOURMANDS`, `lib/robots-ia.ts`), jamais une quatrième règle |
 | Blocage d'adresses | 10 par projet (même page) | non publié | — |
