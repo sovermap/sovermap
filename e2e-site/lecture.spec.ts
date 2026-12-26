@@ -241,7 +241,10 @@ for (const largeur of [1366, 1707, 1920, 2560]) {
           "main > p, main > .tete .chapo, main > .tete p.releve-note, .releve > p, .texte-section > p, .texte-section > ul > li, .texte-sources p";
         return [...document.querySelectorAll<HTMLElement>(blocs)]
           .filter((e) => {
-            if (e.offsetParent === null || e.closest("form, .plaque, .carte-descente, .cote-a-cote, .atlas-haut") !== null)
+            if (
+              e.offsetParent === null ||
+              e.closest("form, .plaque, .carte-descente, .cote-a-cote, .atlas-haut") !== null
+            )
               return false;
             const deuxLignes = e.getBoundingClientRect().height > 1.5 * parseFloat(getComputedStyle(e).lineHeight);
             return deuxLignes && droite - e.getBoundingClientRect().right > 2;
