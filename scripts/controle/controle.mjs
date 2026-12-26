@@ -3,8 +3,8 @@
 //                                                    ones open for too long are closed), the certificates and the expiry
 //                                                    of the domain, a production paused by Vercel, a deployment that has
 //                                                    failed for a week, the size of the repository, the Actions cache
-//                                                    (emptied of CodeQL's old databases over half, of npm's caches
-//                                                    over 70 %), the security advisories of Next.js
+//                                                    (emptied each day of CodeQL's old databases and of the
+//                                                    collection's old days, of npm's caches over 70 %), the security advisories of Next.js
 //                                                    and React;
 //   node scripts/controle/controle.mjs mensuel     the scheduled workflows enabled again, the deadlines (the token that
 //                                                    deploys the site among them, its end written down), security.txt (and
@@ -465,7 +465,7 @@ async function listerLesCaches(prefixe) {
 
 /**
  * The caches that serve nothing any more (regles.mjs): the old databases of CodeQL, and the days of the collection before
- * the last three. Deleted every day, whatever the total; returns the bytes really freed.
+ * the last three (a trial's after seven), never the two latest days of a kind. Deleted every day, whatever the total; returns the bytes really freed.
  */
 async function supprimerLesVieuxCaches() {
   const bases = basesCodeqlASupprimer((await listerLesCaches(BASES_CODEQL)) ?? []);
@@ -1200,7 +1200,7 @@ async function poidsDuDeploiement() {
   await signaler(TITRES.poids, [
     `Le déploiement pèse ${mo(poids.octets)}, plus que son budget de ${mo(POIDS_MAX)} : la valeur atteinte le 26/12/2026 (${mo(POIDS_ATTEINT)}), plus 10 %.`,
     `Les familles les plus lourdes : ${lourdes.map(([nom, f]) => `${nom} (${mo(f.octets)})`).join(", ")}.`,
-    "Rien n'est retenu : la publication du jour et les mises à jour de sécurité continuent. Trois productions sont gardées à la fois, sur 10 Go en tout (docs/quotas.md).",
+    "Rien n'est retenu : la publication du jour et les mises à jour de sécurité continuent. Deux productions sont gardées, trois le temps d'une construction, sur 10 Go en tout (docs/quotas.md).",
   ]);
 }
 

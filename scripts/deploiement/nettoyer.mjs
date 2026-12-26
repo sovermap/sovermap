@@ -4,11 +4,11 @@
 // before a merge). Everything else (older productions, older previews, failed or cancelled ones) is deleted, one by
 // one, the oldest first, after Vercel itself has said that the project is sovermap and that the deployment is its.
 // It prints counts and short identifiers only: never an address, a team, a token.
-//   node scripts/deploiement/nettoyer.mjs [--essai] [--avant]
-// `--avant` is the cleaning made BEFORE a deployment: the current production only is kept, so that
-// with the new one the project never holds more than two productions at once. `--essai` reads and plans,
-// deletes nothing. The token is read from JETON_VERCEL or VERCEL_TOKEN, the team and the
-// project from VERCEL_ORG_ID and VERCEL_PROJECT_ID, or from .vercel/project.json when run from the PC.
+//   node scripts/deploiement/nettoyer.mjs [--essai]
+// It runs before a deployment and after it, with the same rule: the project holds two productions, and three only while a
+// new one is being built. A production found bad leaves the good one before it in place until the next one is ready.
+// `--essai` reads and plans, deletes nothing. The token is read from JETON_VERCEL or VERCEL_TOKEN, the team and the project
+// from VERCEL_ORG_ID and VERCEL_PROJECT_ID, or from .vercel/project.json when run from the PC.
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import {
@@ -89,14 +89,11 @@ export function refusDeSuppression(vu, projectId, gardees, aliasActuels) {
 
 async function principal() {
   const essai = process.argv.includes("--essai");
-  const avant = process.argv.includes("--avant");
-  const inconnus = process.argv.slice(2).filter((a) => a !== "--essai" && a !== "--avant");
+  const inconnus = process.argv.slice(2).filter((a) => a !== "--essai");
   if (inconnus.length > 0) {
-    console.log("nettoyer : seules les options --essai et --avant existent");
+    console.log("nettoyer : seule l'option --essai existe");
     return 2;
   }
-  // Before a deployment, one production fewer is kept: the new one takes the place.
-  const combien = avant ? PRODUCTIONS_GARDEES - 1 : PRODUCTIONS_GARDEES;
   const jeton = process.env["JETON_VERCEL"] ?? process.env["VERCEL_TOKEN"] ?? "";
   if (jeton === "") {
     console.log("nettoyer : jeton absent");
@@ -146,13 +143,13 @@ async function principal() {
     if (!l.j.pagination?.next) break;
     suite = `&until=${l.j.pagination.next}`;
   }
-  const plan = planDeNettoyage({ deployments: tous }, projet.j?.targets?.production?.id, Date.now(), combien);
+  const plan = planDeNettoyage({ deployments: tous }, projet.j?.targets?.production?.id);
   if (plan === null) {
     console.log("nettoyer : la production en cours ne se lit pas : rien n'est supprimé");
     return 1;
   }
   console.log(
-    `nettoyer : ${tous.length} déploiements ; gardés (production en cours et ${combien - 1} avant) : ${plan.gardees.length} ; en construction : ${plan.enCours} ; aperçus récents gardés : ${plan.recents} ; à examiner : ${plan.candidats.length}${essai ? " (essai : rien n'est supprimé)" : ""}`,
+    `nettoyer : ${tous.length} déploiements ; gardés (production en cours et ${PRODUCTIONS_GARDEES - 1} avant) : ${plan.gardees.length} ; en construction : ${plan.enCours} ; aperçus récents gardés : ${plan.recents} ; à examiner : ${plan.candidats.length}${essai ? " (essai : rien n'est supprimé)" : ""}`,
   );
   // The oldest first, a few dozen at a time: a backlog is cleared over the next deployments, and said.
   const reste = Math.max(0, plan.candidats.length - SUPPRESSIONS_MAX);

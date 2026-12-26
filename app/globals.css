@@ -235,7 +235,6 @@
       scroll-behavior: auto !important;
     }
   }
-
 }
 
 /* The shell of every page (DESIGN.md §9): a skip link, the header with the wordmark, the content, the footer with the
@@ -1085,8 +1084,8 @@
     }
   }
 
-  /* The head of a page (TetePage.tsx): its title, its facts, then the text and its note, on the two columns of the layers
-     and of the chain. */
+  /* The head of a page (TetePage.tsx): its title, its facts, then the text and its note, one under the other, over the whole
+     width. */
   .tete {
     --entre-pieces: var(--entre-blocs);
     display: flex;
@@ -1192,7 +1191,7 @@
       grid-template-columns: minmax(0, 1fr) 20rem;
     }
 
-    /* The last cell stands over the note of the text: its hairline is in the middle of the space of the two columns. */
+    /* The last cell stands over the second column of the layers and of the chain. */
     .cartouche {
       display: grid;
       grid-template-columns: repeat(calc(var(--cases) - 1), minmax(0, 1fr)) 21rem;
@@ -1232,28 +1231,6 @@
     .case .case-adresse {
       font-size: var(--text-lg);
       line-height: var(--ligne-lg);
-    }
-
-    .tete-corps {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 20rem;
-      grid-template-rows: auto 1fr;
-      gap: 0 var(--entre-parties);
-      align-items: start;
-    }
-
-    .tete-corps > * {
-      grid-column: 1;
-    }
-
-    .tete-corps > * + .tete-suite {
-      margin-top: var(--entre-blocs);
-    }
-
-    /* The first line of the note stands on the base line of the text beside it. */
-    .chapo + .tete-note {
-      grid-area: 1 / 2 / span 2 / auto;
-      padding-top: 0.25rem;
     }
   }
 
@@ -1356,10 +1333,14 @@
     gap: var(--entre-blocs);
   }
 
-  /* The measure of a text (DESIGN.md §9): a paragraph or a note is never wider than the text of the head of a page. */
-  :is(.contenu, .releve) > :is(p, details),
-  .liste-societes p {
-    max-width: 48rem;
+  /* Between a phone and a computer, a paragraph or a note keeps to the measure of a text (DESIGN.md §9). On a computer every
+     text takes the whole column, to the right edge of the panels and of the tables. */
+  @media (max-width: 61.99rem) {
+    :is(.contenu, .releve) > :is(p, details),
+    .liste-societes p,
+    .tete-de-liste > .releve-note {
+      max-width: 48rem;
+    }
   }
 
   .releve:has(> h2) {
@@ -2558,7 +2539,7 @@
     text-wrap: pretty;
   }
 
-  /* A list of definitions: the term on a line of its own, then what it means; on a computer, two to a row. */
+  /* A list of definitions: the term on a line of its own, then what it means. */
   .definitions dt {
     font-family: var(--font-titre);
     font-size: var(--text-lg);
@@ -2591,32 +2572,35 @@
     line-height: var(--ligne-base);
   }
 
-  /* Running text is justified, its words cut at the end of a line in the language of the page (DESIGN.md §6): the
-     paragraphs of the text pages (the answers, the glossary and the method included), the lead of each page (« .chapo »),
-     and what is said of the figure in time (« .hist »).
-     Never the home's text, whose column beside the globe is too narrow, nor a title, a list, a table, a key, a label, a note,
-     a caption, a figure, an address or a name. A value, an address or a name that must stay whole is never cut (« .nb », « .valeur »). Only from
-     40 rem: on a phone the lines are too short, and justifying them leaves wide gaps between words (measured in Firefox,
-     which cuts words: from 640 px one line in twenty has a gap twice the usual one; at 360 and 390 px, one in five), so
-     there the text stays left-aligned. */
-  @media (min-width: 40rem) {
-    .texte-section p,
-    .chapo,
-    .hist > p {
-      text-align: justify;
-      text-justify: inter-word;
-      hyphens: auto;
-      hyphenate-limit-chars: 7 3 3;
-    }
+  /* Every block of text is justified, at every width, its words cut at the end of a line in the language of the page
+     (DESIGN.md §6): the paragraphs, the lead of a page, the lists of sentences, the notes, the sources, the legends and the
+     narrow column of the home. A line alone does not change: the last line of a text always starts on the left. Never a title,
+     a table, a button, a label, a figure, an address nor a reference to copy. This list is the only one: a new text enters it,
+     and that of e2e-site/lecture.spec.ts. */
+  :is(.contenu, .releve, .demarche, .liste-societes) > p:not(.rangee-liens),
+  :is(.texte-section, .texte-sources) :is(p, li, dd),
+  :is(.chapo, .atlas-definition, .entree-phrase, .carte-invite, .carte-credit),
+  :is(p, details).releve-note,
+  .atlas-voisins li,
+  .hist > p,
+  :is(.couche-valeur, .couche-meta) p,
+  .liste-societes li > p,
+  :is(.atlas-lire, .carte-lire) :is(p, li) {
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
+    hyphenate-limit-chars: var(--cesure, 7 3 3);
+  }
 
-    .texte-section .valeur,
-    .texte-section .nb,
-    .texte-section code,
-    .chapo .valeur,
-    .chapo .nb,
-    .chapo code,
-    .hist .nb {
-      hyphens: manual;
+  /* A value, an address or a name that must stay whole is never cut. */
+  .contenu :is(.valeur, .nb, code) {
+    hyphens: manual;
+  }
+
+  /* On a phone the lines are short: shorter words are cut too, so that no line is left with wide gaps between its words. */
+  @media (max-width: 40rem) {
+    :root {
+      --cesure: 5 2 3;
     }
   }
 
@@ -2683,17 +2667,12 @@
     line-height: var(--ligne-sm);
   }
 
-  /* A computer, from 62 rem: every page takes the 72 rem of the lists and the
-     maps, the same edges as the ministries' page. A page of text keeps one column, as wide as the text of the head of every
-     page, its contents on three columns and its definitions on two. Nothing changes below 62 rem. */
+  /* A computer, from 62 rem: every page takes the 72 rem of the lists and the maps, the same edges as the ministries' page,
+     and its texts go from one edge to the other. One column always; only the contents list, short titles, has three. Nothing
+     changes below 62 rem. */
   @media (min-width: 62rem) {
     .contenu {
       max-width: 72rem;
-    }
-
-    .texte-section > :is(p, ul):not(.fichiers),
-    .texte-sources {
-      max-width: 48rem;
     }
 
     .texte-section li {
@@ -2707,33 +2686,6 @@
 
     .texte-sommaire li {
       break-inside: avoid;
-    }
-
-    .definitions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .definitions > div:nth-child(odd) {
-      padding-right: var(--entre-blocs);
-    }
-
-    .definitions > div:nth-child(even) {
-      padding-left: var(--entre-blocs);
-      border-left: 1px solid var(--color-trait);
-    }
-
-    .definitions > div:nth-child(2) {
-      border-top: 0;
-    }
-
-    /* The last of an odd number takes the whole row, its text as wide as the page's. */
-    .definitions > div:nth-child(odd):last-child {
-      grid-column: 1 / -1;
-    }
-
-    .definitions > div > dd {
-      max-width: 48rem;
     }
   }
 
@@ -2762,7 +2714,6 @@
 
   .tete-de-liste > .releve-note {
     margin-top: 0.25rem;
-    max-width: 48rem;
   }
 
   .liste-domaines {
@@ -2831,13 +2782,6 @@
   .atlas-haut,
   .atlas-chiffre {
     display: contents;
-  }
-
-  /* A narrow column: its lines start on the left and end where their words do. */
-  .atlas-definition,
-  .demarche > p {
-    text-align: start;
-    hyphens: manual;
   }
 
   @media (max-width: 61.99rem) {
@@ -2967,7 +2911,7 @@
       grid-area: 1 / 2 / 5 / 3;
       align-self: start;
       justify-self: end;
-      inline-size: min(100% - var(--entre-parties), 35rem);
+      inline-size: calc(100% - var(--entre-parties));
       margin-top: var(--marge-scene);
     }
 
@@ -3318,6 +3262,21 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* On a computer the countries stand in columns over the whole width, each number at the right edge of its column. */
+  @media (min-width: 62rem) {
+    .pays-suite {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      column-gap: 2rem;
+    }
+
+    .contenu .pays-suite li > * {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+  }
+
   /* Under a finger, each line is 44 px high: a target never covers another. What is too much above and below is taken back. */
   @media (max-width: 61.99rem), (pointer: coarse) {
     .pays-suite {
@@ -3616,7 +3575,7 @@
   overflow: hidden;
   -webkit-mask-image: linear-gradient(#000 76%, transparent);
   mask-image: linear-gradient(#000 76%, transparent);
-  /* A double click zooms the globe: it never selects the words of a name. */
+  /* A drag or a double click on the globe never selects the words of a name. */
   -webkit-user-select: none;
   user-select: none;
 }
@@ -4777,7 +4736,12 @@
   margin: -16vmax 0 0 -16vmax;
   opacity: 0.36;
   border-radius: 50%;
-  background: radial-gradient(closest-side, var(--color-lueur), color-mix(in srgb, var(--color-lueur) 29%, transparent) 55%, transparent);
+  background: radial-gradient(
+    closest-side,
+    var(--color-lueur),
+    color-mix(in srgb, var(--color-lueur) 29%, transparent) 55%,
+    transparent
+  );
   pointer-events: none;
   will-change: transform;
 }

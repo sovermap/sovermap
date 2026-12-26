@@ -1,6 +1,6 @@
 // The view of a map that is moved and zoomed: the part of the plane the SVG shows, written in its
 // `viewBox`. A view is its left, its top and its width; its height follows the box's shape. Pure: the arithmetic of the
-// wheel, the pinch, the buttons and the framing of a territory, tested apart from the browser.
+// pinch, the buttons and the framing of a territory, tested apart from the browser.
 import type { BoiteCarte } from "@/lib/donnees/carte-territoires";
 
 export type Vue = { x: number; y: number; w: number };
@@ -101,13 +101,3 @@ export function validerVue(valeur: unknown, plan: Plan): Vue | null {
 
 /** The easing of a framing: slow at both ends. */
 export const adoucir = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-
-/**
- * Is a turn of the wheel left to the page? The map never traps the page's scroll: a turn that cannot zoom further goes to
- * the page (the whole map is in view and the wheel goes down; or the map is at its nearest and the wheel goes up), and so
- * does a turn that is not a vertical one. What can still zoom is the map's.
- */
-export function molettePourLaPage(deltaX: number, deltaY: number, zoom: number): boolean {
-  if (deltaY === 0 || Math.abs(deltaX) > Math.abs(deltaY)) return true;
-  return deltaY > 0 ? zoom <= 1.001 : zoom >= ZOOM_MAX - 0.001;
-}

@@ -1,7 +1,7 @@
 "use client";
 
 // The globe of the home page (DESIGN.md §8): the still image and the names, written by the server, then the live scene that
-// takes the image's place without a change to be seen. A drag turns it, the wheel, two fingers and the keys zoom it, a click
+// takes the image's place without a change to be seen. A drag turns it, its buttons, two fingers and the keys zoom it, a click
 // opens the country's page. The view of the session is kept for the next page (the language switch): the same globe, at once.
 import { useRouter } from "next/navigation";
 import {
@@ -11,7 +11,6 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
-  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { CommentLireGlobe } from "@/components/atlas/CommentLireGlobe";
@@ -26,7 +25,7 @@ import { lireCarte, type Fil } from "./geo";
 import { creerScene } from "./moteur";
 import type { NomEcrit } from "./noms";
 import { IMAGE_MAX, longitudeRamenee, urlDeImage, validerReprise } from "./reprise";
-import { molettePourLaPage, REPOS, ZOOM_MAX } from "./vue";
+import { REPOS, ZOOM_MAX } from "./vue";
 
 type Props = {
   fils: Fil[];
@@ -40,8 +39,6 @@ type Props = {
 
 /** From this width the globe stands behind the text, on the right (app/globals.css, « .scene »). */
 const GRAND_ECRAN = "(min-width: 62rem)";
-/** How long a click waits for a second one (ms): a double click, usually quicker than 300 ms, zooms and never opens a page. */
-const DELAI_DOUBLE_CLIC = 350;
 /** If the first image of the page is not on the screen within this time (ms), the live scene begins all the same. */
 const DELAI_IMAGE_MAX = 4000;
 const attendre = (ms: number) => new Promise<void>((fin) => setTimeout(fin, ms));
@@ -195,24 +192,6 @@ export function Globe({ fils, origine, liens, affiche, noms, langue }: Props) {
     return [e.clientX - (coin?.left ?? 0), e.clientY - (coin?.top ?? 0)];
   };
 
-  // The wheel zooms the globe under it; a turn that cannot zoom further (the whole globe is in view and the wheel goes down, or
-  // the globe is at its nearest and the wheel goes up) and one beside the planet are left to the page, which keeps its scroll.
-  // Pinching on the pad (ctrl + wheel) zooms the page.
-  useEffect(() => {
-    const t = boite.current;
-    if (t === null) return;
-    const roue = (e: WheelEvent) => {
-      const s = scene.current;
-      if (s === null || e.ctrlKey || molettePourLaPage(e.deltaY, s.etat().zoom)) return;
-      const [x, y] = position(e);
-      if (!s.surLaTerre(x, y)) return;
-      e.preventDefault();
-      s.zoomer(Math.exp(-e.deltaY * 0.0022), x, y);
-    };
-    t.addEventListener("wheel", roue, { passive: false });
-    return () => t.removeEventListener("wheel", roue);
-  }, []);
-
   // The pointers on the globe: a drag turns it, two fingers zoom it, a short touch chooses a country, hovering says its figure.
   const pointeurs = useRef(new Map<number, { x: number; y: number }>());
   /** `sens`: what a finger does, decided by its first move: across turns the globe, up or down scrolls the page. */
@@ -226,8 +205,6 @@ export function Globe({ fils, origine, liens, affiche, noms, langue }: Props) {
     sens: "tourne" | "defile" | null;
     nom: boolean;
   } | null>(null);
-  /** A click on a country waits a moment for a possible second click: a double click zooms, it never opens a page. */
-  const minuterieClic = useRef(0);
   /** A drag that began on a name and turned the globe: the click the browser might still send to its link is dropped. */
   const clicAbandonne = useRef(false);
   const minuterieAbandon = useRef(0);
@@ -245,7 +222,6 @@ export function Globe({ fils, origine, liens, affiche, noms, langue }: Props) {
     return () => {
       document.removeEventListener("click", quitter, true);
       window.removeEventListener("scroll", noter);
-      window.clearTimeout(minuterieClic.current);
     };
   }, []);
 
@@ -369,24 +345,12 @@ export function Globe({ fils, origine, liens, affiche, noms, langue }: Props) {
     if (g.bouge >= 8 || e.timeStamp - g.t >= 600 || arretDeDefilement) return;
     // A finger is less exact than a mouse: a wider reach.
     const code = s.trouver(...position(e), doigt ? 30 : 14);
-    if (code === null) return;
-    if (doigt) return ouvrir(code);
-    window.clearTimeout(minuterieClic.current);
-    minuterieClic.current = window.setTimeout(() => ouvrir(code), DELAI_DOUBLE_CLIC);
+    if (code !== null) ouvrir(code);
   };
   const surAnnulation = (e: ReactPointerEvent<HTMLElement>) => {
     if (unDeMoins(e)) return;
     geste.current = null;
     scene.current?.lacher();
-  };
-  const surDoubleClic = (e: ReactMouseEvent<HTMLElement>) => {
-    window.clearTimeout(minuterieClic.current);
-    const s = scene.current;
-    const [x, y] = position(e);
-    if (s === null || !s.surLaTerre(x, y)) return;
-    // At its nearest, it comes back.
-    if (s.etat().zoom > ZOOM_MAX * 0.9) s.recentrer();
-    else s.zoomer(2, x, y);
   };
   const surTouche = (e: ReactKeyboardEvent<HTMLElement>) => {
     const s = scene.current;
@@ -457,7 +421,6 @@ export function Globe({ fils, origine, liens, affiche, noms, langue }: Props) {
           onPointerUp={surRelache}
           onPointerCancel={surAnnulation}
           onPointerLeave={() => dire(null)}
-          onDoubleClick={surDoubleClic}
         />
         <nav
           className="etiquettes"

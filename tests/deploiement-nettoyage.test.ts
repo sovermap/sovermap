@@ -1,5 +1,6 @@
 // The cleaning of old deployments after a deployment (scripts/deploiement/nettoyer.mjs): which ones are kept, which
 // ones are examined for deletion, and when nothing at all is deleted.
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   AGE_APERCU_MS,
@@ -45,11 +46,11 @@ describe("the plan of the cleaning", () => {
     expect(plan?.enCours).toBe(2);
   });
 
-  it("keeps one production fewer before a deployment: the current one only", () => {
-    const plan = planDeNettoyage(liste, "dpl_p5", LOIN, 1);
-    expect(plan?.gardees).toEqual(["dpl_p5"]);
-    expect(plan?.candidats).toContain("dpl_p4");
-    expect(plan?.candidats).not.toContain("dpl_p5");
+  it("keeps the good production before a bad one, before the next deployment as after it", () => {
+    // dpl_p5 is in place and found bad: dpl_p4 is the way back, until a newer production is ready.
+    expect(planDeNettoyage(liste, "dpl_p5", LOIN)?.candidats).not.toContain("dpl_p4");
+    // No other rule exists: the tool knows no option that keeps fewer.
+    expect(readFileSync("scripts/deploiement/nettoyer.mjs", "utf8")).not.toContain("--avant");
   });
 
   it("keeps the production that the project names now even when it is not among the newest", () => {

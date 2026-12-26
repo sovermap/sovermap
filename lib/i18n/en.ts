@@ -479,7 +479,7 @@ export const en = {
     description:
       "The most used online services of the French state, the address of each, the operator that serves it and the country of its headquarters.",
     chapo:
-      "The list comes from DINUM, the French government’s digital directorate, which tracks these services in its Observatoire de la qualité des démarches en ligne. The most used are at the top of the list. Sovermap says nothing about the quality of a service.",
+      "The list comes from the Observatoire de la qualité des démarches en ligne, where the French state tracks these services. The most used are at the top of the list. Sovermap says nothing about the quality of a service.",
     /** The name of the list, above it. */
     tableau: "The list of online services",
     tris: { nom: "Name of the service", volume: "Volume" },
@@ -491,7 +491,7 @@ export const en = {
       precision: "Address · ministerial sector",
     },
     noteVolume:
-      "The total volume is the one DINUM publishes, under the name “volumétrie totale”. The source gives neither its unit nor its period. Services without a published volume come last.",
+      "The total volume is the one that this Observatoire publishes, under the name “volumétrie totale”. The source gives neither its unit nor its period. Services without a published volume come last.",
     traductionNote: "The names of the services and of their sectors stay in French.",
     sansVolume: "not published",
     sansAdresse: "no usable address",
@@ -613,7 +613,7 @@ export const en = {
     titre: COQUE_EN.coque.navigation.territoires,
     description:
       "Who hosts the websites of France’s communes, départements and regions: a map, then the page of each territory.",
-    chapo: "Choose a region on the map or in the list, then a département and a commune.",
+    chapo: "Choose a territory on the map or in the list, then go down to a commune.",
     surtitres: {
       region: "Region",
       departement: "Département",

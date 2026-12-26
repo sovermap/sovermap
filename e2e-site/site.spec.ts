@@ -986,7 +986,7 @@ test("confidentialité : rien n'est écrit dans le navigateur, sur aucun type de
   // nothing either (its state lives in the history entry and the language link's fragment, never in the browser's storage).
   await page.goto("/territoires");
   await expect(page.locator(".carte-descente")).toHaveAttribute("data-pret", "oui");
-  await page.locator("#t-35").click();
+  await page.getByRole("button", { name: /^Bretagne/ }).click();
   await page.getByRole("button", { name: fr.carteTerritoires.carte.descendre.departements("2") }).click();
   await page.getByRole("button", { name: /^Ille-et-Vilaine/ }).click();
   await saisir(page.getByLabel(fr.carteTerritoires.commun.recherche.libelle), "renn");

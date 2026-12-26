@@ -104,12 +104,3 @@ export function cadreAuZoom({ cx, cy, r: r0 }: Cadre, zoom: number, large: boole
   const t = large ? 170 * RAD : Math.PI / 2;
   return { cx: cx + (r0 - r) * Math.cos(t), cy: cy - (r0 - r) * Math.sin(t), r };
 }
-
-/**
- * Is a turn of the wheel left to the page? Never trapped: the whole globe is in view and the wheel goes down, or the globe
- * is at its nearest and the wheel goes up, or the turn is not a vertical one. What can still zoom is the globe's.
- */
-export function molettePourLaPage(deltaY: number, zoom: number, zoomMax = ZOOM_MAX): boolean {
-  if (deltaY === 0) return true;
-  return deltaY > 0 ? zoom <= 1.001 : zoom >= zoomMax - 0.001;
-}
