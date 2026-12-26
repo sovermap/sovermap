@@ -1,4 +1,4 @@
-// The map's reliability: the wheel never traps the page, the batches that read the
+// The map's reliability: the batches that read the
 // département files spare the source and survive a failure, a map without its shares stays drawn, plain, with its counts.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -7,7 +7,6 @@ import { describe, expect, it, vi } from "vitest";
 import { CarteDescente } from "@/components/territoires/CarteDescente";
 import { CommentLire } from "@/components/territoires/CommentLire";
 import { Legende } from "@/components/territoires/Legende";
-import { molettePourLaPage, ZOOM_MAX } from "@/components/territoires/vue-carte";
 import { lignesDeCarte, territoiresDeCarte } from "@/lib/donnees/carte-territoires";
 import { enLots } from "@/lib/donnees/lots";
 import { lireIndexTerritoires } from "@/lib/donnees/territoires";
@@ -16,29 +15,6 @@ import { cacheCommunes } from "@/lib/territoires-recherche";
 
 // The router is not mounted in a test: the map is drawn with plain links and a router that goes nowhere.
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => undefined }) }));
-
-describe("the wheel over the map", () => {
-  it("is left to the page when it cannot zoom the map further, or is not a vertical turn", () => {
-    // The whole map is in view and the wheel goes down: the page scrolls.
-    expect(molettePourLaPage(0, 120, 1)).toBe(true);
-    expect(molettePourLaPage(0, 120, 1.0005)).toBe(true);
-    // The map at its nearest and the wheel goes up: the page scrolls back up.
-    expect(molettePourLaPage(0, -120, ZOOM_MAX)).toBe(true);
-    expect(molettePourLaPage(0, -120, ZOOM_MAX - 0.0005)).toBe(true);
-    // A horizontal turn, or none: never the map's.
-    expect(molettePourLaPage(240, 40, 3)).toBe(true);
-    expect(molettePourLaPage(-240, -40, 3)).toBe(true);
-    expect(molettePourLaPage(0, 0, 3)).toBe(true);
-  });
-
-  it("zooms the map when it can: up from the whole map, either way in between", () => {
-    expect(molettePourLaPage(0, -120, 1)).toBe(false);
-    expect(molettePourLaPage(0, 120, 2)).toBe(false);
-    expect(molettePourLaPage(0, -120, 2)).toBe(false);
-    expect(molettePourLaPage(0, 120, ZOOM_MAX)).toBe(false);
-    expect(molettePourLaPage(10, 120, 2)).toBe(false);
-  });
-});
 
 describe("the batches that read the département files", () => {
   const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms));

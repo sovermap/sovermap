@@ -2,11 +2,12 @@
 
 // The territories' map that descends. The map itself is
 // an SVG that the server writes (FondDeCarte.tsx: it is there, coloured, without a script, each département in its own colour
-// from the view of France); here it is moved (drag), zoomed (wheel, two fingers, buttons, double click) by changing its `viewBox`,
+// from the view of France); here it is moved (drag), zoomed (buttons, two fingers) by changing its `viewBox`,
 // its territories are pointed at (a bubble with the figure) and chosen: a click or a tap CHOOSES (the territory is
 // outlined and its figures are in the panel) and never moves the map. Going down (région → départements → communes) is a
-// button of its own, named, and only then is the map framed. A click chooses the région while the map is at its starting scale and
-// the département under the pointer once it is zoomed. Metropolitan France and the overseas départements are medallions in the
+// button of its own, named, and only then is the map framed. A mouse points at the département and chooses it, at every scale; a
+// finger chooses the région while the map is at its starting scale and the département once it is zoomed. The wheel and the
+// double click are the page's: they never zoom the map. Metropolitan France and the overseas départements are medallions in the
 // frame (always clickable), not shapes of the plane: the first one brings the whole of the metropole back. The panel holds the
 // one list of the territories, the links, and is the keyboard's way into the map (the shapes are not tab stops: the list's
 // buttons do what a click on a shape does). On a phone, at the starting scale one finger scrolls the page and two move the map;
@@ -40,7 +41,6 @@ import {
   dansLePlan,
   entre,
   memeVue,
-  molettePourLaPage,
   type Plan,
   planEntier,
   validerVue,
@@ -75,7 +75,7 @@ const plan: Plan = PLAN_METROPOLE;
 const SVG_NS = "http://www.w3.org/2000/svg";
 /** The medallion of metropolitan France (the others are named by the code of their département). */
 const METROPOLE = "metropole";
-/** Past this zoom the map is no longer at its starting scale: a click chooses the département, not the région. */
+/** Past this zoom the map is no longer at its starting scale: a tap chooses the département, not the région. */
 const ZOOM_DEPART = 1.02;
 /** The list of a département's communes comes from the index, unless it is the page's own département (already in the page). */
 const listeVientDeLIndex = (c: Choix, depart: Depart, communesDuDepart: Props["communes"]): boolean =>
@@ -89,8 +89,6 @@ const parNom = (a: string, b: string) => COLLATEUR.compare(a, b);
 const DUREE_CADRAGE = 420;
 const MARGE_REGION = 0.1;
 const MARGE_DEPARTEMENT = 0.45;
-/** A mouse click waits this long for a second one: two make a double click, which zooms and chooses nothing. */
-const DELAI_DOUBLE_CLIC = 280;
 
 /** What the page keeps for its other language, checked: a region and a département that the map knows, and a view in bounds. */
 function validerEtat(
@@ -395,13 +393,13 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
 
     /** Whether the map is zoomed past its starting scale (the view as it is now, not the level of the choice). */
     const zoome = () => zoomDe(visee ?? vue, plan) > ZOOM_DEPART;
-    /** The territory a shape stands for now: its département once the map is zoomed, its région at the starting scale. */
-    const territoireDe = (forme: Element): { x: TerritoireCarte; codes: string[] } | null => {
+    /** The territory a shape stands for: its département for a mouse; for a finger, its région as long as the map is not zoomed. */
+    const territoireDe = (forme: Element, souris: boolean): { x: TerritoireCarte; codes: string[] } | null => {
       const code = forme instanceof SVGPathElement ? forme.dataset["dep"] : undefined;
       const dep = code === undefined ? undefined : depParCode.get(code);
       if (dep === undefined) return null;
       const seul = uniqueDep(dep.region);
-      if (zoome() || seul !== undefined) return { x: dep, codes: [dep.code] };
+      if (souris || zoome() || seul !== undefined) return { x: dep, codes: [dep.code] };
       const region = dep.region === null ? undefined : regionParCode.get(dep.region);
       if (region === undefined) return null;
       return {
@@ -484,14 +482,12 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       const c = contenuDe(v);
       return [(x - c.r.left - c.ox) / c.w, (y - c.r.top - c.oy) / c.h];
     };
-    const fraction = (e: { clientX: number; clientY: number }): [number, number] =>
-      fractionDans(vue, e.clientX, e.clientY);
-    /** What the pointer is over, shape of the map or medallion: the shape's territory, or null. */
+    /** What the mouse is over, shape of the map or medallion: the shape's territory, or null. */
     const sousLePointeur = (cible: EventTarget | null) => {
       if (!(cible instanceof Element)) return null;
       const medaillon = cible.closest<HTMLElement>(".carte-medaillon");
       const forme = medaillon !== null ? medaillon.querySelector("path[data-dep]") : cible;
-      return forme === null ? null : territoireDe(forme);
+      return forme === null ? null : territoireDe(forme, true);
     };
 
     /** Whether the pointer is over the medallion of metropolitan France. */
@@ -552,8 +548,7 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
         surligner(info.codes);
       }
       // What the panel is showing already, the bubble does not repeat over the map.
-      const c = choixRef.current;
-      if (info.x.code === (c.dep ?? c.region)) fermerBulle();
+      if (info.x.code === choixRef.current.dep) fermerBulle();
       else montrerBulle(texteDeLaBulle(info.x), e);
     };
     let dernierType = "mouse";
@@ -591,14 +586,15 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       }
     };
     /**
-     * What a click on a shape chooses: its département once the map is zoomed (again: back to the région), its région at the
-     * starting scale. A click chooses and outlines; it never moves the map and never goes down.
+     * What a click on a shape chooses: for a mouse, its département; for a finger, its département once the map is zoomed
+     * (again: back to the région), its région at the starting scale. A click chooses and outlines; it never moves the map and
+     * never goes down.
      */
-    const choisirForme = (dep: TerritoireCarte) => {
+    const choisirForme = (dep: TerritoireCarte, souris: boolean) => {
       const c = choixRef.current;
       const seul = uniqueDep(dep.region);
       let suivant: Choix;
-      if (seul !== undefined) suivant = { region: dep.region, dep: seul.code, ouvert: false };
+      if (souris || seul !== undefined) suivant = { region: dep.region, dep: dep.code, ouvert: false };
       else if (zoome())
         suivant =
           c.dep === dep.code
@@ -608,26 +604,20 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       if (dernierType === "mouse") fermerBulle();
       if (!memeChoix(suivant, c)) setChoix(suivant);
     };
-    let clicEnAttente = 0;
     // The tap's bubble is hidden by a timer of its own: the previous one is cancelled before a new tap sets another, so that a
     // second tap's bubble is never hidden early by the first tap's timer.
     let bulleEnAttente = 0;
     const surClic = (e: MouseEvent) => {
-      // The second click of a double click chooses nothing: the double click zooms.
+      // The second click of a double click has nothing left to choose.
       if (ignorerClic || e.detail > 1) return;
       const cible = e.target instanceof SVGPathElement ? e.target : null;
       const code = cible?.dataset["dep"];
       const dep = code === undefined ? undefined : depParCode.get(code);
       if (dep === undefined) return;
-      if (typeDuClic(e) === "mouse") {
-        window.clearTimeout(clicEnAttente);
-        clicEnAttente = window.setTimeout(() => choisirForme(dep), DELAI_DOUBLE_CLIC);
-        return;
-      }
-      choisirForme(dep);
+      choisirForme(dep, typeDuClic(e) === "mouse");
       // A tap shows the figure where it landed, for a moment, and goes nowhere.
       if (typeDuClic(e) === "touch") {
-        const info = cible === null ? null : territoireDe(cible);
+        const info = cible === null ? null : territoireDe(cible, false);
         if (info !== null) {
           // Under a finger, the name then its figures, on two short lines: the frame of a phone is narrow.
           montrerBulle(texteDeLaBulle(info.x).replace(": ", ":\n"), e as PointerEvent, info.codes);
@@ -637,7 +627,7 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       }
     };
     /**
-     * A medallion is a choice at once (nothing to wait for: it does not zoom). The one of metropolitan France brings the whole
+     * A medallion is a choice too. The one of metropolitan France brings the whole
      * of the metropole back, at the starting scale, and chooses France, whatever the map was showing.
      */
     const surMedaillon = (e: MouseEvent) => {
@@ -653,33 +643,12 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       }
       const dep = depParCode.get(m?.dataset["medaillon"] ?? "");
       if (dep === undefined) return;
-      choisirForme(dep);
+      choisirForme(dep, typeDuClic(e) === "mouse");
       if (typeDuClic(e) === "touch") {
         montrerBulle(texteDeLaBulle(dep), e as PointerEvent);
         window.clearTimeout(bulleEnAttente);
         bulleEnAttente = window.setTimeout(cacherBulle, 2600);
       }
-    };
-    const surDoubleClic = (e: MouseEvent) => {
-      // A double tap zooms nothing: its first tap is already a choice.
-      if (dernierType !== "mouse") return;
-      window.clearTimeout(clicEnAttente);
-      const [fx, fy] = fraction(e);
-      const [px, py] = dansLePlan(vue, plan, fx, fy);
-      aller(zoomerAutour(vue, 2.2, px, py, plan));
-    };
-    const surMolette = (e: WheelEvent) => {
-      // A pinch on a trackpad (ctrl + wheel) zooms the page, as over the globe; a turn that cannot zoom the map further,
-      // or that is not vertical, is the page's: the map never traps its scroll.
-      if (e.ctrlKey) return;
-      const k = e.deltaMode === 1 ? 16 : 1;
-      const [dx, dy] = [e.deltaX * k, e.deltaY * k];
-      if (molettePourLaPage(dx, dy, zoomDe(vue, plan))) return;
-      e.preventDefault();
-      reprendre();
-      const [fx, fy] = fraction(e);
-      const [px, py] = dansLePlan(vue, plan, fx, fy);
-      ecrire(zoomerAutour(vue, Math.exp(-dy * 0.0018), px, py, plan));
     };
     // Two fingers on the map are the map's (zoom and move), one finger is the page's scroll: the browser must not take
     // the two-finger gesture for a scroll (it would cancel the pointers and end the pinch).
@@ -695,8 +664,6 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
     svg.addEventListener("pointercancel", surPointeurHaut);
     svg.addEventListener("pointerleave", surSortie);
     svg.addEventListener("click", surClic);
-    svg.addEventListener("dblclick", surDoubleClic);
-    svg.addEventListener("wheel", surMolette, { passive: false });
     svg.addEventListener("touchstart", surDeuxDoigts, { passive: false });
     svg.addEventListener("touchmove", surDeuxDoigts, { passive: false });
     zoneMedaillons?.addEventListener("pointermove", surPointeurBouge as EventListener);
@@ -725,14 +692,11 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       svg.removeEventListener("pointercancel", surPointeurHaut);
       svg.removeEventListener("pointerleave", surSortie);
       svg.removeEventListener("click", surClic);
-      svg.removeEventListener("dblclick", surDoubleClic);
-      svg.removeEventListener("wheel", surMolette);
       svg.removeEventListener("touchstart", surDeuxDoigts);
       svg.removeEventListener("touchmove", surDeuxDoigts);
       zoneMedaillons?.removeEventListener("pointermove", surPointeurBouge as EventListener);
       zoneMedaillons?.removeEventListener("pointerleave", surSortie as EventListener);
       zoneMedaillons?.removeEventListener("click", surMedaillon as EventListener);
-      window.clearTimeout(clicEnAttente);
       window.clearTimeout(bulleEnAttente);
       arreter();
       api.current = null;

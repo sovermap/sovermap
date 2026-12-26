@@ -112,8 +112,8 @@ for (const langue of ["fr", "en"] as const) {
     await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText(t.carte.regions);
     const largeurFrance = await largeurDeVue(page);
 
-    // A click on a shape CHOOSES its région: it is outlined and its figures are in the panel, and the map does not move.
-    await page.locator("#t-35").click();
+    // A choice in the list outlines the région, its figures are in the panel, and the map does not move.
+    await bouton(page, /^Bretagne/).click();
     await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Bretagne");
     await expect(panneau(page).getByRole("status")).toHaveText(dit(langue, "Bretagne", 25, 24));
     await expect(carte(page)).toHaveAttribute("data-zoom", "non");
@@ -379,7 +379,7 @@ for (const largeur of [360, 412, 1366, 1920]) {
   });
 }
 
-test("carte : les boutons + et − zooment, la molette aussi à l'ordinateur", async ({ page }, testInfo) => {
+test("carte : les boutons + et − zooment", async ({ page }) => {
   await page.goto("/territoires");
   await pret(page);
   const large = await largeurDeVue(page);
@@ -388,14 +388,6 @@ test("carte : les boutons + et − zooment, la molette aussi à l'ordinateur", a
   await expect(carte(page)).toHaveAttribute("data-zoom", "oui");
   await page.getByRole("button", { name: fr.carteTerritoires.carte.dezoomer, exact: true }).click();
   await expect.poll(() => largeurDeVue(page)).toBeCloseTo(large, 0);
-  if (testInfo.project.name === "desktop") {
-    // The buttons are under the map: the page has scrolled to them; the map comes back in view first.
-    await svg(page).scrollIntoViewIfNeeded();
-    const boite = await svg(page).boundingBox();
-    await page.mouse.move((boite?.x ?? 0) + (boite?.width ?? 0) / 2, (boite?.y ?? 0) + (boite?.height ?? 0) / 2);
-    await page.mouse.wheel(0, -400);
-    await expect.poll(() => largeurDeVue(page)).toBeLessThan(large * 0.9);
-  }
 });
 
 test("carte : l'index des communes se charge une fois, entier, au calme, et la recherche d'une commune centre la carte", async ({
@@ -625,69 +617,53 @@ test("carte : une commune d'une collectivité que la carte ne dessine pas s'ouvr
   await expect(page).toHaveURL(/\/communes\/97701-gustavia$/);
 });
 
-test("carte : un double clic zoome et ne choisit rien, un clic simple choisit", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "le double clic est un geste de souris");
+test("carte : à la souris, un clic choisit aussitôt le département, un double clic ne zoome pas", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "la souris est un geste de l'ordinateur");
   await page.goto("/territoires");
   await pret(page);
   const large = await largeurDeVue(page);
-  await page.locator("#t-35").dblclick();
-  await expect.poll(() => largeurDeVue(page)).toBeLessThan(large * 0.7);
-  await expect(carte(page)).toHaveAttribute("data-zoom", "oui");
-  // Neither click of the double click chose a territory, even after the wait that tells a double click from a click.
+  const titre = panneau(page).getByRole("heading", { level: 3 });
+  // At once: the panel has changed by the time the click has been handled, with no wait for a second click.
+  const dit = await page.locator("#t-35").evaluate(async (forme) => {
+    forme.dispatchEvent(new PointerEvent("click", { bubbles: true, detail: 1, pointerType: "mouse" }));
+    await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
+    return document.querySelector(".carte-panneau h3")?.textContent;
+  });
+  expect(dit).toBe("Ille-et-Vilaine");
+  await page.locator("#t-56").dblclick();
+  await expect(titre).toHaveText("Morbihan");
   await page.waitForTimeout(700);
-  await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText(fr.carteTerritoires.carte.regions);
-  // Inside a région, a double click on a département does not choose it, nor drop it.
-  await page.getByRole("button", { name: fr.carteTerritoires.carte.recentrer }).click();
-  await page.locator("#t-35").click();
-  await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Bretagne");
-  await page.locator("#t-35").dblclick();
-  await page.waitForTimeout(700);
-  await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Bretagne");
-  // Down to the départements, a single click chooses one.
-  await bouton(page, fr.carteTerritoires.carte.descendre.departements("2")).click();
-  await vueImmobile(page);
-  await page.locator("#t-35").click();
-  await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Ille-et-Vilaine");
+  expect(await largeurDeVue(page)).toBeCloseTo(large, 0);
+  await expect(carte(page)).toHaveAttribute("data-zoom", "non");
+  await expect(titre).toHaveText("Morbihan");
 });
 
-test("carte : la molette ne retient jamais le défilement de la page", async ({ page }, testInfo) => {
+test("carte : la molette fait défiler la page et ne zoome jamais, à toute échelle", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "la molette est un geste d'ordinateur");
   await page.goto("/territoires");
   await pret(page);
   const defilement = () => page.evaluate(() => window.scrollY);
-  const sur = async () => {
-    // The pointer over the middle of the map, which is in view.
+  const essayer = async () => {
     await svg(page).scrollIntoViewIfNeeded();
     const b = await svg(page).boundingBox();
     await page.mouse.move((b?.x ?? 0) + (b?.width ?? 0) / 2, (b?.y ?? 0) + (b?.height ?? 0) / 2);
+    const large = await vueImmobile(page);
+    const depart = await defilement();
+    await page.mouse.wheel(0, 200);
+    await expect.poll(defilement).toBeGreaterThan(depart);
+    await page.waitForTimeout(300);
+    const bas = await defilement();
+    await page.mouse.wheel(0, -120);
+    await expect.poll(defilement).toBeLessThan(bas);
+    await page.waitForTimeout(300);
+    expect(await largeurDeVue(page)).toBeCloseTo(large, 0);
   };
-  await sur();
-  const large = await largeurDeVue(page);
-  // The whole map in view and the wheel going down: the page scrolls, the map stays as it is.
-  const avant = await defilement();
-  await page.mouse.wheel(0, 300);
-  await expect.poll(defilement).toBeGreaterThan(avant);
-  expect(await largeurDeVue(page)).toBeCloseTo(large, 0);
-  // A horizontal turn is not the map's.
-  await sur();
-  await page.mouse.wheel(300, 20);
-  await page.waitForTimeout(150);
-  expect(await largeurDeVue(page)).toBeCloseTo(large, 0);
-  // The wheel going up zooms the map...
-  await sur();
-  await page.mouse.wheel(0, -400);
-  await expect.poll(() => largeurDeVue(page)).toBeLessThan(large * 0.9);
-  // ... until it is at its nearest: then the wheel going up is the page's again.
-  const zoom = page.getByRole("button", { name: fr.carteTerritoires.carte.zoomer, exact: true });
-  for (let i = 0; i < 9; i += 1) {
-    await zoom.click();
-    await page.waitForTimeout(450);
-  }
-  await expect.poll(() => largeurDeVue(page)).toBeLessThanOrEqual(large / 59);
-  await sur();
-  const bas = await defilement();
-  await page.mouse.wheel(0, -300);
-  await expect.poll(defilement).toBeLessThan(bas);
+  await essayer();
+  await page.getByRole("button", { name: fr.carteTerritoires.carte.zoomer, exact: true }).click();
+  await expect(carte(page)).toHaveAttribute("data-zoom", "oui");
+  await essayer();
 });
 
 test("carte : au téléphone, un doigt fait défiler la page à l'échelle de départ et déplace la carte une fois zoomée, deux doigts zooment", async ({
@@ -904,48 +880,41 @@ test("carte : la page d'un département a déjà la liste de ses communes : rien
 
 // ---- The level of a click follows the zoom; the first medallion is metropolitan France; six on one line.
 
-test("carte : un clic choisit la région à l'échelle de départ, le département une fois zoomée, et le survol dit le même niveau", async ({
+test("carte : à la souris, le survol et le clic disent le département, à toute échelle ; les régions sont dans la liste", async ({
   page,
 }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "le survol et le double clic sont des gestes de souris");
+  test.skip(testInfo.project.name !== "desktop", "le survol est un geste de souris");
   await page.goto("/territoires");
   await pret(page);
   const titre = panneau(page).getByRole("heading", { level: 3 });
   const bulle = page.locator(".carte-bulle");
   const large = await largeurDeVue(page);
-  // At the starting scale: the bubble and the click are the région's.
-  await page.locator("#t-35").hover();
-  await expect(bulle).toHaveText(bulleDe("Bretagne", 25, 24));
-  await page.locator("#t-35").click();
-  await expect(titre).toHaveText("Bretagne");
-  // Chosen, its figures are in the panel: the bubble leaves the map, and does not come back over the same région.
-  await expect(bulle).toBeHidden();
-  await page.locator("#t-56").hover();
-  await expect(bulle).toBeHidden();
-  // Zoomed (a double click zooms and chooses nothing): the bubble and the click are the département's.
-  await page.locator("#t-35").dblclick();
-  await expect.poll(() => largeurDeVue(page)).toBeLessThan(large * 0.7);
-  await vueImmobile(page);
-  await expect(carte(page)).toHaveAttribute("data-zoom", "oui");
   await page.locator("#t-35").hover();
   await expect(bulle).toHaveText(bulleDe("Ille-et-Vilaine", 24, 25));
   await page.locator("#t-35").click();
   await expect(titre).toHaveText("Ille-et-Vilaine");
+  // Chosen, its figures are in the panel: the bubble leaves the map. Another département still says its own.
+  await expect(bulle).toBeHidden();
+  await page.locator("#t-56").hover();
+  await expect(bulle).toContainText("Morbihan");
   const miettes = fil(page);
-  await expect(miettes).toContainText(fr.carteTerritoires.carte.racine);
-  await expect(miettes).toContainText("Bretagne");
-  await expect(miettes).toContainText("Ille-et-Vilaine");
   expect((await miettes.innerText()).replace(/\s+/g, " ")).toMatch(/France\s*›\s*Bretagne\s*›\s*Ille-et-Vilaine/);
-  // Back to the starting scale: the choice is kept, and the next click is the région's again.
-  const moins = page.getByRole("button", { name: fr.carteTerritoires.carte.dezoomer, exact: true });
-  await moins.click();
-  await vueImmobile(page);
-  await moins.click();
-  await expect.poll(() => largeurDeVue(page)).toBeCloseTo(large, 0);
-  await expect(carte(page)).toHaveAttribute("data-zoom", "non");
-  await expect(titre).toHaveText("Ille-et-Vilaine");
-  await page.locator("#t-56").click();
+  // The région, by the thread, then by the list of the régions.
+  await miettes.getByRole("button", { name: "Bretagne" }).click();
   await expect(titre).toHaveText("Bretagne");
+  await fil(page).getByRole("button", { name: fr.carteTerritoires.carte.racine }).click();
+  await expect(titre).toHaveText(fr.carteTerritoires.carte.regions);
+  await bouton(page, /^Bretagne/).click();
+  await expect(titre).toHaveText("Bretagne");
+  // Zoomed, the same: a second click on the same département keeps it.
+  await fil(page).getByRole("button", { name: fr.carteTerritoires.carte.racine }).click();
+  await page.getByRole("button", { name: fr.carteTerritoires.carte.zoomer, exact: true }).click();
+  await expect.poll(() => largeurDeVue(page)).toBeLessThan(large * 0.7);
+  await vueImmobile(page);
+  await page.locator("#t-21").click();
+  const nom = await titre.textContent();
+  await page.locator("#t-21").click();
+  await expect(titre).toHaveText(nom ?? "");
 });
 
 test("carte : la bulle tient sur une ligne sous la souris ; sous un doigt, elle ne couvre pas la région choisie", async ({
@@ -959,7 +928,7 @@ test("carte : la bulle tient sur une ligne sous la souris ; sous un doigt, elle 
   const interligne = () => bulle.evaluate((b) => b.clientHeight / parseFloat(getComputedStyle(b).lineHeight));
   if (!telephone(testInfo)) {
     await page.locator("#t-35").hover();
-    await expect(bulle).toHaveText(bulleDe("Bretagne", 25, 24));
+    await expect(bulle).toHaveText(bulleDe("Ille-et-Vilaine", 24, 25));
     // One line and its two half-line margins.
     expect(await interligne()).toBeLessThan(2);
     return;

@@ -154,7 +154,7 @@ export const CARTE_LIRE_FR = {
   // The threshold is the one of the legend and of the hatching (`SEUIL_PEU_DE_DOMAINES`): given by the page, never written twice.
   hachures: (seuil: string) =>
     `Un territoire hachuré a moins de ${seuil}${NBSP}sites${NBSP}: sa part n’est pas donnée.`,
-  usage: `Choisissez un territoire sur la carte, ou au clavier dans la liste à côté. Ses chiffres s’affichent et la carte ne bouge pas. Un clic choisit la région, ou le département une fois la carte zoomée. Un bouton mène aux départements, puis aux communes. Au téléphone, deux doigts zooment la carte. Un doigt la déplace ensuite, et «${NBSP}Recentrer${NBSP}» la remet à sa place.`,
+  usage: `Choisissez un territoire sur la carte, ou au clavier dans la liste à côté. Ses chiffres s’affichent et la carte ne bouge pas. À la souris, un clic choisit le département${NBSP}; les régions sont dans la liste. Les boutons + et − zooment la carte, et on la déplace en la faisant glisser. Au téléphone, un appui choisit la région, ou le département une fois la carte zoomée. Deux doigts la zooment, un doigt la déplace ensuite. «${NBSP}Recentrer${NBSP}» la remet à sa place. Un bouton mène aux départements d’une région, puis aux communes.`,
 };
 
 export const CARTE_LIRE_EN: Dictionnaire["carteLire"] = {
@@ -163,7 +163,7 @@ export const CARTE_LIRE_EN: Dictionnaire["carteLire"] = {
     "The colour gives the share of the territory’s sites whose reference headquarters is outside the European Union, confirmed or probable. The home page is stricter: it counts confirmed results only.",
   hachures: (seuil: string) => `A hatched territory has fewer than ${seuil} sites: its share is not given.`,
   usage:
-    "Choose a territory on the map, or with the keyboard in the list beside it. Its figures appear and the map does not move. A click chooses the region, or the département once the map is zoomed. A button leads to the départements, then to the communes. On a phone, two fingers zoom the map. One finger then moves it, and “Recentre” puts it back.",
+    "Choose a territory on the map, or with the keyboard in the list beside it. Its figures appear and the map does not move. With a mouse, a click chooses the département; the regions are in the list. The + and − buttons zoom the map, and dragging moves it. On a phone, a tap chooses the region, or the département once the map is zoomed. Two fingers zoom it, and one finger then moves it. “Recentre” puts it back. A button leads to the départements of a region, then to the communes.",
 };
 
 export const CARTE_LIRE: Readonly<Record<Langue, Dictionnaire["carteLire"]>> = { fr: CARTE_LIRE_FR, en: CARTE_LIRE_EN };
