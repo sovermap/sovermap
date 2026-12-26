@@ -460,8 +460,11 @@ export function suppressionRefusee(deploiement, projectId) {
   return null;
 }
 
-/** How many of the newest successful production deployments are kept: the current one and the two before it. */
-export const PRODUCTIONS_GARDEES = 3;
+/**
+ * How many of the newest successful production deployments are kept: the current one and the one before it, the only one
+ * that the Hobby plan goes back to.
+ */
+export const PRODUCTIONS_GARDEES = 2;
 
 /**
  * The ids of the production deployments to keep, from Vercel's list (GET /v6/deployments, target production): the
@@ -490,7 +493,7 @@ export function productionsGardees(liste, combien = PRODUCTIONS_GARDEES) {
 /**
  * Why an OLD production deployment (GET /v13/deployments/<id>) may not be deleted, or null: unread, another project,
  * not a production, one of those to keep, or carrying an address NOW (the aliases read from
- * /v2/deployments/<id>/aliases). The rule: never the current production, the two before it, nor
+ * /v2/deployments/<id>/aliases). The rule: never the current production, the one before it, nor
  * a deployment that still carries an address. The `alias` field of the record is NOT used: it keeps the addresses a
  * deployment once got (the production's own, moved on to every newer deployment since), so it would refuse them all.
  * @param {unknown} deploiement
