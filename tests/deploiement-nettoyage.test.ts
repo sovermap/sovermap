@@ -1,5 +1,6 @@
 // The cleaning of old deployments after a deployment (scripts/deploiement/nettoyer.mjs): which ones are kept, which
 // ones are examined for deletion, and when nothing at all is deleted.
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   AGE_APERCU_MS,
@@ -36,25 +37,25 @@ describe("the plan of the cleaning", () => {
     ],
   };
 
-  it("keeps the current production and the two before it, and examines every other finished deployment", () => {
+  it("keeps the current production and the one before it, and examines every other finished deployment", () => {
     const plan = planDeNettoyage(liste, "dpl_p5", LOIN);
-    expect(plan?.gardees).toEqual(["dpl_p5", "dpl_p4", "dpl_p3"]);
+    expect(plan?.gardees).toEqual(["dpl_p5", "dpl_p4"]);
     // The oldest first.
-    expect(plan?.candidats).toEqual(["dpl_p1", "dpl_p2", "dpl_prev", "dpl_ann", "dpl_err"]);
+    expect(plan?.candidats).toEqual(["dpl_p1", "dpl_p2", "dpl_p3", "dpl_prev", "dpl_ann", "dpl_err"]);
     // The one being built or queued is never a candidate; a deleted one is not counted.
     expect(plan?.enCours).toBe(2);
   });
 
-  it("keeps one production fewer before a deployment: the current one and the one before it", () => {
-    const plan = planDeNettoyage(liste, "dpl_p5", LOIN, 2);
-    expect(plan?.gardees).toEqual(["dpl_p5", "dpl_p4"]);
-    expect(plan?.candidats).toContain("dpl_p3");
-    expect(plan?.candidats).not.toContain("dpl_p4");
+  it("keeps the good production before a bad one, before the next deployment as after it", () => {
+    // dpl_p5 is in place and found bad: dpl_p4 is the way back, until a newer production is ready.
+    expect(planDeNettoyage(liste, "dpl_p5", LOIN)?.candidats).not.toContain("dpl_p4");
+    // No other rule exists: the tool knows no option that keeps fewer.
+    expect(readFileSync("scripts/deploiement/nettoyer.mjs", "utf8")).not.toContain("--avant");
   });
 
   it("keeps the production that the project names now even when it is not among the newest", () => {
     const plan = planDeNettoyage(liste, "dpl_p1", LOIN);
-    expect(plan?.gardees).toEqual(["dpl_p5", "dpl_p4", "dpl_p3", "dpl_p1"]);
+    expect(plan?.gardees).toEqual(["dpl_p5", "dpl_p4", "dpl_p1"]);
     expect(plan?.candidats).not.toContain("dpl_p1");
   });
 
@@ -74,7 +75,7 @@ describe("the plan of the cleaning", () => {
     };
     const plan = planDeNettoyage(frais, "dpl_p3", maintenant);
     expect(plan?.candidats).toEqual(
-      ["dpl_apercu_vieux", "dpl_prod_erreur_fraiche", "dpl_vieux"].sort((a, b) => {
+      ["dpl_apercu_vieux", "dpl_prod_erreur_fraiche", "dpl_vieux", "dpl_p1"].sort((a, b) => {
         const date = (id: string) => frais.deployments.find((d) => d.uid === id)?.created ?? 0;
         return date(a) - date(b);
       }),

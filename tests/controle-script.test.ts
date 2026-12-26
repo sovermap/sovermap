@@ -563,7 +563,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(illisible.sortie).toContain("alerte=false");
   });
 
-  it("« quotidien » deletes CodeQL's old databases over half of the Actions cache, and opens no issue if that is enough", () => {
+  it("« quotidien » deletes every day CodeQL's old databases and the old days of the collection, and opens no issue if that is enough", () => {
     const base = (id: number, jour: number) => ({
       id,
       key: `codeql-overlay-base-database-2-javascript-${id}`,
@@ -584,9 +584,16 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(
       String(reste.appels.find((a) => a.methode === "POST" && a.chemin.endsWith("/issues"))?.corps?.["body"]),
     ).toContain("dépassé la moitié");
-    // Under half: nothing is even listed.
-    const calme = lancer("quotidien", { workflows: ACTIFS, cache: 4_400_000_000, caches });
-    expect(calme.appels.filter((a) => a.chemin.includes("actions/caches"))).toEqual([]);
+    // Under half too, with the days of the collection long past; the two latest of a kind stay.
+    const veille = (id: number, jour: string) => ({
+      ...base(id, 24),
+      key: `collecte-veille-${jour}-1`,
+      ref: "refs/heads/main",
+    });
+    const jours = [veille(21, "2020-01-01"), veille(22, "2020-01-02"), veille(23, "2020-01-03")];
+    const calme = lancer("quotidien", { workflows: ACTIFS, cache: 4_400_000_000, caches: [...caches, ...jours] });
+    expect(supprimes(calme)).toEqual(["13", "11", "21"]);
+    expect(calme.appels.filter((a) => a.methode === "POST")).toEqual([]);
   });
 
   it("« quotidien » puts a line in an issue over half of a quota and over 70 %, and never writes an e-mail (docs/quotas.md)", () => {

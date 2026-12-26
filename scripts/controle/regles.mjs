@@ -350,15 +350,15 @@ export const SEUIL_ALERTE = 0.7;
 export const LIMITE_DEPOT_OCTETS = 1_000_000_000;
 
 /**
- * The only caches the robot deletes by itself: those that setup-node makes for npm's packages (key « node-cache- »),
- * rebuilt by the next run that installs them. Never the collection's markers and halves (« collecte- »), nor the
- * resolver's image (« knot-resolver- »): a deleted marker would make a day start again.
+ * The only caches the robot deletes to make room over 70 %: those that setup-node makes for npm's packages (key
+ * « node-cache- »), rebuilt by the next run that installs them. Never the collection's recent markers and halves
+ * (« collecte- »), nor the resolver's image (« knot-resolver- »): a deleted marker would make a day start again.
  */
 export const CACHES_JETABLES = ["node-cache-"];
 
 /**
  * CodeQL keeps one database of the code (100 to 140 MB) for each merge on main, and reads only the latest ones: five
- * merges in a day are half a gigabyte. The daily check deletes the older ones as soon as the cache is over half.
+ * merges in a day are half a gigabyte. The daily check deletes the older ones.
  */
 export const BASES_CODEQL = "codeql-overlay-base-database-";
 export const BASES_CODEQL_GARDEES = 2;
@@ -380,6 +380,47 @@ export function basesCodeqlASupprimer(caches) {
     .sort((x, y) => Date.parse(y.created_at) - Date.parse(x.created_at) || y.id - x.id)
     .slice(BASES_CODEQL_GARDEES)
     .map((c) => ({ id: c.id, octets: c.size_in_bytes }));
+}
+
+/**
+ * What the collection leaves in the cache each day (its halves, its marks, its previous day, its second opinion), by the
+ * day written in the key. A start reads only its own day and the latest day before it: the older ones serve nothing.
+ */
+const CACHE_DE_COLLECTE =
+  /^collecte-(veille|commencee|tranche-1-complete|tranche-1|tranche-2|second-avis)-(\d{4}-\d{2}-\d{2})-/;
+export const CACHES_DE_COLLECTE_JOURS = 3;
+/** A trial's caches stay longer: the planned merge may run a failed trial again days later, and it reads its own day. */
+export const CACHES_D_ESSAI_JOURS = 7;
+
+/**
+ * The caches of the collection to delete: the days more than CACHES_DE_COLLECTE_JOURS before `maintenant` (ms),
+ * CACHES_D_ESSAI_JOURS for a trial's, except the two latest days of each kind on main, whatever their age: after a long
+ * stop, the collection still finds its previous day.
+ * @returns {{ id: number, octets: number }[]}
+ */
+export function cachesDeCollecteASupprimer(caches, maintenant) {
+  const limite = (jours) => new Date(maintenant - jours * 86_400_000).toISOString().slice(0, 10);
+  const lus = caches.flatMap((c) => {
+    const [, genre, jour] = CACHE_DE_COLLECTE.exec(String(c?.key)) ?? [];
+    if (jour === undefined || !Number.isInteger(c.id) || typeof c.size_in_bytes !== "number") return [];
+    // A trial's caches (a pull request) are read by no other run: they never count among the latest days.
+    return [{ id: c.id, octets: c.size_in_bytes, genre, jour, principale: c.ref === "refs/heads/main" }];
+  });
+  const gardes = new Set(
+    [...new Set(lus.map((c) => c.genre))].flatMap((genre) =>
+      [...new Set(lus.filter((c) => c.genre === genre && c.principale).map((c) => c.jour))]
+        .sort()
+        .slice(-2)
+        .map((jour) => `${genre} ${jour}`),
+    ),
+  );
+  return lus
+    .filter((c) =>
+      c.principale
+        ? c.jour < limite(CACHES_DE_COLLECTE_JOURS) && !gardes.has(`${c.genre} ${c.jour}`)
+        : c.jour < limite(CACHES_D_ESSAI_JOURS),
+    )
+    .map(({ id, octets }) => ({ id, octets }));
 }
 
 /**
