@@ -462,7 +462,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "As of 17 December 2026, ANSSI’s catalogue listed 32 qualified services from 15 providers (catalogue of qualified products and services, § 3.3.1). Its Director General says that SecNumCloud guarantees that the cloud operator protects the data against third parties. The qualification does not guarantee its protection against that operator itself (report 3054, 2026).",
+            "In June 2026, 17 offerings from 10 operators held the qualification, according to ANSSI. Its Director General says that SecNumCloud guarantees that the cloud operator protects the data against third parties. The qualification does not guarantee its protection against that operator itself (report 3054, 2026).",
           ],
         },
       ],

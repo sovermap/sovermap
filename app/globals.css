@@ -3575,7 +3575,7 @@
   overflow: hidden;
   -webkit-mask-image: linear-gradient(#000 76%, transparent);
   mask-image: linear-gradient(#000 76%, transparent);
-  /* A double click zooms the globe: it never selects the words of a name. */
+  /* A drag or a double click on the globe never selects the words of a name. */
   -webkit-user-select: none;
   user-select: none;
 }

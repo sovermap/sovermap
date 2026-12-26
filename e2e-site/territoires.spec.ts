@@ -744,7 +744,7 @@ test("carte : au téléphone, un doigt fait défiler la page à l'échelle de d�
   expect(y).toBeGreaterThanOrEqual(y0 - 0.5);
   expect(x + w).toBeLessThanOrEqual(x0 + w0 + 0.5);
   expect(y + (w * h) / w0).toBeLessThanOrEqual(y0 + h + 0.5);
-  // A short touch on the zoomed map chooses the département under the finger (a drag did not choose anything).
+  // A drag did not choose anything.
   await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText(fr.carteTerritoires.carte.regions);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
 });
@@ -878,6 +878,17 @@ test("carte : la page d'un département a déjà la liste de ses communes : rien
   await expect(page.getByText(t.chargement)).toHaveCount(0);
 });
 
+test("carte : à la souris, cliquer le département déjà ouvert garde la liste de ses communes", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "la souris est un geste de l'ordinateur");
+  await page.goto("/departements/35-ille-et-vilaine");
+  await pret(page);
+  await page.locator("#t-35").click();
+  await page.waitForTimeout(300);
+  await expect(panneau(page).locator(".carte-communes li")).toHaveCount(23);
+});
+
 // ---- The level of a click follows the zoom; the first medallion is metropolitan France; six on one line.
 
 test("carte : à la souris, le survol et le clic disent le département, à toute échelle ; les régions sont dans la liste", async ({
@@ -935,6 +946,7 @@ test("carte : la bulle tient sur une ligne sous la souris ; sous un doigt, elle 
   }
   await page.locator("#t-35").tap();
   await expect(bulle).toContainText("Bretagne");
+  await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Bretagne");
   // The bubble is placed in the frame after the tap.
   await page.evaluate(() => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f))));
   const [b, region, cadre] = await Promise.all([
@@ -950,6 +962,24 @@ test("carte : la bulle tient sur une ligne sous la souris ; sous un doigt, elle 
   expect(b!.x).toBeGreaterThanOrEqual(cadre!.x - 1);
   expect(b!.x + b!.width).toBeLessThanOrEqual(cadre!.x + cadre!.width + 1);
   expect(await interligne()).toBeLessThan(3);
+});
+
+test("carte : au doigt, un appui choisit la région à l'échelle de départ et le département une fois zoomée", async ({
+  page,
+  browserName,
+}, testInfo) => {
+  test.skip(!telephone(testInfo) || browserName === "firefox", "Playwright n'y envoie aucun toucher à la page");
+  await page.goto("/territoires");
+  await pret(page);
+  const large = await largeurDeVue(page);
+  const titre = panneau(page).getByRole("heading", { level: 3 });
+  await page.locator("#t-35").tap();
+  await expect(titre).toHaveText("Bretagne");
+  await page.getByRole("button", { name: fr.carteTerritoires.carte.zoomer, exact: true }).tap();
+  await expect.poll(() => largeurDeVue(page)).toBeLessThan(large * 0.7);
+  await vueImmobile(page);
+  await page.locator("#t-21").tap();
+  await expect(titre).toHaveText("Côte-d’Or");
 });
 
 test("carte : le médaillon France métropolitaine ramène la métropole entière et choisit la France, comme ceux de l'outre-mer", async ({

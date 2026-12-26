@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test, type TestInfo } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { projeter, REPOS, surSphere } from "../components/globe/vue";
+import { projeter, REPOS, surSphere, ZOOM_MAX } from "../components/globe/vue";
 import { en } from "../lib/i18n/en";
 import { fr } from "../lib/i18n/fr";
 import { codeLance, telephone } from "./appareil";
@@ -21,7 +21,7 @@ import {
 
 // The globe of the home page, door and indexing open, on the made-up published state of scripts/donnees-essai.ts, in both
 // languages, on a computer and a Pixel 7: the still image and the names are in the page before any script; a name is a real
-// link; a click on a country opens its page (a double click zooms, it never opens a page); the keyboard does what the
+// link; a click on a country opens its page at once (neither the wheel nor a double click zooms); the keyboard does what the
 // pointer does; the view is kept from one language to the other without writing anything in the browser; without WebGL
 // the still image stays, with its names; axe finds nothing on it.
 const LANGUES = [
@@ -700,8 +700,34 @@ test("globe : un clic sur un pays de la planète ouvre sa page aussitôt, un dou
   expect(await lireVue(page)).toEqual(avant);
   const p = await aLEcran(page, FRANCE.ly, FRANCE.lx);
   const sur = await surLaToile(page, p.x, p.y);
+  // At once: the globe asks for the page within the click itself, with no wait for a second one.
+  await page.evaluate(() => {
+    const w = window as unknown as { attente?: number };
+    let clic = 0;
+    addEventListener("click", () => (clic = performance.now()), { capture: true });
+    const suite = history.pushState.bind(history);
+    history.pushState = (...a: Parameters<History["pushState"]>) => {
+      w.attente ??= performance.now() - clic;
+      suite(...a);
+    };
+  });
   await page.mouse.click(sur.x, sur.y);
   await page.waitForURL("**/pays/france");
+  expect(await page.evaluate(() => (window as unknown as { attente?: number }).attente)).toBeLessThan(300);
+});
+
+test("globe : « + » s'arrête au zoom maximal, au bouton comme au clavier", async ({ page }) => {
+  await page.goto("/");
+  await attendreScene(page);
+  test.skip(!(await scenePrete(page)), SANS_3D);
+  for (let i = 0; i < 8; i += 1) await page.getByRole("button", { name: fr.globe.zoomPlus }).click();
+  await expect.poll(async () => (await lireVue(page))?.zoom ?? 1, { timeout: 10_000 }).toBe(ZOOM_MAX);
+  // Two more presses change nothing: it is the nearest zoom.
+  await page.locator(".scene").focus();
+  await page.keyboard.press("+");
+  await page.keyboard.press("+");
+  await page.waitForTimeout(400);
+  expect((await lireVue(page))?.zoom).toBe(ZOOM_MAX);
 });
 
 test("globe : glissée à la souris, la planète tourne ; à côté d'elle, rien ne tourne et le texte se sélectionne", async ({

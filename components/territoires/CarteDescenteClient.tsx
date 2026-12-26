@@ -594,7 +594,9 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
       const c = choixRef.current;
       const seul = uniqueDep(dep.region);
       let suivant: Choix;
-      if (souris || seul !== undefined) suivant = { region: dep.region, dep: dep.code, ouvert: false };
+      // Already chosen, it stays as it is: its list of communes, when open, is not closed.
+      if (souris || seul !== undefined)
+        suivant = { region: dep.region, dep: dep.code, ouvert: souris && c.dep === dep.code && c.ouvert };
       else if (zoome())
         suivant =
           c.dep === dep.code

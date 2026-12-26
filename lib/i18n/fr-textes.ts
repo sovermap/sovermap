@@ -447,7 +447,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Au 17 décembre 2026, le catalogue de l’ANSSI comptait 32 services qualifiés, de 15 fournisseurs (catalogue des produits et services qualifiés, § 3.3.1). Selon son directeur général, SecNumCloud garantit que l’opérateur de cloud protège les données contre des tiers. Cette qualification ne garantit pas leur protection contre l’opérateur lui-même (rapport n° 3054, 2026).",
+            "En juin 2026, 17 offres portées par 10 opérateurs avaient la qualification, d’après l’ANSSI. Selon son directeur général, SecNumCloud garantit que l’opérateur de cloud protège les données contre des tiers. Cette qualification ne garantit pas leur protection contre l’opérateur lui-même (rapport n° 3054, 2026).",
           ],
         },
       ],
