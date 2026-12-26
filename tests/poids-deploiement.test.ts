@@ -180,8 +180,9 @@ describe("the weight of a deployment", () => {
     expect(vercel.buildCommand).toBe("npm run build && node scripts/poids-deploiement.ts");
     expect(readFileSync("package.json", "utf8")).not.toContain("poids-deploiement");
     expect(POIDS_MAX / POIDS_ATTEINT).toBeCloseTo(1.1, 6);
-    // Three productions kept: a little over a gigabyte, of the ten that every project of the team shares.
-    expect(3 * POIDS_MAX).toBeLessThan(1_300_000_000);
+    // Three productions kept: a gigabyte and a half at most, half of one each, of the ten that every project of the team
+    // shares (docs/quotas.md).
+    expect(3 * POIDS_MAX).toBeLessThan(1_500_000_000);
   });
 });
 

@@ -21,12 +21,13 @@ export const CODE = "code";
 export const SEULES = "pages seules";
 
 /**
- * What a deployment weighed at Vercel when its pages were last made lighter (a preview of 23/12/2026, on the day's data),
- * and the most it may weigh before an issue says it: ten per cent more. The same build weighs 306.5 MB on a computer:
- * Vercel's adapter gives each prepared file its settings, and each route the list of all the prepared pages. Nothing is
- * ever held back for its weight, neither the day's publication nor an update of security.
+ * What the production of 26/12/2026 weighed at Vercel, the first with the pages of the companies newly known (145 more),
+ * and the most a deployment may weigh before an issue says it: ten per cent more. It weighed 371 MB on 23/12/2026, before
+ * them, and that build 306.5 MB on a computer: Vercel's adapter gives each prepared file its settings, and each route
+ * the list of all the prepared pages. Nothing is ever held back for its weight, neither the day's publication nor an
+ * update of security.
  */
-export const POIDS_ATTEINT = 371_100_000;
+export const POIDS_ATTEINT = 395_900_000;
 export const POIDS_MAX = Math.round(POIDS_ATTEINT * 1.1);
 
 /** A weight as this script writes it, or null for anything else. */
