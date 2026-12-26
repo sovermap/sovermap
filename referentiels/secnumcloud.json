@@ -183,7 +183,7 @@
         "siren": "801382300",
         "ville": "Marseille",
         "dateDecision": "2026-11-17",
-        "note": "La décision écrit le SIREN 801 382 300. Au répertoire Sirene, c'est celui de JT Holding, à Marseille, et non celui de Free Pro (439 099 656), la société du référentiel : aucun lien n'est fait.",
+        "note": "La décision écrit le SIREN 801 382 300. Au répertoire Sirene, c'est celui de JT Holding, à Marseille, sa présidente, et non celui de Free Pro (439 099 656), la société du référentiel : aucun lien n'est fait.",
         "luLe": "2026-12-26"
       }
     },
@@ -473,6 +473,6 @@
       "4358"
     ],
     "decisionsIntrouvables": [],
-    "nonLues": "Les décisions des autres fournisseurs (Cloud Solutions, Numspot, Oodrive pour deux services, Thales Cloud Sécurisé, Whaller) ne sont pas lues : aucune société du référentiel ne porte leur nom. Le catalogue nomme Thales Cloud Sécurisé, qui n'est pas la société Thales du référentiel ; sans sa décision, aucun lien n'est fait. Leur lien reste vide."
+    "nonLues": "Les titulaires des autres décisions (Cloud Solutions, Numspot, Oodrive pour deux services, Thales Cloud Sécurisé, Whaller) ne sont pas relevés : aucune société du référentiel ne porte leur nom. Le catalogue nomme Thales Cloud Sécurisé, qui n'est pas la société Thales du référentiel ; sans sa décision, aucun lien n'est fait. Leur lien reste vide."
   }
 }

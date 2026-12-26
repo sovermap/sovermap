@@ -268,7 +268,7 @@ Version du 18/11/2026. Toutes les sources ont été lues le **18/11/2026**. Ce q
 8. **Accessibilité** : la norme harmonisée en vigueur, et sa version par rapport à WCAG 2.2.
 9. **Jurisprudence** : la bonne foi en diffamation, la diffamation d'une société, le « maintien frauduleux ».
 10. **Proposition de loi sur les collectivités** : son issue après la séance du 10/12/2026 n'a pas été lue (la date n'était pas encore passée le 29/11/2026).
-11. **SecNumCloud, l'offre d'Outscale** : sa décision de qualification (n° 2118 du 30/11/2023, valable trois ans) finissait le 30/11/2026. Depuis le 01/12/2026, le site ne la compte plus (il ne retient que les qualifications en cours le jour des données) ; un renouvellement éventuel n'a pas été lu au catalogue de l'ANSSI, dont le dernier relevé est celui du 01/12/2026 (cyber.gouv.fr est fermé aux robots).
+11. **SecNumCloud, l'offre d'Outscale** : sa décision de qualification (n° 2118 du 30/11/2023, valable trois ans) finissait le 30/11/2026. Elle est renouvelée : décision n° 4310 du 24/11/2026, valable trois ans, lue le 26/12/2026 (`docs/sources.md`, fiche 40). Le point est clos.
 
 ## 5. Le droit en quatre points
 

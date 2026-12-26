@@ -499,7 +499,7 @@ Les maisons mères sont à confirmer par GLEIF et par un registre.
     - **maison mère** : Muona est son propre sommet, « probable » : la page de sa marque Guardis la dit indépendante, et la société est la seule à le dire ;
     - **réseaux** : les liens de l'AS20857 (Signet B.V.) et de l'AS206834 (Team Internet AG) passent à « confirmé » : chaque société écrit elle-même le nom que le registre inscrit, avec sa ville ;
     - **SecNumCloud** : le catalogue de l'ANSSI du 17/12/2026, 32 services de 15 fournisseurs. Seize sont liés à huit sociétés de la table par leur décision de qualification (fiche 40).
-    **Aucun site ne change d'hébergeur de ce fait.**
+    **Effet attendu** : une cinquantaine de domaines servis par Muona quittent « maison mère non trouvée » ; la première collecte qui emploie cette version le mesure. **Aucun site ne change d'hébergeur de ce fait.**
 
 ## 10. Ce que la méthode ne dit pas
 

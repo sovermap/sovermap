@@ -124,6 +124,8 @@ describe("the qualifications in force on a day", () => {
     expect(
       ["2026-01-09", "2026-01-10", "2029-01-10", "2029-01-11"].map((j) => servicesEnVigueur(exemple, j).length),
     ).toEqual([0, 1, 1, 0]);
+    expect(societesQualifiees(exemple, "2029-01-10")).toEqual(new Set(["exemple"]));
+    expect(societesQualifiees(exemple, "2029-01-11")).toEqual(new Set());
     expect(() => servicesEnVigueur(exemple, "30/11/2026")).toThrow();
   });
 });

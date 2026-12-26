@@ -414,7 +414,7 @@
           "producteur": "insee"
         }
       ],
-      "note": "Le décret n° 2026-1087 du 26/11/2026, publié au Journal officiel le 27/11/2026, est annoncé par la direction elle-même (https://www.numerique.gouv.fr/actualites/decret-ariane-autorite-ia-numerique-etat/, lu le 25/12/2026). Le nom gardé ici est celui du registre des réseaux, tant que le registre ne change pas. Dans les deux cas, c'est un service de l'État, en France."
+      "note": "Le décret n° 2026-1087 du 26/11/2026, publié au Journal officiel le 27/11/2026 (docs/sources.md, fiche 56), est annoncé par la direction elle-même (https://www.numerique.gouv.fr/actualites/decret-ariane-autorite-ia-numerique-etat/, lu le 25/12/2026). Le nom gardé ici est celui du registre des réseaux, tant que le registre ne change pas. Dans les deux cas, c'est un service de l'État, en France."
     },
     "mae": {
       "nom": "Ministère de l'Europe et des Affaires étrangères",
