@@ -922,10 +922,11 @@ test("carte : à la souris, le survol et le clic disent le département, à tout
   await page.getByRole("button", { name: fr.carteTerritoires.carte.zoomer, exact: true }).click();
   await expect.poll(() => largeurDeVue(page)).toBeLessThan(large * 0.7);
   await vueImmobile(page);
-  await page.locator("#t-21").click();
-  const nom = await titre.textContent();
-  await page.locator("#t-21").click();
-  await expect(titre).toHaveText(nom ?? "");
+  await page.locator("#t-35").click();
+  await expect(titre).toHaveText("Ille-et-Vilaine");
+  await page.locator("#t-35").click();
+  await page.waitForTimeout(300);
+  await expect(titre).toHaveText("Ille-et-Vilaine");
 });
 
 test("carte : la bulle tient sur une ligne sous la souris ; sous un doigt, elle ne couvre pas la région choisie", async ({
@@ -978,8 +979,8 @@ test("carte : au doigt, un appui choisit la région à l'échelle de départ et 
   await page.getByRole("button", { name: fr.carteTerritoires.carte.zoomer, exact: true }).tap();
   await expect.poll(() => largeurDeVue(page)).toBeLessThan(large * 0.7);
   await vueImmobile(page);
-  await page.locator("#t-21").tap();
-  await expect(titre).toHaveText("Côte-d’Or");
+  await page.locator("#t-35").tap();
+  await expect(titre).toHaveText("Ille-et-Vilaine");
 });
 
 test("carte : le médaillon France métropolitaine ramène la métropole entière et choisit la France, comme ceux de l'outre-mer", async ({
