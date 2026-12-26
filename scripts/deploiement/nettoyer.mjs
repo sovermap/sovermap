@@ -1,12 +1,12 @@
 // Deletes the old deployments of the project once a deployment has succeeded, so that the storage of the shared plan
-// stays small: the current production and the two before it are kept (the way back), and so is every deployment that
+// stays small: the current production and the one before it are kept (the way back), and so is every deployment that
 // carries an address now or is still being built, and every preview made in the last twelve hours (it is being checked
 // before a merge). Everything else (older productions, older previews, failed or cancelled ones) is deleted, one by
 // one, the oldest first, after Vercel itself has said that the project is sovermap and that the deployment is its.
 // It prints counts and short identifiers only: never an address, a team, a token.
 //   node scripts/deploiement/nettoyer.mjs [--essai] [--avant]
-// `--avant` is the cleaning made BEFORE a deployment: the current production and the one before it only are kept, so
-// that with the new one the project never holds more than three productions at once. `--essai` reads and plans,
+// `--avant` is the cleaning made BEFORE a deployment: the current production only is kept, so that
+// with the new one the project never holds more than two productions at once. `--essai` reads and plans,
 // deletes nothing. The token is read from JETON_VERCEL or VERCEL_TOKEN, the team and the
 // project from VERCEL_ORG_ID and VERCEL_PROJECT_ID, or from .vercel/project.json when run from the PC.
 import { readFileSync } from "node:fs";

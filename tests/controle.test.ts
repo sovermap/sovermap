@@ -8,6 +8,7 @@ import {
   BASES_CODEQL,
   basesCodeqlASupprimer,
   cachesAVider,
+  cachesDeCollecteASupprimer,
   CACHES_JETABLES,
   certificatAlerte,
   decisionEntretien,
@@ -460,6 +461,34 @@ describe("the security and size thresholds of the daily check", () => {
     ]);
     expect(basesCodeqlASupprimer(liste.slice(0, 2))).toEqual([]);
     expect(basesCodeqlASupprimer([null, { id: "x" }, {}] as never)).toEqual([]);
+  });
+
+  it("deletes the collection's caches of the days before the last three, never the two latest days of a kind", () => {
+    const MAINTENANT = Date.parse("2026-12-26T19:53:00Z");
+    const c = (id: number, key: string, ref = "refs/heads/main") => ({ id, key, ref, size_in_bytes: 1000 + id });
+    const liste = [
+      c(1, "collecte-veille-2026-12-26-11"),
+      c(2, "collecte-veille-2026-12-23-11"),
+      c(3, "collecte-veille-2026-12-22-11"),
+      c(4, "collecte-tranche-1-2026-12-22-11"),
+      c(5, "collecte-tranche-1-complete-2026-12-22-abc-11"),
+      c(6, "collecte-tranche-1-2026-12-26-11"),
+      c(7, "collecte-tranche-1-2026-12-25-11"),
+      c(8, "collecte-commencee-2026-12-20-moitie2-11"),
+      // The only two days of their kind: kept, however old.
+      c(9, "collecte-second-avis-2026-12-10-11"),
+      c(10, "collecte-second-avis-2026-12-09-11"),
+      // A trial's, never among the latest days.
+      c(11, "collecte-tranche-2-2026-12-21-11", "refs/pull/173/merge"),
+      c(12, "collecte-autre-2026-12-01-11"),
+      c(13, "node-cache-Linux-x64-npm-1"),
+    ];
+    expect(cachesDeCollecteASupprimer(liste, MAINTENANT)).toEqual([
+      { id: 3, octets: 1003 },
+      { id: 4, octets: 1004 },
+      { id: 11, octets: 1011 },
+    ]);
+    expect(cachesDeCollecteASupprimer([null, {}, { key: "collecte-veille-2026-12-01-1" }], MAINTENANT)).toEqual([]);
   });
 
   it("reads a quota's level: under half, over half, over 70 % (docs/quotas.md)", () => {

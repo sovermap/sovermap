@@ -327,7 +327,7 @@ jobs:
 
   # After each deployment that succeeded, the old ones go: the plan's storage (10 GB) counts every deployment kept, and a
   # deployment of the prepared pages weighs hundreds of megabytes. The current
-  # production and the two before it stay (the way back), and so does anything that carries an address or is still being
+  # production and the one before it stay (the way back), and so does anything that carries an address or is still being
   # built; the rest (older productions, previews, failed ones) is deleted, one by one, after Vercel itself has said that it
   # is this project's (scripts/deploiement/nettoyer.mjs). Plain Node.js and the project's own two scripts: no npm, no
   # package. A failed deletion is told in its log, never a reason to turn a deployment red: the next one tries again.

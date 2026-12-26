@@ -429,9 +429,10 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
         prod("dpl_prev", 700, "READY", null),
       ],
     };
-    // Only the successful productions count, the newest first: the current one and the two before it.
-    expect(PRODUCTIONS_GARDEES).toBe(3);
-    expect(productionsGardees(liste)).toEqual(["dpl_e5", "dpl_d4", "dpl_c3"]);
+    // Only the successful productions count, the newest first: the current one and the one before it.
+    expect(PRODUCTIONS_GARDEES).toBe(2);
+    expect(productionsGardees(liste)).toEqual(["dpl_e5", "dpl_d4"]);
+    expect(productionsGardees(liste, 3)).toEqual(["dpl_e5", "dpl_d4", "dpl_c3"]);
     expect(productionsGardees(null)).toBeNull();
     expect(productionsGardees({})).toBeNull();
     expect(productionsGardees({ deployments: [prod("dpl_x", 1, "ERROR")] })).toBeNull();
