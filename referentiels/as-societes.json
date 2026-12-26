@@ -5631,7 +5631,7 @@
           "producteur": "elle-meme"
         }
       ],
-      "note": "Lien « probable » : la société seule. Notre copie d'IPtoASN (20/11/2026) donne encore l'ancien titulaire, Xserver Inc., la société mère. Le registre des réseaux, relu le 23/12/2026 à titre de contrôle, a changé de titulaire depuis : c'est la filiale du groupe qui tient l'infrastructure, XServer Cloud, devenue XServer Networks le 28/09/2026."
+      "note": "Lien « probable » : la société seule. Notre copie d'IPtoASN (26/12/2026) donne encore l'ancien titulaire, Xserver Inc., la société mère. Le registre des réseaux, relu le 23/12/2026 à titre de contrôle, a changé de titulaire depuis : c'est la filiale du groupe qui tient l'infrastructure, XServer Cloud, devenue XServer Networks le 28/09/2026."
     },
     "133618": {
       "societe": "trellian-pty-limited",
@@ -6148,13 +6148,25 @@
       "titulaire_registre": "IBM",
       "sources": [
         {
+          "titre": "IPtoASN, copie du relevé du 26/12/2026 (fiche 18) : AS62597 « NSONE - IBM »",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-26",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "Page du réseau, par la société : « NSONE is the network behind IBM NS1 Connect »",
+          "url": "https://as62597.net/",
+          "lu_le": "2026-12-26",
+          "producteur": "elle-meme"
+        },
+        {
           "titre": "IBM, page d'assistance de NS1 : « As part of the integration of NS1 into the IBM organization »",
           "url": "https://www.ibm.com/support/pages/ns1-support-migrates-ibm-support-site-march-23",
           "lu_le": "2026-12-23",
           "producteur": "elle-meme"
         }
       ],
-      "note": "Lien « probable » : la société seule. Notre copie d'IPtoASN (20/11/2026) donne encore l'ancien titulaire, NSONE, Inc., rachetée par IBM en 2023. Le registre des réseaux, relu le 23/12/2026 à titre de contrôle, a changé de titulaire depuis, en accord avec ce document. Le titulaire exploite le réseau ; il n'édite pas forcément le service qui s'y trouve."
+      "note": "Deux producteurs : le registre des réseaux et la société nomment IBM. L'ancien titulaire, NSONE, Inc., a été rachetée par IBM en 2023. Le titulaire exploite le réseau ; il n'édite pas forcément le service qui s'y trouve."
     },
     "197133": {
       "societe": "mediactive",
