@@ -462,7 +462,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "As of 17 December 2026, ANSSI’s catalogue listed 32 qualified services from 15 providers (catalogue of qualified products and services, § 3.3.1). Its Director General says that SecNumCloud guarantees that the cloud operator protects the data against third parties. The qualification does not guarantee its protection against that operator itself (report 3054, 2026).",
+            "As of 17 December 2026, ANSSI’s catalogue listed 32 qualified services from 15 providers (catalogue of certified, qualified and approved products and services, § 3.3.1). ANSSI’s Director General says that SecNumCloud guarantees that the cloud operator protects the data against third parties. The qualification does not guarantee its protection against that operator itself (report 3054, 2026).",
           ],
         },
       ],
@@ -676,7 +676,7 @@ export const pourquoi: PageDeTexte = soignee({
       "Banque des Territoires, article on the six public consortiums (GIPs) brought under SecNumCloud and the definition of sensitive data, 16 April 2026, on banquedesterritoires.fr.",
     ],
     [
-      "DINUM, “Cloud au centre” policy, rule R9, on numerique.gouv.fr. ANSSI, qualification decision No. 3395/ANSSI/SDE/NP of 31 July 2026, on messervices.cyber.gouv.fr.",
+      "DINUM, “Cloud au centre” policy, rule R9, on numerique.gouv.fr. ANSSI, qualification decision No. 3395/ANSSI/SDE/NP of 31 July 2026, and its catalogue of certified, qualified and approved products and services, edition of 17 December 2026, on messervices.cyber.gouv.fr.",
     ],
     [
       "Sénat, the Senate, report No. 830, session 2024-2025, volume I, committee of inquiry on public procurement, 8 July 2025, on senat.fr.",

@@ -5247,7 +5247,7 @@ describe("the referentials 0.18 and 0.12 (foreign networks, 12/12/2026)", () => 
     }
   });
 
-  it("links Team Internet AG, ACTIVE 24 and retarus on one source each, « probable », and writes no other parent", () => {
+  it("links Team Internet AG on two producers, ACTIVE 24 and retarus on one source each, « probable », and writes no other parent", () => {
     expect(societes.societes["team-internet-ag"]).toMatchObject({ pays: "DE", mere: "team-internet-group-plc" });
     expect(societes.societes["team-internet-ag"]?.lei).toBeUndefined();
     expect(ligne(206834)?.note).toMatch(/^Deux producteurs :/);
@@ -6138,7 +6138,7 @@ describe("the referentials 0.23, 0.15 and 0.3", () => {
     }
   });
 
-  it("never goes back: at most 57 identities and 47 networks with one producer, and parents not found for 91 companies of before version 0.24 and 106 of that version", () => {
+  it("never goes back: at most 57 identities and 46 networks with one producer, and parents not found for 91 companies of before version 0.24 and 106 of that version", () => {
     const identites = Object.keys(societes.societes).filter((cle) => seul(societes.societes[cle]?.sources ?? []));
     const reseaux = Object.keys(tableAs.as).filter((n) => seul(tableAs.as[n]?.sources ?? []));
     const sansMere = Object.entries(societes.societes).filter(
@@ -6147,7 +6147,7 @@ describe("the referentials 0.23, 0.15 and 0.3", () => {
     const sansMereV0_24 = nouvellesV0_24.filter((cle) => societes.societes[cle]?.mere === MERE_INCONNUE);
     // 48, nine holding companies that no recent document names beside Sirene, and one American host.
     expect(identites.length).toBeLessThanOrEqual(57);
-    expect(reseaux.length).toBeLessThanOrEqual(47);
+    expect(reseaux.length).toBeLessThanOrEqual(46);
     expect(sansMere.length).toBeLessThanOrEqual(91);
     expect(sansMereV0_24.length).toBeLessThanOrEqual(106);
     // Which ones, exactly: one that finds its second producer leaves its list, none enters it unseen.
