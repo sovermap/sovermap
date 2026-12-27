@@ -1,10 +1,10 @@
 {
-  "version": "2026-11-24",
+  "version": "2026-12-17",
   "source": {
     "fiche": 40,
-    "document": "ANSSI, Catalogue des produits et services certifiés, qualifiés ou agréés, novembre 2026, § 3.3.1 « Les services qualifiés »",
-    "miseAJour": "2026-11-24",
-    "releve": "relevé manuel : catalogue téléchargé à la main dans un navigateur ordinaire, déposé le 2026-11-20, lu le 2026-11-21 ; sa mise à jour du 24/11/2026 (16:49:27), déposée et lue le 2026-12-01 : les mêmes 30 services, sans aucun changement"
+    "document": "ANSSI, Catalogue des produits et services certifiés, qualifiés ou agréés, décembre 2026, § 3.3.1 « Les services qualifiés »",
+    "miseAJour": "2026-12-17",
+    "releve": "relevé : catalogue mis à jour le 17/12/2026 (18:17:21), téléchargé et lu le 2026-12-26 sur messervices.cyber.gouv.fr, que son robots.txt ouvre : 32 services de 15 fournisseurs"
   },
   "phrase": "Cette société a au moins une offre qualifiée SecNumCloud. Cela ne veut pas dire que ce site l'utilise.",
   "note": "Les fournisseurs sont écrits comme dans le catalogue. Le champ « societe » les lie aux sociétés de referentiels/societes.json selon la règle de « rapprochement » ; il reste null quand la décision n'est pas lue, est introuvable, ou nomme une société absente du référentiel. Les prestataires « en cours de qualification » de la page de l'ANSSI ne sont jamais repris.",
@@ -108,83 +108,165 @@
     },
     {
       "fournisseur": "Cloud Temple",
-      "societe": null,
+      "societe": "cloud-temple",
       "service": "PaaS Openshift",
       "types": ["PaaS"],
       "debut": "2025-05-30",
       "fin": "2028-05-30",
       "decision": "919",
-      "titulaire": null
+      "titulaire": {
+        "raisonSociale": "CLOUD TEMPLE",
+        "siren": "825400336",
+        "ville": "Puteaux",
+        "dateDecision": "2025-05-30",
+        "luLe": "2026-12-26"
+      }
     },
     {
       "fournisseur": "Cloud Temple",
-      "societe": null,
+      "societe": "cloud-temple",
       "service": "IAAS - Secure Temple (IaaS Vmware, IaaS Opensource, stockage objet S3, brique HSM-KMS, Baremetal, VPC, VMI)",
       "types": ["IaaS"],
       "debut": "2026-07-31",
       "fin": "2028-05-30",
       "decision": "3389",
-      "titulaire": null
+      "titulaire": {
+        "raisonSociale": "CLOUD TEMPLE",
+        "siren": "825400336",
+        "ville": "Puteaux",
+        "dateDecision": "2026-07-31",
+        "luLe": "2026-12-26"
+      }
     },
     {
       "fournisseur": "Ecritel",
-      "societe": null,
+      "societe": "ecritel",
       "service": "Ecritel Secure Cloud (IaaS)",
       "types": ["IaaS"],
       "debut": "2026-09-22",
       "fin": "2029-09-22",
       "decision": "4267",
-      "titulaire": null
+      "titulaire": {
+        "raisonSociale": "ECRITEL",
+        "siren": "332484021",
+        "ville": "Arradon",
+        "dateDecision": "2026-11-10",
+        "luLe": "2026-12-26"
+      }
     },
     {
       "fournisseur": "Ecritel",
-      "societe": null,
+      "societe": "ecritel",
       "service": "Ecritel Secure Backup (SaaS)",
       "types": ["SaaS"],
       "debut": "2026-11-10",
       "fin": "2029-09-22",
       "decision": "4268",
-      "titulaire": null
+      "titulaire": {
+        "raisonSociale": "ECRITEL",
+        "siren": "332484021",
+        "ville": "Arradon",
+        "dateDecision": "2026-11-10",
+        "luLe": "2026-12-26"
+      }
+    },
+    {
+      "fournisseur": "Free Pro",
+      "societe": null,
+      "service": "Dedicated Secure Cloud",
+      "types": ["IaaS"],
+      "debut": "2026-11-17",
+      "fin": "2029-11-17",
+      "decision": "4291",
+      "titulaire": {
+        "raisonSociale": "FREE PRO",
+        "siren": "801382300",
+        "ville": "Marseille",
+        "dateDecision": "2026-11-17",
+        "note": "La décision écrit le SIREN 801 382 300. Au répertoire Sirene, c'est celui de JT Holding, à Marseille, sa présidente, et non celui de Free Pro (439 099 656), la société du référentiel : aucun lien n'est fait.",
+        "luLe": "2026-12-26"
+      }
     },
     {
       "fournisseur": "Index Education",
-      "societe": null,
+      "societe": "index-education",
       "service": "Pronote",
       "types": ["SaaS"],
       "debut": "2025-05-05",
       "fin": "2027-06-18",
       "decision": "795",
-      "titulaire": null
+      "titulaire": {
+        "raisonSociale": "INDEX EDUCATION",
+        "siren": "384351599",
+        "ville": "Marseille",
+        "dateDecision": "2025-05-05",
+        "luLe": "2026-12-26"
+      }
     },
     {
       "fournisseur": "Index Education",
-      "societe": null,
+      "societe": "index-education",
       "service": "Pronote Primaire",
       "types": ["SaaS"],
       "debut": "2025-05-05",
       "fin": "2027-06-18",
       "decision": "796",
-      "titulaire": null
+      "titulaire": {
+        "raisonSociale": "INDEX EDUCATION",
+        "siren": "384351599",
+        "ville": "Marseille",
+        "dateDecision": "2025-05-05",
+        "luLe": "2026-12-26"
+      }
     },
     {
       "fournisseur": "Index Education",
-      "societe": null,
+      "societe": "index-education",
       "service": "Hyperplanning",
       "types": ["SaaS"],
       "debut": "2025-05-05",
       "fin": "2027-06-18",
       "decision": "797",
-      "titulaire": null
+      "titulaire": {
+        "raisonSociale": "INDEX EDUCATION",
+        "siren": "384351599",
+        "ville": "Marseille",
+        "dateDecision": "2025-05-05",
+        "luLe": "2026-12-26"
+      }
     },
     {
       "fournisseur": "Index Education",
-      "societe": null,
+      "societe": "index-education",
       "service": "EDT",
       "types": ["SaaS"],
       "debut": "2025-05-05",
       "fin": "2027-06-18",
       "decision": "798",
-      "titulaire": null
+      "titulaire": {
+        "raisonSociale": "INDEX EDUCATION",
+        "siren": "384351599",
+        "ville": "Marseille",
+        "dateDecision": "2025-05-05",
+        "luLe": "2026-12-26"
+      }
+    },
+    {
+      "fournisseur": "Magellan strategic solutions & services France",
+      "societe": null,
+      "service": "Magellan Cloud Services - Secured Services",
+      "types": ["IaaS"],
+      "debut": "2026-11-17",
+      "fin": "2028-03-21",
+      "decision": "4289",
+      "titulaire": {
+        "raisonSociale": "MAGELLAN STRATEGIC SOLUTIONS & SERVICES FRANCE",
+        "siren": "509750105",
+        "ville": "Puteaux",
+        "dateDecision": "2026-11-17",
+        "note": "Même SIREN que Worldline France, qui portait la qualification n° 561. La société n'est pas dans le référentiel. Le catalogue écrit une fin au 21/03/2028, la décision au 31/03/2028 : la table garde la plus proche.",
+        "luLe": "2026-12-26"
+      }
     },
     {
       "fournisseur": "Numspot",
@@ -214,13 +296,19 @@
     },
     {
       "fournisseur": "OVH",
-      "societe": null,
+      "societe": "ovh-sas",
       "service": "Bare Metal Pod",
       "types": ["IaaS"],
       "debut": "2025-03-24",
       "fin": "2028-03-24",
       "decision": "559",
-      "titulaire": null
+      "titulaire": {
+        "raisonSociale": "OVH SAS",
+        "siren": "424761419",
+        "ville": "Roubaix",
+        "dateDecision": "2025-03-24",
+        "luLe": "2026-12-26"
+      }
     },
     {
       "fournisseur": "OVH",
@@ -241,12 +329,18 @@
     {
       "fournisseur": "Oodrive",
       "societe": null,
-      "service": "Oodrive_Meet",
+      "service": "Oodrive_Board",
       "types": ["SaaS"],
       "debut": "2026-11-10",
       "fin": "2028-01-25",
       "decision": "4260",
-      "titulaire": null
+      "titulaire": {
+        "raisonSociale": "OODRIVE",
+        "siren": "432735082",
+        "ville": "Paris",
+        "dateDecision": "2026-11-10",
+        "luLe": "2026-12-26"
+      }
     },
     {
       "fournisseur": "Oodrive",
@@ -305,15 +399,32 @@
       "societe": "outscale",
       "service": "IaaS Cloud on Demand",
       "types": ["IaaS"],
-      "debut": "2023-11-30",
-      "fin": "2026-11-30",
-      "decision": "2118",
+      "debut": "2026-11-24",
+      "fin": "2029-11-24",
+      "decision": "4310",
       "titulaire": {
         "raisonSociale": "OUTSCALE SAS",
         "siren": "527594493",
         "ville": "Saint-Cloud",
-        "dateDecision": "2023-11-30",
-        "luLe": "2026-11-22"
+        "dateDecision": "2026-11-24",
+        "luLe": "2026-12-26"
+      }
+    },
+    {
+      "fournisseur": "Scaleway",
+      "societe": "scaleway",
+      "service": "Scaleway Cloud",
+      "types": ["PaaS"],
+      "debut": "2026-12-04",
+      "fin": "2029-12-04",
+      "decision": "4358",
+      "titulaire": {
+        "raisonSociale": "SCALEWAY",
+        "siren": "433115904",
+        "ville": "Paris",
+        "dateDecision": "2026-12-04",
+        "note": "Le catalogue range ce service en PaaS ; la décision le dit de type IaaS et le nomme « Scaleway SecNumCloud ».",
+        "luLe": "2026-12-26"
       }
     },
     {
@@ -335,30 +446,33 @@
       "fin": "2027-08-02",
       "decision": "1369",
       "titulaire": null
-    },
-    {
-      "fournisseur": "Worldline",
-      "societe": null,
-      "service": "Worldline Cloud Services - Secured IaaS",
-      "types": ["IaaS"],
-      "debut": "2025-03-24",
-      "fin": "2028-03-31",
-      "decision": "561",
-      "titulaire": {
-        "raisonSociale": "WORLDLINE FRANCE",
-        "siren": "509750105",
-        "ville": "Puteaux",
-        "dateDecision": "2025-03-24",
-        "note": "Worldline France n'est pas dans le référentiel des sociétés : ni Worldline (SIREN 378 901 946) ni Worldline IGSA (SIREN 317 218 758) n'héritent de sa qualification.",
-        "luLe": "2026-11-22"
-      }
     }
   ],
   "rapprochement": {
-    "date": "2026-11-22",
+    "date": "2026-12-26",
     "regle": "Un service n'est lié à une société du référentiel que par sa décision de qualification, lue (fiche 40) : le SIREN qu'elle écrit, s'il est valide (clé de Luhn), est celui de la société au répertoire Sirene (fiche 32) ; sinon, sa raison sociale et sa ville sont celles de Sirene. Un groupe n'hérite jamais de la qualification d'une filiale, ni l'inverse.",
-    "decisionsLues": ["561", "1147", "1951", "2118", "2279", "3393", "4111"],
-    "decisionsIntrouvables": ["559", "4267", "4268"],
-    "nonLues": "Les décisions des autres fournisseurs (Cloud Solutions, Cloud Temple, Index Education, Numspot, Oodrive, Thales Cloud Sécurisé, Whaller) ne sont pas lues : aucune société du référentiel ne porte leur nom. Le catalogue nomme Thales Cloud Sécurisé, qui n'est pas la société Thales du référentiel ; sans sa décision, aucun lien n'est fait. Leur lien reste vide."
+    "decisionsLues": [
+      "559",
+      "795",
+      "796",
+      "797",
+      "798",
+      "919",
+      "1147",
+      "1951",
+      "2279",
+      "3389",
+      "3393",
+      "4111",
+      "4260",
+      "4267",
+      "4268",
+      "4289",
+      "4291",
+      "4310",
+      "4358"
+    ],
+    "decisionsIntrouvables": [],
+    "nonLues": "Les titulaires des autres décisions (Cloud Solutions, Numspot, Oodrive pour deux services, Thales Cloud Sécurisé, Whaller) ne sont pas relevés : aucune société du référentiel ne porte leur nom. Le catalogue nomme Thales Cloud Sécurisé, qui n'est pas la société Thales du référentiel ; sans sa décision, aucun lien n'est fait. Leur lien reste vide."
   }
 }

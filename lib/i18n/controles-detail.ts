@@ -26,8 +26,8 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "listed company (Nasdaq) that no company, state or person holds or controls, alone or with others, according to its 2025 annual report; largest shareholder at 9.73%",
   ],
   dinum: [
-    "administration centrale de l'État, rattachée au Premier ministre ; par décret du 27/11/2026, l'Autorité de référence de l'IA et du numérique de l'État lui succède le 01/01/2027",
-    "central administration of the French state, attached to the Prime Minister; by a decree of 27 November 2026, the reference authority for the state's AI and digital services (Autorité de référence de l'IA et du numérique de l'État) succeeds it on 1 January 2027",
+    "administration centrale de l'État, rattachée au Premier ministre ; par décret du 26/11/2026, l'Autorité de référence de l'IA et du numérique de l'État lui succède le 01/01/2027",
+    "central administration of the French state, attached to the Prime Minister; by a decree of 26 November 2026, the reference authority for the state's AI and digital services (Autorité de référence de l'IA et du numérique de l'État) succeeds it on 1 January 2027",
   ],
   mae: ["administration centrale de l'État", "central administration of the French state"],
   "ovh-groupe": [
@@ -572,6 +572,10 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
   "netensia-investissements": [
     "personnes physiques (deux associés à parts égales)",
     "individuals (two shareholders with equal shares)",
+  ],
+  muona: [
+    "société indépendante, selon elle ; deux associés",
+    "independent company, by its own account; two shareholders",
   ],
   hanah: ["une personne physique, seule associée", "one individual, sole shareholder"],
 };

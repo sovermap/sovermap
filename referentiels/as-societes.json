@@ -1,6 +1,6 @@
 {
-  "version": "0.16",
-  "date": "2026-12-25",
+  "version": "0.17",
+  "date": "2026-12-26",
   "statut": "Les réseaux (AS) vus dans les collectes, chacun relié à la société ou à l'organisme qui l'exploite. Un réseau sans société sûre n'y entre pas : le site qu'il sert reste « non déterminé ». Ce que chaque version a changé est dans docs/methode.md, § 9.",
   "regle": "Une ligne relie un AS à la société qui l'exploite. Première source : le titulaire inscrit au registre régional (lu dans IPtoASN, vérifiable par le RDAP du registre). Seconde source : l'identité de la société dans un registre d'entreprises (Sirene, GLEIF) ou une liste officielle. Les deux concordent : « confirmé ». Une seule : « probable ». Quand le nom inscrit ne suffit pas à dire quelle société exploite le réseau (méthode 0.5), la seconde source nomme la société pour ce réseau : ses pages, les adresses qu'elle publie comme les siennes, ou un point d'échange Internet.",
   "as": {
@@ -3608,7 +3608,7 @@
           "producteur": "elle-meme"
         }
       ],
-      "note": "Lien « probable » : la société seule. Notre copie d'IPtoASN (20/11/2026) donne encore l'ancien titulaire, Vercara, LLC, filiale de DigiCert. Le registre des réseaux, relu le 23/12/2026 à titre de contrôle, a changé de titulaire depuis, en accord avec ce document. Plage vue dans les données : 156.154.120.0-156.154.121.255 (aucun nom d'hôte)."
+      "note": "Lien « probable » : la société seule. Le registre des réseaux, relu le 23/12/2026 à titre de contrôle, et la copie d'IPtoASN du 26/12/2026 donnent « Arbor Cloud » : c'est le nom du service, pas celui de la société. L'ancien titulaire était Vercara, LLC, filiale de DigiCert. Plage vue dans les données : 156.154.120.0-156.154.121.255 (aucun nom d'hôte)."
     },
     "21351": {
       "societe": "canal-plus-telecom-sas",
@@ -5411,9 +5411,15 @@
           "url": "https://rdap.db.ripe.net/autnum/20857",
           "lu_le": "2026-12-12",
           "producteur": "ripe"
+        },
+        {
+          "titre": "Signetbreedband, politique de vie privée : nom commercial de « Signet B.V. » et de Breedband B.V., à Eindhoven et à Arnhem",
+          "url": "https://signetbreedband.nl/legal/privacybeleid/",
+          "lu_le": "2026-12-26",
+          "producteur": "elle-meme"
         }
       ],
-      "note": "Lien « probable » : le titulaire du registre seul (« Signet B.V. », RIPE, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
+      "note": "Deux producteurs : le titulaire du RIPE (« Signet B.V. », lu le 12/12/2026) et la société, qui écrit le même nom et sa ville (lu le 26/12/2026)."
     },
     "27647": {
       "societe": "weebly-inc",
@@ -5625,7 +5631,7 @@
           "producteur": "elle-meme"
         }
       ],
-      "note": "Lien « probable » : la société seule. Notre copie d'IPtoASN (20/11/2026) donne encore l'ancien titulaire, Xserver Inc., la société mère. Le registre des réseaux, relu le 23/12/2026 à titre de contrôle, a changé de titulaire depuis : c'est la filiale du groupe qui tient l'infrastructure, XServer Cloud, devenue XServer Networks le 28/09/2026."
+      "note": "Lien « probable » : la société seule. Notre copie d'IPtoASN (26/12/2026) donne encore l'ancien titulaire, Xserver Inc., la société mère. Le registre des réseaux, relu le 23/12/2026 à titre de contrôle, a changé de titulaire depuis : c'est la filiale du groupe qui tient l'infrastructure, XServer Cloud, devenue XServer Networks le 28/09/2026."
     },
     "133618": {
       "societe": "trellian-pty-limited",
@@ -5694,9 +5700,15 @@
           "url": "https://rdap.db.ripe.net/autnum/206834",
           "lu_le": "2026-12-12",
           "producteur": "ripe"
+        },
+        {
+          "titre": "Tonic, mentions légales : « Team Internet AG Liebherrstr. 22 80538 München »",
+          "url": "https://tonic.com/imprint.html",
+          "lu_le": "2026-12-26",
+          "producteur": "elle-meme"
         }
       ],
-      "note": "Lien « probable » : le titulaire du registre seul (« Team Internet AG », RIPE, lu le 12/12/2026) ; la fiche GLEIF de la société est échue (LEI mis à jour le 17/12/2021) et n'est pas écrite."
+      "note": "Deux producteurs : le titulaire du RIPE (« Team Internet AG », lu le 12/12/2026) et la société, qui écrit le même nom, sa ville et son numéro au registre du commerce (HRB 200081), lu le 26/12/2026. La fiche GLEIF de la société est échue et n'est pas écrite."
     },
     "209626": {
       "societe": "enflow-bv",
@@ -6136,13 +6148,25 @@
       "titulaire_registre": "IBM",
       "sources": [
         {
+          "titre": "IPtoASN, copie du relevé du 26/12/2026 (fiche 18) : AS62597 « NSONE - IBM »",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-26",
+          "producteur": "iptoasn"
+        },
+        {
+          "titre": "Page du réseau, par la société : « NSONE is the network behind IBM NS1 Connect »",
+          "url": "https://as62597.net/",
+          "lu_le": "2026-12-26",
+          "producteur": "elle-meme"
+        },
+        {
           "titre": "IBM, page d'assistance de NS1 : « As part of the integration of NS1 into the IBM organization »",
           "url": "https://www.ibm.com/support/pages/ns1-support-migrates-ibm-support-site-march-23",
           "lu_le": "2026-12-23",
           "producteur": "elle-meme"
         }
       ],
-      "note": "Lien « probable » : la société seule. Notre copie d'IPtoASN (20/11/2026) donne encore l'ancien titulaire, NSONE, Inc., rachetée par IBM en 2023. Le registre des réseaux, relu le 23/12/2026 à titre de contrôle, a changé de titulaire depuis, en accord avec ce document. Le titulaire exploite le réseau ; il n'édite pas forcément le service qui s'y trouve."
+      "note": "Deux producteurs : le registre des réseaux et la société nomment IBM. La page du réseau porte son numéro, et les serveurs de NS1 (nsone.net) sont dessus : pas d'homonyme possible. L'ancien titulaire, NSONE, Inc., a été rachetée par IBM en 2023. Le titulaire exploite le réseau ; il n'édite pas forcément le service qui s'y trouve."
     },
     "197133": {
       "societe": "mediactive",

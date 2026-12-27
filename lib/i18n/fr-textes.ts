@@ -447,7 +447,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "En juin 2026, 17 offres portées par 10 opérateurs avaient la qualification, d’après l’ANSSI. Selon son directeur général, SecNumCloud garantit que l’opérateur de cloud protège les données contre des tiers. Cette qualification ne garantit pas leur protection contre l’opérateur lui-même (rapport n° 3054, 2026).",
+            "Au 17 décembre 2026, le catalogue de l’ANSSI comptait 32 services qualifiés, de 15 fournisseurs (catalogue des produits et services certifiés, qualifiés ou agréés, § 3.3.1). Selon le directeur général de l’ANSSI, SecNumCloud garantit que l’opérateur de cloud protège les données contre des tiers. Cette qualification ne garantit pas leur protection contre l’opérateur lui-même (rapport n° 3054, 2026).",
           ],
         },
       ],
@@ -661,7 +661,7 @@ export const pourquoi: PageDeTexte = soignee({
       "Banque des Territoires, « SecNumCloud : 6 GIP assujettis, les données sensibles enfin définies », 16 avril 2026, sur banquedesterritoires.fr.",
     ],
     [
-      "DINUM, doctrine Cloud au centre, règle R9, sur numerique.gouv.fr. ANSSI, décision de qualification n° 3395/ANSSI/SDE/NP du 31 juillet 2026, sur messervices.cyber.gouv.fr.",
+      "DINUM, doctrine Cloud au centre, règle R9, sur numerique.gouv.fr. ANSSI, décision de qualification n° 3395/ANSSI/SDE/NP du 31 juillet 2026, et « Catalogue des produits et services certifiés, qualifiés ou agréés », édition du 17 décembre 2026, sur messervices.cyber.gouv.fr.",
     ],
     [
       "Sénat, rapport n° 830, session 2024-2025, tome I, commission d’enquête sur la commande publique, 8 juillet 2025, sur senat.fr.",

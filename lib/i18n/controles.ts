@@ -48,6 +48,10 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   ],
   "france-travail": ["Établissement public de l’État.", "Public body of the French state."],
   antemeta: INDEPENDANTE,
+  muona: [
+    "Société indépendante, selon elle ; deux associés.",
+    "Independent company, by its own account; two shareholders.",
+  ],
   dri: SALARIES,
   hcl: ["Établissement public de santé.", "Public health institution."],
   acoss: NATIONAL,

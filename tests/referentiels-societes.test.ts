@@ -1567,9 +1567,9 @@ const nombreDeSocietes = (): number => debutDe(nouvellesV0_24) + nouvellesV0_24.
 const nombreDeReseaux = (): number => debutDe(asV0_24) + asV0_24.length;
 
 describe("the companies' referential", () => {
-  it("is version 0.24, with the AS table in version 0.16, and the tables stay valid", () => {
-    expect(societes.version).toBe("0.24");
-    expect(tableAs.version).toBe("0.16");
+  it("is version 0.25, with the AS table in version 0.17, and the tables stay valid", () => {
+    expect(societes.version).toBe("0.25");
+    expect(tableAs.version).toBe("0.17");
     expect(validerReferentiels(cdn, tableAs, societes)).toEqual([]);
   });
 
@@ -2099,9 +2099,13 @@ const dateDe = (cle: string): string[] =>
 const texteDe = (cle: string): string => JSON.stringify(societes.societes[cle]);
 /** The sentence of the notes that version 0.23 wrote again: a network names who runs it, not who edits the service on it. */
 const PAS_LE_SERVICE = "Le titulaire exploite le réseau ; il n'édite pas forcément le service qui s'y trouve.";
-/** The sources of a line of the AS table, without those that version 0.23 read on 23/12/2026. */
+/** The sources of a line of the AS table, without those that version 0.23 read on 23/12/2026, and the three of 26/12/2026. */
 const sansV0_23 = (n: string) =>
-  (tableAs.as[n]?.sources ?? []).filter((x) => !(x.lu_le === "2026-12-23" && asRelusV0_23.includes(n)));
+  (tableAs.as[n]?.sources ?? []).filter(
+    (x) =>
+      !(x.lu_le === "2026-12-23" && asRelusV0_23.includes(n)) &&
+      !(x.lu_le === "2026-12-26" && ["20857", "206834", "62597"].includes(n)),
+  );
 /** The numbers of four companies in the Hungarian register, that their GLEIF records carry: « 01- » reads like a telephone. */
 const NUMEROS_HONGROIS = ["01-10-041928", "01-10-142446", "01-10-042190", "01-10-044993"];
 const sansNumerosHongrois = (texte: string): string =>
@@ -4265,7 +4269,7 @@ describe("the AS table, version 0.9", () => {
     // AS19905, Vercara's until the sale of its service, goes to the buyer, as the buyer's report says (0.15).
     for (const n of ["2187", "2263", "2450"]) expect(tableAs.as[n]?.societe, n).toBe("renater");
     expect(tableAs.as["19905"]?.societe).toBe("netscout-systems-inc");
-    expect(noteAs("19905")).toContain("donne encore l'ancien titulaire, Vercara, LLC, filiale de DigiCert");
+    expect(noteAs("19905")).toContain("L'ancien titulaire était Vercara, LLC, filiale de DigiCert");
     expect(tableAs.as["34762"]?.societe).toBe("combell-nv");
     expect(tableAs.as["42427"]?.societe).toBe("mimecast-services-limited");
     // Two AS of Orange Romania, one company.
@@ -5141,16 +5145,16 @@ describe("the companies' referential, version 0.17 (the networks of France linke
       for (const x of societes.societes[cle]?.sources_mere ?? []) expect(x.lu_le, cle).toBe("2026-12-11");
     }
     // Without the five version 0.19 resolved, the two it searched again, the two version 0.20 resolved, the ten version 0.23
-    // resolved and the seventeen version 0.24 resolved (their own tests below).
+    // resolved, the seventeen version 0.24 resolved (their own tests below) and Muona (0.25).
     const sansMere = nouvellesV0_17.filter(
       (cle) =>
         (societes.societes[cle] as AvecRecherche | undefined)?.mere === MERE_INCONNUE && !recherchesV0_19.includes(cle),
     );
-    const resolusDepuis = [...resolusV0_23, ...resolusV0_24, ...resolusInpi].filter(
+    const resolusDepuis = [...resolusV0_23, ...resolusV0_24, ...resolusInpi, "muona"].filter(
       (cle) => nouvellesV0_17.includes(cle) && !recherchesV0_19.includes(cle),
     );
-    expect(resolusDepuis).toHaveLength(10 + 4 + 13);
-    expect(sansMere).toHaveLength(47 - 27);
+    expect(resolusDepuis).toHaveLength(10 + 4 + 13 + 1);
+    expect(sansMere).toHaveLength(47 - 28);
     for (const cle of sansMere) {
       expect((societes.societes[cle] as AvecRecherche).mere_cherchee_le, cle).toBe(jourDeRecherche(cle, "2026-12-11"));
       expect(societes.societes[cle]?.note, cle).toMatch(ouvertureDe(cle, "2026-12-11"));
@@ -5220,6 +5224,9 @@ describe("the referentials 0.18 and 0.12 (foreign networks, 12/12/2026)", () => 
       "30148": ["iptoasn", "elle-meme"],
       "32475": ["iptoasn", "colorado"],
       "133618": ["iptoasn", "asic"],
+      // Read on 26/12/2026 (0.17).
+      "20857": ["ripe", "elle-meme"],
+      "206834": ["ripe", "elle-meme"],
     });
     for (const n of confirmes) {
       const l = ligne(Number(n));
@@ -5240,10 +5247,10 @@ describe("the referentials 0.18 and 0.12 (foreign networks, 12/12/2026)", () => 
     }
   });
 
-  it("links Team Internet AG, ACTIVE 24 and retarus on one source each, « probable », and writes no other parent", () => {
+  it("links Team Internet AG on two producers, ACTIVE 24 and retarus on one source each, « probable », and writes no other parent", () => {
     expect(societes.societes["team-internet-ag"]).toMatchObject({ pays: "DE", mere: "team-internet-group-plc" });
     expect(societes.societes["team-internet-ag"]?.lei).toBeUndefined();
-    expect(ligne(206834)?.note).toMatch(/^Lien « probable »/);
+    expect(ligne(206834)?.note).toMatch(/^Deux producteurs :/);
     expect(hotes("team-internet-ag", "sources_mere")).toEqual(["teaminternet.com"]);
     expect(niveauSources(societes.societes["team-internet-ag"]?.sources_mere ?? [])).toBe("probable");
     expect(societes.societes["active-24-sro"]).toMatchObject({ mere: "loopia-aktiebolag" });
@@ -5425,7 +5432,7 @@ describe("the referentials 0.20 and 0.13", () => {
       const societe = societes.societes[l?.societe ?? ""];
       expect(societe, n).toBeDefined();
       // The holder is read on 14/12/2026; only the AS62597, whose holder changed, has nothing left of that day.
-      expect(l?.sources[0]?.lu_le, n).toBe(n === "62597" ? "2026-12-23" : "2026-12-14");
+      expect(l?.sources[0]?.lu_le, n).toBe(n === "62597" ? "2026-12-26" : "2026-12-14");
       // Every other source is of that day or of version 0.23, or is a source of the company itself, cited with its own day.
       for (const x of sansV0_23(n).filter((y) => y.lu_le !== "2026-12-14"))
         expect(
@@ -5463,6 +5470,8 @@ describe("the referentials 0.20 and 0.13", () => {
     // NSONE left the table with its network, which IBM says is its own now (SORTIES): IBM holds the AS62597 directly.
     expect(societes.societes["nsone-inc"]).toBeUndefined();
     expect(ligne("62597")).toMatchObject({ societe: "ibm", titulaire_registre: "IBM" });
+    // The registry names IBM too since the copy of 26/12/2026: two producers.
+    expect(niveauSources(ligne("62597")?.sources ?? [])).toBe("confirmé");
     // The authority names « Koesio Corporate IT », never Heliaq: the bridge is the minutes read by version 0.21, an
     // identity source of Heliaq.
     expect(hotes("heliaq", "sources_mere")).toEqual(["www.groupechevrillon.com", "www.autoritedelaconcurrence.fr"]);
@@ -5936,9 +5945,9 @@ describe("the companies' referential, version 0.22 (corrections of truth)", () =
   });
 
   it("keeps the version 0.22 in the method (point 32) and in the registry of the sources (fiches 93 and 94)", () => {
-    expect(societes.version).toBe("0.24");
+    expect(societes.version).toBe("0.25");
     const brut = JSON.parse(readFileSync("referentiels/societes.json", "utf8")) as { date: string; statut: string };
-    expect(brut.date).toBe("2026-12-25");
+    expect(brut.date).toBe("2026-12-26");
     // The status says what the table is; the history of its versions is in the method.
     for (const { statut } of [brut, JSON.parse(readFileSync("referentiels/as-societes.json", "utf8")) as typeof brut]) {
       expect(statut).toContain("docs/methode.md, § 9");
@@ -6129,7 +6138,7 @@ describe("the referentials 0.23, 0.15 and 0.3", () => {
     }
   });
 
-  it("never goes back: at most 58 identities and 49 networks with one producer, and parents not found for 92 companies of before version 0.24 and 106 of that version", () => {
+  it("never goes back: at most 57 identities and 46 networks with one producer, and parents not found for 91 companies of before version 0.24 and 106 of that version", () => {
     const identites = Object.keys(societes.societes).filter((cle) => seul(societes.societes[cle]?.sources ?? []));
     const reseaux = Object.keys(tableAs.as).filter((n) => seul(tableAs.as[n]?.sources ?? []));
     const sansMere = Object.entries(societes.societes).filter(
@@ -6137,9 +6146,9 @@ describe("the referentials 0.23, 0.15 and 0.3", () => {
     );
     const sansMereV0_24 = nouvellesV0_24.filter((cle) => societes.societes[cle]?.mere === MERE_INCONNUE);
     // 48, nine holding companies that no recent document names beside Sirene, and one American host.
-    expect(identites.length).toBeLessThanOrEqual(58);
-    expect(reseaux.length).toBeLessThanOrEqual(49);
-    expect(sansMere.length).toBeLessThanOrEqual(92);
+    expect(identites.length).toBeLessThanOrEqual(57);
+    expect(reseaux.length).toBeLessThanOrEqual(46);
+    expect(sansMere.length).toBeLessThanOrEqual(91);
     expect(sansMereV0_24.length).toBeLessThanOrEqual(106);
     // Which ones, exactly: one that finds its second producer leaves its list, none enters it unseen.
     expect(identites).toEqual([
@@ -6171,7 +6180,6 @@ describe("the referentials 0.23, 0.15 and 0.3", () => {
       "claranet-holdings-limited",
       "claranet-international-limited",
       "zayo-group-holdings",
-      "signet-bv",
       "enflow-bv",
       "ihs-kurumsal-teknoloji-hizmetleri",
       "weebly-inc",
@@ -6203,10 +6211,9 @@ describe("the referentials 0.23, 0.15 and 0.3", () => {
       "hanah",
     ]);
     expect(reseaux.map(Number)).toEqual([
-      42, 3356, 7393, 7643, 8368, 8426, 8860, 12025, 12574, 15830, 19905, 20857, 20940, 21342, 21499, 22808, 23393,
-      27647, 30238, 30475, 33322, 33763, 36351, 36924, 37963, 38505, 40034, 41637, 42655, 42708, 46606, 47583, 47846,
-      48823, 49126, 55933, 58397, 62597, 131392, 131965, 135097, 139880, 201595, 206834, 209242, 209626, 328126, 328411,
-      328853,
+      42, 3356, 7393, 7643, 8368, 8426, 8860, 12025, 12574, 15830, 19905, 20940, 21342, 21499, 22808, 23393, 27647,
+      30238, 30475, 33322, 33763, 36351, 36924, 37963, 38505, 40034, 41637, 42655, 42708, 46606, 47583, 47846, 48823,
+      49126, 55933, 58397, 131392, 131965, 135097, 139880, 201595, 209242, 209626, 328126, 328411, 328853,
     ]);
   });
 });
