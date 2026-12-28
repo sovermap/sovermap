@@ -2,22 +2,22 @@
   "fichiers": [
     {
       "chemin": "data/local-administrations-directory-latest/local_administrations_directory_part_0.parquet",
-      "taille": 260664038,
-      "sha256": "ab625318c38260ecb96e9068f4dd61dba709a54a090cdae09d9cebc226b6cbca",
-      "commit": "a593e6180e540fc174e983ae7739ef34b04f390a",
-      "date": "2026-12-11T20:44:27.000Z"
+      "taille": 260664465,
+      "sha256": "b5fd39c48f9519ae72029f9000f55d39d6ea8854e44339d4f516713e4b1b400e",
+      "commit": "61013757ee0c03eb4d52ed0d17c9b0decde02e02",
+      "date": "2026-12-25T21:42:37.000Z"
     },
     {
       "chemin": "data/local-administrations-directory-latest/local_administrations_directory_part_1.parquet",
-      "taille": 187063849,
-      "sha256": "18a4adbdf1924fc430cbb2fd52fe9e3a946a2c1b05e6766cf1457a650f267e7d",
-      "commit": "a593e6180e540fc174e983ae7739ef34b04f390a",
-      "date": "2026-12-11T20:44:27.000Z"
+      "taille": 186954586,
+      "sha256": "34e24b5b1961696d7f06b5e5a175700dbf00b1637e88f0dca06a8a0dc67f75ea",
+      "commit": "61013757ee0c03eb4d52ed0d17c9b0decde02e02",
+      "date": "2026-12-25T21:42:37.000Z"
     }
   ],
-  "guichets": 37129,
-  "etat": "2026-12-10",
-  "lue": "2026-12-14T14:16:10.377Z",
+  "guichets": 37180,
+  "etat": "2026-12-24",
+  "lue": "2026-12-28T14:16:02.803Z",
   "regles": 2,
   "ecarts": {}
 }
