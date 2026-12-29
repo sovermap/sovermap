@@ -10,8 +10,10 @@ const NBSP = " ";
 export const NAVIGATEUR_FR = {
   globe: {
     titre: "Les fils de la France vers les pays des sièges",
-    honnetete:
-      "Chaque fil va vers le pays du siège d’un exploitant ou de sa maison mère. Plus il est épais, plus il compte de domaines : site, serveurs de noms ou courriel.",
+    honnetete: [
+      "Chaque fil va vers le pays du siège d’un exploitant ou de sa maison mère.",
+      "Plus il est épais, plus il compte de domaines : site, serveurs de noms ou courriel.",
+    ],
     lireTitre: "Comment lire ce globe",
     lire: `L’exploitant et sa maison mère n’ont pas toujours leur siège dans le même pays. Sovermap retient alors le plus lointain, dans cet ordre${NBSP}: France, reste de l’Union européenne, reste de l’Europe, reste du monde. Le globe montre ces pays, jamais l’emplacement des serveurs. L’Union européenne y est plus claire.`,
     descriptionScene: `Globe${NBSP}: des fils partent de la France vers les pays des sièges retenus des exploitants. La liste des pays suit.`,
@@ -92,8 +94,10 @@ export const NAVIGATEUR_FR = {
 export const NAVIGATEUR_EN = {
   globe: {
     titre: "Threads from France to the countries of headquarters",
-    honnetete:
-      "Each line runs to the country where an operator or its parent company is headquartered. The thicker it is, the more domains it counts: website, name servers or email.",
+    honnetete: [
+      "Each line runs to the country where an operator or its parent company is headquartered.",
+      "The thicker it is, the more domains it counts: website, name servers or email.",
+    ],
     lireTitre: "How to read this globe",
     lire: "An operator and its parent company are not always headquartered in the same country. Sovermap then keeps the farther one, in this order: France, the rest of the European Union, the rest of Europe, the rest of the world. The globe shows these countries, never the location of the servers. The European Union is lighter on it.",
     descriptionScene:

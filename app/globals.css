@@ -2915,6 +2915,13 @@
       margin-top: var(--marge-scene);
     }
 
+    /* One sentence a line, where the block is wide enough for the longest one, in both languages. */
+    @media (min-width: 80rem) {
+      .scene + .releve-note > span {
+        display: block;
+      }
+    }
+
     .atlas-haut > .scene-pied {
       grid-area: 7 / 2 / 8 / 3;
       align-self: end;

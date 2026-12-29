@@ -155,7 +155,7 @@ for (const { code, accueil, mots } of LANGUES) {
     expect(image.length, "l'image fixe").toBeGreaterThan(10_000);
     expect(html).toContain(`<summary>${mots.lireTitre}</summary>`);
     expect(html).toContain(mots.lire);
-    expect(html).toContain(mots.honnetete);
+    expect(html).toContain(mots.honnetete.map((p) => `<span>${p}</span>`).join(" "));
     // Each country named is a link to its page, in the page's language: France, and those that serve the most domains.
     const noms = [...html.matchAll(/<a class="etiquette-pays"[^>]*href="([^"]+)"/g)].map((m) => m[1]);
     const rangs = [...html.matchAll(/<th role="rowheader" scope="row"><a[^>]*href="([^"]+)"/g)].map((m) => m[1]);
@@ -644,6 +644,36 @@ test("globe : la phrase qui dit comment le lire reste de l'encre de la page tant
   await attendreImmobile(page);
   if (telephone(info)) expect(await couleur()).toBe(servie);
 });
+
+for (const { code, accueil, mots } of LANGUES) {
+  test(`globe (${code}) : à l'ordinateur, chaque phrase au-dessus du globe tient sur sa ligne ; plus étroit, elles se suivent`, async ({
+    page,
+  }, info) => {
+    test.skip(telephone(info), "la règle vaut dès 80rem");
+    await page.goto(accueil);
+    const phrase = page.locator(".scene + .releve-note");
+    // The lines each sentence takes, and where it starts.
+    const lignes = () =>
+      phrase.evaluate((p) =>
+        [...p.querySelectorAll("span")].map((s) => {
+          const r = document.createRange();
+          r.selectNodeContents(s);
+          const hauts = new Set([...r.getClientRects()].map((x) => Math.round(x.top)));
+          return { lignes: hauts.size, haut: Math.min(...hauts) };
+        }),
+      );
+    for (const width of [1280, 1707, 2560]) {
+      await page.setViewportSize({ width, height: 900 });
+      const [a, b] = await lignes();
+      expect([a?.lignes, b?.lignes], `${width} px`).toEqual([1, 1]);
+      expect(b!.haut, `${width} px`).toBeGreaterThan(a!.haut);
+    }
+    // The words did not change, and a real space still parts the two sentences.
+    expect(await phrase.evaluate((p) => p.textContent)).toBe(mots.honnetete.join(" "));
+    await page.setViewportSize({ width: 1279, height: 900 });
+    expect(await phrase.evaluate((p) => getComputedStyle(p.querySelector("span")!).display)).toBe("inline");
+  });
+}
 
 test("globe : « − », « + » et « Recentrer » sont des cibles de 44 px au moins", async ({ page }) => {
   await page.goto("/");

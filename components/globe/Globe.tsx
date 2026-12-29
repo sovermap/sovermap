@@ -481,7 +481,10 @@ export function Globe({ fils, origine, liens, affiche, noms, langue }: Props) {
         <div ref={bulle} className="scene-bulle" data-visible="non" aria-hidden="true" />
         <script dangerouslySetInnerHTML={{ __html: DEMANDE }} />
       </div>
-      <p className="releve-note">{mots.honnetete}</p>
+      {/* Two sentences, each in its own element: on a wide screen, each has its line (app/globals.css). */}
+      <p className="releve-note">
+        <span>{mots.honnetete[0]}</span> <span>{mots.honnetete[1]}</span>
+      </p>
       <div className="scene-pied">
         <CommentLireGlobe titre={mots.lireTitre} texte={mots.lire} />
         {/* The keys are there from the first image (nothing arrives later); they do nothing until the live scene is ready. When
