@@ -362,7 +362,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Le Congrès a ensuite voté un texte qui prolonge la section 702 jusqu’au 17 juin 2027 : la Chambre des représentants le 16 décembre 2026, par 333 voix contre 88, puis le Sénat le 20 décembre, par 73 voix contre 25. Le texte a été présenté au président des États-Unis le 21 décembre. Au 26 décembre, l’état officiel du texte ne montrait pas de signature. Une fois promulguée, la prolongation ne prendra effet qu’après la publication d’une décision de la FISC du 17 mars 2026 et d’autres démarches du gouvernement. À l’échéance, toute autorisation encore en vigueur prendra fin (texte S. 1353 et son état, sur govinfo.gov ; Associated Press, 16 décembre 2026, pour le vote de la Chambre).",
+            "Le Congrès a ensuite voté un texte qui prolonge la section 702 jusqu’au 17 juin 2027 : la Chambre des représentants le 16 décembre 2026, par 333 voix contre 88, puis le Sénat le 20 décembre, par 73 voix contre 25. Le président des États-Unis l’a signé le 30 décembre. La prolongation ne prend effet que si plusieurs démarches sont faites. La décision de la FISC du 17 mars 2026 doit être publiée ; le renseignement américain l’a publiée le 21 décembre, avant la signature. Le Trésor doit remettre au Congrès les comptes complets du Judgment Fund, le fonds qui paie les condamnations de l’État fédéral. Le directeur du renseignement national doit ensuite certifier que tout cela est fait, et l’annoncer sur son site. Au 31 décembre, Sovermap n’a pas trouvé cette annonce. Si la prolongation prend effet, elle s’applique comme si elle datait du 11 juin 2026, et toute autorisation encore en vigueur à la nouvelle échéance prend fin (texte S. 1353 et son état, sur govinfo.gov ; Maison-Blanche, 30 décembre 2026 ; Associated Press, 16 décembre 2026, pour le vote de la Chambre).",
           ],
         },
       ],
@@ -482,7 +482,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Le Data Act supprime les frais de changement de fournisseur à compter du 12 janvier 2027, frais de sortie des données compris. Une transition, commencée le 11 janvier 2024, permettait de les facturer jusqu’à cette date (Commission européenne, 27 novembre 2026, et Arcep, 2 et 24 juillet 2026). En France, un arrêté du 17 novembre 2025 fixe à zéro euro, jusqu’à la même date, le montant maximal des frais de transfert de données lors d’un changement. Proposé par l’Arcep, qui régule les télécoms, il a été publié le 30 novembre 2025 (Arcep, 2 juillet 2026).",
+            "Le Data Act supprime les frais de changement de fournisseur à compter du 12 janvier 2027, frais de sortie des données compris. Cette règle ne vise pas les services conçus sur mesure pour un client. Une transition, du 11 janvier 2024 au 12 janvier 2027, limite ces frais aux coûts directs du fournisseur (règlement 2023/2854, articles 29 et 31 ; Commission européenne, 27 novembre 2026). En France, un arrêté du 17 novembre 2025 a fixé à zéro euro le montant maximal des frais de transfert de données lors d’un changement. Proposé par l’Arcep, qui régule les télécoms, il a été publié le 30 novembre 2025 (Arcep, 2 juillet 2026).",
           ],
         },
         {
@@ -637,13 +637,13 @@ export const pourquoi: PageDeTexte = soignee({
     ],
     [
       "Nextgov, 16 décembre 2026, « House passes bill to extend key FISA program through June ». Associated Press, 16 décembre 2026, « House approves short-term extension of divisive national security surveillance measure », reprise sur wsls.com. ",
-      "Congrès des États-Unis, texte S. 1353 voté par les deux chambres, section 2, et son état au 26 décembre 2026 (votes, présentation au président), sur govinfo.gov.",
+      "Congrès des États-Unis, texte S. 1353 voté par les deux chambres, section 2, et son état au 31 décembre 2026 (votes, signature), sur govinfo.gov. Maison-Blanche, annonce des textes signés, 30 décembre 2026, sur whitehouse.gov. Direction du renseignement national, communiqué du 21 décembre 2026 sur la décision de la FISC, sur intelligence.gov. Trésor des États-Unis, page « Judgment Fund », sur fiscal.treasury.gov.",
     ],
     [
       "Règlement (UE) 2016/679, dit RGPD, article 48. Comité européen de la protection des données, lignes directrices 02/2024 sur l’article 48, version 2.1, adoptée le 4 juin 2025, sur edpb.europa.eu.",
     ],
     [
-      "Commission européenne, « Data Act explained » et page sur le règlement sur les données, mises à jour le 27 novembre 2026, sur digital-strategy.ec.europa.eu. Arcep, « Le cadre réglementaire », 24 juillet 2026, et communiqué « Liberté de choix des services cloud pour les entreprises clientes », 2 juillet 2026, sur arcep.fr.",
+      "Règlement (UE) 2023/2854, dit Data Act, articles 29 et 31, sur eur-lex.europa.eu. Commission européenne, « Data Act explained » et page sur le règlement sur les données, mises à jour le 27 novembre 2026, sur digital-strategy.ec.europa.eu. Arcep, « Le cadre réglementaire », 24 juillet 2026, et communiqué « Liberté de choix des services cloud pour les entreprises clientes », 2 juillet 2026, sur arcep.fr.",
     ],
     [
       "Cour de justice de l’Union européenne, communiqué de presse n° 106/25 du 3 septembre 2025 sur l’arrêt du Tribunal dans l’affaire T-553/23, sur curia.europa.eu. Il cite les arrêts C-362/14 de 2015 et C-311/18 de 2020 qui ont invalidé les deux décisions d’avant. Il cite aussi la décision d’exécution (UE) 2023/1795 de la Commission, du 10 juillet 2023, et l’Executive Order 14086 du 7 octobre 2022.",
