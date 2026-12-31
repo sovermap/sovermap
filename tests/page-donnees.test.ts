@@ -37,7 +37,8 @@ const page = async (langue: "fr" | "en") =>
   rendreServeur(await PageDonnees({ langue, searchParams: Promise.resolve({}) }));
 /** The rows of the table, headings first. */
 const rangees = (html: string) => (/<table.*?<\/table>/s.exec(html)?.[0] ?? "").split("<tr").slice(1);
-const texte = (html: string) => html.replace(/<[^>]+>/g, "");
+/** What is written between the tags. */
+const texte = (html: string) => [...html.matchAll(/(?:^|>)([^<]*)/g)].map((m) => m[1]).join("");
 
 describe.each([
   ["fr", fr],
