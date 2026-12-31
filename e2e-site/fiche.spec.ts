@@ -132,12 +132,12 @@ for (const chemin of PAGES) {
   });
 }
 
-test("fiches : les touches des fichiers du jour tiennent dès 320 px, chaque mot entier, 44 px sous le doigt", async ({
+test("fiches : les touches des fichiers du jour tiennent dès 305 px, chaque mot entier, 44 px sous le doigt", async ({
   page,
 }, info) => {
   for (const chemin of ["/donnees", "/en/donnees"]) {
     await page.goto(chemin);
-    for (const largeur of telephone(info) ? [320, 360, 390, 432] : [768, 1366, 1920]) {
+    for (const largeur of telephone(info) ? [305, 320, 360, 390, 432] : [768, 1366, 1920]) {
       await page.setViewportSize({ width: largeur, height: 900 });
       await page.evaluate(() => document.fonts.ready);
       const ou = `${chemin} à ${largeur} px`;
@@ -163,7 +163,10 @@ test("fiches : les touches des fichiers du jour tiennent dès 320 px, chaque mot
           for (const [i, t] of touches.entries()) {
             if (t.height < 43.5 || t.width < 43.5)
               trouvees.push(`une touche de ${Math.round(t.width)} × ${Math.round(t.height)} px`);
-            if (t.left < (touches[i - 1]?.right ?? nom.right)) trouvees.push("une touche sur sa voisine");
+            const avant = touches[i - 1];
+            // Beside the key before it, or under it on the narrowest screens; never on it, nor on the name.
+            if (t.left < nom.right || (avant && t.left < avant.right && t.top < avant.bottom + 4))
+              trouvees.push("une touche sur sa voisine");
           }
         }
         return trouvees;
