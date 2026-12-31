@@ -674,8 +674,8 @@ const luSousV0_20 = (cle: string, jour: string): boolean =>
 // Version 0.21 (15/12/2026): the French business register (INPI). The companies it adds, at the end
 // of the file; those whose parent or top it found; those whose link it wrote again on a better source; and those it
 // searched again without finding (a new day of search, on which their note now opens).
-const nouvellesV0_21 = ["altissimum", "fortytwo", "jb-concept"];
-const resolusV0_21 = ["sewan", "datacampus-sas", "fbw-networks", "alpilink-cloud-sas"];
+const nouvellesV0_21 = ["altissimum", "fortytwo"];
+const resolusV0_21 = ["sewan", "datacampus-sas", "fbw-networks"];
 const retouchesV0_21 = ["ikoula-net", "aquitem", "heliaq"];
 const recherchesV0_21 = [
   "serinya-telecom",
@@ -1326,6 +1326,8 @@ const asV0_24 = (
   "204046 204238 204658 204800 205787 206059 206525 206865 206944 206979 206996 208574 209027 209097 209341 210664 " +
   "210666 211073 211127 211448 212140 212208 212298 212321 212547 213533 214232 215435 216302 219469 400619"
 ).split(" ");
+// Version 0.26 (31/12/2026): searched again without finding.
+const recherchesV0_26 = ["alpilink-cloud-sas", "contabo-gmbh", "one-com-as"];
 // The companies searched again without finding.
 const recherchesV0_24 = ["trustteam-sas"];
 /** What version 0.24 read for a company that was already in the table. */
@@ -1334,15 +1336,17 @@ const luSousV0_24 = (cle: string, jour: string): boolean =>
   (jour === "2026-12-25" && resolusInpi.includes(cle));
 /** The day of the last search of a parent not found on 04/12/2026: the versions 0.21, 0.23 and 0.24 searched some of them again. */
 const jourDeRecherche = (cle: string, jourDuLot = "2026-12-04"): string =>
-  recherchesInpi.includes(cle)
-    ? "2026-12-25"
-    : recherchesV0_24.includes(cle)
-      ? "2026-12-24"
-      : recherchesV0_23.includes(cle)
-        ? "2026-12-23"
-        : recherchesV0_21.includes(cle)
-          ? "2026-12-15"
-          : jourDuLot;
+  recherchesV0_26.includes(cle)
+    ? "2026-12-31"
+    : recherchesInpi.includes(cle)
+      ? "2026-12-25"
+      : recherchesV0_24.includes(cle)
+        ? "2026-12-24"
+        : recherchesV0_23.includes(cle)
+          ? "2026-12-23"
+          : recherchesV0_21.includes(cle)
+            ? "2026-12-15"
+            : jourDuLot;
 /** The opening of the note of a parent not found, at the day of its last search. */
 const ouvertureDe = (cle: string, jourDuLot?: string): RegExp =>
   new RegExp(
@@ -1567,9 +1571,9 @@ const nombreDeSocietes = (): number => debutDe(nouvellesV0_24) + nouvellesV0_24.
 const nombreDeReseaux = (): number => debutDe(asV0_24) + asV0_24.length;
 
 describe("the companies' referential", () => {
-  it("is version 0.25, with the AS table in version 0.17, and the tables stay valid", () => {
-    expect(societes.version).toBe("0.25");
-    expect(tableAs.version).toBe("0.17");
+  it("is version 0.26, with the AS table in version 0.18, and the tables stay valid", () => {
+    expect(societes.version).toBe("0.26");
+    expect(tableAs.version).toBe("0.18");
     expect(validerReferentiels(cdn, tableAs, societes)).toEqual([]);
   });
 
@@ -2023,7 +2027,7 @@ describe("the companies' referential, version 0.7, its second part", () => {
       ]
         .filter((cle) => !resolusApres.includes(cle) && !relancesV0_13.includes(cle))
         .filter((cle) => !recherchesV0_19.includes(cle) && !recherchesV0_21.includes(cle))
-        .filter((cle) => !recherchesV0_23.includes(cle))
+        .filter((cle) => !recherchesV0_23.includes(cle) && !recherchesV0_26.includes(cle))
         .sort(),
     );
     for (const cle of inconnues) expect(recherchee(cle), cle).toBe("2026-12-04");
@@ -2099,12 +2103,13 @@ const dateDe = (cle: string): string[] =>
 const texteDe = (cle: string): string => JSON.stringify(societes.societes[cle]);
 /** The sentence of the notes that version 0.23 wrote again: a network names who runs it, not who edits the service on it. */
 const PAS_LE_SERVICE = "Le titulaire exploite le réseau ; il n'édite pas forcément le service qui s'y trouve.";
-/** The sources of a line of the AS table, without those that version 0.23 read on 23/12/2026, and the three of 26/12/2026. */
+/** The sources of a line of the AS table, without those that version 0.23 read on 23/12/2026, the three of 26/12/2026 and the one of 31/12/2026. */
 const sansV0_23 = (n: string) =>
   (tableAs.as[n]?.sources ?? []).filter(
     (x) =>
       !(x.lu_le === "2026-12-23" && asRelusV0_23.includes(n)) &&
-      !(x.lu_le === "2026-12-26" && ["20857", "206834", "62597"].includes(n)),
+      !(x.lu_le === "2026-12-26" && ["20857", "206834", "62597"].includes(n)) &&
+      !(x.lu_le === "2026-12-31" && n === "47583"),
   );
 /** The numbers of four companies in the Hungarian register, that their GLEIF records carry: « 01- » reads like a telephone. */
 const NUMEROS_HONGROIS = ["01-10-041928", "01-10-142446", "01-10-042190", "01-10-044993"];
@@ -2646,7 +2651,6 @@ describe("the AS table, version 0.6", () => {
       "press.team.blue",
       "missgroup",
       "insee.fr",
-      "alpilink.fr",
       "besthosting",
       "blueline",
       "atos.ai",
@@ -4651,8 +4655,12 @@ describe("the companies' referential, version 0.13 (method 0.5)", () => {
     for (const cle of nouvellesV0_13) expect(societes.societes[cle]?.sources.length, cle).toBeGreaterThan(0);
     for (const cle of ["g-core-labs-sa", "zoho-corporation-bv", "contabo-gmbh", "ip-max"]) {
       const s = societes.societes[cle] as AvecRecherche | undefined;
-      expect(s, cle).toMatchObject({ mere: MERE_INCONNUE, mere_cherchee_le: "2026-12-08", sources_mere: [] });
-      expect(s?.note, cle).toMatch(/^Maison mère non trouvée au 08\/12\/2026( :|\. Essayé :)/);
+      expect(s, cle).toMatchObject({
+        mere: MERE_INCONNUE,
+        mere_cherchee_le: jourDeRecherche(cle, "2026-12-08"),
+        sources_mere: [],
+      });
+      expect(s?.note, cle).toMatch(ouvertureDe(cle, "2026-12-08"));
     }
     // The two others were found since, in the accounts that the companies file (0.23).
     for (const [cle, mere] of [
@@ -5573,7 +5581,7 @@ describe("the referentials 0.21 and 0.14", () => {
 describe("the companies' referential, version 0.21 (INPI)", () => {
   const fiche = (cle: string) => societes.societes[cle] as AvecRecherche | undefined;
 
-  it("adds three companies, then the one of version 0.22, at the end of the file, in that order", () => {
+  it("adds two companies that remain of the three, then the one of version 0.22, at the end of the file, in that order", () => {
     expect(aLaPlaceDe(nouvellesV0_21, Object.keys(societes.societes))).toEqual(nouvellesV0_21);
   });
 
@@ -5582,7 +5590,6 @@ describe("the companies' referential, version 0.21 (INPI)", () => {
       ["sewan", "altissimum", "probable", ["data.inpi.fr", "data.inpi.fr"]],
       ["ikoula-net", "sewan", "probable", ["data.inpi.fr"]],
       ["datacampus-sas", "fortytwo", "probable", ["data.inpi.fr", "data.inpi.fr"]],
-      ["alpilink-cloud-sas", "jb-concept", "probable", ["data.inpi.fr"]],
       ["aquitem", "fiducial-informatique", "probable", ["data.inpi.fr"]],
       ["heliaq", "chevrillon-compagnie", "confirmé", ["www.groupechevrillon.com", "www.autoritedelaconcurrence.fr"]],
     ] as const;
@@ -5619,23 +5626,14 @@ describe("the companies' referential, version 0.21 (INPI)", () => {
     }
   });
 
-  it("stops Altissimum and JB Concept on « maison mère non trouvée au 15/12/2026 »", () => {
-    for (const cle of ["altissimum", "jb-concept"]) {
-      const s = fiche(cle);
-      expect(s, cle).toMatchObject({
-        pays: "FR",
-        mere: MERE_INCONNUE,
-        mere_cherchee_le: "2026-12-15",
-        sources_mere: [],
-      });
-      expect(s?.note, cle).toMatch(/^Maison mère non trouvée au 15\/12\/2026\./);
-      expect(s?.note, cle).toContain("Essayé :");
-      // Sirene gives Altissimum a second producer for its identity (0.23), not to JB Concept.
-      expect(hotes(cle, "sources"), cle).toEqual(
-        cle === "altissimum" ? ["data.inpi.fr", "recherche-entreprises.api.gouv.fr"] : ["data.inpi.fr"],
-      );
-      expect(chaineDepuisSociete(cle, societes).mere, cle).toBeNull();
-    }
+  it("stops Altissimum on « maison mère non trouvée au 15/12/2026 »", () => {
+    const s = fiche("altissimum");
+    expect(s).toMatchObject({ pays: "FR", mere: MERE_INCONNUE, mere_cherchee_le: "2026-12-15", sources_mere: [] });
+    expect(s?.note).toMatch(/^Maison mère non trouvée au 15\/12\/2026\./);
+    expect(s?.note).toContain("Essayé :");
+    // Sirene gives it a second producer for its identity (0.23).
+    expect(hotes("altissimum", "sources")).toEqual(["data.inpi.fr", "recherche-entreprises.api.gouv.fr"]);
+    expect(chaineDepuisSociete("altissimum", societes).mere).toBeNull();
   });
 
   it("dates on 15/12/2026 the six parents it searched again and did not find, saying what it read", () => {
@@ -5945,9 +5943,9 @@ describe("the companies' referential, version 0.22 (corrections of truth)", () =
   });
 
   it("keeps the version 0.22 in the method (point 32) and in the registry of the sources (fiches 93 and 94)", () => {
-    expect(societes.version).toBe("0.25");
+    expect(societes.version).toBe("0.26");
     const brut = JSON.parse(readFileSync("referentiels/societes.json", "utf8")) as { date: string; statut: string };
-    expect(brut.date).toBe("2026-12-26");
+    expect(brut.date).toBe("2026-12-31");
     // The status says what the table is; the history of its versions is in the method.
     for (const { statut } of [brut, JSON.parse(readFileSync("referentiels/as-societes.json", "utf8")) as typeof brut]) {
       expect(statut).toContain("docs/methode.md, § 9");
@@ -6138,7 +6136,7 @@ describe("the referentials 0.23, 0.15 and 0.3", () => {
     }
   });
 
-  it("never goes back: at most 57 identities and 46 networks with one producer, and parents not found for 91 companies of before version 0.24 and 106 of that version", () => {
+  it("never goes back: at most 56 identities and 45 networks with one producer, and parents not found for 91 companies of before version 0.24 and 106 of that version", () => {
     const identites = Object.keys(societes.societes).filter((cle) => seul(societes.societes[cle]?.sources ?? []));
     const reseaux = Object.keys(tableAs.as).filter((n) => seul(tableAs.as[n]?.sources ?? []));
     const sansMere = Object.entries(societes.societes).filter(
@@ -6146,8 +6144,8 @@ describe("the referentials 0.23, 0.15 and 0.3", () => {
     );
     const sansMereV0_24 = nouvellesV0_24.filter((cle) => societes.societes[cle]?.mere === MERE_INCONNUE);
     // 48, nine holding companies that no recent document names beside Sirene, and one American host.
-    expect(identites.length).toBeLessThanOrEqual(57);
-    expect(reseaux.length).toBeLessThanOrEqual(46);
+    expect(identites.length).toBeLessThanOrEqual(56);
+    expect(reseaux.length).toBeLessThanOrEqual(45);
     expect(sansMere.length).toBeLessThanOrEqual(91);
     expect(sansMereV0_24.length).toBeLessThanOrEqual(106);
     // Which ones, exactly: one that finds its second producer leaves its list, none enters it unseen.
@@ -6193,7 +6191,6 @@ describe("the referentials 0.23, 0.15 and 0.3", () => {
       "watch-bidco",
       "delta-hightech-ltd",
       "nucdn-llc",
-      "jb-concept",
       "ladn",
       "shm-lightning-investors-llc",
       "team-blue-equityco-sarl",
@@ -6212,8 +6209,8 @@ describe("the referentials 0.23, 0.15 and 0.3", () => {
     ]);
     expect(reseaux.map(Number)).toEqual([
       42, 3356, 7393, 7643, 8368, 8426, 8860, 12025, 12574, 15830, 19905, 20940, 21342, 21499, 22808, 23393, 27647,
-      30238, 30475, 33322, 33763, 36351, 36924, 37963, 38505, 40034, 41637, 42655, 42708, 46606, 47583, 47846, 48823,
-      49126, 55933, 58397, 131392, 131965, 135097, 139880, 201595, 209242, 209626, 328126, 328411, 328853,
+      30238, 30475, 33322, 33763, 36351, 36924, 37963, 38505, 40034, 41637, 42655, 42708, 46606, 47846, 48823, 49126,
+      55933, 58397, 131392, 131965, 135097, 139880, 201595, 209242, 209626, 328126, 328411, 328853,
     ]);
   });
 });
@@ -6346,5 +6343,32 @@ describe("the referentials 0.24, 0.16 and 0.4", () => {
       [...resolusInpi, ...recherchesInpi, ...nouvellesV0_24].map((cle) => societes.societes[cle]),
     );
     expect(textes).not.toMatch(/\b(?:M\.|Mme|Monsieur|Madame)\s/);
+  });
+});
+
+// Version 0.26 of the companies and 0.18 of the networks (31/12/2026, method 0.7).
+describe("the referentials 0.26 and 0.18", () => {
+  it("writes no parent for One.com A/S: to be in the group of a report is no link", () => {
+    const s = societes.societes["one-com-as"] as AvecRecherche | undefined;
+    expect(s).toMatchObject({ mere: MERE_INCONNUE, mere_cherchee_le: "2026-12-31", sources_mere: [] });
+    expect(s?.note).toContain("une appartenance de groupe, sans part ni détentrice");
+  });
+
+  it("proves the network of Hostinger twice, and leaves its parent « probable »", () => {
+    expect(tableAs.as["47583"]?.sources.map((x) => x.producteur)).toEqual(["ripe", "elle-meme"]);
+    expect(chaineDepuisSociete("hostinger-operations", societes).niveau).toBe("probable");
+  });
+
+  it("drops the parent of Alpilink Cloud: a deed of more than two years, that Sirene no longer supports", () => {
+    const s = societes.societes["alpilink-cloud-sas"] as AvecRecherche | undefined;
+    expect(s).toMatchObject({ mere: MERE_INCONNUE, mere_cherchee_le: "2026-12-31", sources_mere: [] });
+    expect(s?.note).toContain("Cet acte a plus de deux ans et la société est une SAS");
+    expect(societes.societes["jb-concept"]).toBeUndefined();
+  });
+
+  it("writes no parent for Contabo GmbH: a shareholder proves no top, and a management company is no link", () => {
+    const s = societes.societes["contabo-gmbh"];
+    expect(s).toMatchObject({ mere: MERE_INCONNUE, sources_mere: [] });
+    expect(s?.note).toContain("Cité ici, non compté.");
   });
 });

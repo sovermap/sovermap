@@ -1,6 +1,6 @@
 {
-  "version": "0.25",
-  "date": "2026-12-26",
+  "version": "0.26",
+  "date": "2026-12-31",
   "statut": "Les sociétés et les organismes qui font tourner les réseaux, les relais et les serveurs vus dans les collectes, et leurs maisons mères. Une ligne n'entre ou ne change qu'avec une source lue, nommée et datée. Quand rien ne dit à qui est une société, la table l'écrit : « maison mère non trouvée », avec le jour de la recherche et ce qui a été lu. Aucune personne physique n'y est nommée. Ce que chaque version a changé est dans docs/methode.md, § 9.",
   "regle": "« sources » établit l'identité et le pays du siège ; « sources_mere » établit le lien vers la maison mère, ou le fait qu'il n'y en a pas au-dessus. Deux producteurs différents : « confirmé » (une relation ou une exception de GLEIF n'est jamais un second producteur d'un lien : règle du 04/12/2026) ; un seul : « probable » ; aucun : « non déterminé ». « non-determinee » marque une maison mère inconnue.",
   "producteurs": {
@@ -5315,7 +5315,8 @@
     "alpilink-cloud-sas": {
       "nom": "Alpilink Cloud",
       "pays": "FR",
-      "mere": "jb-concept",
+      "mere": "non-determinee",
+      "mere_cherchee_le": "2026-12-31",
       "sources": [
         {
           "titre": "Sirene : ALPILINK CLOUD (ALPILINK CLOUD), SAS, SIREN 401362116, siège à Échirolles (38130), active, activité 63.11Z, créée le 14/06/1995",
@@ -5330,15 +5331,8 @@
           "producteur": "ripe"
         }
       ],
-      "sources_mere": [
-        {
-          "titre": "INPI, registre national des entreprises : décisions de l'associé unique du 01/09/2023 de XSALTO, devenue ALPILINK CLOUD, déposées le 06/09/2023 (plus de trois ans) : JB CONCEPT, « propriétaire de la totalité des 400 actions »",
-          "url": "https://data.inpi.fr/entreprises/401362116",
-          "lu_le": "2026-12-15",
-          "producteur": "elle-meme"
-        }
-      ],
-      "note": "Maison mère : JB Concept (Échirolles), associée unique au 01/09/2023. Document de plus de deux ans : « probable ». Les comptes clos le 30/06/2025 mentionnent toujours une associée unique, sans la nommer, et la présidence reste tenue par la société de SIREN 822644787, qui présidait aussi JB Concept en 2023. La direction générale (sociétés de SIREN 504956095 et 922695929) n'est pas une détention. La maison mère de JB Concept n'est pas établie."
+      "sources_mere": [],
+      "note": "Maison mère non trouvée au 31/12/2026. Essayé : des décisions du 01/09/2023, déposées à l'INPI (https://data.inpi.fr/entreprises/401362116), nomment JB Concept (Échirolles) associée unique. Cet acte a plus de deux ans et la société est une SAS : il faudrait que Sirene donne encore cette société à la présidence. Relu le 31/12/2026, Sirene y donne la société de SIREN 822644787, une autre : le lien n'est plus écrit. Les comptes clos le 30/06/2025 mentionnent toujours une associée unique, sans la nommer. JB Concept s'appelle Alpilink depuis 2023, selon elle (https://www.alpilink.fr/frise-chronologique/) ; son SIREN, 381332295, est un rapprochement par le nom, l'année de création et l'adresse. Une présidence ou une direction générale n'est pas une détention."
     },
     "itinsell-cloud-sas": {
       "nom": "ITinSell Cloud",
@@ -7905,7 +7899,7 @@
       "nom": "Contabo GmbH",
       "pays": "DE",
       "mere": "non-determinee",
-      "mere_cherchee_le": "2026-12-08",
+      "mere_cherchee_le": "2026-12-31",
       "sources": [
         {
           "titre": "RIPE NCC, RDAP : AS51167, organisation « Contabo GmbH », Munich, Allemagne",
@@ -7921,7 +7915,7 @@
         }
       ],
       "sources_mere": [],
-      "note": "Maison mère non trouvée au 08/12/2026. Essayé : GLEIF (un seul « Contabo Holding GmbH », au LEI échu, que rien de lu ne relie à cette société). Relu le 25/12/2026 : deux communiqués de juin 2022 annoncent l'accord de vente d'une majorité à des fonds gérés par KKR ; aucun ne dit que la vente est faite, et ils ont plus de deux ans."
+      "note": "Maison mère non trouvée au 31/12/2026. Essayé : GLEIF (un seul « Contabo Holding GmbH », au LEI échu, que rien de lu ne relie à cette société). Relu le 25/12/2026 : deux communiqués de juin 2022 annoncent l'accord de vente d'une majorité à des fonds gérés par KKR ; aucun ne dit que la vente est faite, et ils ont plus de deux ans. Relu le 31/12/2026 : Oakley Capital, actionnaire minoritaire, écrit sur sa page (https://www.oakleycapital.com/our-companies/contabo) « a minority stake alongside majority investor KKR », et KKR cite Contabo parmi ses participations européennes (page de mai 2026), sans part. Aucune des deux pages ne nomme la société qui détient Contabo GmbH, ni ne dit qu'elle est au sommet ; et une société de gestion n'est pas un maillon. Cité ici, non compté."
     },
     "mimecast-uk-limited": {
       "nom": "Mimecast UK Limited",
@@ -9850,7 +9844,7 @@
       "nom": "One.com A/S",
       "pays": "DK",
       "mere": "non-determinee",
-      "mere_cherchee_le": "2026-12-12",
+      "mere_cherchee_le": "2026-12-31",
       "lei": "254900XHNA29GT5K2R77",
       "sources": [
         {
@@ -9867,7 +9861,7 @@
         }
       ],
       "sources_mere": [],
-      "note": "Maison mère non trouvée au 12/12/2026. Le pays est celui du registre (DK, IPtoASN, copie du 20/11/2026) et celui de GLEIF. Relu le 25/12/2026 : sa page légale la dit du groupe group.one, dont les mentions légales nomment one.com Group AB (Suède) ; aucun document lu ne dit quelle société la détient."
+      "note": "Maison mère non trouvée au 31/12/2026. Le pays est celui du registre (DK, IPtoASN, copie du 20/11/2026) et celui de GLEIF. Essayé : sa page légale et le rapport de durabilité 2025 de group.one (https://www.group.one/media/4498/download/g1%20ESG%20Report%202025.pdf) la rangent dans ce groupe, que Redhalo Midco (UK) Limited représente : une appartenance de groupe, sans part ni détentrice. Les comptes 2025 de Redhalo Midco (Companies House, n° 11770341) ne listent qu'une filiale détenue directement, Redhalo Bidco (UK) Limited, et ne nomment pas One.com A/S. La décision de la Commission européenne du 21/02/2023 (affaire M.11013) autorise le contrôle conjoint de Redhalo Jersey Topco Ltd (« group.ONE », Jersey) par Cinven et un fonds de pension canadien ; elle ne nomme pas One.com A/S. GLEIF : « NO_LEI » pour les deux mères. Aucun document lu ne dit quelle société la détient."
     },
     "sedo-gmbh": {
       "nom": "SEDO GmbH",
@@ -11488,22 +11482,6 @@
         }
       ],
       "note": "Au sommet, « probable » : un seul producteur (ses statuts). Une personne physique n'est jamais un maillon, et n'est pas nommée."
-    },
-    "jb-concept": {
-      "nom": "JB Concept",
-      "pays": "FR",
-      "mere": "non-determinee",
-      "mere_cherchee_le": "2026-12-15",
-      "sources": [
-        {
-          "titre": "INPI, registre national des entreprises : décisions du 01/09/2023 de XSALTO (devenue ALPILINK CLOUD) : « La Société JB CONCEPT domiciliée au 2 Rue de la Viscose, 38130 ECHIROLLES »",
-          "url": "https://data.inpi.fr/entreprises/401362116",
-          "lu_le": "2026-12-15",
-          "producteur": "elle-meme"
-        }
-      ],
-      "sources_mere": [],
-      "note": "Maison mère non trouvée au 15/12/2026. Numéro SIREN non relevé : aucun des documents lus ne le donne. Essayé : les décisions et les comptes déposés par Alpilink Cloud. La présidence de JB Concept était tenue en 2023 par la société de SIREN 822644787 : une présidence n'est pas une détention."
     },
     "infomaniak-sa": {
       "nom": "Infomaniak SA",
