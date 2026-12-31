@@ -86,6 +86,11 @@ export function cachesDeCollecteASupprimer(
 ): { id: number; octets: number }[];
 export const BASES_CODEQL: string;
 export const BASES_CODEQL_GARDEES: number;
+export const CACHES_NPM_JOURS: number;
+export function cachesNpmASupprimer(
+  caches: readonly { id: number; key: string; size_in_bytes: number; last_accessed_at: string }[],
+  maintenant: number,
+): { id: number; octets: number }[];
 export function basesCodeqlASupprimer(
   caches: readonly { id: number; key: string; size_in_bytes: number; created_at: string }[],
 ): { id: number; octets: number }[];

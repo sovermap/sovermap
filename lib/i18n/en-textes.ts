@@ -377,7 +377,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Congress then passed a bill that extends section 702 until 17 June 2027: the House of Representatives on 16 December 2026, by 333 votes to 88, then the Senate on 20 December, by 73 votes to 25. The bill was presented to the President of the United States on 21 December. As of 26 December, the official status of the bill showed no signature. Once enacted, the extension will take effect only after the release of a FISC decision of 17 March 2026 and other steps by the government. On the expiry date, any authorisation still in force will end (bill S. 1353 and its status, on govinfo.gov; Associated Press, 16 December 2026, for the House vote).",
+            "Congress then passed a bill that extends section 702 until 17 June 2027: the House of Representatives on 16 December 2026, by 333 votes to 88, then the Senate on 20 December, by 73 votes to 25. The President of the United States signed it on 30 December. The extension takes effect only once several steps are done. The FISC decision of 17 March 2026 must be released; US intelligence released it on 21 December, before the signature. The Treasury must give Congress a full accounting of the Judgment Fund, which pays court judgments against the federal government. The Director of National Intelligence must then certify that all this is done, and say so on the office’s website. As of 31 December, Sovermap had not found that notice. If the extension takes effect, it applies as if it dated from 11 June 2026, and any authorisation still in force on the new expiry date ends (bill S. 1353 and its status, on govinfo.gov; White House, 30 December 2026; Associated Press, 16 December 2026, for the House vote).",
           ],
         },
       ],
@@ -497,7 +497,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "The Data Act removes the charges for switching provider from 12 January 2027, data egress charges included. A transition that began on 11 January 2024 allowed them to be charged until that date (European Commission, 27 November 2026, and Arcep, 2 and 24 July 2026). In France, an order of 17 November 2025 sets at zero euros, until the same date, the maximum charge for transferring data when switching. Proposed by Arcep, the telecoms regulator, it was published on 30 November 2025 (Arcep, 2 July 2026).",
+            "The Data Act removes the charges for switching provider from 12 January 2027, data egress charges included. This rule does not cover services custom-built for one customer. A transition, from 11 January 2024 to 12 January 2027, limits these charges to the provider’s direct costs (Regulation 2023/2854, Articles 29 and 31; European Commission, 27 November 2026). In France, an order of 17 November 2025 set at zero euros the maximum charge for transferring data when switching. Proposed by Arcep, the telecoms regulator, it was published on 30 November 2025 (Arcep, 2 July 2026).",
           ],
         },
         {
@@ -652,13 +652,13 @@ export const pourquoi: PageDeTexte = soignee({
     ],
     [
       "Nextgov, 16 December 2026, “House passes bill to extend key FISA program through June”. Associated Press, 16 December 2026, “House approves short-term extension of divisive national security surveillance measure”, copy on wsls.com. ",
-      "United States Congress, bill S. 1353 as passed by both chambers, section 2, and its status as of 26 December 2026 (votes, presentation to the President), on govinfo.gov.",
+      "United States Congress, bill S. 1353 as passed by both chambers, section 2, and its status as of 31 December 2026 (votes, signature), on govinfo.gov. White House, announcement of the bills signed, 30 December 2026, on whitehouse.gov. Office of the Director of National Intelligence, press release of 21 December 2026 on the FISC decision, on intelligence.gov. US Treasury, “Judgment Fund” page, on fiscal.treasury.gov.",
     ],
     [
       "Regulation (EU) 2016/679, known as the GDPR, Article 48. European Data Protection Board, Guidelines 02/2024 on Article 48, version 2.1, adopted on 4 June 2025, on edpb.europa.eu.",
     ],
     [
-      "European Commission, “Data Act explained” and the page on the Data Act, updated on 27 November 2026, on digital-strategy.ec.europa.eu. Arcep, “Le cadre réglementaire”, 24 July 2026, and press release “Liberté de choix des services cloud pour les entreprises clientes”, 2 July 2026, on arcep.fr.",
+      "Regulation (EU) 2023/2854, known as the Data Act, Articles 29 and 31, on eur-lex.europa.eu. European Commission, “Data Act explained” and the page on the Data Act, updated on 27 November 2026, on digital-strategy.ec.europa.eu. Arcep, “Le cadre réglementaire”, 24 July 2026, and press release “Liberté de choix des services cloud pour les entreprises clientes”, 2 July 2026, on arcep.fr.",
     ],
     [
       "Court of Justice of the European Union, press release No. 106/25 of 3 September 2025 on the judgment of the General Court in case T-553/23, on curia.europa.eu. It cites the judgments C-362/14 of 2015 and C-311/18 of 2020 that invalidated the two earlier decisions. It also cites Commission Implementing Decision (EU) 2023/1795 of 10 July 2023, and Executive Order 14086 of 7 October 2022.",

@@ -40,6 +40,8 @@
   --color-sur-terre: #E4EAF0;
   --color-accent-sur-terre: #A3BDFF;
   --color-mer: #0C1624;
+  /* The slate blue in the middle of the haze that ends the planet on a phone, between the sea and the page (.scene::after). */
+  --color-brume: #5B728D;
   /* The flags of the language switch: a country's own colours, content and not decoration, so they stay as
      they are in forced colours (.drapeau). The only colours of the site that are not the charter's. */
   --color-drapeau-bleu-fr: #0055A4;
@@ -3635,6 +3637,56 @@
 @media (forced-colors: active), (prefers-reduced-transparency: reduce) {
   .scene::before {
     content: none;
+  }
+}
+/* A phone: a haze ends the planet, from the night blue to the page through the slate blues of the map. It only lightens what
+   is under it, the still image and the live scene alike, and no step is lighter than the page: neither white nor dirty
+   grey. The glow stops before it, or its edge would show in the sky. In forced colours, the mask of .scene does it alone. */
+@media (max-width: 61.99rem) and (forced-colors: none) {
+  .scene {
+    -webkit-mask-image: none;
+    mask-image: none;
+    background: var(--color-fond);
+  }
+  .scene::before {
+    mask-image:
+      linear-gradient(#000 28%, transparent 44%),
+      radial-gradient(
+        closest-side,
+        #000 69.5%,
+        #000c 72.7%,
+        #0009 76.2%,
+        #0007 78.8%,
+        #0005 81.9%,
+        #0003 85.7%,
+        #0002 88.1%,
+        #0001 91.7%,
+        transparent
+      );
+    mask-composite: intersect;
+  }
+  .scene::after {
+    /* From above the south of Europe to the foot of the scene. */
+    --debut: calc(var(--cy) - 0.6 * var(--r));
+    --brume: calc(100% - var(--debut));
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0 -1px;
+    background: linear-gradient(
+      var(--color-mer) var(--debut),
+      color-mix(in srgb, var(--color-brume) 9%, var(--color-mer)) calc(var(--debut) + 0.14 * var(--brume)),
+      color-mix(in srgb, var(--color-brume) 32%, var(--color-mer)) calc(var(--debut) + 0.29 * var(--brume)),
+      color-mix(in srgb, var(--color-brume) 62%, var(--color-mer)) calc(var(--debut) + 0.44 * var(--brume)),
+      var(--color-brume) calc(var(--debut) + 0.58 * var(--brume)),
+      color-mix(in srgb, var(--color-fond) 32%, var(--color-brume)) calc(var(--debut) + 0.71 * var(--brume)),
+      color-mix(in srgb, var(--color-fond) 60%, var(--color-brume)) calc(var(--debut) + 0.82 * var(--brume)),
+      color-mix(in srgb, var(--color-fond) 83%, var(--color-brume)) calc(var(--debut) + 0.905 * var(--brume)),
+      color-mix(in srgb, var(--color-fond) 95%, var(--color-brume)) calc(var(--debut) + 0.965 * var(--brume)),
+      var(--color-fond)
+    );
+    mix-blend-mode: lighten;
+    pointer-events: none;
   }
 }
 .scene:focus-visible {

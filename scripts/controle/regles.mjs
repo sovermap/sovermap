@@ -423,6 +423,27 @@ export function cachesDeCollecteASupprimer(caches, maintenant) {
     .map(({ id, octets }) => ({ id, octets }));
 }
 
+/** The caches of npm's packages that no run has read for this long serve nothing: a merged pull request's, an old lockfile's. */
+export const CACHES_NPM_JOURS = 2;
+
+/**
+ * The caches of npm's packages (CACHES_JETABLES, 150 MB each) that no run has read for CACHES_NPM_JOURS before
+ * `maintenant` (ms). The one in use on main is read every day; a run that misses one makes it again. An entry whose last
+ * read cannot be told is never deleted. `caches`: { id, key, size_in_bytes, last_accessed_at } as the API lists them.
+ * @returns {{ id: number, octets: number }[]}
+ */
+export function cachesNpmASupprimer(caches, maintenant) {
+  return caches
+    .filter(
+      (c) =>
+        Number.isInteger(c?.id) &&
+        typeof c.size_in_bytes === "number" &&
+        CACHES_JETABLES.some((p) => String(c.key).startsWith(p)) &&
+        Date.parse(c.last_accessed_at) < maintenant - CACHES_NPM_JOURS * 86_400_000,
+    )
+    .map((c) => ({ id: c.id, octets: c.size_in_bytes }));
+}
+
 /**
  * The caches to delete when the Actions cache holds `total` bytes of its `limite`: the ones listed as disposable
  * (CACHES_JETABLES), the least recently read first, and only as many as bring the total back under half of the limit.

@@ -45,6 +45,7 @@ import {
   BASES_CODEQL,
   basesCodeqlASupprimer,
   cachesDeCollecteASupprimer,
+  cachesNpmASupprimer,
   cachesAVider,
   CADENCE_MENSUELLE_JOURS,
   certificatAlerte,
@@ -464,13 +465,15 @@ async function listerLesCaches(prefixe) {
 }
 
 /**
- * The caches that serve nothing any more (regles.mjs): the old databases of CodeQL, and the days of the collection before
- * the last three (a trial's after seven), never the two latest days of a kind. Deleted every day, whatever the total; returns the bytes really freed.
+ * The caches that serve nothing any more (regles.mjs): the old databases of CodeQL, the days of the collection before
+ * the last three (a trial's after seven), never the two latest days of a kind, and the caches of npm's packages that no
+ * run has read for two days. Deleted every day, whatever the total; returns the bytes really freed.
  */
 async function supprimerLesVieuxCaches() {
   const bases = basesCodeqlASupprimer((await listerLesCaches(BASES_CODEQL)) ?? []);
   const jours = cachesDeCollecteASupprimer((await listerLesCaches("collecte-")) ?? [], Date.now());
-  const aSupprimer = [...bases, ...jours];
+  const paquets = cachesNpmASupprimer((await listerLesCaches("node-cache-")) ?? [], Date.now());
+  const aSupprimer = [...bases, ...jours, ...paquets];
   let supprimes = 0;
   let octets = 0;
   for (const cache of aSupprimer) {
