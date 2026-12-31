@@ -173,9 +173,10 @@ function eventail(
     const colonnes: Mesure[] = [];
     liste.forEach((x, i) => {
       const place = i === 0 ? plus(milieu, { px: sens * 0.5 * col }) : plus(colonnes[i - 1]!, { px: sens * col });
-      colonnes.push(
-        i === 0 ? place : sens < 0 ? leMin(X(x), place) : leMax(leMin(X(x), plus(g.droite, { px: -w(x) - 6 })), place),
-      );
+      const colonne =
+        i === 0 ? place : sens < 0 ? leMin(X(x), place) : leMax(leMin(X(x), plus(g.droite, { px: -w(x) - 6 })), place);
+      // Narrower than the screens the places are tried on, a name on the right would leave the window: its line comes nearer.
+      colonnes.push(sens < 0 ? colonne : leMin(colonne, { l: 1, px: -w(x) - 8 }));
     });
     let y: Mesure | null = null;
     for (let i = liste.length - 1; i >= 0; i -= 1) {
