@@ -3582,8 +3582,6 @@
   min-block-size: clamp(15.75rem, 100svh - var(--reste, 30rem), max(25rem, 6.5rem + 1.06 * var(--r)));
   margin-inline: calc(50% - 50vw - 1px);
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(#000 76%, transparent);
-  mask-image: linear-gradient(#000 76%, transparent);
   /* A drag or a double click on the globe never selects the words of a name. */
   -webkit-user-select: none;
   user-select: none;
@@ -3598,8 +3596,6 @@
     min-block-size: var(--haut);
     border-inline: 0;
     margin-inline: 0;
-    -webkit-mask-image: none;
-    mask-image: none;
   }
 }
 /* A wider phone: the texts around the planet take fewer lines. */
@@ -3611,16 +3607,7 @@
 /* The glow of the planet: the accent through a mask of nine steps, so that no ring is seen. Never repainted. */
 .scene::before {
   --large: calc(1.42 * var(--r));
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: calc(var(--cx) - var(--large));
-  top: calc(var(--cy) - var(--large));
-  inline-size: calc(2 * var(--large));
-  block-size: calc(2 * var(--large));
-  background: var(--color-accent);
-  opacity: 0.2;
-  mask-image: radial-gradient(
+  --lueur: radial-gradient(
     closest-side,
     #000 69.5%,
     #000c 72.7%,
@@ -3632,6 +3619,16 @@
     #0001 91.7%,
     transparent
   );
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: calc(var(--cx) - var(--large));
+  top: calc(var(--cy) - var(--large));
+  inline-size: calc(2 * var(--large));
+  block-size: calc(2 * var(--large));
+  background: var(--color-accent);
+  opacity: 0.2;
+  mask-image: var(--lueur);
   pointer-events: none;
 }
 @media (forced-colors: active), (prefers-reduced-transparency: reduce) {
@@ -3642,48 +3639,33 @@
 /* A phone: a haze ends the planet, from the night blue to the page through the slate blues of the map. It only lightens what
    is under it, the still image and the live scene alike, and no step is lighter than the page: neither white nor dirty
    grey. The glow stops before it, or its edge would show in the sky. On paper, where a background is not
-   printed, and in forced colours, the mask of .scene does it alone. */
+   printed, and in forced colours, a mask of the scene does it alone. */
+@media print and (max-width: 61.99rem), (max-width: 61.99rem) and (forced-colors: active) {
+  .scene {
+    mask-image: linear-gradient(#000 76%, transparent);
+  }
+}
 @media screen and (max-width: 61.99rem) and (forced-colors: none) {
   .scene {
-    -webkit-mask-image: none;
-    mask-image: none;
     background: var(--color-fond);
   }
   .scene::before {
-    mask-image:
-      linear-gradient(#000 28%, transparent 44%),
-      radial-gradient(
-        closest-side,
-        #000 69.5%,
-        #000c 72.7%,
-        #0009 76.2%,
-        #0007 78.8%,
-        #0005 81.9%,
-        #0003 85.7%,
-        #0002 88.1%,
-        #0001 91.7%,
-        transparent
-      );
+    mask-image: linear-gradient(#000 28%, transparent 44%), var(--lueur);
     mask-composite: intersect;
   }
   .scene::after {
-    /* From above the south of Europe to the foot of the scene. */
-    --debut: calc(var(--cy) - 0.6 * var(--r));
-    --brume: calc(100% - var(--debut));
     content: "";
     position: absolute;
     z-index: 1;
-    inset: 0 -1px;
+    /* From above the south of Europe to the foot of the scene. */
+    inset: calc(var(--cy) - 0.6 * var(--r)) -1px 0;
     background: linear-gradient(
-      var(--color-mer) var(--debut),
-      color-mix(in srgb, var(--color-brume) 9%, var(--color-mer)) calc(var(--debut) + 0.14 * var(--brume)),
-      color-mix(in srgb, var(--color-brume) 32%, var(--color-mer)) calc(var(--debut) + 0.29 * var(--brume)),
-      color-mix(in srgb, var(--color-brume) 62%, var(--color-mer)) calc(var(--debut) + 0.44 * var(--brume)),
-      var(--color-brume) calc(var(--debut) + 0.58 * var(--brume)),
-      color-mix(in srgb, var(--color-fond) 32%, var(--color-brume)) calc(var(--debut) + 0.71 * var(--brume)),
-      color-mix(in srgb, var(--color-fond) 60%, var(--color-brume)) calc(var(--debut) + 0.82 * var(--brume)),
-      color-mix(in srgb, var(--color-fond) 83%, var(--color-brume)) calc(var(--debut) + 0.905 * var(--brume)),
-      color-mix(in srgb, var(--color-fond) 95%, var(--color-brume)) calc(var(--debut) + 0.965 * var(--brume)),
+      var(--color-mer),
+      color-mix(in srgb, var(--color-brume) 9%, var(--color-mer)) 14%,
+      color-mix(in srgb, var(--color-brume) 32%, var(--color-mer)) 29%,
+      color-mix(in srgb, var(--color-brume) 62%, var(--color-mer)) 44%,
+      var(--color-brume) 58%,
+      color-mix(in srgb, var(--color-fond) 83%, var(--color-brume)) 90.5%,
       var(--color-fond)
     );
     mix-blend-mode: lighten;

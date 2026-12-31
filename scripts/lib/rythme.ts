@@ -44,11 +44,12 @@ export function releverLeRythme(): Rythme {
     return r.width > 2 && r.height > 1;
   };
   const opaque = (couleur: string) => couleur !== "transparent" && !/(?:,|\/)\s*0\)$/.test(couleur);
-  /** Is this side of an element drawn: a ground, a border? */
+  const page = style(document.documentElement).backgroundColor;
+  /** Is this side of an element drawn: a ground, a border? A ground of the page's own colour is not seen. */
   const peint = (e: Element, cote: "top" | "bottom" | "left" | "right"): boolean => {
     if (DESSINS.has(e.tagName)) return true;
     const s = style(e);
-    if (opaque(s.backgroundColor) || s.backgroundImage !== "none") return true;
+    if ((opaque(s.backgroundColor) && s.backgroundColor !== page) || s.backgroundImage !== "none") return true;
     const trait = (c: string) =>
       Number.parseFloat(s.getPropertyValue(`border-${c}-width`)) > 0 && opaque(s.getPropertyValue(`border-${c}-color`));
     return trait(cote) || ((cote === "top" || cote === "bottom") && trait("left"));
