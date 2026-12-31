@@ -1,6 +1,6 @@
 {
-  "version": "0.17",
-  "date": "2026-12-26",
+  "version": "0.18",
+  "date": "2026-12-31",
   "statut": "Les réseaux (AS) vus dans les collectes, chacun relié à la société ou à l'organisme qui l'exploite. Un réseau sans société sûre n'y entre pas : le site qu'il sert reste « non déterminé ». Ce que chaque version a changé est dans docs/methode.md, § 9.",
   "regle": "Une ligne relie un AS à la société qui l'exploite. Première source : le titulaire inscrit au registre régional (lu dans IPtoASN, vérifiable par le RDAP du registre). Seconde source : l'identité de la société dans un registre d'entreprises (Sirene, GLEIF) ou une liste officielle. Les deux concordent : « confirmé ». Une seule : « probable ». Quand le nom inscrit ne suffit pas à dire quelle société exploite le réseau (méthode 0.5), la seconde source nomme la société pour ce réseau : ses pages, les adresses qu'elle publie comme les siennes, ou un point d'échange Internet.",
   "as": {
@@ -905,8 +905,15 @@
           "url": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.organisation.gz",
           "lu_le": "2026-11-22",
           "producteur": "ripe"
+        },
+        {
+          "titre": "Hostinger, politique de confidentialité (révisée le 15/12/2026) : « HOSTINGER operations, UAB », Vilnius, Lituanie, « code 306308157 »",
+          "url": "https://www.hostinger.com/legal/privacy-policy",
+          "lu_le": "2026-12-31",
+          "producteur": "elle-meme"
         }
-      ]
+      ],
+      "note": "Deux producteurs : le titulaire du RIPE (« Hostinger Operations UAB », lu le 22/11/2026, relu le 31/12/2026) et la société, qui écrit le même nom, sa ville et son numéro au registre lituanien (lu le 31/12/2026)."
     },
     "8560": {
       "societe": "ionos-se",

@@ -500,6 +500,12 @@ Les maisons mères sont à confirmer par GLEIF et par un registre.
     - **réseaux** : les liens de l'AS20857 (Signet B.V.) et de l'AS206834 (Team Internet AG) passent à « confirmé » : chaque société écrit elle-même le nom que le registre inscrit, avec sa ville. Celui de l'AS62597 (NS1) aussi, par une autre preuve : la page du réseau ne donne pas de ville, mais elle porte le numéro du réseau et nomme IBM, comme le registre, et les serveurs de NS1 (`nsone.net`) sont sur ce réseau ;
     - **SecNumCloud** : le catalogue de l'ANSSI du 17/12/2026, 32 services de 15 fournisseurs. Seize sont liés à huit sociétés de la table par leur décision de qualification (fiche 40).
     **Effet attendu** : une cinquantaine de domaines servis par Muona quittent « maison mère non trouvée », et 274 au plus, dont les serveurs de noms sont chez NS1, passent de « probable » à « confirmé » ; la première collecte qui emploie cette version le mesure. **Aucun site ne change d'hébergeur de ce fait.**
+36. **Les référentiels 0.26 et 0.18** (31/12/2026 : la table des sociétés en 0.26, celle des réseaux en 0.18 ; méthode 0.7) :
+    - **réseau** : le lien de l'AS47583 (Hostinger Operations, UAB) passe à « confirmé » : la société écrit elle-même le nom que le registre inscrit, avec sa ville. Le lien vers sa maison mère reste « probable » ;
+    - **maison mère** : One.com A/S (Danemark) remonte à Redhalo Midco (UK) Limited (Royaume-Uni), puis à Redhalo Jersey Topco Limited (Jersey), au sommet, contrôlée par des fonds gérés par Cinven. Le rapport 2025 du groupe range la première sous la deuxième ; les comptes 2025 de la deuxième nomment la troisième parmi ses mères. Le groupe est le seul à le dire : « probable » ;
+    - **identité** : la maison mère d'Alpilink Cloud, JB Concept, s'appelle Alpilink depuis 2023 ; son numéro SIREN est maintenant connu. Sa propre maison mère reste non trouvée ;
+    - **non écrit** : la maison mère de Contabo GmbH. Un actionnaire minoritaire dit KKR majoritaire, et KKR cite Contabo parmi ses participations ; aucun document lu ne nomme la société qui la détient, un actionnaire ne prouve pas le sommet d'une chaîne, et une société de gestion n'en est pas un maillon.
+    **Effet, sur la collecte du 31/12/2026 rejouée avec ces tables** : aucun site de l'État ne change de case. Pour tous les sites, 16 passent de « maison mère non trouvée » (1 369, puis 1 353) à « hors de l'Union européenne, probable » (398, puis 414). **Aucun site ne change d'hébergeur de ce fait.**
 
 ## 10. Ce que la méthode ne dit pas
 

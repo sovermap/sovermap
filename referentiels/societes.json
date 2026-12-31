@@ -1,6 +1,6 @@
 {
-  "version": "0.25",
-  "date": "2026-12-26",
+  "version": "0.26",
+  "date": "2026-12-31",
   "statut": "Les sociétés et les organismes qui font tourner les réseaux, les relais et les serveurs vus dans les collectes, et leurs maisons mères. Une ligne n'entre ou ne change qu'avec une source lue, nommée et datée. Quand rien ne dit à qui est une société, la table l'écrit : « maison mère non trouvée », avec le jour de la recherche et ce qui a été lu. Aucune personne physique n'y est nommée. Ce que chaque version a changé est dans docs/methode.md, § 9.",
   "regle": "« sources » établit l'identité et le pays du siège ; « sources_mere » établit le lien vers la maison mère, ou le fait qu'il n'y en a pas au-dessus. Deux producteurs différents : « confirmé » (une relation ou une exception de GLEIF n'est jamais un second producteur d'un lien : règle du 04/12/2026) ; un seul : « probable » ; aucun : « non déterminé ». « non-determinee » marque une maison mère inconnue.",
   "producteurs": {
@@ -5338,7 +5338,7 @@
           "producteur": "elle-meme"
         }
       ],
-      "note": "Maison mère : JB Concept (Échirolles), associée unique au 01/09/2023. Document de plus de deux ans : « probable ». Les comptes clos le 30/06/2025 mentionnent toujours une associée unique, sans la nommer, et la présidence reste tenue par la société de SIREN 822644787, qui présidait aussi JB Concept en 2023. La direction générale (sociétés de SIREN 504956095 et 922695929) n'est pas une détention. La maison mère de JB Concept n'est pas établie."
+      "note": "Maison mère : Alpilink (Échirolles), alors nommée JB Concept, associée unique au 01/09/2023. Document de plus de deux ans : « probable ». Les comptes clos le 30/06/2025 mentionnent toujours une associée unique, sans la nommer, et la présidence reste tenue par la société de SIREN 822644787, qui présidait aussi JB Concept en 2023. La direction générale (sociétés de SIREN 504956095 et 922695929) n'est pas une détention. La maison mère d'Alpilink n'est pas établie."
     },
     "itinsell-cloud-sas": {
       "nom": "ITinSell Cloud",
@@ -7921,7 +7921,7 @@
         }
       ],
       "sources_mere": [],
-      "note": "Maison mère non trouvée au 08/12/2026. Essayé : GLEIF (un seul « Contabo Holding GmbH », au LEI échu, que rien de lu ne relie à cette société). Relu le 25/12/2026 : deux communiqués de juin 2022 annoncent l'accord de vente d'une majorité à des fonds gérés par KKR ; aucun ne dit que la vente est faite, et ils ont plus de deux ans."
+      "note": "Maison mère non trouvée au 08/12/2026. Essayé : GLEIF (un seul « Contabo Holding GmbH », au LEI échu, que rien de lu ne relie à cette société). Relu le 25/12/2026 : deux communiqués de juin 2022 annoncent l'accord de vente d'une majorité à des fonds gérés par KKR ; aucun ne dit que la vente est faite, et ils ont plus de deux ans. Relu le 31/12/2026 : Oakley Capital, actionnaire minoritaire, écrit sur sa page (https://www.oakleycapital.com/our-companies/contabo) « a minority stake alongside majority investor KKR », et KKR cite Contabo parmi ses participations européennes (page de mai 2026), sans part. Aucune des deux pages ne nomme la société qui détient Contabo GmbH, ni ne dit qu'elle est au sommet ; et une société de gestion n'est pas un maillon. Cité ici, non compté."
     },
     "mimecast-uk-limited": {
       "nom": "Mimecast UK Limited",
@@ -9849,8 +9849,7 @@
     "one-com-as": {
       "nom": "One.com A/S",
       "pays": "DK",
-      "mere": "non-determinee",
-      "mere_cherchee_le": "2026-12-12",
+      "mere": "redhalo-midco-uk-limited",
       "lei": "254900XHNA29GT5K2R77",
       "sources": [
         {
@@ -9866,8 +9865,15 @@
           "producteur": "gleif"
         }
       ],
-      "sources_mere": [],
-      "note": "Maison mère non trouvée au 12/12/2026. Le pays est celui du registre (DK, IPtoASN, copie du 20/11/2026) et celui de GLEIF. Relu le 25/12/2026 : sa page légale la dit du groupe group.one, dont les mentions légales nomment one.com Group AB (Suède) ; aucun document lu ne dit quelle société la détient."
+      "sources_mere": [
+        {
+          "titre": "group.one, rapport de durabilité 2025 (page 5, non audité) : « The report covers group.one, represented by Redhalo Midco (UK) Limited » ; « one.com A/S » est dans la liste des sociétés du périmètre",
+          "url": "https://www.group.one/media/4498/download/g1%20ESG%20Report%202025.pdf",
+          "lu_le": "2026-12-31",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur, le groupe. Son rapport range la société parmi celles du groupe que Redhalo Midco (UK) Limited représente ; il ne donne ni la part ni la société qui la détient directement. GLEIF : « NO_LEI » pour la mère directe et pour la mère ultime (il y en a une, sans LEI) : cohérent, déclaration de l'entité, non comptée. Le pays est celui du registre (DK, IPtoASN, copie du 20/11/2026) et celui de GLEIF."
     },
     "sedo-gmbh": {
       "nom": "SEDO GmbH",
@@ -11490,20 +11496,26 @@
       "note": "Au sommet, « probable » : un seul producteur (ses statuts). Une personne physique n'est jamais un maillon, et n'est pas nommée."
     },
     "jb-concept": {
-      "nom": "JB Concept",
+      "nom": "Alpilink",
       "pays": "FR",
       "mere": "non-determinee",
       "mere_cherchee_le": "2026-12-15",
       "sources": [
         {
-          "titre": "INPI, registre national des entreprises : décisions du 01/09/2023 de XSALTO (devenue ALPILINK CLOUD) : « La Société JB CONCEPT domiciliée au 2 Rue de la Viscose, 38130 ECHIROLLES »",
-          "url": "https://data.inpi.fr/entreprises/401362116",
-          "lu_le": "2026-12-15",
+          "titre": "Sirene : ALPILINK, SAS, SIREN 381332295, siège à Échirolles (38130), active, activité 62.01Z, créée le 01/03/1991",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=381332295",
+          "lu_le": "2026-12-31",
+          "producteur": "insee"
+        },
+        {
+          "titre": "Alpilink, mentions légales : « Alpilink Le Rayon Vert 2, rue de la Viscose 38130 Échirolles », « 381 332 295 RCS Grenoble »",
+          "url": "https://www.alpilink.fr/mentions-legales/",
+          "lu_le": "2026-12-31",
           "producteur": "elle-meme"
         }
       ],
       "sources_mere": [],
-      "note": "Maison mère non trouvée au 15/12/2026. Numéro SIREN non relevé : aucun des documents lus ne le donne. Essayé : les décisions et les comptes déposés par Alpilink Cloud. La présidence de JB Concept était tenue en 2023 par la société de SIREN 822644787 : une présidence n'est pas une détention."
+      "note": "Maison mère non trouvée au 15/12/2026. JB Concept jusqu'en 2023 : la société écrit « 2023 JB Concept et Xsalto deviennent Alpilink », et JB Concept « Créée en 1991 » (https://www.alpilink.fr/frise-chronologique/, lue le 31/12/2026). Le SIREN vient de ce nom, de cette année et de l'adresse, la même que celle de JB Concept dans les décisions de XSALTO du 01/09/2023 ; aucun document lu n'écrit les deux noms à côté de ce numéro. Essayé : les décisions et les comptes déposés par Alpilink Cloud, le site d'Alpilink. La présidence de JB Concept était tenue en 2023 par la société de SIREN 822644787, qui préside toujours Alpilink : une présidence n'est pas une détention."
     },
     "infomaniak-sa": {
       "nom": "Infomaniak SA",
@@ -16545,6 +16557,57 @@
         }
       ],
       "note": "Au sommet de sa chaîne, « probable » : un seul producteur, la société. Dans une SARL, une cession de parts se publie au registre : cet acte est le dernier déposé qui dise qui les a."
+    },
+    "redhalo-midco-uk-limited": {
+      "nom": "Redhalo Midco (UK) Limited",
+      "pays": "GB",
+      "mere": "redhalo-jersey-topco-limited",
+      "sources": [
+        {
+          "titre": "Companies House (fiche 37) : REDHALO MIDCO (UK) LIMITED, n° 11770341, « Private limited Company », siège à Londres, active",
+          "url": "https://find-and-update.company-information.service.gov.uk/company/11770341",
+          "lu_le": "2026-12-31",
+          "producteur": "companies-house"
+        },
+        {
+          "titre": "group.one, rapport de durabilité 2025 (page 5) : « a privately owned company headquartered in the United Kingdom (company number 11770341) »",
+          "url": "https://www.group.one/media/4498/download/g1%20ESG%20Report%202025.pdf",
+          "lu_le": "2026-12-31",
+          "producteur": "elle-meme"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Comptes de Redhalo Midco (UK) Limited (exercice clos le 30/09/2025, note 14, page 25) : « its parent entities » sont Isthmus Holdco (UK) Limited et Redhalo Jersey Topco Limited",
+          "url": "https://find-and-update.company-information.service.gov.uk/company/11770341/filing-history",
+          "lu_le": "2026-12-31",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur, la société, dans ses comptes. Isthmus Holdco (UK) Limited, société britannique, détient tout son capital (note 13) ; Redhalo Jersey Topco Limited est au-dessus. Les comptes prêtent aussi à One.Com Group AB, comptée parmi les filiales."
+    },
+    "redhalo-jersey-topco-limited": {
+      "nom": "Redhalo Jersey Topco Limited",
+      "pays": "JE",
+      "mere": null,
+      "controle": "des fonds gérés par Cinven (Royaume-Uni), d'après les comptes 2025 d'une société du groupe",
+      "sources": [
+        {
+          "titre": "Commission européenne, décision du 21/02/2023, affaire M.11013 : « Redhalo Jersey Topco Ltd », nommée « group.ONE », Jersey",
+          "url": "https://ec.europa.eu/competition/mergers/cases1/202308/M_11013_8997562_156_3.pdf",
+          "lu_le": "2026-12-31",
+          "producteur": "commission-europeenne"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Comptes de Redhalo Midco (UK) Limited (exercice clos le 30/09/2025, note 15, page 26) : Cinven Limited, « which manages the investments of Cinven Fund 7 », est « the ultimate controlling party »",
+          "url": "https://find-and-update.company-information.service.gov.uk/company/11770341/filing-history",
+          "lu_le": "2026-12-31",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Au sommet de sa chaîne, « probable » : un seul producteur, le groupe, par les comptes d'une de ses sociétés. Une société de gestion ne consolide pas ses participations : Cinven n'est pas un maillon. La décision de la Commission européenne du 21/02/2023 (affaire M.11013) autorise un contrôle conjoint avec un fonds de pension canadien ; elle a plus de deux ans, et les comptes de 2025 ne nomment que Cinven. Que le sommet soit à Jersey ou au Royaume-Uni, son siège est en Europe, hors de l'Union européenne."
     }
   }
 }
