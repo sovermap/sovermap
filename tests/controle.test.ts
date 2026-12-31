@@ -7,6 +7,7 @@ import {
   alertesSecurite,
   BASES_CODEQL,
   basesCodeqlASupprimer,
+  cachesNpmASupprimer,
   cachesAVider,
   cachesDeCollecteASupprimer,
   CACHES_JETABLES,
@@ -438,6 +439,25 @@ describe("the security and size thresholds of the daily check", () => {
         10 * go,
       ),
     ).toEqual({ ids: [], octets: 0 });
+  });
+
+  it("deletes the caches of npm's packages that no run has read for two days, and nothing else", () => {
+    const cache = (id: number, lu: string, cle = `node-cache-Linux-x64-npm-${id}`) => ({
+      id,
+      key: cle,
+      size_in_bytes: 148_000_000 + id,
+      last_accessed_at: lu,
+    });
+    const liste = [
+      cache(1, "2026-12-31T04:00:00Z"), // main's, read today
+      cache(2, "2026-12-29T12:00:01Z"), // just under two days
+      cache(3, "2026-12-29T11:59:59Z"),
+      cache(4, "2026-12-20T00:00:00Z", "collecte-tranche-1-2026-12-20-9"), // never: a half of the collection
+      cache(5, "2026-12-20T00:00:00Z", "knot-resolver-image"), // never: the resolver's image
+      cache(6, "pas une date"), // never: its last read is not known
+    ];
+    expect(cachesNpmASupprimer(liste, Date.parse("2026-12-31T12:00:00Z"))).toEqual([{ id: 3, octets: 148_000_003 }]);
+    expect(cachesNpmASupprimer([null, {}] as never, Date.now())).toEqual([]);
   });
 
   it("deletes CodeQL's databases but the two latest made, and nothing else", () => {

@@ -521,10 +521,12 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
 
   it("« quotidien » deletes npm's caches over 7 GB of the Actions cache, never a marker of the collection, and says so", () => {
     const go = 1_000_000_000;
+    // Read within two days: these two serve still, and go only because the cache is too full.
+    const ilYA = (heures: number) => new Date(Date.now() - heures * 3_600_000).toISOString();
     const caches = [
-      { id: 1, key: "node-cache-Linux-x64-npm-aaa", size_in_bytes: 2 * go, last_accessed_at: "2026-12-10T00:00:00Z" },
+      { id: 1, key: "node-cache-Linux-x64-npm-aaa", size_in_bytes: 2 * go, last_accessed_at: ilYA(1) },
       { id: 2, key: "collecte-temoin-2026-12-18", size_in_bytes: 3 * go, last_accessed_at: "2026-11-01T00:00:00Z" },
-      { id: 3, key: "node-cache-Linux-x64-npm-bbb", size_in_bytes: 1 * go, last_accessed_at: "2026-11-20T00:00:00Z" },
+      { id: 3, key: "node-cache-Linux-x64-npm-bbb", size_in_bytes: 1 * go, last_accessed_at: ilYA(20) },
       { id: 4, key: "knot-resolver-1.2.3", size_in_bytes: 1 * go, last_accessed_at: "2026-11-01T00:00:00Z" },
     ];
     const plein = lancer("quotidien", { workflows: ACTIFS, cache: 7_500_000_000, caches });
@@ -554,6 +556,13 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(
       String(muet.appels.find((a) => a.methode === "POST" && a.chemin.endsWith("/issues"))?.corps?.["body"]),
     ).toContain("n'a pas pu lire la liste des caches");
+    // One that no run has read for two days goes every day, whatever the total, without an issue.
+    const vieux = { ...caches[0], id: 9, last_accessed_at: ilYA(49) };
+    const menage = lancer("quotidien", { workflows: ACTIFS, cache: 1_800_000_000, caches: [...caches, vieux] });
+    expect(menage.appels.filter((a) => a.methode === "DELETE").map((a) => a.chemin)).toEqual([
+      "repos/exemple/depot/actions/caches/9",
+    ]);
+    expect(menage.appels.filter((a) => a.methode === "POST")).toEqual([]);
     const sous = lancer("quotidien", { workflows: ACTIFS, cache: 4_900_000_000 });
     expect(sous.appels.filter((a) => a.methode === "POST")).toEqual([]);
     expect(sous.appels.filter((a) => a.methode === "DELETE")).toEqual([]);
