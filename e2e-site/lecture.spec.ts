@@ -161,7 +161,10 @@ async function longsNonJustifies(page: Page): Promise<string[]> {
   return page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>("main :is(p, li, dd)")]
       .filter((e) => {
-        if (e.offsetParent === null || e.closest("table, .scene, .cache, nav, button, .reference, li:has(> .reference)") !== null)
+        if (
+          e.offsetParent === null ||
+          e.closest("table, .scene, .cache, nav, button, .reference, li:has(> .reference)") !== null
+        )
           return false;
         const s = getComputedStyle(e);
         const texte = [...e.childNodes]
