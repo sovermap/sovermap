@@ -42,8 +42,8 @@ export function Segments({
         ) : "donnee" in s ? (
           // A figure of the day, in the sentence's own type (proportional digits: a figure inside a sentence). The
           // reference to cite is etat.json's own, in French: marked as such on an English page (WCAG 3.1.2).
-          s.donnee === "reference" && langue !== "fr" && MOTIF_REFERENCE.test(chiffre(donnees, s.donnee)) ? (
-            <span key={i} lang="fr">
+          s.donnee === "reference" && MOTIF_REFERENCE.test(chiffre(donnees, s.donnee)) ? (
+            <span key={i} className="reference" lang={langue === "fr" ? undefined : "fr"}>
               <Texte texte={chiffre(donnees, s.donnee)} />
             </span>
           ) : (

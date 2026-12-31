@@ -235,6 +235,58 @@ test("finition : la lueur du pointeur est petite et pâle, suit un pointeur fin,
   await expect(lueur).toBeHidden();
 });
 
+// Under 62 rem a haze ends the planet (DESIGN.md §8): it only lightens what is under it, and its last step is the colour of the
+// page, so that no edge shows. On paper and in forced colours, where it would hide the planet, the mask of the scene does it.
+test("finition : une brume termine la planète sous 62 rem, jamais sur le papier ni en couleurs forcées", async ({
+  page,
+  browserName,
+}) => {
+  const lire = () =>
+    page.evaluate(() => {
+      const scene = document.querySelector(".scene")!;
+      const brume = getComputedStyle(scene, "::after");
+      const teintes = brume.backgroundImage.match(/(?:rgb|color)\([^)]*\)/g) ?? [];
+      const g = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d")!;
+      const clarte = (couleur: string) => {
+        g.fillStyle = couleur;
+        g.fillRect(0, 0, 1, 1);
+        const [r = 0, v = 0, b = 0] = g.getImageData(0, 0, 1, 1).data;
+        return Math.round(0.2126 * r + 0.7152 * v + 0.0722 * b);
+      };
+      return {
+        brume: !["none", "normal"].includes(brume.content),
+        melange: brume.mixBlendMode,
+        clartes: teintes.map(clarte),
+        page: clarte(getComputedStyle(document.body).backgroundColor),
+        masque: getComputedStyle(scene).maskImage,
+      };
+    });
+  await page.goto("/");
+  await pret(page);
+  for (const width of [320, 432, 768, 991]) {
+    await page.setViewportSize({ width, height: 900 });
+    const vu = await lire();
+    expect(vu.brume, `${width} px`).toBe(true);
+    expect(vu.melange).toBe("lighten");
+    expect(vu.masque).toBe("none");
+    expect(vu.clartes.length).toBeGreaterThan(5);
+    // From the night to the page, lighter at every step, never lighter than the page.
+    expect(vu.clartes).toEqual([...vu.clartes].sort((a, b) => a - b));
+    expect(vu.clartes.at(-1)).toBe(vu.page);
+  }
+  await page.setViewportSize({ width: 992, height: 900 });
+  expect((await lire()).brume).toBe(false);
+  // Firefox does not emulate these media (as above).
+  if (browserName === "firefox") return;
+  await page.setViewportSize({ width: 432, height: 900 });
+  for (const media of [{ media: "print" }, { media: "screen", forcedColors: "active" }] as const) {
+    await page.emulateMedia(media);
+    const vu = await lire();
+    expect(vu.brume, JSON.stringify(media)).toBe(false);
+    expect(vu.masque, JSON.stringify(media)).toContain("gradient");
+  }
+});
+
 test("finition : en mouvement réduit, la page n'écoute pas le pointeur", async ({
   browser,
   baseURL,

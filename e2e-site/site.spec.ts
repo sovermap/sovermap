@@ -946,6 +946,10 @@ test("impression : une Radiographie s'imprime sans en-tête, modes ni pied de pa
   await expect(page.locator("section.citer")).toBeVisible();
   await page.emulateMedia({ media: "screen" });
   await expect(page.locator(".entete")).toBeVisible();
+  // The keys of the day's files are the content of their column: they are printed.
+  await page.goto("/donnees");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".fiche .bouton").first()).toBeVisible();
 });
 
 // The Confidentiality page says that Sovermap writes nothing in the browser: no cookie, nothing in localStorage,

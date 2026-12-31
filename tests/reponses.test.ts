@@ -443,8 +443,8 @@ describe("the pages of answers", () => {
         createElement(Segments, { segments: [{ donnee: "reference" }], donnees: { reference }, langue }),
       );
     const reference = ouvertes.citer ?? "";
-    expect(sansAttaches(rendu("en", reference))).toBe(`<span lang="fr">${reference}</span>`);
-    expect(sansAttaches(rendu("fr", reference))).toBe(reference);
+    expect(sansAttaches(rendu("en", reference))).toBe(`<span class="reference" lang="fr">${reference}</span>`);
+    expect(sansAttaches(rendu("fr", reference))).toBe(`<span class="reference">${reference}</span>`);
     // A state not published gives a sentence, in the page's language: no mark.
     const sans =
       reponsesDe("en", { ...jour, ouvertes: { ...ouvertes, citer: null } }, ["reference"])?.["reference"] ?? "";

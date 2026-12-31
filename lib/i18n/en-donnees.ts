@@ -21,15 +21,27 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
   /** The reference to cite the day's files: etat.json's own, word for word, in French (pipeline/citer.ts). */
   sansReference: "The reference to copy appears once the day’s data is published.",
   citer: (reference: string) => `To cite: “${reference}”`,
+  colonnes: { contenu: "Content", telecharger: "Download" },
   noms: {
-    "sovermap-domains": "the domains, layer by layer",
-    "sovermap-operators": "the operators, companies or public bodies",
-    "sovermap-ministries": "the ministries and government offices",
-    "sovermap-countries": "the countries of the headquarters",
-    "datapackage.json":
-      "the schema of each file, its fields described in French and in English, its licence and its sources",
-    SHA256SUMS: "the checksums",
-    "donnees-courant.tar.gz": "the day’s full data, as the site uses it",
+    "sovermap-domains": { nom: "Domains", texte: "Website, name servers and email of each one" },
+    "sovermap-operators": {
+      nom: "Operators",
+      texte: "Companies and public bodies: headquarters and parent company",
+    },
+    "sovermap-ministries": {
+      nom: "Ministries and offices",
+      texte: "Number of domains, including those with reference headquarters outside the EU",
+    },
+    "sovermap-countries": { nom: "Countries", texte: "Number of domains by country of reference headquarters" },
+    "datapackage.json": {
+      nom: "About the files",
+      texte: "Fields explained in French and English, licence and sources",
+    },
+    SHA256SUMS: { nom: "Checksums", texte: "To check each CSV or JSON file" },
+    "donnees-courant.tar.gz": {
+      nom: "The day’s full data",
+      texte: "What the site reads, with the change log and the history",
+    },
   },
   licences: "The licences",
   licencesTexte: [
@@ -76,7 +88,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
   sansDate: "date unknown",
   verifier: "Check a file",
   verifierTexte:
-    "A checksum is a file’s fingerprint: it changes as soon as the file does. Each file’s own (SHA-256) is in SHA256SUMS. To check it, run the command for your system in the folder of the downloaded files:",
+    "A checksum is a file’s fingerprint: it changes as soon as the file does. The checksum of each CSV or JSON file (SHA-256) is in SHA256SUMS. To check it, run the command for your system in the folder of the downloaded files:",
   commandes: {
     windows: "Get-FileHash -Algorithm SHA256 sovermap-domains.csv",
     unix: "sha256sum -c SHA256SUMS",

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 
 /**
- * The signs of the header and of its menu, drawn for the site in one stroke (1.5 px, square ends, the colour of the text
- * around them): never an icon set, never a letter or a plus standing for a picture. Decorative: the word of the button
- * that holds them is what is read.
+ * The signs of the header, of its menu and of a file to download, drawn for the site in one stroke (1.5 px, square ends,
+ * the colour of the text around them): never an icon set, never a letter or a plus standing for a picture. Decorative: the
+ * word of the button that holds them is what is read.
  */
 function Dessin({ children }: { children: ReactNode }) {
   return (
@@ -43,5 +43,12 @@ export const IconeRecherche = () => (
   <Dessin>
     <circle cx="10.5" cy="10.5" r="6.5" />
     <path d="M15.5 15.5L21 21" />
+  </Dessin>
+);
+
+/** A file to download: an arrow down to a line. */
+export const IconeTelecharger = () => (
+  <Dessin>
+    <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" />
   </Dessin>
 );

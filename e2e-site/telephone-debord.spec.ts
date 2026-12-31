@@ -73,6 +73,7 @@ test("téléphone : les liens du pied, des rangées et des listes font 44 px au 
     "/communes/35238-rennes",
     "/pays/etats-unis",
     "/radiographie/service.example",
+    "/donnees",
   ]) {
     await page.goto(chemin);
     const trouves = await page.evaluate(() =>

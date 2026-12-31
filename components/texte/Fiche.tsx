@@ -2,8 +2,10 @@ import type { CSSProperties, ReactNode } from "react";
 
 export type EnTete = {
   nom: ReactNode;
-  /** n: a number; s: who serves, and from where; d: the second line of a name. The first column, the name, has none. */
-  sorte?: "n" | "s" | "d";
+  /**
+   * n: a number; s: who serves, and from where; d: the second line of a name; t: keys. The first column, the name, has none.
+   */
+  sorte?: "n" | "s" | "d" | "t";
 };
 
 /** A word that the style writes beside a value: a string of CSS. */

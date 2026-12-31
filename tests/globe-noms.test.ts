@@ -155,6 +155,29 @@ describe("the names in the sky", () => {
     });
   }
 
+  it("keeps a day's names whole and apart on a phone narrower than the ones the places are tried on", () => {
+    for (const jeu of ["a day of data", "the same day in English"])
+      for (const f of [
+        [320, 568],
+        [320, 640],
+        [340, 700],
+      ] as [number, number][]) {
+        const noms = nommer(FRANCE, JEUX[jeu]!, { nombre, domaines });
+        // Narrower margins than elsewhere: two pixels are left at the edge.
+        const e = { ...cadreDeRepos(...f), l: f[0] };
+        for (const p of noms.telephone) {
+          const pays = [FRANCE, ...JEUX[jeu]!].find((x) => x.code === p.code)!;
+          const { x, w } = surEcran(p, { nom: pays.nom, nombre: nombre(pays.sites), domaines: domaines() }, e).boite;
+          expect(x, `${jeu} ${f.join(" x ")} ${p.code}`).toBeGreaterThanOrEqual(2);
+          expect(x + w, `${jeu} ${f.join(" x ")} ${p.code}`).toBeLessThanOrEqual(f[0] - 2 + 0.01);
+        }
+        expect(
+          defauts(noms, [FRANCE, ...JEUX[jeu]!], f).filter((d) => / on [A-Z]{2}$/.test(d)),
+          `${jeu} ${f.join(" x ")}`,
+        ).toEqual([]);
+      }
+  });
+
   it("names the five countries that serve the most domains, and France, in both languages", () => {
     for (const jeu of ["a day of data", "the same day in English", "ten countries"])
       expect(nommer(FRANCE, JEUX[jeu]!, { nombre, domaines }).ordinateur, jeu).toHaveLength(NOMMES + 1);

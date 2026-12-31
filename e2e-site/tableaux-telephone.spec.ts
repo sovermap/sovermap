@@ -21,6 +21,8 @@ const PAGES = [
   "/demarches",
   "/qualite",
   "/en/qualite",
+  "/donnees",
+  "/en/donnees",
 ] as const;
 
 test.use({ viewport: { width: 360, height: 740 } });

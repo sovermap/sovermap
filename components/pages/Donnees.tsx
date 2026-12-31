@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
+import { IconeTelecharger } from "@/components/coque/Icones";
 import { TetePage } from "@/components/coque/TetePage";
 import { ListeAttributions } from "@/components/donnees/ListeAttributions";
 import { SourcesDuJour } from "@/components/donnees/SourcesDuJour";
+import { Case, Fiche, Nom } from "@/components/texte/Fiche";
 import { AvecValeurFrancaise } from "@/components/texte/Francais";
 import { Texte } from "@/components/texte/Texte";
 import { attributionsDe } from "@/lib/donnees/attributions";
@@ -13,7 +15,6 @@ import {
   CONTENUS,
   donneesOuvertesDe,
   FICHIERS_OUVERTS,
-  type FichierOuvert,
   formatDuFichier,
 } from "@/lib/donnees/ouvertes";
 import { indisponible } from "@/lib/donnees/indisponible";
@@ -23,24 +24,10 @@ import { donneesOuvertes as anglais } from "@/lib/i18n/en-donnees";
 import { formats } from "@/lib/i18n/format";
 import { donneesOuvertes as francais } from "@/lib/i18n/fr-donnees";
 import { chemin, type Langue } from "@/lib/i18n/langue";
-import { avecMajuscule } from "@/lib/journal-phrases";
 import { jsonLdDataset, titreDePage } from "@/lib/referencement";
 import { origineDuSite, sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
-
-/** « CSV », and the file's name for who listens to the page; the name alone when the content has no second format. */
-function NomCourt({ fichier }: { fichier: FichierOuvert }) {
-  const format = formatDuFichier(fichier);
-  return format === null ? (
-    fichier
-  ) : (
-    <>
-      {format}
-      <span className="cache"> {fichier}</span>
-    </>
-  );
-}
 
 /** The open data's words in a language (lib/i18n/fr-donnees.ts, lib/i18n/en-donnees.ts). */
 const motsDe = (langue: Langue) => (langue === "en" ? anglais : francais);
@@ -75,34 +62,43 @@ export async function PageDonnees({ langue }: PropsPage) {
       />
       <section className="texte-section" aria-labelledby="donnees-fichiers">
         <h2 id="donnees-fichiers">{t.fichiers}</h2>
-        <p>{t.fichiersDate(dateDite(d.date))}</p>
+        <p className="reference">{t.fichiersDate(dateDite(d.date))}</p>
         {fichiers.every(({ adresse }) => adresse === null) ? <p>{t.sansLiens}</p> : null}
-        <ul className="fichiers">
+        <Fiche
+          titre="donnees-fichiers"
+          colonnes="minmax(0, 1fr) auto"
+          entetes={[{ nom: t.colonnes.contenu }, { nom: t.colonnes.telecharger, sorte: "t" }]}
+        >
           {CONTENUS.map((contenu) => (
-            <li key={contenu}>
-              <span>{avecMajuscule(t.noms[contenu])}</span>
-              <span className="rangee-liens">
+            <tr key={contenu} role="row">
+              <Nom>
+                <div>{t.noms[contenu].nom}</div>
+                <div className="d">{t.noms[contenu].texte}</div>
+              </Nom>
+              <Case sorte="t">
+                {/* The word of the key is the format; who listens to the page hears the file's name after it. A file without
+                    an address keeps its key, pale and said unavailable. */}
                 {fichiers
                   .filter(({ fichier }) => contenuDe(fichier) === contenu)
-                  .map(({ fichier, adresse }) =>
-                    adresse === null ? (
-                      <span key={fichier} className="valeur">
-                        <NomCourt fichier={fichier} />
-                      </span>
-                    ) : (
-                      <a key={fichier} href={adresse} className="valeur">
-                        <NomCourt fichier={fichier} />
-                      </a>
-                    ),
-                  )}
-              </span>
-            </li>
+                  .map(({ fichier, adresse }) => (
+                    <a
+                      key={fichier}
+                      className="bouton"
+                      {...(adresse === null ? { role: "link", "aria-disabled": true } : { href: adresse })}
+                    >
+                      <IconeTelecharger />
+                      {formatDuFichier(fichier)}
+                      <span className="cache"> {fichier}</span>
+                    </a>
+                  ))}
+              </Case>
+            </tr>
           ))}
-        </ul>
+        </Fiche>
         {/* The reference to cite, word for word the one of etat.json (pipeline/citer.ts), once the day is published; in
             French on an English page, marked as such (WCAG 3.1.2). */}
         {d.citer === null ? null : (
-          <p>
+          <p className="reference">
             <AvecValeurFrancaise langue={langue} phrase={t.citer} valeur={d.citer} />
           </p>
         )}

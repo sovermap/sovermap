@@ -44,11 +44,12 @@ export function releverLeRythme(): Rythme {
     return r.width > 2 && r.height > 1;
   };
   const opaque = (couleur: string) => couleur !== "transparent" && !/(?:,|\/)\s*0\)$/.test(couleur);
-  /** Is this side of an element drawn: a ground, a border? */
+  const page = style(document.documentElement).backgroundColor;
+  /** Is this side of an element drawn: a ground, a border? A ground of the page's own colour is not seen. */
   const peint = (e: Element, cote: "top" | "bottom" | "left" | "right"): boolean => {
     if (DESSINS.has(e.tagName)) return true;
     const s = style(e);
-    if (opaque(s.backgroundColor) || s.backgroundImage !== "none") return true;
+    if ((opaque(s.backgroundColor) && s.backgroundColor !== page) || s.backgroundImage !== "none") return true;
     const trait = (c: string) =>
       Number.parseFloat(s.getPropertyValue(`border-${c}-width`)) > 0 && opaque(s.getPropertyValue(`border-${c}-color`));
     return trait(cote) || ((cote === "top" || cote === "bottom") && trait("left"));
@@ -272,10 +273,13 @@ export function releverLeRythme(): Rythme {
   const enRangee = [...main.querySelectorAll("li")].filter((e) => /flex|grid/.test(style(e).display));
   for (const rang of [...main.querySelectorAll("dl > div, tbody > tr"), ...enRangee].slice(0, 400)) {
     if (!vu(rang)) continue;
-    const cellules = [...rang.children].filter(vu).flatMap((e) => {
-      const b = base(e);
-      return b === null ? [] : [{ e, ...b }];
-    });
+    // The keys of a row (the day's files) stand at its middle: they are no value on the line of the name.
+    const cellules = [...rang.children]
+      .filter((e) => vu(e) && !e.matches(".fiche td.t"))
+      .flatMap((e) => {
+        const b = base(e);
+        return b === null ? [] : [{ e, ...b }];
+      });
     const [a, ...suite] = cellules;
     for (const b of suite) {
       // On the same line only: a value that went under its name has its own base line.
@@ -390,7 +394,6 @@ const PAS_DES_LISTES: Readonly<Record<string, number>> = {
   "carte-communes": 19,
   "carte-liste": 19,
   // Rows, 12 px above and below their hairline.
-  fichiers: 25,
   "liste-societes": 25,
   "entrees-liste": 25,
   // Plates and gauges.

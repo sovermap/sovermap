@@ -18,15 +18,32 @@ export const donneesOuvertes = {
   sansReference: "La référence à écrire paraît quand l’état du jour est publié.",
   /** The reference to cite the day's files: etat.json's own, word for word (pipeline/citer.ts). */
   citer: (reference: string) => `À citer${NBSP}: «${NBSP}${reference}${NBSP}»`,
+  /** The two columns of the table of the files. */
+  colonnes: { contenu: "Contenu", telecharger: "Télécharger" },
+  /** What each file holds: its short name, then what is really in it (pipeline/ouvertes.ts writes them). */
   noms: {
-    "sovermap-domains": "les domaines, couche par couche",
-    "sovermap-operators": "les exploitants, sociétés ou organismes publics",
-    "sovermap-ministries": "les ministères et services",
-    "sovermap-countries": "les pays des sièges",
-    "datapackage.json":
-      "le schéma de chaque fichier, ses champs décrits en français et en anglais, sa licence et ses sources",
-    SHA256SUMS: "les sommes de contrôle",
-    "donnees-courant.tar.gz": "l’état complet du jour, tel que le site le lit",
+    "sovermap-domains": {
+      nom: "Domaines",
+      texte: "Site, serveurs de noms et courriel de chacun",
+    },
+    "sovermap-operators": {
+      nom: "Exploitants",
+      texte: `Sociétés et organismes publics${NBSP}: siège et maison mère`,
+    },
+    "sovermap-ministries": {
+      nom: "Ministères et services",
+      texte: "Nombre de domaines, dont ceux au siège retenu hors de l’Union",
+    },
+    "sovermap-countries": { nom: "Pays des sièges", texte: "Nombre de domaines par pays du siège retenu" },
+    "datapackage.json": {
+      nom: "Description des fichiers",
+      texte: "Champs expliqués en français et en anglais, licence et sources",
+    },
+    SHA256SUMS: { nom: "Sommes de contrôle", texte: "Pour vérifier chaque fichier CSV ou JSON" },
+    "donnees-courant.tar.gz": {
+      nom: "État complet du jour",
+      texte: "Ce que le site lit, avec le journal et l’historique",
+    },
   },
   licences: "Les licences",
   licencesTexte: [
@@ -74,7 +91,7 @@ export const donneesOuvertes = {
   },
   sansDate: "date inconnue",
   verifier: "Vérifier un fichier",
-  verifierTexte: `Une somme de contrôle est l’empreinte d’un fichier${NBSP}: elle change dès que le fichier change. Celle de chaque fichier (SHA-256) est dans SHA256SUMS. Pour la vérifier, lancez la commande de votre système dans le dossier des fichiers téléchargés${NBSP}:`,
+  verifierTexte: `Une somme de contrôle est l’empreinte d’un fichier${NBSP}: elle change dès que le fichier change. Celle de chaque fichier CSV ou JSON (SHA-256) est dans SHA256SUMS. Pour la vérifier, lancez la commande de votre système dans le dossier des fichiers téléchargés${NBSP}:`,
   commandes: {
     windows: "Get-FileHash -Algorithm SHA256 sovermap-domains.csv",
     unix: "sha256sum -c SHA256SUMS",

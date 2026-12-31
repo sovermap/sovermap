@@ -33,15 +33,11 @@ const CONTROLES: Record<string, Controle[]> = {
   ],
   "/donnees": [
     { quoi: "le titre", selecteur: "main h1", famille: "titre", taille: "52px", graisse: "600" },
-    // The running text has one size, 16 px, on every page and at every width (DESIGN.md §3).
-    { quoi: "un nom de fichier", selecteur: "main li .valeur", famille: "mono", taille: "16px", graisse: "400" },
-    {
-      quoi: "le texte à côté du nom de fichier",
-      selecteur: "main li:has(.valeur)",
-      famille: "texte",
-      taille: "16px",
-      graisse: "400",
-    },
+    // The name of a content, what is in it, and the key of a file; the command that checks one.
+    { quoi: "un contenu", selecteur: ".fiche tbody th", famille: "texte", taille: "16px", graisse: "600" },
+    { quoi: "ce qu’il contient", selecteur: ".fiche tbody .d", famille: "texte", taille: "14px", graisse: "400" },
+    { quoi: "la touche d’un fichier", selecteur: ".fiche .bouton", famille: "texte", taille: "14px", graisse: "500" },
+    { quoi: "une commande", selecteur: "main pre.valeur", famille: "mono", taille: "14px", graisse: "400" },
   ],
   "/ministeres": [
     { quoi: "le titre", selecteur: "main h1", famille: "titre", taille: "52px", graisse: "600" },
