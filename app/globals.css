@@ -3962,6 +3962,13 @@
     padding-inline: 0.5rem;
   }
 }
+/* Under 360 px, one key above the other: the name keeps the width of its longest word. */
+@media (max-width: 22.4rem) {
+  .fiche td.t {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
 /* The keys of a sort are joined, and the chosen one is ruled in ink: no word changes its weight nor its width. */
 .tris .bouton {
   border-color: var(--color-controle);
