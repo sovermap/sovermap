@@ -272,10 +272,13 @@ export function releverLeRythme(): Rythme {
   const enRangee = [...main.querySelectorAll("li")].filter((e) => /flex|grid/.test(style(e).display));
   for (const rang of [...main.querySelectorAll("dl > div, tbody > tr"), ...enRangee].slice(0, 400)) {
     if (!vu(rang)) continue;
-    const cellules = [...rang.children].filter(vu).flatMap((e) => {
-      const b = base(e);
-      return b === null ? [] : [{ e, ...b }];
-    });
+    // The keys of a row (the day's files) stand at its middle: they are no value on the line of the name.
+    const cellules = [...rang.children]
+      .filter((e) => vu(e) && !e.matches(".fiche td.t"))
+      .flatMap((e) => {
+        const b = base(e);
+        return b === null ? [] : [{ e, ...b }];
+      });
     const [a, ...suite] = cellules;
     for (const b of suite) {
       // On the same line only: a value that went under its name has its own base line.
@@ -390,7 +393,6 @@ const PAS_DES_LISTES: Readonly<Record<string, number>> = {
   "carte-communes": 19,
   "carte-liste": 19,
   // Rows, 12 px above and below their hairline.
-  fichiers: 25,
   "liste-societes": 25,
   "entrees-liste": 25,
   // Plates and gauges.

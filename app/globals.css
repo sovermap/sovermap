@@ -1585,6 +1585,29 @@
     margin-top: 0.25rem;
   }
 
+  /* The keys of a row (the day's files), side by side at the right, at the middle of the name and its second line. */
+  .fiche .t {
+    text-align: right;
+  }
+
+  .fiche td.t {
+    display: flex;
+    align-self: center;
+    gap: var(--entre-lignes);
+    font-weight: 500;
+  }
+
+  .fiche .t > .bouton {
+    gap: 0.25rem;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .fiche .t .icone {
+    width: 1rem;
+    height: 1rem;
+  }
+
   :is(.fiche, .groupes) b {
     font-weight: 500;
   }
@@ -2482,12 +2505,6 @@
     .rangee-liens:has(> a) {
       margin-block: min(0px, calc((1lh - 44px) / 2));
     }
-
-    /* « CSV » and « JSON » end on the edge of the column. */
-    .fichiers .rangee-liens {
-      column-gap: 1rem;
-      text-align: end;
-    }
   }
 
   /* The text pages: a reading column, its sources and the day of its revision at the end. */
@@ -2578,7 +2595,7 @@
      a table, a button, a label, a figure, an address nor a reference to copy. This list is the only one: a new text enters it,
      and that of e2e-site/lecture.spec.ts. */
   :is(.contenu, .releve, .demarche, .liste-societes) > p:not(.rangee-liens),
-  :is(.texte-section, .texte-sources) :is(p, li, dd),
+  :is(.texte-section, .texte-sources) :is(p:not(:where(.reference)), li:not(:where(:has(> .reference))), dd),
   :is(.chapo, .atlas-definition, .entree-phrase, .carte-invite, .carte-credit),
   :is(p, details).releve-note,
   .atlas-voisins li,
@@ -2614,23 +2631,6 @@
   .texte-section > p + :is(ul, ol),
   .texte-section > h3 + * {
     margin-top: var(--entre-lignes);
-  }
-
-  /* The day's files: what they hold, then the file in each of its formats, at the right of the first line. */
-  .texte-section > .fichiers {
-    margin-top: calc(var(--entre-blocs) - 0.75rem);
-    padding: 0;
-    list-style: none;
-  }
-
-  .texte-section > .fichiers > li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline;
-    column-gap: 1rem;
-    margin: 0;
-    padding-block: 0.75rem;
-    border-bottom: 1px solid var(--color-trait);
   }
 
   .texte-section > * + h3 {
@@ -3904,6 +3904,12 @@
   border-color: var(--color-encre);
   box-shadow: none;
 }
+/* Two keys beside a name on a phone: narrower, so that every word of the name stays whole from 320 px. */
+@media (max-width: 40rem) {
+  .fiche .t > .bouton {
+    padding-inline: 0.5rem;
+  }
+}
 /* The keys of a sort are joined, and the chosen one is ruled in ink: no word changes its weight nor its width. */
 .tris .bouton {
   border-color: var(--color-controle);
@@ -4331,7 +4337,8 @@
   font-size: var(--text-xl);
   line-height: var(--ligne-xl);
 }
-.carte-outils .bouton[aria-disabled="true"] {
+.carte-outils .bouton[aria-disabled="true"],
+.fiche .bouton[aria-disabled="true"] {
   border-color: var(--color-trait-fort);
   color: var(--color-discret);
   cursor: default;

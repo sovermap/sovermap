@@ -156,7 +156,7 @@ describe("la règle des voisinages (scripts/lib/rythme.ts)", () => {
     expect(rangs("ul.liste-domaines", [8, 14])).toHaveLength(1);
     // The step of another list, lines that overlap, a list that has no step yet.
     expect(rangs("ul.liste-domaines", [25])).toHaveLength(1);
-    expect(rangs("ul.fichiers", [-6])).toHaveLength(1);
+    expect(rangs("ul.liste-societes", [-6])).toHaveLength(1);
     expect(rangs("ul.une-liste-neuve", [8])).toHaveLength(1);
     expect(quoi(page({ interlignes: { "16 26": "p", "14 14": "button.bouton" } }))).toEqual([]);
     expect(quoi(page({ interlignes: { "16 24": "p" } }))).toHaveLength(1);

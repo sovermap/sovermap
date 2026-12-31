@@ -68,12 +68,18 @@ describe("the open data's page", () => {
     expect(adresseFichierOuvert("SHA256SUMS", "ex/../autre")).toBeNull();
   });
 
-  it("names each file by what it holds, and by its format when the same content comes in two", () => {
+  it("names each file by what it holds and by its format", () => {
     expect(formatDuFichier("sovermap-domains.csv")).toBe("CSV");
     expect(formatDuFichier("sovermap-domains.json")).toBe("JSON");
-    expect(formatDuFichier("datapackage.json")).toBeNull();
-    expect(nomDuFichier("sovermap-domains.csv", mots.noms)).toBe("les domaines, couche par couche (CSV)");
-    expect(nomDuFichier("SHA256SUMS", mots.noms)).toBe("les sommes de contrôle");
+    expect(formatDuFichier("datapackage.json")).toBe("JSON");
+    expect(formatDuFichier("SHA256SUMS")).toBe("SHA-256");
+    expect(formatDuFichier("donnees-courant.tar.gz")).toBe("TAR.GZ");
+    expect(nomDuFichier("sovermap-countries.csv", mots.noms)).toBe(
+      "Pays des sièges (CSV). Nombre de domaines par pays du siège retenu",
+    );
+    expect(nomDuFichier("SHA256SUMS", mots.noms)).toBe(
+      "Sommes de contrôle (SHA-256). Pour vérifier chaque fichier CSV ou JSON",
+    );
     // Every file is on a line of the page, once, and every line has a file.
     expect(CONTENUS.map((c) => FICHIERS_OUVERTS.filter((f) => contenuDe(f) === c).length)).toEqual([
       2, 2, 2, 2, 1, 1, 1,

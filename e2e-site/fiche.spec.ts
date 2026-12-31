@@ -22,6 +22,8 @@ const PAGES = [
   "/communes/35238-rennes",
   "/qualite",
   "/en/qualite",
+  "/donnees",
+  "/en/donnees",
 ] as const;
 
 for (const chemin of PAGES) {
@@ -40,7 +42,7 @@ for (const chemin of PAGES) {
           rangs: [
             ...new Set(
               [...t.querySelectorAll(":is(tbody, tfoot) > tr")].map((tr) =>
-                [roles(tr), ...enfants(tr).map((c) => `${roles(c)}${/\b[nsd]\b/.exec(c.className)?.[0] ?? ""}`)].join(
+                [roles(tr), ...enfants(tr).map((c) => `${roles(c)}${/\b[nsdt]\b/.exec(c.className)?.[0] ?? ""}`)].join(
                   " ",
                 ),
               ),
@@ -57,8 +59,8 @@ for (const chemin of PAGES) {
       expect(new Set(t.groupes), ou).toEqual(new Set(["rowgroup"]));
       expect(new Set(t.entetes), ou).toEqual(new Set(["columnheader"]));
       for (const rang of t.rangs) {
-        // The name, its numbers, who serves it and from where, then the rest.
-        expect(rang, ou).toMatch(/^row rowheader( celln)*( cells)?( celld)?$/);
+        // The name, its numbers, who serves it and from where, then the rest; or the keys of its files.
+        expect(rang, ou).toMatch(/^row rowheader(( celln)*( cells)?( celld)?| cellt)$/);
         expect(rang.split(" ").length - 1, `${ou} : une cellule par colonne`).toBe(t.entetes.length);
       }
     }
@@ -69,10 +71,16 @@ for (const chemin of PAGES) {
 const mesurer = (page: Page) =>
   page.evaluate(() => {
     const fautes: string[] = [];
-    const textes = (e: Element) => {
+    const boites = (e: Element) => {
       const r = document.createRange();
       r.selectNodeContents(e);
       return [...r.getClientRects()].filter((x) => x.width > 1);
+    };
+    const place = (x: DOMRect) => `${x.left} ${x.top} ${x.width}`;
+    const textes = (e: Element) => {
+      // The words kept for a screen reader are cut to a pixel: nobody sees the room that they would take.
+      const caches = new Set([...e.querySelectorAll(".cache")].flatMap(boites).map(place));
+      return boites(e).filter((x) => !caches.has(place(x)));
     };
     const base = (e: Element) => {
       const repere = document.createElement("span");
@@ -91,10 +99,10 @@ const mesurer = (page: Page) =>
       for (const tr of table.querySelectorAll("tr")) {
         const cellules = [...tr.children].filter((c) => getComputedStyle(c).display !== "none");
         const nom = (tr.textContent ?? "").slice(0, 40);
-        const boites = cellules.map(textes);
-        if (boites.flat().some((b) => b.right > bord - 8)) fautes.push(`« ${nom} » sort du cadre`);
-        for (const [i, a] of boites.entries())
-          for (const b of boites.slice(i + 1))
+        const vues = cellules.map(textes);
+        if (vues.flat().some((b) => b.right > bord - 8)) fautes.push(`« ${nom} » sort du cadre`);
+        for (const [i, a] of vues.entries())
+          for (const b of vues.slice(i + 1))
             if (
               a.some((p) =>
                 b.some(
@@ -123,6 +131,47 @@ for (const chemin of PAGES) {
     }
   });
 }
+
+test("fiches : les touches des fichiers du jour tiennent dès 320 px, chaque mot entier, 44 px sous le doigt", async ({
+  page,
+}, info) => {
+  for (const chemin of ["/donnees", "/en/donnees"]) {
+    await page.goto(chemin);
+    for (const largeur of telephone(info) ? [320, 360, 390, 432] : [768, 1366, 1920]) {
+      await page.setViewportSize({ width: largeur, height: 900 });
+      await page.evaluate(() => document.fonts.ready);
+      const ou = `${chemin} à ${largeur} px`;
+      expect(await mesurer(page), ou).toEqual([]);
+      const fautes = await page.locator('table[aria-labelledby="donnees-fichiers"]').evaluate((table) => {
+        const trouvees: string[] = [];
+        // A word is cut when its letters stand on two lines.
+        const marche = document.createTreeWalker(table, NodeFilter.SHOW_TEXT);
+        for (let n = marche.nextNode(); n !== null; n = marche.nextNode()) {
+          if (n.parentElement?.closest(".cache") !== null) continue;
+          for (const m of (n.textContent ?? "").matchAll(/[\p{L}\d.’-]+/gu)) {
+            const r = document.createRange();
+            r.setStart(n, m.index);
+            r.setEnd(n, m.index + m[0].length);
+            if (new Set([...r.getClientRects()].map((c) => Math.round(c.top))).size > 1)
+              trouvees.push(`« ${m[0]} » est coupé`);
+          }
+        }
+        for (const tr of table.querySelectorAll("tbody tr")) {
+          const nom = tr.querySelector("th")!.getBoundingClientRect();
+          const touches = [...tr.querySelectorAll(".bouton")].map((t) => t.getBoundingClientRect());
+          if (touches.length === 0) trouvees.push(`« ${tr.textContent} » n'a pas de touche`);
+          for (const [i, t] of touches.entries()) {
+            if (t.height < 43.5 || t.width < 43.5)
+              trouvees.push(`une touche de ${Math.round(t.width)} × ${Math.round(t.height)} px`);
+            if (t.left < (touches[i - 1]?.right ?? nom.right)) trouvees.push("une touche sur sa voisine");
+          }
+        }
+        return trouvees;
+      });
+      expect(fautes, ou).toEqual([]);
+    }
+  }
+});
 
 test("fiches : ni le tri ni la recherche ne changent la largeur ou la place d'une colonne", async ({ page }) => {
   for (const [chemin, corps, t] of [

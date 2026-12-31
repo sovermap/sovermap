@@ -35,16 +35,17 @@ export type Contenu = (typeof CONTENUS)[number];
 export const contenuDe = (fichier: FichierOuvert): Contenu =>
   CONTENUS.find((c) => fichier === c || fichier === `${c}.csv` || fichier === `${c}.json`) ?? "SHA256SUMS";
 
-/** « CSV » or « JSON » when a content comes in the two formats; null for a file alone of its kind. */
-export function formatDuFichier(fichier: FichierOuvert): string | null {
-  const contenu = contenuDe(fichier);
-  return fichier === contenu ? null : fichier.slice(contenu.length + 1).toUpperCase();
-}
+/** The word of a file's key: « CSV », « JSON », « SHA-256 » or « TAR.GZ ». */
+export const formatDuFichier = (fichier: FichierOuvert): string =>
+  fichier === "SHA256SUMS" ? "SHA-256" : (/\.(csv|json|tar\.gz)$/.exec(fichier)?.[1] ?? "").toUpperCase();
 
-/** « les domaines, couche par couche (CSV) »: what a file holds, and its format when there are two. */
-export function nomDuFichier(fichier: FichierOuvert, noms: Readonly<Record<Contenu, string>>): string {
-  const [nom, format] = [noms[contenuDe(fichier)], formatDuFichier(fichier)];
-  return format === null ? nom : `${nom} (${format})`;
+/** What a file holds: its short name, and what is in it. */
+export type NomDeContenu = Readonly<{ nom: string; texte: string }>;
+
+/** « Pays des sièges (CSV). Nombre de domaines par pays du siège retenu »: a file in one line, for llms.txt. */
+export function nomDuFichier(fichier: FichierOuvert, noms: Readonly<Record<Contenu, NomDeContenu>>): string {
+  const { nom, texte } = noms[contenuDe(fichier)];
+  return `${nom} (${formatDuFichier(fichier)}). ${texte}`;
 }
 
 /**

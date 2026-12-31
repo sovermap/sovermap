@@ -133,9 +133,9 @@ for (const [chemin, langue] of [
 test("texte justifié : jamais un tableau ni une liste de chiffres", async ({ page }, testInfo) => {
   test.skip(testInfo.project.use.hasTouch === true, "l'ordinateur");
   await page.setViewportSize({ width: 1366, height: 900 });
-  for (const chemin of ["/ministeres", "/societes", "/qualite", "/territoires"]) {
+  for (const chemin of ["/ministeres", "/societes", "/qualite", "/territoires", "/donnees"]) {
     await page.goto(chemin);
-    for (const sel of ["td", "th", "button", ".carte-ligne-chiffre"]) {
+    for (const sel of ["td", "th", "th > .d", "button", ".carte-ligne-chiffre"]) {
       if ((await page.locator(sel).count()) === 0) continue;
       expect((await style(page, sel)).alignement, `${chemin} : ${sel}`).not.toBe("justify");
     }
@@ -146,7 +146,7 @@ test("texte justifié : jamais un tableau ni une liste de chiffres", async ({ pa
 // stylesheet's own (app/globals.css); a new running text enters both.
 const TEXTE_COURANT = [
   ":is(.contenu, .releve, .demarche, .liste-societes) > p:not(.rangee-liens)",
-  ":is(.texte-section, .texte-sources) :is(p, li, dd)",
+  ":is(.texte-section, .texte-sources) :is(p:not(:where(.reference)), li:not(:where(:has(> .reference))), dd)",
   ":is(.chapo, .atlas-definition, .entree-phrase, .carte-invite, .carte-credit)",
   ":is(p, details).releve-note",
   ".atlas-voisins li",
@@ -161,7 +161,8 @@ async function longsNonJustifies(page: Page): Promise<string[]> {
   return page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>("main :is(p, li, dd)")]
       .filter((e) => {
-        if (e.offsetParent === null || e.closest("table, .scene, .cache, nav, button") !== null) return false;
+        if (e.offsetParent === null || e.closest("table, .scene, .cache, nav, button, .reference, li:has(> .reference)") !== null)
+          return false;
         const s = getComputedStyle(e);
         const texte = [...e.childNodes]
           .filter((n) => n.nodeType === Node.TEXT_NODE)
