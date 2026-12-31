@@ -298,10 +298,6 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   ],
   "shm-lightning-investors-llc": ["Associés non publiés.", "Members not published."],
   "corilis-digital-infrastructure-limited": SANS_MAJORITAIRE,
-  "redhalo-jersey-topco-limited": [
-    "Contrôlée par des fonds gérés par Cinven, selon les comptes du groupe.",
-    "Controlled by funds managed by Cinven, according to the group’s accounts.",
-  ],
   "team-blue-equityco-sarl": [
     "Contrôlée par des fonds gérés par Hg, selon la Commission (décision de 2022).",
     "Controlled by funds managed by Hg, according to the Commission (2022 decision).",

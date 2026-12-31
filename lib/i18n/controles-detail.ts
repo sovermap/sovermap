@@ -435,10 +435,6 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "société d'investissement cotée à Londres, au capital dispersé",
     "investment company listed in London, with widely held capital",
   ],
-  "redhalo-jersey-topco-limited": [
-    "des fonds gérés par Cinven (Royaume-Uni), d'après les comptes 2025 d'une société du groupe",
-    "funds managed by Cinven (United Kingdom), according to the 2025 accounts of a company of the group",
-  ],
   "team-blue-equityco-sarl": [
     "des fonds gérés par Hg (Royaume-Uni), d'après une décision de la Commission européenne de 2022",
     "funds managed by Hg (United Kingdom), according to a decision of the European Commission of 2022",

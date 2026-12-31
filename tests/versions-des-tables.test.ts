@@ -52,7 +52,7 @@ it("never lets a table classify differently under the same version", () => {
     ),
     plateformes: empreinte(plateformes.version, plateformes.domaines),
   }).toEqual({
-    societes: "0.26 aa5f01a66efc",
+    societes: "0.26 79a4ee303324",
     as: "0.18 86e9d0b3f55c",
     cdn: "0.4 f2c54ca1f340",
     plateformes: "2026-11-22 a42a91f14d08",
