@@ -3534,7 +3534,7 @@
     .radiographie-modes,
     .recherche,
     .scene-outils,
-    .bouton {
+    .bouton:not(.fiche .bouton) {
       display: none !important;
     }
 
@@ -3641,8 +3641,9 @@
 }
 /* A phone: a haze ends the planet, from the night blue to the page through the slate blues of the map. It only lightens what
    is under it, the still image and the live scene alike, and no step is lighter than the page: neither white nor dirty
-   grey. The glow stops before it, or its edge would show in the sky. In forced colours, the mask of .scene does it alone. */
-@media (max-width: 61.99rem) and (forced-colors: none) {
+   grey. The glow stops before it, or its edge would show in the sky. On paper, where a background is not
+   printed, and in forced colours, the mask of .scene does it alone. */
+@media screen and (max-width: 61.99rem) and (forced-colors: none) {
   .scene {
     -webkit-mask-image: none;
     mask-image: none;

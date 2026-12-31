@@ -30,7 +30,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
     },
     "sovermap-ministries": {
       nom: "Ministries and offices",
-      texte: "Number of domains, including those outside the EU",
+      texte: "Number of domains, including those with reference headquarters outside the EU",
     },
     "sovermap-countries": { nom: "Countries", texte: "Number of domains by country of reference headquarters" },
     "datapackage.json": {

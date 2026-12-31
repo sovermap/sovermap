@@ -77,6 +77,6 @@ describe.each([
   });
 
   it("writes the reference to cite apart from the justified text", async () => {
-    expect(await page(langue)).toMatch(/<p class="reference">[^]*2026-12-02/);
+    expect(await page(langue)).toMatch(/<p class="reference">(?:(?!<\/p>)[^])*2026-12-02/);
   });
 });

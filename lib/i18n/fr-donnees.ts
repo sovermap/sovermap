@@ -32,7 +32,7 @@ export const donneesOuvertes = {
     },
     "sovermap-ministries": {
       nom: "Ministères et services",
-      texte: "Nombre de domaines, dont ceux hors de l’Union",
+      texte: "Nombre de domaines, dont ceux au siège retenu hors de l’Union",
     },
     "sovermap-countries": { nom: "Pays des sièges", texte: "Nombre de domaines par pays du siège retenu" },
     "datapackage.json": {
